@@ -15614,3 +15614,167 @@ try {
 })();
 </script>
 <!-- === YAMA 23 (PARÇA 22) BİTİŞ === -->
+<!-- === TAM / ORTA / KUCUK & DIKEY / YATAY YERLESIM DUZELTMESI === -->
+<style id="TG_SIZE_FIX_CSS">
+  .tg-size-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 0;
+    padding: 7px 10px;
+    background: var(--bg);
+    border: 1px solid var(--turq-b);
+    border-left: 4px solid var(--gold);
+    border-radius: 9px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .tg-size-bar .tg-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tg-size-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: .76rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tg-size-btn.active {
+    background: var(--turq);
+    color: #fff;
+    border-color: var(--gold);
+  }
+
+  /* Orta mod: icerideki alt bloklari kutu icinde alt alta kademelendir */
+  body.tg-mode-medium .tg-size-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body.tg-mode-medium .tg-size-bar .tg-grp {
+    width: 100%;
+  }
+
+  /* Kucuk mod: saat ve hava durumu bolumuyle kompakt hizalanir */
+  body.tg-mode-small .tg-size-bar {
+    padding: 4px 8px;
+    gap: 5px;
+    font-size: .72rem;
+  }
+  body.tg-mode-small .tg-size-btn {
+    padding: 2px 7px;
+    font-size: .7rem;
+  }
+
+  /* Tam mod: tam genislik ve ferah ic duzen */
+  body.tg-mode-full .tg-size-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  /* Dikey ve Yatay yonlendirme */
+  body.tg-dir-v .hero-stack,
+  body.tg-dir-v .tg-size-bar .tg-grp {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body.tg-dir-h .hero-stack {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+</style>
+
+<script>
+(function () {
+  const KEY = 'tg_size_orient_pref_v1';
+  const pref = Object.assign({ size: 'full', dir: 'h' }, (() => {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
+  })());
+
+  function savePref() {
+    try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {}
+  }
+
+  function placeSizeBar() {
+    const bar = document.getElementById('tg-size-bar');
+    if (!bar) return;
+
+    const weatherRight = document.querySelector('.w-card .clock-box, .w-card');
+    const heroCard = document.querySelector('.hero');
+    const dateLine = document.getElementById('hero-num-tgd') || document.getElementById('hero-greg');
+
+    if (pref.size === 'small' && weatherRight && weatherRight.parentNode) {
+      if (weatherRight.nextSibling !== bar) {
+        weatherRight.parentNode.insertBefore(bar, weatherRight.nextSibling);
+      }
+    } else if (dateLine && dateLine.parentNode && heroCard) {
+      const anchor = dateLine.closest('.row-between') || dateLine;
+      if (anchor.nextSibling !== bar) {
+        anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      }
+    } else if (heroCard && !heroCard.contains(bar)) {
+      heroCard.appendChild(bar);
+    }
+
+    document.body.classList.remove('tg-mode-full', 'tg-mode-medium', 'tg-mode-small');
+    document.body.classList.add('tg-mode-' + pref.size);
+
+    document.body.classList.remove('tg-dir-v', 'tg-dir-h');
+    document.body.classList.add('tg-dir-' + pref.dir);
+
+    document.querySelectorAll('[data-tg-sz]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-tg-sz') === pref.size);
+    });
+    document.querySelectorAll('[data-tg-dr]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-tg-dr') === pref.dir);
+    });
+  }
+
+  window.tgSetSize = function (sz) {
+    if (!['full', 'medium', 'small'].includes(sz)) return;
+    pref.size = sz;
+    savePref();
+    placeSizeBar();
+  };
+
+  window.tgSetDir = function (dr) {
+    if (!['v', 'h'].includes(dr)) return;
+    pref.dir = dr;
+    savePref();
+    placeSizeBar();
+  };
+
+  function initSizeBar() {
+    if (!document.getElementById('tg-size-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'tg-size-bar';
+      bar.className = 'tg-size-bar';
+      bar.innerHTML = `
+        <div class="tg-grp">
+          <button type="button" class="tg-size-btn" data-tg-sz="full" onclick="window.tgSetSize('full')">Tam</button>
+          <button type="button" class="tg-size-btn" data-tg-sz="medium" onclick="window.tgSetSize('medium')">Orta</button>
+          <button type="button" class="tg-size-btn" data-tg-sz="small" onclick="window.tgSetSize('small')">Küçük</button>
+        </div>
+        <div class="tg-grp">
+          <button type="button" class="tg-size-btn" data-tg-dr="v" onclick="window.tgSetDir('v')">↕ Dikey</button>
+          <button type="button" class="tg-size-btn" data-tg-dr="h" onclick="window.tgSetDir('h')">↔ Yatay</button>
+        </div>
+      `;
+      (document.querySelector('.hero') || document.body).appendChild(bar);
+    }
+    placeSizeBar();
+  }
+
+  document.addEventListener('DOMContentLoaded', initSizeBar);
+  setTimeout(initSizeBar, 120);
+  setTimeout(initSizeBar, 700);
+})();
+</script>
+<!-- === TAM / ORTA / KUCUK & DIKEY / YATAY YERLESIM DUZELTMESI BITIS === -->
