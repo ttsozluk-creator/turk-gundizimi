@@ -1,74 +1,196 @@
-name: Reklamsiz Android APK Uret
+<!-- === TURK GUNDIZIMI — TAM/ORTA/KUCUK, DIKEY/YATAY & DAMGA/GOREV KATMANI === -->
+<style id="TG_LAYOUT_PATCH_CSS">
+  .tg-mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 8px 0;
+    padding: 7px 10px;
+    background: var(--card, #111827);
+    border: 1px solid var(--border, #263248);
+    border-left: 4px solid var(--turq, #14b8a6);
+    border-radius: 9px;
+    font-size: 0.82rem;
+  }
+  .tg-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tg-btn {
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border, #334155);
+    background: var(--bg, #0b101b);
+    color: var(--text, #f1f5f9);
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .tg-btn.active {
+    background: var(--turq, #14b8a6);
+    color: #061018;
+    border-color: var(--turq, #14b8a6);
+  }
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+  /* Orta mod: icerideki alt bolumleri bir alta hizala, disari tasirma */
+  body.tg-size-medium .tg-mode-bar,
+  body.tg-size-medium .tg-inner-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  body.tg-size-medium .tg-btn-group {
+    width: 100%;
+  }
 
-permissions:
-  contents: write
+  /* Kucuk mod: saat, hava durumu ve tarihlerle ayni kompakt satira yerlestir */
+  body.tg-size-small .tg-mode-bar {
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: 0.72rem;
+  }
+  body.tg-size-small .tg-btn {
+    padding: 2px 7px;
+    font-size: 0.7rem;
+  }
+  body.tg-size-small .p7-compact-bar.show,
+  body.tg-size-small .tg-compact-anchor {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
 
-jobs:
-  build-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Depoyu Cek
-        uses: actions/checkout@v4
+  /* Tam mod: tam genislik ve icerik bloklarini kutu icinde alt alta/yan yana duzenle */
+  body.tg-size-full .tg-mode-bar {
+    width: 100%;
+    box-sizing: border-box;
+  }
 
-      - name: Node.js Kur
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+  /* Dikey ve Yatay yonlendirme */
+  body.tg-orient-vertical .tg-orient-target,
+  body.tg-orient-vertical .fgrid,
+  body.tg-orient-vertical .row {
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+    align-items: stretch !important;
+  }
+  body.tg-orient-horizontal .tg-orient-target {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+</style>
 
-      - name: Java 21 Kur
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+<script>
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'turk_gundizimi_ui_state_v1';
+  const cfg = Object.assign({ size: 'medium', orient: 'vertical' }, (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+  })());
 
-      - name: Web Dosyalarini Hazirla
-        run: |
-          mkdir -p www
-          cp index.html www/
-          cp manifest.json www/ || true
-          cp icon-192.png www/ || true
-          cp icon-512.png www/ || true
+  function saveCfg() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
 
-      - name: Capacitor Kur ve Android Ekle
-        run: |
-          npm install
-          npx cap add android || true
-          npx cap sync android
+  function applyModes() {
+    document.body.classList.remove('tg-size-full', 'tg-size-medium', 'tg-size-small');
+    document.body.classList.add('tg-size-' + cfg.size);
 
-      - name: Surum Kodunu Otomatik Artir ve Sabit Imzayi Hazirla
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > android/app/turk-gundizimi.jks
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/g" android/app/build.gradle
+    document.body.classList.remove('tg-orient-vertical', 'tg-orient-horizontal');
+    document.body.classList.add('tg-orient-' + cfg.orient);
 
-      - name: Imzali Release APK Derle
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          cd android
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/turk-gundizimi.jks" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+    document.querySelectorAll('[data-tg-size]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tg-size') === cfg.size);
+    });
+    document.querySelectorAll('[data-tg-orient]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tg-orient') === cfg.orient);
+    });
 
-      - name: APK Dosyasini Adlandir
-        run: |
-          cp android/app/build/outputs/apk/release/app-release.apk Turk_Gundizimi.apk
+    const bar = document.getElementById('tg-layout-control-bar');
+    if (!bar) return;
 
-      - name: Releases Altinda Yayinla
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Turk Gundizimi
-          files: Turk_Gundizimi.apk
-          make_latest: true
+    // Kucuk modda saat/hava durumu cubuguna veya yakina tasinir; Orta/Tam modda bugunku tarih/gundizimi satirinin hemen altina yerlesir
+    const compactTarget = document.querySelector('.p7-compact-bar.show, #mw-tgd, .p22-cb-right');
+    const dateAnchor = document.querySelector('#mw-tgd, .p22-cb-left, #cal-title');
+
+    if (cfg.size === 'small' && compactTarget && compactTarget.parentNode) {
+      if (compactTarget.parentNode.nextSibling !== bar) {
+        compactTarget.parentNode.insertBefore(bar, compactTarget.nextSibling);
+      }
+    } else if (dateAnchor && dateAnchor.parentNode) {
+      const refNode = dateAnchor.closest('.card, .p22-cb-left, #cal-header') || dateAnchor;
+      if (refNode.nextSibling !== bar) {
+        refNode.parentNode.insertBefore(bar, refNode.nextSibling);
+      }
+    }
+
+    // Orta modda altindaki iki kontrolu bir alta kademeli hizala
+    if (cfg.size === 'medium' && bar.nextElementSibling) {
+      bar.nextElementSibling.classList.add('tg-inner-stack');
+    }
+  }
+
+  window.setTgSizeMode = function (mode) {
+    if (['full', 'medium', 'small'].includes(mode)) {
+      cfg.size = mode;
+      saveCfg();
+      applyModes();
+      if (typeof toast === 'function') {
+        const labels = { full: 'Tam', medium: 'Orta', small: 'Küçük' };
+        toast('Görünüm boyutu: ' + labels[mode]);
+      }
+    }
+  };
+
+  window.setTgOrientMode = function (orient) {
+    if (['vertical', 'horizontal'].includes(orient)) {
+      cfg.orient = orient;
+      saveCfg();
+      applyModes();
+      if (typeof toast === 'function') {
+        toast('Yön düzeni: ' + (orient === 'vertical' ? 'Dikey' : 'Yatay'));
+      }
+    }
+  };
+
+  function ensureControlBar() {
+    if (document.getElementById('tg-layout-control-bar')) {
+      applyModes();
+      return;
+    }
+    const bar = document.createElement('div');
+    bar.id = 'tg-layout-control-bar';
+    bar.className = 'tg-mode-bar tg-orient-target';
+    bar.innerHTML = `
+      <div class="tg-btn-group" aria-label="Boyut Seçimi">
+        <button type="button" class="tg-btn" data-tg-size="full" onclick="window.setTgSizeMode('full')">Tam</button>
+        <button type="button" class="tg-btn" data-tg-size="medium" onclick="window.setTgSizeMode('medium')">Orta</button>
+        <button type="button" class="tg-btn" data-tg-size="small" onclick="window.setTgSizeMode('small')">Küçük</button>
+      </div>
+      <div class="tg-btn-group" aria-label="Yön Seçimi">
+        <button type="button" class="tg-btn" data-tg-orient="vertical" onclick="window.setTgOrientMode('vertical')">↕ Dikey</button>
+        <button type="button" class="tg-btn" data-tg-orient="horizontal" onclick="window.setTgOrientMode('horizontal')">↔ Yatay</button>
+      </div>
+    `;
+    const fallbackParent = document.querySelector('#cal-stage') || document.body;
+    fallbackParent.insertBefore(bar, fallbackParent.firstChild);
+    applyModes();
+  }
+
+  document.addEventListener('DOMContentLoaded', ensureControlBar);
+  setTimeout(ensureControlBar, 120);
+  setTimeout(ensureControlBar, 800);
+})();
+</script>
+<!-- === TURK GUNDIZIMI — TAM/ORTA/KUCUK, DIKEY/YATAY & DAMGA/GOREV KATMANI BITIS === -->
