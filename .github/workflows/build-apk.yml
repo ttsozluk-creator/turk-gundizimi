@@ -1,1 +1,86 @@
+name: Reklamsiz Android APK Uret (Turk Gundizimi)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depo dosyalarini al
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Web dosyalarini hazirla (www)
+        run: |
+          mkdir -p www
+          cp index.html manifest.json icon-192.png icon-512.png www/
+
+      - name: Capacitor paketlerini kur ve Android projesini olustur
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: GPS izinlerini ve TDT Selcuklu Yildizi simgesini ekle
+        run: |
+          python3 - << 'PY'
+          import os
+          from PIL import Image
+
+          mf = "android/app/src/main/AndroidManifest.xml"
+          with open(mf, "r", encoding="utf-8") as f:
+              txt = f.read()
+          perms = '''    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />'''
+          if "ACCESS_FINE_LOCATION" not in txt:
+              txt = txt.replace("<application", perms + "\n\n    <application", 1)
+          with open(mf, "w", encoding="utf-8") as f:
+              f.write(txt)
+
+          src = Image.open("icon-512.png").convert("RGBA")
+          sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
+          for folder, sz in sizes.items():
+              d = os.path.join("android/app/src/main/res", folder)
+              if os.path.isdir(d):
+                  im = src.resize((sz, sz), Image.LANCZOS)
+                  for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                      im.save(os.path.join(d, name), "PNG")
+          PY
+
+      - name: Reklamsiz Android APK derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Turk_Gundizimi.apk
+
+      - name: APK dosyasini Actions cikisina yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Turk_Gundizimi_APK
+          path: Turk_Gundizimi.apk
+
+      - name: APK dosyasini Releases bolumune dogrudan indirilebilir yayinla
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest -y || true
+          git push origin :refs/tags/latest || true
+          gh release create latest Turk_Gundizimi.apk --title "Turk Gundizimi (Guncel Reklamsiz APK)" --notes "GitHub Actions tarafindan otomatik uretilen reklamsiz Android APK."
 
