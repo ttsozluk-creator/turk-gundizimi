@@ -37,7 +37,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: GPS izinlerini ve TDT Selcuklu Yildizi simgesini ekle
+      - name: GPS izinlerini ve TDF Selcuklu Yildizi simgesini ekle
         run: |
           python3 - << 'PY'
           import os
@@ -46,12 +46,12 @@ jobs:
           mf = "android/app/src/main/AndroidManifest.xml"
           with open(mf, "r", encoding="utf-8") as f:
               txt = f.read()
-          perms = '''    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />'''
+
+          perm = '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />'
           if "ACCESS_FINE_LOCATION" not in txt:
-              txt = txt.replace("<application", perms + "\n\n    <application", 1)
-          with open(mf, "w", encoding="utf-8") as f:
-              f.write(txt)
+              txt = txt.replace("<application", perm + "\n    <application", 1)
+              with open(mf, "w", encoding="utf-8") as f:
+                  f.write(txt)
 
           src = Image.open("icon-512.png").convert("RGBA")
           sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
@@ -83,4 +83,3 @@ jobs:
           gh release delete latest -y || true
           git push origin :refs/tags/latest || true
           gh release create latest Turk_Gundizimi.apk --title "Turk Gundizimi (Guncel Reklamsiz APK)" --notes "GitHub Actions tarafindan otomatik uretilen reklamsiz Android APK."
-
