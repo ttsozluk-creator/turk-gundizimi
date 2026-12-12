@@ -14654,3 +14654,963 @@ try {
 </script>
 </body>
 </html>
+<!-- === YAMA 23 (PARÇA 22): APK FİREBASE, AYARLAR, DAMGA, KÜÇÜK ÜST KART & HIZLI RANDEVU BAŞLANGIÇ === -->
+<style id="P22_PATCH_CSS">
+  /* 1) Ana Ekrandaki Hesap/Hızlı Merkez Şeridi Varsayılan Gizli (Ayarlardan Aç/Kapat) */
+  body:not(.p22-show-hub) .p21-hub-fold { display: none !important; }
+  body.p22-no-auto-prompt .p19-embed-prompt { display: none !important; }
+
+  /* 2) Üst Kart "Küçük" Mod: Sol = Türk Gündizimi + Aynı Hizada Miladi | Sağ = Canlı Saat + Hava */
+  .p7-compact-bar.show {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    padding: 9px 13px !important;
+  }
+  .p22-cb-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .p22-cb-row1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1.2;
+  }
+  .p22-cb-tgd {
+    font-size: 1.12rem;
+    font-weight: 900;
+    color: var(--turq);
+    font-variant-numeric: tabular-nums;
+  }
+  .p22-cb-gokline {
+    font-size: .79rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .p22-cb-greg {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .p22-cb-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 2px;
+    flex-shrink: 0;
+    background: var(--navy);
+    color: #fff;
+    border: 1px solid var(--gold);
+    border-radius: 9px;
+    padding: 5px 10px;
+  }
+  .p22-cb-clk {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #7FE4FF;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .p22-cb-clk small {
+    font-size: .68rem;
+    color: var(--gold);
+    margin-left: 3px;
+  }
+  .p22-cb-weather {
+    font-size: .76rem;
+    font-weight: 800;
+    color: #F8FAFC;
+    white-space: nowrap;
+  }
+  .p22-cb-city {
+    font-size: .66rem;
+    color: #94A3B8;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .p7-compact-bar.show { padding: 7px 9px !important; gap: 7px !important; }
+    .p22-cb-tgd { font-size: .96rem; }
+    .p22-cb-gokline { font-size: .71rem; }
+    .p22-cb-greg { font-size: .7rem; }
+    .p22-cb-right { padding: 4px 7px; }
+    .p22-cb-clk { font-size: .92rem; }
+    .p22-cb-weather { font-size: .68rem; }
+  }
+
+  /* 3) Göktürk Damga Vurgusu (Tüm Sayfalarda Okunaklı) */
+  .p22-wd-gok {
+    display: block;
+    font-size: .72rem;
+    color: var(--gold);
+    line-height: 1.05;
+    margin-top: 1px;
+  }
+  .p22-mini-gok {
+    font-size: .62rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .p22-inline-gok {
+    color: var(--gold);
+    font-weight: 700;
+    margin-left: 3px;
+  }
+
+  /* 4) ±6 Ay Hızlı Kaydırma Çubuğu */
+  .p22-jump-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--turq);
+    border-radius: 9px;
+    padding: 6px 9px;
+    margin-bottom: 8px;
+  }
+  .p22-jump-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+
+  /* 5) Güne Dokununca Açılan Hızlı Randevu / Bildirim Penceresi */
+  .p22-modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 10075;
+    background: rgba(6, 14, 26, .72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    backdrop-filter: blur(3px);
+  }
+  .p22-modal-bg.open { display: flex; }
+  .p22-modal-card {
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 470px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 15px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .55);
+  }
+  .p22-day-ev {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 7px 9px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: .8rem;
+  }
+  .p22-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: .79rem;
+    cursor: pointer;
+  }
+  .p22-toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .p22-cloud-box {
+    background: var(--bg);
+    border: 1.5px solid var(--turq);
+    border-radius: 10px;
+    padding: 11px;
+    margin-top: 8px;
+  }
+  .p22-msg {
+    font-size: .78rem;
+    margin-top: 7px;
+    min-height: 18px;
+    font-weight: 700;
+  }
+  .p22-msg.ok { color: var(--ok); }
+  .p22-msg.err { color: var(--danger); }
+</style>
+
+<!-- Güne Dokununca Açılan Hızlı Randevu & Bildirim Penceresi -->
+<div id="p22-day-popup" class="p22-modal-bg" onclick="if(event.target===this)window.closeP22DayPopup()">
+  <div class="p22-modal-card">
+    <div class="row-between" style="margin-bottom:8px">
+      <strong style="color:var(--turq);font-size:.96rem">📅 Seçili Gün — Hızlı Randevu & Bildirim</strong>
+      <button class="btn-o btn-sm" type="button" onclick="window.closeP22DayPopup()">✕</button>
+    </div>
+    <div id="p22-dp-dates" style="background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--turq);border-radius:9px;padding:9px 10px;font-size:.82rem;line-height:1.5;margin-bottom:10px"></div>
+
+    <div id="p22-dp-events" style="margin-bottom:10px"></div>
+
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:10px">
+      <strong style="font-size:.82rem;color:var(--gold);display:block;margin-bottom:6px">➕ Bu Güne Hızlı Randevu / Bildirim Ekle</strong>
+      <input type="text" id="p22-qa-title" placeholder="Örn: Doktor randevusu, uçuş, toplantı..." style="width:100%;margin-bottom:7px">
+      <div class="fgrid" style="margin-bottom:7px">
+        <div class="fgroup">
+          <label>Saat</label>
+          <input type="time" id="p22-qa-time" value="09:00">
+        </div>
+        <div class="fgroup">
+          <label>⏰ Bildirim / Alarm</label>
+          <select id="p22-qa-alarm">
+            <option value="15">15 Dakika Önce</option>
+            <option value="30" selected>30 Dakika Önce</option>
+            <option value="60">1 Saat Önce</option>
+            <option value="1440">1 Gün Önce</option>
+            <option value="0">Alarm Yok</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn-ok btn-sm" type="button" onclick="window.saveP22QuickEvent()">✅ Hızlı Kaydet</button>
+        <button class="btn btn-sm" type="button" onclick="window.openP22DetailedEvent()">📝 Fotoğraflı / Detaylı Ekle</button>
+        <button class="btn-g btn-sm" type="button" onclick="window.closeP22DayPopup(); if(typeof downloadSelectedICS==='function') downloadSelectedICS();">📅 .ics İndir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APK + Web Ortak Firebase Hesap & Bulut Eşitleme Penceresi -->
+<div id="p22-cloud-modal" class="p22-modal-bg" onclick="if(event.target===this)window.closeP22CloudModal()">
+  <div class="p22-modal-card">
+    <div class="row-between" style="margin-bottom:8px">
+      <strong style="color:var(--turq);font-size:.96rem">☁️ Hesap Girişi & Bulut Eşitleme (APK + Web)</strong>
+      <button class="btn-o btn-sm" type="button" onclick="window.closeP22CloudModal()">✕</button>
+    </div>
+    <div id="p22-env-note" style="font-size:.76rem;background:var(--turq-l);border:1px solid var(--turq-b);border-left:4px solid var(--gold);border-radius:8px;padding:8px 10px;margin-bottom:9px"></div>
+
+    <div id="p22-cloud-signedin" style="display:none;background:var(--ok-l);border:1px solid var(--ok);border-radius:9px;padding:10px;margin-bottom:10px">
+      <div style="font-size:.82rem;font-weight:800;color:var(--ok)">🟢 Oturum Açık: <span id="p22-cloud-user-mail">-</span></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn-ok btn-sm" type="button" onclick="window.p22CloudPush()">⬆️ Verileri Buluta Aktar</button>
+        <button class="btn btn-sm" type="button" onclick="window.p22CloudPull()">⬇️ Buluttan Cihaza Çek</button>
+        <button class="btn-d btn-sm" type="button" onclick="window.p22CloudLogout()">🚪 Çıkış Yap</button>
+      </div>
+    </div>
+
+    <div id="p22-cloud-authform" class="p22-cloud-box">
+      <strong style="font-size:.82rem;color:var(--gold);display:block;margin-bottom:6px">📧 E-posta & Şifre Girişi (APK ve Web'de Sorunsuz Çalışır)</strong>
+      <input type="email" id="p22-fb-email" placeholder="E-posta adresiniz (örn: ttsozluk@gmail.com)" style="width:100%;margin-bottom:7px" autocomplete="email">
+      <input type="password" id="p22-fb-pass" placeholder="Şifreniz (en az 6 karakter)" style="width:100%;margin-bottom:8px" autocomplete="current-password">
+      <div class="row">
+        <button class="btn btn-sm" type="button" onclick="window.p22EmailAuth('login')">🔐 Giriş Yap</button>
+        <button class="btn-ok btn-sm" type="button" onclick="window.p22EmailAuth('register')">✨ Kayıt Ol</button>
+        <button class="btn-o btn-sm" type="button" onclick="window.p22ResetPass()">🔑 Şifre Sıfırla</button>
+      </div>
+    </div>
+
+    <details class="fold-box" id="p22-fbcfg-fold" style="margin-top:9px">
+      <summary><span>⚙️ Firebase 6 Satırlık Bağlantı Kodu (1 Kez Kaydedilir)</span><span>▼</span></summary>
+      <div class="fold-inner">
+        <textarea id="p22-fbcfg-text" style="min-height:92px;font-family:monospace;font-size:.74rem" placeholder='Firebase Project Settings içindeki firebaseConfig kodunu olduğu gibi buraya yapıştırın...'></textarea>
+        <div class="row" style="margin-top:7px">
+          <button class="btn-ok btn-sm" type="button" onclick="window.p22SaveFbConfig()">💾 Kodu Kaydet & Bağlan</button>
+          <button class="btn-o btn-sm" type="button" onclick="document.getElementById('p22-fbcfg-text').value=''">Temizle</button>
+        </div>
+      </div>
+    </details>
+
+    <div id="p22-cloud-msg" class="p22-msg"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const P22_KEY = 'turk_gundizimi_p22_prefs_v1';
+  const isApkEnv = !!(
+    window.Capacitor ||
+    /; wv\)/i.test(navigator.userAgent || '') ||
+    (location.hostname === 'localhost' && /Android/i.test(navigator.userAgent || ''))
+  );
+
+  function loadP22Prefs() {
+    let def = {
+      showHomeHub: false,        // Ana ekranda "Hesap: Bağlı Değil" şeridi gizli başlar
+      disableAutoPrompts: true,  // Kullanıcıya sormadan gömülü kayıt / eşitleme uyarısı çıkmasın
+      quickDayPopup: true,       // Takvim gününe dokununca hızlı randevu/bildirim kartı açılsın
+      savedFbConfig: null
+    };
+    try {
+      const raw = localStorage.getItem(P22_KEY);
+      if (raw) def = Object.assign(def, JSON.parse(raw));
+    } catch (e) {}
+    return def;
+  }
+
+  const p22 = loadP22Prefs();
+  function saveP22Prefs() {
+    try { localStorage.setItem(P22_KEY, JSON.stringify(p22)); } catch (e) {}
+  }
+
+  function applyP22BodyFlags() {
+    document.body.classList.toggle('p22-show-hub', !!p22.showHomeHub);
+    document.body.classList.toggle('p22-no-auto-prompt', !!p22.disableAutoPrompts);
+    if (typeof state === 'object' && state) {
+      if (p22.disableAutoPrompts) state.askEmbedUpdate = false;
+      if (p22.savedFbConfig && !state.firebaseConfig) {
+        state.firebaseConfig = p22.savedFbConfig;
+      } else if (state.firebaseConfig && !p22.savedFbConfig) {
+        p22.savedFbConfig = state.firebaseConfig;
+        saveP22Prefs();
+      }
+    }
+  }
+
+  // ---------- 1) FİREBASE CONFIG AKILLI OKUYUCU (JSON veya JS Kodu Farketmez) ----------
+  function parseFlexibleFirebaseConfig(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'object' && raw.apiKey) return raw;
+    let txt = String(raw).trim();
+    const start = txt.indexOf('{');
+    const end = txt.lastIndexOf('}');
+    if (start !== -1 && end > start) txt = txt.slice(start, end + 1);
+    try {
+      const obj = JSON.parse(txt);
+      if (obj && obj.apiKey) return cleanFbObj(obj);
+    } catch (e) {}
+    // Anahtar isimleri tırnaksız JS nesnesi ise (Firebase Console varsayılan kopyası)
+    const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+    const out = {};
+    keys.forEach(k => {
+      const m = txt.match(new RegExp(k + '\\s*:\\s*["\']([^"\']+)["\']'));
+      if (m) out[k] = m[1].trim();
+    });
+    return (out.apiKey && out.projectId) ? out : null;
+  }
+
+  function cleanFbObj(obj) {
+    return {
+      apiKey: obj.apiKey || '',
+      authDomain: obj.authDomain || '',
+      projectId: obj.projectId || '',
+      storageBucket: obj.storageBucket || '',
+      messagingSenderId: obj.messagingSenderId || '',
+      appId: obj.appId || ''
+    };
+  }
+
+  // Firebase Compat SDK'yı gerekirse yükle (APK + Web uyumlu)
+  let fbLoadPromise = null;
+  function ensureFirebaseCompat() {
+    if (window.firebase && window.firebase.auth && window.firebase.firestore) {
+      return Promise.resolve(window.firebase);
+    }
+    if (fbLoadPromise) return fbLoadPromise;
+    const urls = [
+      'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'
+    ];
+    fbLoadPromise = urls.reduce((p, src) => p.then(() => new Promise((res, rej) => {
+      if (document.querySelector('script[src="' + src + '"]')) return res();
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => res();
+      s.onerror = () => rej(new Error('Firebase betiği yüklenemedi (internet bağlantınızı kontrol edin).'));
+      document.head.appendChild(s);
+    })), Promise.resolve()).then(() => window.firebase);
+    return fbLoadPromise;
+  }
+
+  function setCloudMsg(txt, isOk) {
+    const el = document.getElementById('p22-cloud-msg');
+    if (!el) return;
+    el.textContent = txt || '';
+    el.className = 'p22-msg ' + (isOk ? 'ok' : 'err');
+  }
+
+  function translateFbErr(err) {
+    const c = (err && err.code) || '';
+    if (c === 'auth/invalid-email') return 'Geçerli bir e-posta adresi girin.';
+    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found') return 'E-posta veya şifre hatalı.';
+    if (c === 'auth/email-already-in-use') return 'Bu e-posta zaten kayıtlı. "Giriş Yap" düğmesini kullanın.';
+    if (c === 'auth/weak-password') return 'Şifre en az 6 karakter olmalıdır.';
+    if (c === 'auth/operation-not-allowed') return 'Firebase Authentication → Sign-in method bölümünden Email/Password seçeneğini açın.';
+    if (c === 'auth/unauthorized-domain') return 'Bu alan adı Firebase Authorized domains listesinde yok.';
+    if (c === 'auth/network-request-failed') return 'İnternet bağlantısı kurulamadı.';
+    if (c === 'permission-denied') return 'Firestore erişim izni reddedildi. Firebase Cloud Firestore kurallarını kontrol edin.';
+    return (err && err.message) ? err.message : ('İşlem hatası: ' + c);
+  }
+
+  let p22AuthBound = false;
+  async function initP22Firebase() {
+    const cfg = parseFlexibleFirebaseConfig(p22.savedFbConfig || (typeof state !== 'undefined' ? state.firebaseConfig : null));
+    if (!cfg || !cfg.apiKey) return null;
+    const fb = await ensureFirebaseCompat();
+    const app = fb.apps && fb.apps.length ? fb.app() : fb.initializeApp(cfg);
+    const auth = fb.auth(app);
+    const db = fb.firestore(app);
+    if (!p22AuthBound) {
+      p22AuthBound = true;
+      auth.onAuthStateChanged(user => {
+        window._p22User = user || null;
+        const si = document.getElementById('p22-cloud-signedin');
+        const af = document.getElementById('p22-cloud-authform');
+        const ml = document.getElementById('p22-cloud-user-mail');
+        if (user) {
+          if (si) si.style.display = 'block';
+          if (af) af.style.display = 'none';
+          if (ml) ml.textContent = user.email || user.uid;
+        } else {
+          if (si) si.style.display = 'none';
+          if (af) af.style.display = 'block';
+        }
+        updateP22DrawerStatus();
+      });
+    }
+    return { fb, auth, db };
+  }
+
+  window.openP22CloudModal = function () {
+    const m = document.getElementById('p22-cloud-modal');
+    if (!m) return;
+    const note = document.getElementById('p22-env-note');
+    if (note) {
+      note.innerHTML = isApkEnv
+        ? '📱 <strong>Android APK Algılandı:</strong> Google, uygulama içi tarayıcıda (WebView) açılır pencere girişini engeller. APK ve Web arasında sorunsuz ortak hesap için <strong>E-posta & Şifre</strong> girişini kullanın.'
+        : '🌐 <strong>Web Ortamı:</strong> E-posta & Şifre hesabınız hem tarayıcıda hem Android APK\'da aynı bulut verilerini eşitler. Veriler yalnızca siz düğmeye bastığınızda aktarılır.';
+    }
+    const ta = document.getElementById('p22-fbcfg-text');
+    const cfg = p22.savedFbConfig || (typeof state !== 'undefined' ? state.firebaseConfig : null);
+    if (ta && cfg) ta.value = JSON.stringify(cleanFbObj(cfg), null, 2);
+    const fold = document.getElementById('p22-fbcfg-fold');
+    if (fold && !cfg) fold.open = true;
+    setCloudMsg('', true);
+    m.classList.add('open');
+    initP22Firebase().catch(() => {});
+  };
+
+  window.closeP22CloudModal = function () {
+    const m = document.getElementById('p22-cloud-modal');
+    if (m) m.classList.remove('open');
+  };
+
+  window.p22SaveFbConfig = async function () {
+    const raw = (document.getElementById('p22-fbcfg-text') || {}).value || '';
+    const parsed = parseFlexibleFirebaseConfig(raw);
+    if (!parsed) {
+      setCloudMsg('Geçerli 6 satırlık Firebase kodu bulunamadı (apiKey ve projectId gerekli).', false);
+      return;
+    }
+    p22.savedFbConfig = parsed;
+    saveP22Prefs();
+    if (typeof state === 'object' && state) {
+      state.firebaseConfig = parsed;
+      if (typeof saveState === 'function') saveState(false);
+    }
+    document.getElementById('p22-fbcfg-text').value = JSON.stringify(parsed, null, 2);
+    try {
+      await initP22Firebase();
+      setCloudMsg('✅ Firebase kodu kaydedildi ve bağlandı! Şimdi giriş yapabilirsiniz.', true);
+      if (typeof toast === 'function') toast('✅ Firebase bağlantı kodu kalıcı olarak kaydedildi');
+    } catch (e) {
+      setCloudMsg(translateFbErr(e), false);
+    }
+  };
+
+  window.p22EmailAuth = async function (mode) {
+    const email = ((document.getElementById('p22-fb-email') || {}).value || '').trim();
+    const pass = (document.getElementById('p22-fb-pass') || {}).value || '';
+    if (!email || !pass) {
+      setCloudMsg('E-posta ve şifre alanlarını doldurun.', false);
+      return;
+    }
+    setCloudMsg('Bağlanıyor...', true);
+    try {
+      const ctx = await initP22Firebase();
+      if (!ctx) {
+        document.getElementById('p22-fbcfg-fold').open = true;
+        setCloudMsg('Önce aşağıdaki kutuya 6 satırlık Firebase kodunu yapıştırıp kaydedin.', false);
+        return;
+      }
+      if (mode === 'register') {
+        await ctx.auth.createUserWithEmailAndPassword(email, pass);
+        setCloudMsg('✅ Kayıt oluşturuldu ve oturum açıldı.', true);
+      } else {
+        await ctx.auth.signInWithEmailAndPassword(email, pass);
+        setCloudMsg('✅ Giriş başarılı.', true);
+      }
+      document.getElementById('p22-fb-pass').value = '';
+    } catch (e) {
+      setCloudMsg(translateFbErr(e), false);
+    }
+  };
+
+  window.p22ResetPass = async function () {
+    const email = ((document.getElementById('p22-fb-email') || {}).value || '').trim();
+    if (!email) { setCloudMsg('Şifre sıfırlamak için önce e-posta adresinizi yazın.', false); return; }
+    try {
+      const ctx = await initP22Firebase();
+      if (!ctx) { setCloudMsg('Önce Firebase kodunu kaydedin.', false); return; }
+      await ctx.auth.sendPasswordResetEmail(email);
+      setCloudMsg('✅ Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.', true);
+    } catch (e) { setCloudMsg(translateFbErr(e), false); }
+  };
+
+  window.p22CloudLogout = async function () {
+    try {
+      const ctx = await initP22Firebase();
+      if (ctx) await ctx.auth.signOut();
+      setCloudMsg('Oturum kapatıldı.', true);
+    } catch (e) { setCloudMsg(translateFbErr(e), false); }
+  };
+
+  window.p22CloudPush = async function () {
+    if (!confirm('Bu cihazdaki not, randevu ve ayarlar bulut hesabınıza aktarılsın mı?')) return;
+    setCloudMsg('Buluta aktarılıyor...', true);
+    try {
+      const ctx = await initP22Firebase();
+      const user = ctx && ctx.auth.currentUser;
+      if (!user) { setCloudMsg('Önce oturum açın.', false); return; }
+      const data = {
+        events: state.events || [],
+        customTemplates: state.customTemplates || [],
+        cities: state.cities || [],
+        lang: state.lang || 'tr',
+        theme: state.theme || 'dark',
+        cityIdx: state.cityIdx || 0,
+        updatedAt: new Date().toISOString()
+      };
+      await ctx.db.collection('users').doc(user.uid).collection('apps').doc('turk_gundizimi').set(data, { merge: true });
+      setCloudMsg('✅ Veriler bulut hesabınıza aktarıldı.', true);
+      if (typeof toast === 'function') toast('☁️ Veriler buluta kaydedildi!');
+    } catch (e) { setCloudMsg(translateFbErr(e), false); }
+  };
+
+  window.p22CloudPull = async function () {
+    if (!confirm('Bulut hesabınızdaki kayıtlı veriler bu cihaza çekilsin mi?')) return;
+    setCloudMsg('Buluttan okunuyor...', true);
+    try {
+      const ctx = await initP22Firebase();
+      const user = ctx && ctx.auth.currentUser;
+      if (!user) { setCloudMsg('Önce oturum açın.', false); return; }
+      const snap = await ctx.db.collection('users').doc(user.uid).collection('apps').doc('turk_gundizimi').get();
+      if (!snap.exists) { setCloudMsg('Bulut hesabınızda henüz yedeklenmiş veri yok.', false); return; }
+      const d = snap.data() || {};
+      if (Array.isArray(d.events)) state.events = d.events;
+      if (Array.isArray(d.customTemplates)) state.customTemplates = d.customTemplates;
+      if (Array.isArray(d.cities) && d.cities.length) state.cities = d.cities;
+      if (d.lang) state.lang = d.lang;
+      if (d.theme) state.theme = d.theme;
+      if (typeof saveState === 'function') saveState(false);
+      if (typeof populateCitySelect === 'function') populateCitySelect();
+      if (typeof applyLanguage === 'function') applyLanguage();
+      if (typeof renderAll === 'function') renderAll();
+      setCloudMsg('✅ Buluttaki tüm veriler bu cihaza eşitlendi!', true);
+      if (typeof toast === 'function') toast('⬇️ Buluttan veriler çekildi!');
+    } catch (e) { setCloudMsg(translateFbErr(e), false); }
+  };
+
+  // APK'da eski "Google ile Giriş Yap" düğmesine basılırsa hata yerine APK uyumlu panele yönlendir
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!btn) return;
+    const t = (btn.textContent || '').trim();
+    if (isApkEnv && (t.includes('Google ile Giriş') || t.includes('Hotmail / Microsoft'))) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (typeof toast === 'function') toast('📱 APK ortamında E-posta & Şifre girişi açıldı');
+      window.openP22CloudModal();
+    }
+  }, true);
+
+  // ---------- 2) AYARLAR ÇEKMECESİNE HESAP & ARAYÜZ KONTROLÜ EKLE ----------
+  function updateP22DrawerStatus() {
+    const st = document.getElementById('p22-drawer-acct-state');
+    if (!st) return;
+    const mail = window._p22User && window._p22User.email;
+    st.textContent = mail ? ('🟢 ' + mail) : '⚪ Oturum kapalı';
+  }
+
+  function injectP22SettingsSection() {
+    const body = document.querySelector('.p4-dbody');
+    if (!body || document.getElementById('p22-settings-sec')) return;
+    const sec = document.createElement('div');
+    sec.className = 'p4-dsec';
+    sec.id = 'p22-settings-sec';
+    sec.innerHTML = `
+      <h4>☁️ Hesap, Hızlı Merkez & Kullanım</h4>
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:2px">Durum: <strong id="p22-drawer-acct-state">⚪ Oturum kapalı</strong></div>
+      <button class="btn p4-dbtn" type="button" onclick="window.openP22CloudModal()">🔐 Hesap Girişi & Bulut Eşitleme (APK+Web)</button>
+      <label class="p22-toggle-row">
+        <span>Ana Ekranda Hesap / Hızlı Merkez Göster</span>
+        <input type="checkbox" id="p22-chk-hub" ${p22.showHomeHub ? 'checked' : ''}>
+      </label>
+      <label class="p22-toggle-row">
+        <span>Güne Dokununca Hızlı Randevu Kartı Aç</span>
+        <input type="checkbox" id="p22-chk-qday" ${p22.quickDayPopup ? 'checked' : ''}>
+      </label>
+      <label class="p22-toggle-row">
+        <span>Otomatik Gömülü Kayıt Sormasını Kapat</span>
+        <input type="checkbox" id="p22-chk-noprompt" ${p22.disableAutoPrompts ? 'checked' : ''}>
+      </label>
+    `;
+    body.insertBefore(sec, body.firstChild);
+
+    document.getElementById('p22-chk-hub').addEventListener('change', function () {
+      p22.showHomeHub = this.checked;
+      saveP22Prefs();
+      applyP22BodyFlags();
+      if (typeof toast === 'function') toast(this.checked ? 'Ana ekran hesap şeridi açıldı' : 'Ana ekran hesap şeridi gizlendi');
+    });
+    document.getElementById('p22-chk-qday').addEventListener('change', function () {
+      p22.quickDayPopup = this.checked;
+      saveP22Prefs();
+    });
+    document.getElementById('p22-chk-noprompt').addEventListener('change', function () {
+      p22.disableAutoPrompts = this.checked;
+      saveP22Prefs();
+      applyP22BodyFlags();
+    });
+    updateP22DrawerStatus();
+  }
+
+  // ---------- 3) HER YERDE EKSİKSİZ GÖKTÜRK DAMGALARI ----------
+  function getDayPack(jdn) {
+    const d = convertAll13(jdn);
+    const wd = TGD_WD_GOK[d.wd.gregIdx] || TGD_WD_GOK[0];
+    const mo = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+    const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0];
+    return { d, wd, mo, an };
+  }
+
+  // fmtTgd fonksiyonunu damgalı hâle yükselt (Çevirici, Yaş Tablosu, Karşılaştırma Listesi hepsi buradan beslenir)
+  if (typeof window.fmtTgd === 'function' && !window.fmtTgd._p22Wrapped) {
+    const origFmtTgd = window.fmtTgd;
+    window.fmtTgd = function (t, langObj) {
+      let res = origFmtTgd(t, langObj);
+      try {
+        const mo = TGD_MO_GOK[(t.m || 1) - 1];
+        const an = ANIMALS_DATA[t.animIdx || 0];
+        if (mo && mo.gok && !res.includes(mo.gok)) {
+          res = res.replace(mo.name, mo.name + ' ' + mo.gok);
+        }
+        if (an && an.tamga && !res.includes(an.tamga)) {
+          res += ' ' + an.tamga;
+        }
+      } catch (e) {}
+      return res;
+    };
+    window.fmtTgd._p22Wrapped = true;
+  }
+
+  function matchWdObj(text) {
+    if (!text) return null;
+    for (let i = 0; i < TGD_WD_GOK.length; i++) {
+      const w = TGD_WD_GOK[i];
+      if (text.includes(w.sym) || text.includes(w.name) || text.includes(w.tr.slice(0, 3))) return w;
+    }
+    return null;
+  }
+
+  function syncAllDamgas() {
+    try {
+      // Aylık takvim gün başlıkları (.ch)
+      document.querySelectorAll('#cal-grid .ch:not(.wk)').forEach(el => {
+        if (el.querySelector('.p22-wd-gok')) return;
+        const w = matchWdObj(el.textContent || '');
+        if (w) {
+          const sp = document.createElement('span');
+          sp.className = 'gok p22-wd-gok';
+          sp.textContent = w.gok;
+          el.appendChild(sp);
+        }
+      });
+
+      // Program mini takvim gün başlıkları (.p17-mini-wh)
+      document.querySelectorAll('.p17-mini-wh').forEach(el => {
+        if (el.querySelector('.p22-mini-gok')) return;
+        const w = matchWdObj(el.textContent || '');
+        if (w) {
+          const sp = document.createElement('span');
+          sp.className = 'gok p22-mini-gok';
+          sp.textContent = w.gok;
+          el.appendChild(sp);
+        }
+      });
+
+      // Takvim başlığı (#cal-title)
+      const ct = document.getElementById('cal-title');
+      if (ct && typeof state === 'object') {
+        const mo = TGD_MO_GOK[(state.viewTgdM || 1) - 1];
+        if (mo && mo.gok && !ct.textContent.includes(mo.gok)) {
+          const sp = document.createElement('span');
+          sp.className = 'gok p22-inline-gok';
+          sp.textContent = ' ' + mo.gok;
+          ct.appendChild(sp);
+        }
+      }
+
+      // Alt Mini Widget (#mw-tgd)
+      const mw = document.getElementById('mw-tgd');
+      if (mw) {
+        const pk = getDayPack(todayJdn());
+        if (!mw.textContent.includes(pk.wd.gok)) {
+          mw.innerHTML = `${String(pk.d.tgd.d).padStart(2,'0')}.${String(pk.d.tgd.m).padStart(2,'0')}.${pk.d.tgd.y} • ${pk.wd.sym} ${pk.wd.name} <span class="gok">${pk.wd.gok}</span> • ${pk.mo.name} <span class="gok">${pk.mo.gok}</span> • ${pk.an.sym} <span class="gok">${pk.an.tamga}</span>`;
+        }
+      }
+
+      // Seçili gün detay başlığı (#dd-head)
+      const ddH = document.getElementById('dd-head');
+      if (ddH && typeof state === 'object' && state.selJdn) {
+        const pk = getDayPack(state.selJdn);
+        if (!ddH.textContent.includes(pk.wd.gok)) {
+          const sp = document.createElement('span');
+          sp.className = 'gok p22-inline-gok';
+          sp.textContent = ` (${pk.wd.gok} • ${pk.mo.gok} • ${pk.an.tamga})`;
+          ddH.appendChild(sp);
+        }
+      }
+    } catch (e) {}
+  }
+
+  // ---------- 4) ÜST KART "KÜÇÜK" MOD YENİ DÜZENİ (SOL: TARİHLER HİZALI, SAĞ: SAAT + HAVA) ----------
+  function renderP22CompactBar() {
+    const bar = document.querySelector('.p7-compact-bar');
+    if (!bar || typeof state !== 'object' || !state.selJdn) return;
+    const pk = getDayPack(state.selJdn);
+    const t = pk.d.tgd;
+    const g = pk.d.greg;
+    const l = (typeof L === 'function') ? L() : null;
+    const tgdNum = `${String(t.d).padStart(2, '0')}.${String(t.m).padStart(2, '0')}.${t.y}`;
+    const gregTxt = `${fmtGreg(g, l)} • ${pk.wd.tr}`;
+    const c = (state.cities && state.cities[state.cityIdx]) ? state.cities[state.cityIdx] : { name: 'Ankara (Türkiye)', tz: 'Europe/Istanbul' };
+    const clk = (typeof getCityClockParts === 'function') ? getCityClockParts(c.tz || '') : { hm: '--:--', sec: '00' };
+    const wTemp = (document.getElementById('w-temp') || {}).textContent || '--°C';
+    const wDesc = (document.getElementById('w-desc') || {}).textContent || '';
+
+    bar.innerHTML = `
+      <div class="p22-cb-left" onclick="window.openP22DayPopup(state.selJdn)" title="Seçili güne hızlı randevu/not eklemek için dokunun">
+        <div class="p22-cb-row1">
+          <span class="p22-cb-tgd">${tgdNum}</span>
+          <span class="p22-cb-gokline">${pk.wd.sym} ${pk.wd.name} <span class="gok" style="color:var(--gold)">${pk.wd.gok}</span> • ${pk.mo.sym} ${pk.mo.name} <span class="gok" style="color:var(--gold)">${pk.mo.gok}</span> • ${pk.an.sym} <span class="gok" style="color:var(--gold)">${pk.an.tamga}</span></span>
+        </div>
+        <div class="p22-cb-greg">
+          <span>📅 ${gregTxt}</span>
+        </div>
+      </div>
+      <div class="p22-cb-right" onclick="if(typeof fetchCityWeather==='function')fetchCityWeather()" title="Hava durumunu yenile">
+        <div class="p22-cb-clk">${clk.hm}<small>${clk.sec} sn</small></div>
+        <div class="p22-cb-weather">${wTemp}${wDesc ? ' • ' + wDesc : ''}</div>
+        <div class="p22-cb-city">📍 ${c.name || ''}</div>
+      </div>
+    `;
+  }
+
+  // ---------- 5) ±6 AY HIZLI KAYDIRMA + GÜNE DOKUNUNCA HIZLI RANDEVU / BİLDİRİM KARTI ----------
+  window.p22JumpMonths = function (deltaMonths) {
+    if (typeof state !== 'object') return;
+    let newJdn = state.selJdn || todayJdn();
+    if (state.leftCal === 1) {
+      let t = jdnToTgd(newJdn);
+      let y = t.y, m = t.m, rem = deltaMonths;
+      while (rem > 0) {
+        const maxM = isTgdLeap(y) ? 13 : 12;
+        m++; if (m > maxM) { m = 1; y++; }
+        rem--;
+      }
+      while (rem < 0) {
+        m--; if (m < 1) { y--; m = isTgdLeap(y) ? 13 : 12; }
+        rem++;
+      }
+      const maxD = (TGD_MO_GOK[m - 1] && TGD_MO_GOK[m - 1].days) ? TGD_MO_GOK[m - 1].days : 29;
+      newJdn = tgdToJdn(y, m, Math.min(t.d, maxD));
+    } else {
+      const g = jdnToGreg(newJdn);
+      const total = (g.ay * 12) + (g.m - 1) + deltaMonths;
+      const ny = Math.floor(total / 12);
+      const nm = ((total % 12) + 12) % 12 + 1;
+      const nd = Math.min(g.d, gregMonthDays(ny, nm));
+      newJdn = gregToJdn(ny, nm, nd);
+    }
+    state.selJdn = newJdn;
+    if (typeof syncViewToJdn === 'function') syncViewToJdn(newJdn);
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof toast === 'function') toast((deltaMonths > 0 ? '+' : '') + deltaMonths + ' ay kaydırıldı');
+  };
+
+  function injectJumpBar() {
+    const stage = document.getElementById('cal-stage');
+    if (!stage || document.getElementById('p22-jump-bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'p22-jump-bar';
+    bar.className = 'p22-jump-bar';
+    bar.innerHTML = `
+      <div class="p22-jump-btns">
+        <button class="btn-o btn-sm" type="button" onclick="window.p22JumpMonths(-6)">⏪ -6 Ay</button>
+        <button class="btn-o btn-sm" type="button" onclick="window.p22JumpMonths(-1)">◀ -1 Ay</button>
+        <button class="btn btn-sm" type="button" onclick="if(typeof goToday==='function')goToday()">📍 Bugün</button>
+        <button class="btn-o btn-sm" type="button" onclick="window.p22JumpMonths(1)">+1 Ay ▶</button>
+        <button class="btn-o btn-sm" type="button" onclick="window.p22JumpMonths(6)">+6 Ay ⏩</button>
+      </div>
+      <button class="btn-ok btn-sm" type="button" onclick="window.openP22DayPopup(state.selJdn)">➕ Seçili Güne Randevu / Bildirim</button>
+    `;
+    stage.parentNode.insertBefore(bar, stage);
+  }
+
+  window.openP22DayPopup = function (jdn) {
+    const targetJdn = jdn || (typeof state !== 'undefined' ? state.selJdn : todayJdn());
+    if (typeof state === 'object') state.selJdn = targetJdn;
+    const pk = getDayPack(targetJdn);
+    const t = pk.d.tgd;
+    const g = pk.d.greg;
+    const l = (typeof L === 'function') ? L() : null;
+
+    const dBox = document.getElementById('p22-dp-dates');
+    if (dBox) {
+      dBox.innerHTML = `
+        <div><strong>🐺 Türk Gündizimi:</strong> ${String(t.d).padStart(2,'0')}.${String(t.m).padStart(2,'0')}.${t.y} • ${pk.wd.sym} ${pk.wd.name} <span class="gok" style="color:var(--gold)">${pk.wd.gok}</span> • ${pk.mo.sym} ${pk.mo.name} <span class="gok" style="color:var(--gold)">${pk.mo.gok}</span> • ${pk.an.sym} ${pk.an.tr} <span class="gok" style="color:var(--gold)">${pk.an.tamga}</span></div>
+        <div><strong>📅 Miladi Tarih:</strong> ${fmtGreg(g, l)} (${pk.wd.tr})</div>
+      `;
+    }
+
+    const evBox = document.getElementById('p22-dp-events');
+    if (evBox && typeof getEventsForJdn === 'function') {
+      const evs = getEventsForJdn(targetJdn) || [];
+      if (!evs.length) {
+        evBox.innerHTML = '<div class="muted" style="font-size:.77rem">Bu güne kayıtlı not veya randevu henüz yok.</div>';
+      } else {
+        evBox.innerHTML = '<strong style="font-size:.78rem;color:var(--muted)">📌 Bu Gündeki Kayıtlar:</strong>' +
+          evs.map(e => `
+            <div class="p22-day-ev">
+              <span>${e.time ? '⏰ ' + e.time + ' • ' : ''}${String(e.title || '').replace(/</g, '&lt;')}</span>
+              <button class="btn-o btn-sm" type="button" onclick="window.closeP22DayPopup(); if(typeof openEventModal==='function') openEventModal('${String(e.id || '').replace(/'/g, '')}')">✏️</button>
+            </div>
+          `).join('');
+      }
+    }
+
+    const ti = document.getElementById('p22-qa-title');
+    if (ti) ti.value = '';
+    const m = document.getElementById('p22-day-popup');
+    if (m) m.classList.add('open');
+  };
+
+  window.closeP22DayPopup = function () {
+    const m = document.getElementById('p22-day-popup');
+    if (m) m.classList.remove('open');
+  };
+
+  window.saveP22QuickEvent = function () {
+    const title = ((document.getElementById('p22-qa-title') || {}).value || '').trim();
+    if (!title) {
+      if (typeof toast === 'function') toast('Lütfen randevu veya bildirim başlığını yazın');
+      return;
+    }
+    const timeVal = (document.getElementById('p22-qa-time') || {}).value || '';
+    const alarmVal = parseInt((document.getElementById('p22-qa-alarm') || {}).value || '30', 10) || 0;
+    const g = jdnToGreg(state.selJdn || todayJdn());
+    const newEv = {
+      id: 'ev_p22_' + Date.now(),
+      title: '🔔 ' + title,
+      cal: 'greg',
+      y: g.ay,
+      m: g.m,
+      d: g.d,
+      time: timeVal,
+      alarm: alarmVal,
+      repeat: false,
+      cat: 'work',
+      color: '#D4AF37',
+      desc: 'Hızlı randevu / bildirim' + (timeVal ? ' (' + timeVal + ')' : '')
+    };
+    state.events = state.events || [];
+    state.events.push(newEv);
+    if (typeof saveState === 'function') saveState(false);
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof playAlertPing === 'function') playAlertPing();
+    window.closeP22DayPopup();
+    if (typeof toast === 'function') toast('✅ Randevu ve bildirim kaydedildi!');
+  };
+
+  window.openP22DetailedEvent = function () {
+    window.closeP22DayPopup();
+    if (typeof openEventModal === 'function') {
+      openEventModal();
+      const al = document.getElementById('evm-alarm');
+      if (al && al.value === '0') al.value = '30';
+    }
+  };
+
+  // Takvim gün hücrelerine dokunulduğunda hızlı randevu kartını aç
+  document.addEventListener('click', function (ev) {
+    if (!p22.quickDayPopup) return;
+    const stage = document.getElementById('cal-stage');
+    if (!stage || !stage.contains(ev.target)) return;
+    const cell = ev.target.closest('.dc, .p6-mini-d, .md-col, .yr-d');
+    if (!cell) return;
+    setTimeout(() => {
+      window.openP22DayPopup(state.selJdn);
+    }, 60);
+  }, false);
+
+  // ---------- 6) ANA KANCALAR (HOOK) & BAŞLATMA ----------
+  function runAllP22Hooks() {
+    applyP22BodyFlags();
+    injectP22SettingsSection();
+    injectJumpBar();
+    syncAllDamgas();
+    renderP22CompactBar();
+  }
+
+  ['renderAll', 'renderHero', 'renderCalendar', 'renderConverter', 'calcAge', 'tickLiveClock'].forEach(fnName => {
+    if (typeof window[fnName] === 'function' && !window[fnName]._p22Hooked) {
+      const orig = window[fnName];
+      window[fnName] = function () {
+        const r = orig.apply(this, arguments);
+        if (fnName === 'tickLiveClock') {
+          renderP22CompactBar();
+        } else {
+          setTimeout(runAllP22Hooks, 20);
+        }
+        return r;
+      };
+      window[fnName]._p22Hooked = true;
+    }
+  });
+
+  // İlk açılışta ve gecikmeli modül çizimlerinden sonra uygula
+  setTimeout(runAllP22Hooks, 150);
+  setTimeout(runAllP22Hooks, 900);
+  setTimeout(() => { initP22Firebase().catch(() => {}); }, 1200);
+})();
+</script>
+<!-- === YAMA 23 (PARÇA 22) BİTİŞ === -->
