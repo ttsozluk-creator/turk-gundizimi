@@ -1,0 +1,8 @@
+{
+  "appId": "com.iptes.turkgundizimi",
+  "appName": "Türk Gündizimi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

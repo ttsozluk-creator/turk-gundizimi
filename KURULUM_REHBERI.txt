@@ -1,0 +1,14 @@
+================================================================
+TÜRK GÜNDİZİMİ — ÜCRETSİZ GITHUB WEB + REKLAMSIZ APK KURULUMU
+================================================================
+1) Google Chrome'dan https://github.com adresine girin ve sağ üstten Türkçe'ye çevirin.
+2) Ücretsiz hesap açıp yeni bir "Public" (Herkese Açık) depo oluşturun (Örn: turk-gundizimi).
+3) Bu ZIP içindeki tüm dosyaları (.github/workflows/build-apk.yml dahil!) depoya yükleyin.
+4) Depo Ayarları (Settings) -> Pages -> Branch: main / (root) -> Save deyin.
+   -> 1 dakika içinde canlı Web HTML adresiniz açılır:
+      https://KULLANICI_ADIN.github.io/turk-gundizimi/
+5) Üstteki "Actions" sekmesine bakın: ~4 dakika içinde reklamsız "Turk_Gundizimi.apk" otomatik üretilir
+   ve sağdaki "Releases" bölümünden tek tıkla indirilebilir olur!
+6) Google / Hotmail hesap girişi için ücretsiz https://console.firebase.google.com projesinden
+   alacağınız 6 satırlık kodu uygulamadaki "4. Google / Hotmail -> Ayarlar" bölümüne girmeniz yeterlidir.
+================================================================

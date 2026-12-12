@@ -1,0 +1,13 @@
+{
+  "name": "turk-gundizimi",
+  "version": "1.0.0",
+  "description": "Türk Gündizimi — Reklamsız Web + Android APK",
+  "private": true,
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
