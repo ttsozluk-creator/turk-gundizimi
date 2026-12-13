@@ -18812,3 +18812,221 @@ service cloud.firestore {
 </script>
 </body>
 </html>
+<!-- === YAMA 24: TAM/ORTA/KUCUK KUTU ICI YERLESIM & DIKEY/YATAY AKTIVASYONU === -->
+<style id="P24_LAYOUT_FIX_CSS">
+  /* Varsa onceki denemelerden kalan cift cubuklari gizle */
+  #tg-size-bar, #tg-layout-control-bar { display: none !important; }
+
+  /* 1) Tam / Orta / Kucuk secicisi artik disarida bos satir kaplamaz, kutu icinde durur */
+  .p8-top-ctrl-row.p24-in-hero {
+    justify-content: flex-start !important;
+    margin: 7px 0 4px 0 !important;
+    padding: 0 !important;
+    width: 100%;
+  }
+  .p8-top-ctrl-row.p24-in-med {
+    justify-content: flex-start !important;
+    margin: 6px 0 0 0 !important;
+    padding-top: 6px !important;
+    border-top: 1px dashed var(--border);
+    width: 100%;
+  }
+  .p8-top-ctrl-row.p24-in-small {
+    justify-content: flex-end !important;
+    margin: 4px 0 0 0 !important;
+    padding: 0 !important;
+  }
+  .p8-top-ctrl-row.p24-in-small .p8-size-seg {
+    padding: 1px !important;
+    border-width: 1px !important;
+    box-shadow: none !important;
+  }
+  .p8-top-ctrl-row.p24-in-small .p8-sz-btn {
+    padding: 2px 6px !important;
+    font-size: .66rem !important;
+  }
+
+  /* 2) Orta mod: icerideki alt bolumleri kutu icinde dengeli alt alta hizala */
+  .p8-med-bar.show .p8-med-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+
+  /* 3) Kucuk mod: saat + hava durumu bloguyla hizali kompakt duzen */
+  .p7-compact-bar.show .p22-cb-right {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 3px !important;
+  }
+
+  /* 4) Tam modda Dikey / Yatay dugmesi her zaman gorunur ve kesin calisir */
+  #hero-dir-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+  }
+  body.p24-hero-v #hero-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  body.p24-hero-v #hero-stack .hero-chip {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    justify-content: space-between !important;
+  }
+  body.p24-hero-h #hero-stack {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  body.p24-hero-h #hero-stack .hero-chip {
+    width: auto !important;
+    flex: 1 1 135px !important;
+    justify-content: space-between !important;
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+  let p24Busy = false;
+
+  function detectTopMode() {
+    const compact = document.querySelector('.p7-compact-bar');
+    const med = document.querySelector('.p8-med-bar');
+    if (compact && compact.classList.contains('show')) return 'small';
+    if (med && med.classList.contains('show')) return 'medium';
+    if (typeof state === 'object' && state && state.topSize) return state.topSize;
+    return 'full';
+  }
+
+  function applyHeroDirection() {
+    const dir = (typeof state === 'object' && state && state.heroDir === 'vertical') ? 'vertical' : 'horizontal';
+    document.body.classList.toggle('p24-hero-v', dir === 'vertical');
+    document.body.classList.toggle('p24-hero-h', dir !== 'vertical');
+
+    const stack = document.getElementById('hero-stack');
+    if (stack) stack.classList.toggle('vertical', dir === 'vertical');
+
+    const btn = document.getElementById('hero-dir-btn');
+    if (btn) {
+      btn.textContent = (dir === 'vertical') ? '↔️ Yatay Yap' : '↕️ Dikey Yap';
+    }
+  }
+
+  function relocateSizeControls() {
+    if (p24Busy) return;
+    const ctrl = document.querySelector('.p8-top-ctrl-row');
+    if (!ctrl) return;
+
+    p24Busy = true;
+    try {
+      const mode = detectTopMode();
+      ctrl.classList.remove('p24-in-hero', 'p24-in-med', 'p24-in-small');
+
+      if (mode === 'small') {
+        const cbRight = document.querySelector('.p7-compact-bar .p22-cb-right');
+        const compactBar = document.querySelector('.p7-compact-bar');
+        const target = cbRight || compactBar;
+        if (target) {
+          ctrl.classList.add('p24-in-small');
+          if (ctrl.parentNode !== target) target.appendChild(ctrl);
+        }
+      } else if (mode === 'medium') {
+        const medCard = document.querySelector('.p8-med-bar .p8-med-card');
+        const medBar = document.querySelector('.p8-med-bar');
+        const target = medCard || medBar;
+        if (target) {
+          ctrl.classList.add('p24-in-med');
+          if (ctrl.parentNode !== target) target.appendChild(ctrl);
+        }
+      } else {
+        const hero = document.querySelector('.top-grid .card.hero') || document.querySelector('.card.hero');
+        const dateEl = document.getElementById('hero-num-tgd');
+        const dateRow = dateEl ? (dateEl.closest('.row-between') || dateEl.parentNode) : null;
+        if (hero) {
+          ctrl.classList.add('p24-in-hero');
+          if (dateRow && dateRow.parentNode === hero) {
+            if (dateRow.nextSibling !== ctrl) hero.insertBefore(ctrl, dateRow.nextSibling);
+          } else if (ctrl.parentNode !== hero) {
+            hero.insertBefore(ctrl, hero.firstChild);
+          }
+        }
+      }
+      applyHeroDirection();
+    } finally {
+      p24Busy = false;
+    }
+  }
+
+  // Dikey / Yatay dugmesini kesin olarak bagla
+  const origToggleHeroDir = window.toggleHeroDir;
+  window.toggleHeroDir = function () {
+    if (typeof state === 'object' && state) {
+      state.heroDir = (state.heroDir === 'vertical') ? 'horizontal' : 'vertical';
+      if (typeof saveState === 'function') saveState(false);
+    }
+    if (typeof origToggleHeroDir === 'function' && !origToggleHeroDir._p24Wrapped) {
+      // origToggleHeroDir icindeki cift degisimi onlemek icin yalnizca gorunumu tazele
+      if (typeof renderHero === 'function') renderHero();
+    }
+    applyHeroDirection();
+    if (typeof toast === 'function' && typeof state === 'object') {
+      toast(state.heroDir === 'vertical' ? '↕️ Dikey görünüm aktif' : '↔️ Yatay görünüm aktif');
+    }
+  };
+  window.toggleHeroDir._p24Wrapped = true;
+
+  // Tam / Orta / Kucuk dugmelerine tiklaninca konumu hemen guncelle
+  document.addEventListener('click', function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.p8-sz-btn')) {
+      setTimeout(relocateSizeControls, 30);
+      setTimeout(relocateSizeControls, 150);
+    } else if (t.closest('#hero-dir-btn')) {
+      setTimeout(applyHeroDirection, 30);
+    }
+  }, true);
+
+  // Mevcut render kancalarina bagla
+  ['renderAll', 'renderHero', 'p8SetTopSize', 'setTopSize', 'tickLiveClock'].forEach(fn => {
+    if (typeof window[fn] === 'function' && !window[fn]._p24Hooked) {
+      const orig = window[fn];
+      window[fn] = function () {
+        const res = orig.apply(this, arguments);
+        if (fn === 'tickLiveClock') {
+          // Kucuk modda saat her saniye yeniden cizilirse cubugu koru
+          const ctrl = document.querySelector('.p8-top-ctrl-row');
+          const compact = document.querySelector('.p7-compact-bar.show');
+          if (compact && ctrl && !compact.contains(ctrl)) relocateSizeControls();
+        } else {
+          setTimeout(relocateSizeControls, 25);
+        }
+        return res;
+      };
+      window[fn]._p24Hooked = true;
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(relocateSizeControls, 120);
+    setTimeout(relocateSizeControls, 600);
+    setTimeout(relocateSizeControls, 1400);
+  });
+  setTimeout(relocateSizeControls, 250);
+  setTimeout(relocateSizeControls, 1000);
+})();
+</script>
+<!-- === YAMA 24 BİTİŞ === -->
