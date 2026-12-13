@@ -18810,223 +18810,1877 @@ service cloud.firestore {
 <script id="TG_GUIDE_FINAL_INIT">
 (function(){ try { if (typeof window.renderTgVisualGuide === "function") window.renderTgVisualGuide(); else if (typeof window.tgRenderGuide === "function") window.tgRenderGuide(); } catch(e){} })();
 </script>
-</body>
-</html>
-<!-- === YAMA 24: TAM/ORTA/KUCUK KUTU ICI YERLESIM & DIKEY/YATAY AKTIVASYONU === -->
-<style id="P24_LAYOUT_FIX_CSS">
-  /* Varsa onceki denemelerden kalan cift cubuklari gizle */
-  #tg-size-bar, #tg-layout-control-bar { display: none !important; }
 
-  /* 1) Tam / Orta / Kucuk secicisi artik disarida bos satir kaplamaz, kutu icinde durur */
-  .p8-top-ctrl-row.p24-in-hero {
-    justify-content: flex-start !important;
-    margin: 7px 0 4px 0 !important;
-    padding: 0 !important;
-    width: 100%;
+<!-- PATCH_START: YAMA_25_01 -->
+<style id="P25_01_CSS">
+  /* APK ortaminda Tam Ekran & Web ekran olcek secicisi kesin gizli (Sadece HTML Web!) */
+  html.p25-is-apk #p17-fs-hdr-btn,
+  html.p25-is-apk #p17-fs-drw-btn,
+  html.p25-is-apk #p17-sp-fs-btn,
+  html.p25-is-apk .p17-fs-btn,
+  html.p25-is-apk #p25-screen-sel {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
-  .p8-top-ctrl-row.p24-in-med {
-    justify-content: flex-start !important;
-    margin: 6px 0 0 0 !important;
-    padding-top: 6px !important;
-    border-top: 1px dashed var(--border);
-    width: 100%;
-  }
-  .p8-top-ctrl-row.p24-in-small {
-    justify-content: flex-end !important;
-    margin: 4px 0 0 0 !important;
-    padding: 0 !important;
-  }
-  .p8-top-ctrl-row.p24-in-small .p8-size-seg {
-    padding: 1px !important;
-    border-width: 1px !important;
-    box-shadow: none !important;
-  }
-  .p8-top-ctrl-row.p24-in-small .p8-sz-btn {
-    padding: 2px 6px !important;
-    font-size: .66rem !important;
-  }
-
-  /* 2) Orta mod: icerideki alt bolumleri kutu icinde dengeli alt alta hizala */
-  .p8-med-bar.show .p8-med-card {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 6px !important;
-  }
-
-  /* 3) Kucuk mod: saat + hava durumu bloguyla hizali kompakt duzen */
-  .p7-compact-bar.show .p22-cb-right {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-end !important;
-    gap: 3px !important;
-  }
-
-  /* 4) Tam modda Dikey / Yatay dugmesi her zaman gorunur ve kesin calisir */
-  #hero-dir-btn {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer !important;
-    pointer-events: auto !important;
-    opacity: 1 !important;
-  }
-  body.p24-hero-v #hero-stack {
-    display: flex !important;
-    flex-direction: column !important;
-    flex-wrap: nowrap !important;
-    align-items: stretch !important;
-    gap: 6px !important;
-  }
-  body.p24-hero-v #hero-stack .hero-chip {
-    width: 100% !important;
-    flex: 0 0 auto !important;
-    justify-content: space-between !important;
-  }
-  body.p24-hero-h #hero-stack {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    align-items: stretch !important;
-    gap: 6px !important;
-  }
-  body.p24-hero-h #hero-stack .hero-chip {
-    width: auto !important;
-    flex: 1 1 135px !important;
-    justify-content: space-between !important;
+  .p25-tdt-ico {
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.22em;
+    display: inline-block;
+    flex-shrink: 0;
   }
 </style>
-
-<script>
+<script id="P25_01_JS">
 (function () {
   'use strict';
-  let p24Busy = false;
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p01Loaded) return;
+  G.p01Loaded = true;
 
-  function detectTopMode() {
-    const compact = document.querySelector('.p7-compact-bar');
-    const med = document.querySelector('.p8-med-bar');
-    if (compact && compact.classList.contains('show')) return 'small';
-    if (med && med.classList.contains('show')) return 'medium';
-    if (typeof state === 'object' && state && state.topSize) return state.topSize;
-    return 'full';
+  G.PATCH_VER = '25.13';
+  G.PATCH_SEEN_KEY = 'tg_seen_patch_ver';
+  G.EMBLEM_STYLE_KEY = 'tg_p25_emblem_style';
+  G.GUIDE_DOC_URL = 'https://docs.google.com/document/d/1E9ifdMLXtc0Mj7IrBHkEKOBO-Rb1VKxoYOK4dcpYAKQ/edit';
+
+  G.IS_APK = !!(
+    window.Capacitor ||
+    window.cordova ||
+    /; wv\)/i.test(navigator.userAgent || '') ||
+    (/Android/i.test(navigator.userAgent || '') &&
+      (location.hostname === 'localhost' || location.protocol === 'capacitor:' || location.protocol === 'file:'))
+  );
+  document.documentElement.classList.add(G.IS_APK ? 'p25-is-apk' : 'p25-is-web');
+
+  // Shared i18n registry (Parca 25.10 ve 25.11 buraya profilleri yukler)
+  G.PROFILES = G.PROFILES || {};
+  G.LANG_MAP = G.LANG_MAP || {};
+  G.CYR_SET = new Set(["alt", "ba", "cjs", "clw", "cv", "dlg", "kim", "kjh", "kk", "krc", "kum", "ky", "nog", "ru", "sah", "sty", "tt", "tyv"]);
+
+  G.T = function () {
+    const code = (typeof state === 'object' && state && state.lang) ? state.lang : 'tr';
+    const pk = G.LANG_MAP[code] || (G.CYR_SET.has(code) ? 'kk' : 'tr');
+    return G.PROFILES[pk] || G.PROFILES.tr || {
+      script: 'lat', full: 'Tam', med: 'Orta', compact: 'Küçük', vert: '↕️ Dikey', horiz: '↔️ Yatay',
+      guide: '📖 Kılavuz', share: 'Paylaş', close: '🚪 Kapat', fsOpen: '⛶ Tam Ekran', about: 'Hakkında',
+      daysIs: 'gündür', cycleWord: 'Döngü', dayWord: 'Gün', monthWord: 'Ay', yearWord: 'Yıl',
+      weekDayPrefix: 'Haftanın', thisMonthPrefix: 'Bu ay', todayOfMonthPrefix: 'Bugün ayın', dayIsWord: 'günüdür',
+      spanYears: 'yılları arası', goWd: '🔍 Haftanın Günlerine Git →', goMo: '🔍 13 Ay Detayına Git →',
+      goAn: '🔍 12 Hayvan Döngüsüne Git →', goAge: '🎂 Doğum Günü & Yaşa Git →',
+      hoverHint: 'Üzerine gelin veya dokunun (Göktürk damgası & anlamı)',
+      shareTitle: 'Paylaş & Uygulamalara Gönder', shareNative: '📡 Tüm Uygulamalar / Bluetooth',
+      shareCal: '📅 Takvime Ekle (.ics / Google)', shareAlbum: '🖼️ Albüm Kartı (PNG)',
+      shareMaps: '📍 Google Haritalar', shareVcf: '👤 Rehbere Ekle (.vcf)', shareNote: '➕ Yeni Not Ekle',
+      shareTr: '🌐 Google Çeviri\'de Aç', shareDrive: '☁️ Google Drive',
+      icsTitle: 'Takvime Aktar (.ics)', icsGcal: '📆 Google Takvim\'de Aç', icsShare: '📤 Takvim Uygulamasına Paylaş',
+      icsDl: '💾 .ics İndir', icsCopy: '📋 İçeriği Kopyala',
+      openSub: 'Damga birleşti • Açılıyor (Geçmek için dokunun)',
+      closeTitle: 'ESEN KALIN • TÜRK GÜNDİZİMİ', closeSub: 'Damga mühürlendi, kapatılıyor...',
+      wnTitle: 'Yama 25 (25.1 – 25.13) — Neler Güncellendi?', wnOk: '✅ Anladım, Devam Et'
+    };
+  };
+
+  // Ozgun 12 Koseli Turk Gundizimi Yildizi + Net Beyaz Ay-Yildiz
+  G.EMBLEM_12 = `
+    <polygon points="50,3 58,20 74,9 73,27 91,26 80,42 97,50 80,58 91,74 73,73 74,91 58,80 50,97 42,80 26,91 27,73 9,74 20,58 3,50 20,42 9,26 27,27 26,9 42,20" fill="#0095C8" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="29" fill="#0B2545" stroke="#D4AF37" stroke-width="2.6"/>
+    <circle cx="46" cy="50" r="15.5" fill="#FFFFFF"/>
+    <circle cx="51" cy="50" r="12.5" fill="#0B2545"/>
+    <polygon points="62,50 65.5,51.2 66.8,54.8 68,51.2 71.5,50 68,48.8 66.8,45.2 65.5,48.8" fill="#FFFFFF" transform="rotate(18 66.8 50)"/>
+  `;
+  // Alternatif 8 Koseli Selcuklu Yildizi + Net Beyaz Ay-Yildiz
+  G.EMBLEM_8 = `
+    <polygon points="50,4 61,24 84,16 76,39 96,50 76,61 84,84 61,76 50,96 39,76 16,84 24,61 4,50 24,39 16,16 39,24" fill="#0095C8" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="26" fill="#0B2545" stroke="#D4AF37" stroke-width="2.4"/>
+    <circle cx="46" cy="50" r="14.5" fill="#FFFFFF"/>
+    <circle cx="50.8" cy="50" r="11.6" fill="#0B2545"/>
+    <polygon points="60.5,50 63.8,51.1 65,54.5 66.2,51.1 69.5,50 66.2,48.9 65,45.5 63.8,48.9" fill="#FFFFFF" transform="rotate(18 65 50)"/>
+  `;
+
+  G.getEmblemInner = function () {
+    return (localStorage.getItem(G.EMBLEM_STYLE_KEY) === 'seljuk8') ? G.EMBLEM_8 : G.EMBLEM_12;
+  };
+  G.getEmblemHtml = function () {
+    return `<svg class="p25-tdt-ico" viewBox="0 0 100 100" aria-label="Türk Gündizimi Amblemi">${G.getEmblemInner()}</svg>`;
+  };
+  G.updateBrandEmblem = function () {
+    const brandSvg = document.querySelector('header .brand svg');
+    if (brandSvg) brandSvg.innerHTML = G.getEmblemInner();
+    document.querySelectorAll('svg.p25-tdt-ico').forEach(s => { s.innerHTML = G.getEmblemInner(); });
+  };
+  window.p25SetEmblemStyle = function (st) {
+    try { localStorage.setItem(G.EMBLEM_STYLE_KEY, st === 'seljuk8' ? 'seljuk8' : 'star12'); } catch (e) {}
+    G.updateBrandEmblem();
+    if (typeof toast === 'function') toast(st === 'seljuk8' ? '✴️ 8 Köşeli Selçuklu Ay-Yıldız seçildi' : '⭐ 12 Köşeli Özgün Ay-Yıldız seçildi');
+  };
+
+  G.replaceWolves = function (root) {
+    const base = root || document.body;
+    if (!base) return;
+    try {
+      const ico = G.getEmblemHtml();
+      const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null);
+      const hits = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue || n.nodeValue.indexOf('🐺') === -1) continue;
+        const p = n.parentNode;
+        if (!p || ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'TITLE'].includes(p.nodeName)) continue;
+        hits.push(n);
+      }
+      hits.forEach(tn => {
+        const span = document.createElement('span');
+        span.innerHTML = tn.nodeValue.replace(/🐺\s*/g, ico + ' ');
+        if (tn.parentNode) tn.parentNode.replaceChild(span, tn);
+      });
+    } catch (e) {}
+  };
+
+  // TDK uyumlu sira ekleri (1'inci, 2'nci, 5'inci, 27'nci, 188'inci, 2254'uncu) + diger diller
+  G.fmtOrd = function (n) {
+    const num = Math.abs(parseInt(n, 10) || 0);
+    const code = (typeof state === 'object' && state && state.lang) ? state.lang : 'tr';
+    if (code === 'en') {
+      const m100 = num % 100;
+      if (m100 >= 11 && m100 <= 13) return num + 'th';
+      const m10 = num % 10;
+      return num + (m10 === 1 ? 'st' : (m10 === 2 ? 'nd' : (m10 === 3 ? 'rd' : 'th')));
+    }
+    if (code === 'ru') return num + '-й';
+    if (G.CYR_SET.has(code)) return num + '-нші';
+    if (code === 'az' || code === 'azb' || code === 'tr_iq') {
+      const d = num % 10;
+      const suf = (d === 6) ? '-cı' : ((d === 3 || d === 4) ? '-cü' : ((d === 9 || num % 100 === 10 || num % 100 === 30) ? '-cu' : '-ci'));
+      return num + suf;
+    }
+    if (code === 'uz' || code === 'tk' || code === 'tt_lat' || code === 'tt_ses') return num + '-nji';
+    const d1 = num % 10, d2 = num % 100;
+    let suf = "'inci";
+    if (d1 === 1 || d1 === 5 || d1 === 8) suf = "'inci";
+    else if (d1 === 2 || d1 === 7) suf = "'nci";
+    else if (d1 === 3 || d1 === 4) suf = "'üncü";
+    else if (d1 === 6) suf = "'ncı";
+    else if (d1 === 9) suf = "'uncu";
+    else {
+      if (d2 === 10 || d2 === 30) suf = "'uncu";
+      else if (d2 === 20 || d2 === 50) suf = "'nci";
+      else if (d2 === 40 || d2 === 60 || d2 === 90) suf = "'ıncı";
+      else if (d2 === 70 || d2 === 80) suf = "'inci";
+      else if (num % 1000 === 0 && num > 0) suf = "'inci";
+      else suf = "'üncü";
+    }
+    return num + suf;
+  };
+
+  // M.O. 220'den bu yana kacinci 12 Hayvan Dongusu (2254 -> 188'inci Dongu, 10/12, 2245-2256)
+  G.getCycleInfo = function (tgdYear) {
+    const y = parseInt(tgdYear, 10) || 1;
+    const cycleNum = Math.floor((y - 1) / 12) + 1;
+    const cyclePos = (((y - 1) % 12) + 12) % 12 + 1;
+    const startY = (cycleNum - 1) * 12 + 1;
+    return { cycleNum, cyclePos, startY, endY: startY + 11 };
+  };
+
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(function () {
+    G.updateBrandEmblem();
+    G.replaceWolves(document.body);
+  });
+})();
+</script>
+<!-- PATCH_END: YAMA_25_01 -->
+
+<!-- PATCH_START: YAMA_25_02 -->
+<style id="P25_02_CSS">
+  /* Sade ust bar: ikincil araclar Ayarlar cekmecesine tasinir */
+  header #widget-btn, header #sound-btn, header #view-mode-btn { display: none !important; }
+
+  /* 14" Laptop, 27" Yatay & Dikey (Pivot), Tablet, Ultrawide uyumlu kapsayici */
+  html.p25-is-web .wrap { max-width: min(1480px, 100%); width: 100%; transition: max-width .2s ease; }
+  html.p25-is-web[data-view="desktop"] .wrap { min-width: 0 !important; }
+  html.p25-screen-wide .wrap { max-width: 1680px !important; }
+  html.p25-screen-fit .wrap { max-width: 1160px !important; }
+  html.p25-screen-fit main { padding: 10px 10px 44px !important; }
+  html.p25-screen-fit .card { padding: 11px !important; }
+  html.p25-screen-fit .dc { min-height: 66px !important; padding: 4px !important; }
+  html.p25-screen-slim .wrap { max-width: 980px !important; }
+  html.p25-screen-slim main { padding: 8px 8px 40px !important; }
+  html.p25-screen-slim .card { padding: 9px !important; }
+  html.p25-screen-slim .dc { min-height: 54px !important; padding: 3px !important; }
+
+  /* 27" Dikey (Pivot) ve Tablet dikey yonlendirmesi */
+  @media (min-width: 760px) and (max-width: 1220px) and (orientation: portrait) {
+    html.p25-is-web .top-grid, html.p25-is-web .split { grid-template-columns: 1fr !important; }
+    html.p25-is-web .wrap { max-width: 100% !important; padding-left: 10px; padding-right: 10px; }
+  }
+  @media (min-width: 1024px) and (max-width: 1420px) and (orientation: landscape) {
+    html.p25-is-web.p25-screen-auto .card { padding: 12px !important; }
+    html.p25-is-web.p25-screen-auto header { padding: 10px 14px !important; }
+  }
+  @media (min-width: 1920px) {
+    html.p25-is-web.p25-screen-auto .wrap { max-width: 1640px !important; }
+  }
+</style>
+<script id="P25_02_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p02Loaded) return;
+  G.p02Loaded = true;
+
+  const APK_FONT_INIT_KEY = 'tg_p25_apk_font_inited';
+  G.WEB_SCREEN_KEY = 'tg_p25_web_screen_mode';
+
+  function upgradeFontScaleSelect() {
+    const sel = document.getElementById('font-scale-sel');
+    if (sel && !sel.dataset.p25Upgraded) {
+      sel.dataset.p25Upgraded = '1';
+      const steps = [50,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,150,160,175,200,250,300,400];
+      const cur = (typeof state === 'object' && state.fontScale) ? parseInt(state.fontScale, 10) : 100;
+      sel.innerHTML = steps.map(v => `<option value="${v}" style="color:#000" ${v===cur?'selected':''}>%${v}</option>`).join('');
+      const grp = sel.closest('.tbtn-grp');
+      if (grp && !document.getElementById('p25-font-reset-btn')) {
+        const rb = document.createElement('button');
+        rb.id = 'p25-font-reset-btn';
+        rb.type = 'button';
+        rb.className = 'tbtn-mini';
+        rb.title = 'Varsayılan yazı boyutuna sıfırla';
+        rb.textContent = '↺';
+        rb.onclick = window.p25ResetFontScale;
+        grp.appendChild(rb);
+      }
+    }
   }
 
-  function applyHeroDirection() {
-    const dir = (typeof state === 'object' && state && state.heroDir === 'vertical') ? 'vertical' : 'horizontal';
-    document.body.classList.toggle('p24-hero-v', dir === 'vertical');
-    document.body.classList.toggle('p24-hero-h', dir !== 'vertical');
+  window.p25ResetFontScale = function () {
+    const def = G.IS_APK ? 135 : 100;
+    if (typeof state === 'object') state.fontScale = def;
+    if (typeof window.applyViewAndFont === 'function') window.applyViewAndFont();
+    if (typeof window.saveState === 'function') window.saveState(false);
+    if (typeof toast === 'function') toast(`↺ Yazı boyutu varsayılana (%${def}) döndürüldü`);
+  };
 
+  window.p25SetWebScreenMode = function (mode) {
+    const m = ['auto', 'wide', 'fit', 'slim'].includes(mode) ? mode : 'auto';
+    try { localStorage.setItem(G.WEB_SCREEN_KEY, m); } catch (e) {}
+    const root = document.documentElement;
+    root.classList.remove('p25-screen-auto', 'p25-screen-wide', 'p25-screen-fit', 'p25-screen-slim');
+    root.classList.add('p25-screen-' + m);
+    if (!G.IS_APK && typeof state === 'object') {
+      state.fontScale = (m === 'slim') ? 85 : (m === 'fit' ? 95 : (m === 'wide' ? 105 : 100));
+      if (typeof applyViewAndFont === 'function') applyViewAndFont();
+    }
+    const dsel = document.getElementById('p25-drawer-screen-sel');
+    if (dsel) dsel.value = m;
+  };
+
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(function () {
+    upgradeFontScaleSelect();
+    if (G.IS_APK && typeof state === 'object' && !localStorage.getItem(APK_FONT_INIT_KEY)) {
+      if (!state.fontScale || state.fontScale === 100) {
+        state.fontScale = 135;
+        if (typeof applyViewAndFont === 'function') applyViewAndFont();
+        if (typeof saveState === 'function') saveState(false);
+      }
+      try { localStorage.setItem(APK_FONT_INIT_KEY, '1'); } catch (e) {}
+    } else if (!G.IS_APK) {
+      document.documentElement.classList.add('p25-screen-' + (localStorage.getItem(G.WEB_SCREEN_KEY) || 'auto'));
+    }
+  });
+})();
+</script>
+<!-- PATCH_END: YAMA_25_02 -->
+
+<!-- PATCH_START: YAMA_25_03 -->
+<style id="P25_03_CSS">
+  #p25-damga-ov {
+    position: fixed; inset: 0; z-index: 22000;
+    background: radial-gradient(circle at center, #0d2b45 0%, #050c17 75%);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer; opacity: 1; transition: opacity .35s ease;
+  }
+  #p25-damga-ov.open { display: flex; }
+  #p25-damga-ov.fadeout { opacity: 0; pointer-events: none; }
+  .p25-damga-stage { position: relative; width: 204px; height: 204px; display: flex; align-items: center; justify-content: center; }
+  .p25-damga-half { position: absolute; inset: 0; width: 204px; height: 204px; will-change: transform, opacity; }
+  .p25-damga-half.tr-half { clip-path: polygon(0 0, 100% 0, 100% 100%); animation: p25JoinTR .9s cubic-bezier(.2, 1.18, .35, 1) forwards; }
+  .p25-damga-half.bl-half { clip-path: polygon(0 0, 0 100%, 100% 100%); animation: p25JoinBL .9s cubic-bezier(.2, 1.18, .35, 1) forwards; }
+  .p25-damga-ring { position: absolute; inset: -14px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0; transform: scale(.65); animation: p25SnapRing .7s ease-out .82s forwards; }
+  .p25-damga-title { margin-top: 18px; color: var(--gold); font-size: 1.15rem; font-weight: 900; letter-spacing: 2px; text-align: center; opacity: 0; animation: p25FadeTxt .45s ease .78s forwards; }
+  .p25-damga-gok { margin-top: 6px; color: #7dd3fc; font-size: 1.18rem; opacity: 0; animation: p25FadeTxt .45s ease .92s forwards; }
+  .p25-damga-sub { margin-top: 8px; color: #cbd5e1; font-size: .78rem; opacity: 0; animation: p25FadeTxt .45s ease 1.02s forwards; }
+  @keyframes p25JoinTR { 0% { transform: translate(48vw, -42vh) rotate(28deg) scale(.7); opacity: .2; } 85% { transform: translate(-2px, 2px) rotate(-2deg) scale(1.04); opacity: 1; } 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; } }
+  @keyframes p25JoinBL { 0% { transform: translate(-48vw, 42vh) rotate(-28deg) scale(.7); opacity: .2; } 85% { transform: translate(2px, -2px) rotate(2deg) scale(1.04); opacity: 1; } 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; } }
+  @keyframes p25SnapRing { 0% { opacity: .95; transform: scale(.8); box-shadow: 0 0 28px rgba(212,175,55,.95); } 100% { opacity: 0; transform: scale(1.42); box-shadow: 0 0 0 rgba(212,175,55,0); } }
+  @keyframes p25FadeTxt { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+<script id="P25_03_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p03Loaded) return;
+  G.p03Loaded = true;
+
+  G.SEAL_SOUND_KEY = 'tg_p25_seal_sound';
+  G.SPLASH_MODE_KEY = 'tg_p25_splash_mode';
+
+  let audioCtx = null;
+  function getCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} }
+    return audioCtx;
+  }
+
+  document.addEventListener('pointerdown', function unlockOnce() {
+    try { getCtx(); } catch (e) {}
+    document.removeEventListener('pointerdown', unlockOnce);
+  }, { once: true, passive: true });
+
+  window.p25PlaySealSound = function (overrideMode) {
+    if (typeof state === 'object' && state && state.soundEnabled === false) return;
+    const mode = overrideMode || localStorage.getItem(G.SEAL_SOUND_KEY) || 'snap';
+    if (mode === 'off') return;
+    try {
+      const ctx = getCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      if (mode === 'dong') {
+        const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+        o1.type = 'sine'; o1.frequency.setValueAtTime(196, now); o1.frequency.exponentialRampToValueAtTime(130, now + 0.55);
+        g1.gain.setValueAtTime(0.65, now); g1.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        o1.connect(g1).connect(ctx.destination); o1.start(now); o1.stop(now + 0.68);
+        const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o2.type = 'triangle'; o2.frequency.setValueAtTime(392, now); o2.frequency.exponentialRampToValueAtTime(260, now + 0.35);
+        g2.gain.setValueAtTime(0.25, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        o2.connect(g2).connect(ctx.destination); o2.start(now); o2.stop(now + 0.4);
+      } else {
+        const bufSize = Math.floor(ctx.sampleRate * 0.085);
+        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3.2);
+        const noise = ctx.createBufferSource(); noise.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1900, now); bp.Q.setValueAtTime(1.4, now);
+        const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.82, now); nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        noise.connect(bp).connect(nGain).connect(ctx.destination); noise.start(now);
+
+        const oscLow = ctx.createOscillator(), gLow = ctx.createGain();
+        oscLow.type = 'triangle'; oscLow.frequency.setValueAtTime(215, now); oscLow.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+        gLow.gain.setValueAtTime(0.62, now); gLow.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        oscLow.connect(gLow).connect(ctx.destination); oscLow.start(now); oscLow.stop(now + 0.17);
+
+        const oscRing = ctx.createOscillator(), gRing = ctx.createGain();
+        oscRing.type = 'sine'; oscRing.frequency.setValueAtTime(860, now + 0.01); oscRing.frequency.exponentialRampToValueAtTime(510, now + 0.22);
+        gRing.gain.setValueAtTime(0.15, now + 0.01); gRing.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        oscRing.connect(gRing).connect(ctx.destination); oscRing.start(now + 0.01); oscRing.stop(now + 0.26);
+      }
+    } catch (e) {}
+  };
+
+  window.p25SetSealSound = function (m) {
+    try { localStorage.setItem(G.SEAL_SOUND_KEY, m); } catch (e) {}
+    if (m !== 'off') window.p25PlaySealSound(m);
+    if (typeof toast === 'function') toast(m === 'off' ? '🔕 Mühür sesi kapatıldı' : (m === 'dong' ? '🔔 Tok Mühür (Dong) seçildi' : '🔊 Keskin Mühür (Şak!) seçildi'));
+  };
+  window.p25SetSplashMode = function (m) {
+    try { localStorage.setItem(G.SPLASH_MODE_KEY, m); } catch (e) {}
+    if (typeof toast === 'function') toast(m === 'off' ? '⛔ Açılış animasyonu kapatıldı' : (m === 'image' ? '🖼️ Klasik Resimli Açılış seçildi' : '⭐ Birleşen Damga Açılışı seçildi'));
+  };
+
+  G.playDamga = function (mode, onDone) {
+    const t = G.T ? G.T() : { closeTitle: 'ESEN KALIN', closeSub: 'Kapatılıyor...', openSub: 'Açılıyor...' };
+    let ov = document.getElementById('p25-damga-ov');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'p25-damga-ov';
+    const isClose = (mode === 'close');
+    const emb = G.getEmblemInner ? G.getEmblemInner() : '';
+    ov.innerHTML = `
+      <div class="p25-damga-stage">
+        <div class="p25-damga-ring"></div>
+        <svg class="p25-damga-half tr-half" viewBox="0 0 100 100">${emb}</svg>
+        <svg class="p25-damga-half bl-half" viewBox="0 0 100 100">${emb}</svg>
+      </div>
+      <div class="p25-damga-title">${isClose ? t.closeTitle : 'TÜRK GÜNDİZİMİ'}</div>
+      <div class="p25-damga-gok gok">𐱅𐰇𐰼𐰚 • 𐰚𐰇𐰤𐰓𐰃𐰔𐰃𐰢𐰃</div>
+      <div class="p25-damga-sub">${isClose ? t.closeSub : t.openSub}</div>
+    `;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('open'));
+    const snapTimer = setTimeout(() => window.p25PlaySealSound(), 820);
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(snapTimer);
+      ov.classList.add('fadeout');
+      setTimeout(() => { ov.remove(); if (typeof onDone === 'function') onDone(); }, 320);
+    }
+    ov.onclick = function () { window.p25PlaySealSound(); finish(); };
+    setTimeout(finish, isClose ? 1500 : 1850);
+  };
+
+  window.p25PlayDamgaOpen = function () { G.playDamga('open'); };
+  window.p25PlayDamgaClose = function (doSave) {
+    G.playDamga('close', function () {
+      if (doSave && typeof window.saveEmbeddedHtml === 'function') { try { window.saveEmbeddedHtml(false); } catch (e) {} }
+      if (typeof toast === 'function') toast((G.T ? G.T().closeSub : 'Kapatılıyor...'));
+      try { if (!G.IS_APK) window.close(); } catch (e) {}
+    });
+  };
+  const prevClosing = window.showClosingScreen;
+  window.showClosingScreen = function (doSave) {
+    G.playDamga('close', function () { if (typeof prevClosing === 'function') prevClosing(doSave); });
+  };
+})();
+</script>
+<!-- PATCH_END: YAMA_25_03 -->
+
+<!-- PATCH_START: YAMA_25_04 -->
+<style id="P25_04_CSS">
+  #tg-size-bar, #tg-layout-control-bar, #p8-top-ctrl-row, #p25-size-bar { display: none !important; }
+  .p25-cycle-size-btn {
+    display: inline-flex !important; align-items: center; gap: 4px;
+    background: var(--turq); color: #fff; border: 1px solid var(--gold);
+    border-radius: 7px; padding: 3px 9px; font-size: .74rem; font-weight: 800;
+    cursor: pointer; line-height: 1.25; white-space: nowrap;
+  }
+  .p25-cycle-size-btn:hover { filter: brightness(1.09); }
+  .p7-compact-bar.show .p25-cycle-size-btn { padding: 2px 7px; font-size: .68rem; margin-top: 3px; }
+  #hero-dir-btn { display: inline-flex !important; align-items: center; gap: 4px; cursor: pointer !important; pointer-events: auto !important; }
+  body.p25-hero-v #hero-stack { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; gap: 6px !important; }
+  body.p25-hero-v #hero-stack > * { width: 100% !important; flex: 0 0 auto !important; }
+  body.p25-hero-h #hero-stack { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 7px !important; }
+  @media (max-width: 680px) { body.p25-hero-h #hero-stack { grid-template-columns: 1fr !important; } }
+</style>
+<script id="P25_04_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p04Loaded) return;
+  G.p04Loaded = true;
+
+  function getTopMode() {
+    const sz = (typeof state === 'object' && state && state.topSize) ? state.topSize : 'full';
+    if (sz === 'small') return 'compact';
+    return ['full', 'medium', 'compact'].includes(sz) ? sz : 'full';
+  }
+
+  G.applyHeroDir = function () {
+    const t = G.T ? G.T() : { vert: '↕️ Dikey', horiz: '↔️ Yatay' };
+    const dir = (typeof state === 'object' && state && state.heroDir === 'vertical') ? 'vertical' : 'horizontal';
+    document.body.classList.toggle('p25-hero-v', dir === 'vertical');
+    document.body.classList.toggle('p25-hero-h', dir !== 'vertical');
     const stack = document.getElementById('hero-stack');
     if (stack) stack.classList.toggle('vertical', dir === 'vertical');
-
     const btn = document.getElementById('hero-dir-btn');
-    if (btn) {
-      btn.textContent = (dir === 'vertical') ? '↔️ Yatay Yap' : '↕️ Dikey Yap';
+    if (btn) btn.textContent = (dir === 'vertical') ? t.horiz : t.vert;
+  };
+
+  G.syncSingleSizeBtn = function () {
+    const mode = getTopMode();
+    const t = G.T ? G.T() : { full: 'Tam', med: 'Orta', compact: 'Küçük' };
+    const topGrid = document.querySelector('.top-grid');
+    const medBar = document.getElementById('p8-med-bar');
+    const compactBar = document.getElementById('p7-compact-bar');
+
+    if (topGrid) topGrid.classList.toggle('p7-collapsed', mode !== 'full');
+    if (medBar) medBar.classList.toggle('show', mode === 'medium');
+    if (compactBar) compactBar.classList.toggle('show', mode === 'compact');
+
+    let btn = document.getElementById('p25-single-sz-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'p25-single-sz-btn';
+      btn.type = 'button';
+      btn.className = 'p25-cycle-size-btn';
+      btn.title = 'Tıkladıkça Tam → Orta → Küçük arasında geçiş yapar';
+      btn.addEventListener('click', window.p25CycleTopSize);
     }
-  }
+    btn.textContent = (mode === 'medium') ? ('⊟ ' + t.med) : (mode === 'compact' ? ('▬ ' + t.compact) : ('⊞ ' + t.full));
 
-  function relocateSizeControls() {
-    if (p24Busy) return;
-    const ctrl = document.querySelector('.p8-top-ctrl-row');
-    if (!ctrl) return;
-
-    p24Busy = true;
-    try {
-      const mode = detectTopMode();
-      ctrl.classList.remove('p24-in-hero', 'p24-in-med', 'p24-in-small');
-
-      if (mode === 'small') {
-        const cbRight = document.querySelector('.p7-compact-bar .p22-cb-right');
-        const compactBar = document.querySelector('.p7-compact-bar');
-        const target = cbRight || compactBar;
-        if (target) {
-          ctrl.classList.add('p24-in-small');
-          if (ctrl.parentNode !== target) target.appendChild(ctrl);
-        }
-      } else if (mode === 'medium') {
-        const medCard = document.querySelector('.p8-med-bar .p8-med-card');
-        const medBar = document.querySelector('.p8-med-bar');
-        const target = medCard || medBar;
-        if (target) {
-          ctrl.classList.add('p24-in-med');
-          if (ctrl.parentNode !== target) target.appendChild(ctrl);
-        }
+    if (mode === 'compact' && compactBar && compactBar.classList.contains('show')) {
+      const target = compactBar.querySelector('.p22-cb-right') || compactBar;
+      if (btn.parentNode !== target) target.appendChild(btn);
+    } else if (mode === 'medium' && medBar && medBar.classList.contains('show')) {
+      const card = medBar.querySelector('.p8-med-card') || medBar;
+      const hdrRow = card.querySelector('.row-between') || card;
+      if (btn.parentNode !== hdrRow) hdrRow.appendChild(btn);
+    } else {
+      const dirBtn = document.getElementById('hero-dir-btn');
+      if (dirBtn && dirBtn.parentNode) {
+        if (dirBtn.previousSibling !== btn) dirBtn.parentNode.insertBefore(btn, dirBtn);
       } else {
-        const hero = document.querySelector('.top-grid .card.hero') || document.querySelector('.card.hero');
-        const dateEl = document.getElementById('hero-num-tgd');
-        const dateRow = dateEl ? (dateEl.closest('.row-between') || dateEl.parentNode) : null;
-        if (hero) {
-          ctrl.classList.add('p24-in-hero');
-          if (dateRow && dateRow.parentNode === hero) {
-            if (dateRow.nextSibling !== ctrl) hero.insertBefore(ctrl, dateRow.nextSibling);
-          } else if (ctrl.parentNode !== hero) {
-            hero.insertBefore(ctrl, hero.firstChild);
-          }
-        }
+        const hero = document.querySelector('.card.hero .row-between');
+        if (hero && btn.parentNode !== hero) hero.appendChild(btn);
       }
-      applyHeroDirection();
-    } finally {
-      p24Busy = false;
     }
-  }
+    G.applyHeroDir();
+  };
 
-  // Dikey / Yatay dugmesini kesin olarak bagla
-  const origToggleHeroDir = window.toggleHeroDir;
+  window.p25CycleTopSize = function (ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    const cur = getTopMode();
+    const next = (cur === 'full') ? 'medium' : (cur === 'medium' ? 'compact' : 'full');
+    if (typeof window.setTopSize === 'function') window.setTopSize(next);
+    else { if (typeof state === 'object' && state) state.topSize = next; G.syncSingleSizeBtn(); }
+  };
+
+  const origSetTopSize = window.setTopSize;
+  window.setTopSize = function (sz) {
+    const norm = (sz === 'small') ? 'compact' : sz;
+    if (typeof origSetTopSize === 'function') origSetTopSize(norm);
+    else if (typeof state === 'object' && state) state.topSize = norm;
+    setTimeout(G.syncSingleSizeBtn, 15);
+    setTimeout(G.syncSingleSizeBtn, 110);
+  };
+
   window.toggleHeroDir = function () {
     if (typeof state === 'object' && state) {
       state.heroDir = (state.heroDir === 'vertical') ? 'horizontal' : 'vertical';
-      if (typeof saveState === 'function') saveState(false);
+      if (typeof window.saveState === 'function') window.saveState(false);
     }
-    if (typeof origToggleHeroDir === 'function' && !origToggleHeroDir._p24Wrapped) {
-      // origToggleHeroDir icindeki cift degisimi onlemek icin yalnizca gorunumu tazele
-      if (typeof renderHero === 'function') renderHero();
-    }
-    applyHeroDirection();
+    if (typeof window.renderHero === 'function') window.renderHero();
+    G.applyHeroDir();
     if (typeof toast === 'function' && typeof state === 'object') {
-      toast(state.heroDir === 'vertical' ? '↕️ Dikey görünüm aktif' : '↔️ Yatay görünüm aktif');
+      const t = G.T ? G.T() : { vert: '↕️ Dikey', horiz: '↔️ Yatay' };
+      toast(state.heroDir === 'vertical' ? t.vert : t.horiz);
     }
   };
-  window.toggleHeroDir._p24Wrapped = true;
 
-  // Tam / Orta / Kucuk dugmelerine tiklaninca konumu hemen guncelle
-  document.addEventListener('click', function (ev) {
-    const t = ev.target;
-    if (!t || !t.closest) return;
-    if (t.closest('.p8-sz-btn')) {
-      setTimeout(relocateSizeControls, 30);
-      setTimeout(relocateSizeControls, 150);
-    } else if (t.closest('#hero-dir-btn')) {
-      setTimeout(applyHeroDirection, 30);
-    }
-  }, true);
+  const origTickClock = window.tickLiveClock;
+  if (typeof origTickClock === 'function') {
+    window.tickLiveClock = function () {
+      const r = origTickClock.apply(this, arguments);
+      if (getTopMode() === 'compact') {
+        const btn = document.getElementById('p25-single-sz-btn');
+        const cb = document.getElementById('p7-compact-bar');
+        if (!btn || (cb && !cb.contains(btn))) G.syncSingleSizeBtn();
+      }
+      return r;
+    };
+  }
 
-  // Mevcut render kancalarina bagla
-  ['renderAll', 'renderHero', 'p8SetTopSize', 'setTopSize', 'tickLiveClock'].forEach(fn => {
-    if (typeof window[fn] === 'function' && !window[fn]._p24Hooked) {
-      const orig = window[fn];
-      window[fn] = function () {
-        const res = orig.apply(this, arguments);
-        if (fn === 'tickLiveClock') {
-          // Kucuk modda saat her saniye yeniden cizilirse cubugu koru
-          const ctrl = document.querySelector('.p8-top-ctrl-row');
-          const compact = document.querySelector('.p7-compact-bar.show');
-          if (compact && ctrl && !compact.contains(ctrl)) relocateSizeControls();
-        } else {
-          setTimeout(relocateSizeControls, 25);
-        }
-        return res;
-      };
-      window[fn]._p24Hooked = true;
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(relocateSizeControls, 120);
-    setTimeout(relocateSizeControls, 600);
-    setTimeout(relocateSizeControls, 1400);
-  });
-  setTimeout(relocateSizeControls, 250);
-  setTimeout(relocateSizeControls, 1000);
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(G.syncSingleSizeBtn);
 })();
 </script>
-<!-- === YAMA 24 BİTİŞ === -->
+<!-- PATCH_END: YAMA_25_04 -->
+
+<!-- PATCH_START: YAMA_25_05 -->
+<style id="P25_05_CSS">
+  .p25-top-date-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .p25-cyc-pill-box {
+    display: inline-flex; flex-direction: column; align-items: flex-start;
+    background: var(--gold-l); border: 1px solid var(--gold); border-radius: 9px;
+    padding: 3px 10px; line-height: 1.25;
+  }
+  .p25-cyc-main { font-size: .78rem; font-weight: 900; color: #8A6D0B; }
+  [data-theme="dark"] .p25-cyc-main { color: var(--gold); }
+  .p25-cyc-sub { font-size: .73rem; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 5px; }
+  .p25-cyc-sub .gok { color: var(--turq); font-size: .92rem; }
+
+  .p25-card2 {
+    background: var(--turq-l); border: 1px solid var(--turq-b); border-left: 4px solid var(--turq);
+    border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 5px; min-width: 0;
+  }
+  .p25-card2.gold { border-left-color: var(--gold); }
+  .p25-card2-top { font-size: .78rem; font-weight: 800; color: var(--text); line-height: 1.28; }
+  .p25-card2-bot {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    font-size: .88rem; font-weight: 800; color: var(--turq);
+    border-top: 1px dashed var(--border); padding-top: 4px;
+  }
+  .p25-card2.gold .p25-card2-bot { color: var(--gold); }
+  .p25-card2-bot .gok { font-size: 1.18rem; letter-spacing: 1px; }
+  .p25-card2-ico { font-size: 1.08rem; line-height: 1; }
+
+  .p25-bottom-strip {
+    margin-top: 7px; background: var(--bg); border: 1px solid var(--border);
+    border-left: 4px solid var(--gold); border-radius: 8px; padding: 6px 10px;
+    font-size: .79rem; font-weight: 700; color: var(--text);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .p25-dd-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+  @media (max-width: 720px) { .p25-dd-cards { grid-template-columns: 1fr; } }
+  .p25-dd-long {
+    background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--turq);
+    border-radius: 9px; padding: 9px 11px; margin: 8px 0; font-size: .81rem; line-height: 1.55;
+  }
+  .p25-dd-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  /* Eski P22 inline 3 damga eklemesini gizle */
+  #dd-head .p22-inline-gok { display: none !important; }
+</style>
+<script id="P25_05_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p05Loaded) return;
+  G.p05Loaded = true;
+
+  function buildThreeCleanCards(d, l, t, prefix) {
+    const wdG = TGD_WD_GOK[d.wd.gregIdx] || { ord: 1, name: '', tr: '', gok: '', sym: '📅' };
+    const moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+    const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0];
+    const cyc = G.getCycleInfo(d.tgd.y);
+    const locWd = (l && l.wd && l.wd[d.wd.gregIdx]) ? l.wd[d.wd.gregIdx] : wdG.tr;
+    const locAn = (l && l.animals && l.animals[d.tgd.animIdx]) ? l.animals[d.tgd.animIdx] : an.tr;
+    return `
+      <div class="p25-card2" id="${prefix}-wd">
+        <div class="p25-card2-top">${t.weekDayPrefix} ${G.fmtOrd(wdG.ord)} ${t.dayWord} • ${wdG.name} (${locWd})</div>
+        <div class="p25-card2-bot"><span class="p25-card2-ico">${wdG.sym}</span><span class="gok">${wdG.gok}</span></div>
+      </div>
+      <div class="p25-card2" id="${prefix}-mo">
+        <div class="p25-card2-top">${G.fmtOrd(moG.m)} ${t.monthWord} • ${moG.name} (${moG.tr})</div>
+        <div class="p25-card2-bot"><span class="p25-card2-ico">${moG.sym}</span><span class="gok">${moG.gok}</span></div>
+      </div>
+      <div class="p25-card2 gold" id="${prefix}-an">
+        <div class="p25-card2-top">${G.fmtOrd(d.tgd.y)} ${t.yearWord} • ${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} (${cyc.cyclePos}/12)</div>
+        <div class="p25-card2-bot"><span class="p25-card2-ico">${an.sym}</span><span>${locAn} (${an.old})</span><span class="gok">𐰖𐰃𐰞 ${an.tamga}</span></div>
+      </div>
+    `;
+  }
+
+  function buildBottomStrip(d, t) {
+    const moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+    return `${t.thisMonthPrefix} (${moG.name}) <strong>${moG.days} ${t.daysIs}</strong> • ${t.todayOfMonthPrefix} <strong>${G.fmtOrd(d.tgd.d)}</strong> ${t.dayIsWord}`;
+  }
+
+  function buildLongSentence(d, l, t) {
+    const wdG = TGD_WD_GOK[d.wd.gregIdx] || { ord: 1, name: '', tr: '', mean: '' };
+    const moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+    const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0];
+    const cyc = G.getCycleInfo(d.tgd.y);
+    const locWd = (l && l.wd && l.wd[d.wd.gregIdx]) ? l.wd[d.wd.gregIdx] : wdG.tr;
+    const locAn = (l && l.animals && l.animals[d.tgd.animIdx]) ? l.animals[d.tgd.animIdx] : an.tr;
+    const wdMean = (t.wdMeans && t.wdMeans[d.wd.gregIdx]) || wdG.mean || '';
+    const tpl = t.longIntro || '{yOrd} yıl, M.Ö. 220 (21 Mart) başlangıcından bu yana {cOrd} 12 Hayvan Döngüsünün {cPos}/12 ({anName}) yılıdır. {mOrd} ay olan {moName} ({moTr}) ayı {moDays} gündür ve seçili tarih bu ayın {dOrd} günüdür. Haftanın {wOrd} günü olan {wdName} ({locWd}): {wdMean}';
+    return tpl
+      .replace('{yOrd}', G.fmtOrd(d.tgd.y)).replace('{cOrd}', G.fmtOrd(cyc.cycleNum)).replace('{cPos}', cyc.cyclePos)
+      .replace('{anName}', locAn).replace('{mOrd}', G.fmtOrd(moG.m)).replace('{moName}', moG.name).replace('{moTr}', moG.tr)
+      .replace('{moDays}', moG.days).replace('{dOrd}', G.fmtOrd(d.tgd.d)).replace('{wOrd}', G.fmtOrd(wdG.ord))
+      .replace('{wdName}', wdG.name).replace('{locWd}', locWd).replace('{wdMean}', wdMean);
+  }
+
+  G.enhanceHero = function () {
+    if (typeof state !== 'object' || typeof convertAll13 !== 'function' || !G.fmtOrd) return;
+    const t = G.T(), l = (typeof L === 'function') ? L() : null;
+    const d = convertAll13(state.selJdn);
+    const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0];
+    const cyc = G.getCycleInfo(d.tgd.y);
+    const locAn = (l && l.animals && l.animals[d.tgd.animIdx]) ? l.animals[d.tgd.animIdx] : an.tr;
+
+    const numEl = document.getElementById('hero-num-tgd');
+    if (numEl && numEl.parentNode) {
+      let wrap = document.getElementById('p25-top-date-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div'); wrap.id = 'p25-top-date-wrap'; wrap.className = 'p25-top-date-wrap';
+        numEl.parentNode.insertBefore(wrap, numEl); wrap.appendChild(numEl);
+      }
+      let cycBox = document.getElementById('p25-hero-cyc-box');
+      if (!cycBox) {
+        cycBox = document.createElement('div'); cycBox.id = 'p25-hero-cyc-box'; cycBox.className = 'p25-cyc-pill-box';
+        wrap.appendChild(cycBox);
+      }
+      cycBox.innerHTML = `
+        <span class="p25-cyc-main">${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} • ${cyc.cyclePos}/12</span>
+        <span class="p25-cyc-sub">${an.sym} ${locAn} <span class="gok">${an.tamga}</span></span>
+      `;
+      if (G.attachBubble) G.attachBubble(cycBox, 'anim');
+    }
+
+    const stack = document.getElementById('hero-stack');
+    if (stack) {
+      stack.innerHTML = buildThreeCleanCards(d, l, t, 'p25-hc');
+      let strip = document.getElementById('p25-hero-bottom-strip');
+      if (!strip && stack.parentNode) {
+        strip = document.createElement('div'); strip.id = 'p25-hero-bottom-strip'; strip.className = 'p25-bottom-strip';
+        stack.insertAdjacentElement('afterend', strip);
+      }
+      if (strip) strip.innerHTML = `<span>📅 ${buildBottomStrip(d, t)}</span>`;
+    }
+    if (G.syncSingleSizeBtn) G.syncSingleSizeBtn();
+    if (G.bindBubbles) G.bindBubbles();
+  };
+
+  G.enhanceDayDetail = function () {
+    if (typeof state !== 'object' || typeof convertAll13 !== 'function' || !G.fmtOrd) return;
+    const t = G.T(), l = (typeof L === 'function') ? L() : null;
+    const d = convertAll13(state.selJdn);
+    const wdG = TGD_WD_GOK[d.wd.gregIdx] || { ord: d.wd.tgdOrd, name: '', tr: '', sym: '📅' };
+    const moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+    const cyc = G.getCycleInfo(d.tgd.y);
+    const locWd = (l && l.wd && l.wd[d.wd.gregIdx]) ? l.wd[d.wd.gregIdx] : wdG.tr;
+    const pad2 = n => String(n).padStart(2, '0');
+
+    const ddHead = document.getElementById('dd-head');
+    if (ddHead) {
+      ddHead.innerHTML = `${G.getEmblemHtml ? G.getEmblemHtml() : ''} <strong>${pad2(d.tgd.d)}.${pad2(d.tgd.m)}.${d.tgd.y}</strong> — ${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} • ${moG.name} ${G.fmtOrd(d.tgd.d)} ${t.dayWord} • ${wdG.sym} ${wdG.name} (${locWd})`;
+    }
+    const ddDates = document.getElementById('dd-dates');
+    if (ddDates) {
+      ddDates.innerHTML = `
+        <div class="p25-dd-cards">${buildThreeCleanCards(d, l, t, 'p25-dd')}</div>
+        <div class="p25-bottom-strip"><span>📅 ${buildBottomStrip(d, t)}</span></div>
+        <div class="p25-dd-long">
+          ${buildLongSentence(d, l, t)}
+          <div class="p25-dd-links">
+            <button type="button" class="btn-o btn-sm" onclick="window.p25GoDetailTarget && window.p25GoDetailTarget('wd')">${t.goWd}</button>
+            <button type="button" class="btn-o btn-sm" onclick="window.p25GoDetailTarget && window.p25GoDetailTarget('mo')">${t.goMo}</button>
+            <button type="button" class="btn-o btn-sm" onclick="window.p25GoDetailTarget && window.p25GoDetailTarget('anim')">${t.goAn}</button>
+          </div>
+        </div>
+      `;
+    }
+    const ddWeek = document.getElementById('dd-week-info');
+    if (ddWeek) {
+      ddWeek.innerHTML = `
+        <span class="info-pill">🌐 <strong>Miladi:</strong> ${typeof fmtGreg === 'function' ? fmtGreg(d.greg, l) : ''} (${locWd})</span>
+        <span class="info-pill">${G.getEmblemHtml ? G.getEmblemHtml() : ''} <strong>TGD Haftası:</strong> ${G.fmtOrd(d.wd.tgdOrd)} ${t.dayWord}</span>
+        <span class="info-pill">🔢 <strong>JDN:</strong> ${d.jdn} | <strong>#${d.tgd.dayNum}</strong></span>
+      `;
+    }
+    if (G.renderShareTrigger) G.renderShareTrigger();
+    if (G.bindBubbles) G.bindBubbles();
+  };
+
+  const origDD = window.renderDayDetail;
+  window.renderDayDetail = function () {
+    if (typeof origDD === 'function') origDD.apply(this, arguments);
+    try { G.enhanceDayDetail(); } catch (e) {}
+  };
+
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(function () { G.enhanceHero(); G.enhanceDayDetail(); });
+})();
+</script>
+<!-- PATCH_END: YAMA_25_05 -->
+
+<!-- PATCH_START: YAMA_25_06 -->
+<style id="P25_06_CSS">
+  .p25-md-damga-row {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--gold);
+    border-radius: 7px; padding: 4px 7px; font-size: .74rem;
+  }
+  .p25-md-damga-row .gok { color: var(--gold); font-size: .95rem; }
+  .p25-yr-gok { font-size: .74rem; color: var(--gold); font-weight: 700; margin-left: 4px; }
+  .p25-age-damga-box {
+    background: var(--card); border: 1px solid var(--turq-b); border-left: 4px solid var(--gold);
+    border-radius: 9px; padding: 9px 11px; margin-top: 8px; font-size: .8rem; line-height: 1.5;
+  }
+</style>
+<script id="P25_06_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p06Loaded) return;
+  G.p06Loaded = true;
+
+  G.ensureCalendarDamgas = function () {
+    try {
+      const stage = document.getElementById('cal-stage');
+      if (!stage || typeof convertAll13 !== 'function' || typeof state !== 'object' || !G.fmtOrd) return;
+      const t = G.T();
+
+      // 1) Gunluk, 3 Gunluk, Haftalik (.md-col)
+      stage.querySelectorAll('.md-col').forEach(col => {
+        if (col.querySelector('.p25-md-damga-row')) return;
+        const m = (col.getAttribute('onclick') || '').match(/selectDay\((\d+)\)/);
+        if (!m) return;
+        const d = convertAll13(parseInt(m[1], 10));
+        const wdG = TGD_WD_GOK[d.wd.gregIdx], moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+        const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0], cyc = G.getCycleInfo(d.tgd.y);
+        const row = document.createElement('div');
+        row.className = 'p25-md-damga-row';
+        row.innerHTML = `
+          <span>${G.fmtOrd(wdG.ord)} ${wdG.name} ${wdG.sym} <span class="gok">${wdG.gok}</span></span>
+          <span>• ${G.fmtOrd(moG.m)} ${moG.name} ${moG.sym} <span class="gok">${moG.gok}</span></span>
+          <span>• ${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} ${an.sym} <span class="gok">${an.tamga}</span></span>
+        `;
+        const firstRow = col.querySelector('.row-between');
+        if (firstRow) firstRow.insertAdjacentElement('afterend', row); else col.prepend(row);
+      });
+
+      // 2) Yillik (.yr-mcard) 12/13 ay basliklari
+      stage.querySelectorAll('.yr-mcard').forEach(card => {
+        if (card.querySelector('.p25-yr-gok')) return;
+        const firstDayEl = card.querySelector('.yr-d[onclick*="selectDay("]');
+        if (!firstDayEl) return;
+        const m = (firstDayEl.getAttribute('onclick') || '').match(/selectDay\((\d+)\)/);
+        if (!m) return;
+        const d = convertAll13(parseInt(m[1], 10));
+        const moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+        const hdrSpan = card.querySelector('.yr-mhdr span:first-child');
+        if (hdrSpan && moG) {
+          const sp = document.createElement('span');
+          sp.className = 'p25-yr-gok';
+          sp.innerHTML = `${moG.sym} <span class="gok">${moG.gok}</span>`;
+          hdrSpan.appendChild(sp);
+        }
+      });
+
+      // 3) Aylik gun basliklari
+      stage.querySelectorAll('#cal-grid .ch:not(.wk)').forEach(el => {
+        if (el.querySelector('.p22-wd-gok')) return;
+        const txt = (el.textContent || '').toLowerCase();
+        const hit = TGD_WD_GOK.find(w =>
+          txt.includes(w.name.toLowerCase()) || txt.includes(w.tr.toLowerCase().slice(0, 3)) ||
+          (w.name === 'Sub' && txt.includes('su')) || (w.name === 'Kök' && txt.includes('gök')) ||
+          (w.name === 'Yir' && txt.includes('yer')) || (w.name === 'Tang' && txt.includes('tan'))
+        );
+        if (hit) {
+          const sp = document.createElement('span');
+          sp.className = 'gok p22-wd-gok';
+          sp.textContent = hit.gok;
+          el.appendChild(sp);
+        }
+      });
+
+      if (G.enhanceProgramRows) G.enhanceProgramRows();
+    } catch (e) {}
+  };
+
+  G.enhanceConverter = function () {
+    try {
+      if (typeof state !== 'object' || typeof convertAll13 !== 'function' || !G.fmtOrd) return;
+      const t = G.T(), d = convertAll13(state.selJdn);
+      const wdG = TGD_WD_GOK[d.wd.gregIdx], moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+      const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0], cyc = G.getCycleInfo(d.tgd.y);
+      const firstCard = document.querySelector('#conv-grid .ccard');
+      if (firstCard && !firstCard.querySelector('.p25-conv-extra')) {
+        const div = document.createElement('div');
+        div.className = 'p25-md-damga-row p25-conv-extra';
+        div.innerHTML = `
+          <span>${G.fmtOrd(wdG.ord)} ${wdG.name} ${wdG.sym} <span class="gok">${wdG.gok}</span></span>
+          <span>• ${G.fmtOrd(moG.m)} ${moG.name} ${moG.sym} <span class="gok">${moG.gok}</span> (${moG.days} ${t.daysIs})</span>
+          <span>• ${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} (${cyc.cyclePos}/12) ${an.sym} <span class="gok">${an.tamga}</span></span>
+        `;
+        firstCard.appendChild(div);
+      }
+      document.querySelectorAll('#compare-tbody tr').forEach((tr, idx) => {
+        const item = (state.compareList || [])[idx];
+        if (!item || !tr.children[2] || tr.children[2].querySelector('.p25-cmp-gok')) return;
+        const cd = convertAll13(item.jdn), cMo = TGD_MO_GOK[cd.tgd.m - 1], cAn = ANIMALS_DATA[cd.tgd.animIdx], cCyc = G.getCycleInfo(cd.tgd.y);
+        tr.children[2].insertAdjacentHTML('beforeend',
+          `<div class="p25-cmp-gok muted" style="font-size:.72rem;margin-top:2px">${cMo.sym} <span class="gok" style="color:var(--turq)">${cMo.gok}</span> • ${G.fmtOrd(cCyc.cycleNum)} ${t.cycleWord} ${cAn.sym} <span class="gok" style="color:var(--gold)">${cAn.tamga}</span></div>`
+        );
+      });
+    } catch (e) {}
+  };
+
+  G.enhanceAge = function () {
+    try {
+      const extEl = document.getElementById('age-extra');
+      if (!extEl || typeof getBirthAndTargetJdn !== 'function' || !G.fmtOrd || extEl.querySelector('.p25-age-damga-box')) return;
+      const { bJdn } = getBirthAndTargetJdn();
+      const bd = convertAll13(bJdn), t = G.T(), l = (typeof L === 'function') ? L() : null;
+      const wdG = TGD_WD_GOK[bd.wd.gregIdx], moG = TGD_MO_GOK[bd.tgd.m - 1] || TGD_MO_GOK[0];
+      const an = ANIMALS_DATA[bd.tgd.animIdx] || ANIMALS_DATA[0], cyc = G.getCycleInfo(bd.tgd.y);
+      const locAn = (l && l.animals && l.animals[bd.tgd.animIdx]) ? l.animals[bd.tgd.animIdx] : an.tr;
+      const box = document.createElement('div');
+      box.className = 'p25-age-damga-box';
+      box.innerHTML = `
+        <strong style="color:var(--gold)">🎂 Doğum Günü Damgaları & 12 Hayvan Döngüsü</strong><br>
+        <span>${G.fmtOrd(wdG.ord)} ${wdG.name} ${wdG.sym} <span class="gok" style="color:var(--turq)">${wdG.gok}</span></span> •
+        <span>${G.fmtOrd(moG.m)} ${moG.name} ${moG.sym} <span class="gok" style="color:var(--turq)">${moG.gok}</span> (${G.fmtOrd(bd.tgd.d)} ${t.dayWord})</span> •
+        <span><strong>${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} (${cyc.cyclePos}/12)</strong> ${an.sym} ${locAn} <span class="gok" style="color:var(--gold)">𐰖𐰃𐰞 ${an.tamga}</span></span>
+      `;
+      extEl.prepend(box);
+    } catch (e) {}
+  };
+
+  const origConv = window.renderConverter;
+  if (typeof origConv === 'function') {
+    window.renderConverter = function () { const r = origConv.apply(this, arguments); setTimeout(G.enhanceConverter, 15); return r; };
+  }
+  const origAge = window.calcAge;
+  if (typeof origAge === 'function') {
+    window.calcAge = function () { const r = origAge.apply(this, arguments); setTimeout(() => { G.enhanceAge(); if (G.bindBubbles) G.bindBubbles(); }, 15); return r; };
+  }
+
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(G.ensureCalendarDamgas);
+})();
+</script>
+<!-- PATCH_END: YAMA_25_06 -->
+
+<!-- PATCH_START: YAMA_25_07 -->
+<style id="P25_07_CSS">
+  .p25-ag-cat-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--turq-l); border: 1px solid var(--turq-b);
+    border-radius: 6px; padding: 1px 6px; font-size: .72rem; font-weight: 800; margin-right: 4px;
+  }
+  .p25-ag-thumb {
+    width: 44px; height: 32px; object-fit: cover; border-radius: 6px;
+    border: 1.5px solid var(--gold); cursor: zoom-in; flex-shrink: 0; vertical-align: middle;
+  }
+  .p25-ev-cal-btn {
+    background: var(--gold-l); color: #8A6D0B; border: 1px solid var(--gold);
+    border-radius: 6px; padding: 2px 6px; font-size: .72rem; font-weight: 800; cursor: pointer;
+  }
+  [data-theme="dark"] .p25-ev-cal-btn { color: var(--gold); }
+</style>
+<script id="P25_07_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p07Loaded) return;
+  G.p07Loaded = true;
+
+  G.CATS = {
+    hospital: { ico: '🏥', lbl: 'Hastane/Doktor' },
+    medicine: { ico: '💊', lbl: 'İlaç/Tedavi' },
+    car:      { ico: '🚗', lbl: 'Araç/Bakım' },
+    flight:   { ico: '✈️', lbl: 'Uçuş/Seyahat' },
+    court:    { ico: '⚖️', lbl: 'Mahkeme/Kurum' },
+    ramadan:  { ico: '🌙', lbl: 'Ramazan/İbadet' },
+    meal:     { ico: '🍽️', lbl: 'Yemek/Buluşma' },
+    personal: { ico: '🎂', lbl: 'Doğum Günü' },
+    bill:     { ico: '💳', lbl: 'Ödeme/Fatura' },
+    work:     { ico: '💼', lbl: 'İş/Toplantı' },
+    edu:      { ico: '🎓', lbl: 'Eğitim/Sınav' },
+    pet:      { ico: '🐾', lbl: 'Veteriner' },
+    official_holiday: { ico: '🗓️', lbl: 'Resmî Tatil' },
+    holiday:  { ico: '🏛️', lbl: 'Bayram' },
+    note:     { ico: '📝', lbl: 'Not' }
+  };
+
+  G.detectCat = function (ev) {
+    if (!ev) return G.CATS.note;
+    if (ev.cat && G.CATS[ev.cat]) return G.CATS[ev.cat];
+    const s = ((ev.title || '') + ' ' + (ev.desc || '')).toLocaleLowerCase('tr-TR');
+    if (/hastane|doktor|muayene|klinik|diş|poliklinik|tahlil|randevu/.test(s)) return G.CATS.hospital;
+    if (/ilaç|reçete|tedavi|aşı/.test(s)) return G.CATS.medicine;
+    if (/araç|araba|bakım|servis|sigorta|kasko|lastik|tüvtürk/.test(s)) return G.CATS.car;
+    if (/uçuş|uçak|bilet|havalimanı|otel|seyahat|ajet|thy|pegasus/.test(s)) return G.CATS.flight;
+    if (/mahkeme|dava|duruşma|vergi|kurum|evrak|dilekçe/.test(s)) return G.CATS.court;
+    if (/ramazan|iftar|sahur|teravih|bayram|cuma|mevlid|kandil/.test(s)) return G.CATS.ramadan;
+    if (/yemek|kahvaltı|akşam|davet|buluşma|kahve/.test(s)) return G.CATS.meal;
+    if (/doğum|yaş|pasta|kutlama/.test(s)) return G.CATS.personal;
+    if (/fatura|ödeme|kira|kredi|maaş|altın|banka/.test(s)) return G.CATS.bill;
+    if (/veteriner|kedi|köpek|mama/.test(s)) return G.CATS.pet;
+    if (/sınav|okul|ders|kurs|eğitim/.test(s)) return G.CATS.edu;
+    return G.CATS.note;
+  };
+
+  function upgradeEventModalCategories() {
+    const sel = document.getElementById('evm-cat');
+    if (!sel || sel.dataset.p25Cats) return;
+    sel.dataset.p25Cats = '1';
+    sel.innerHTML = Object.entries(G.CATS).map(([k, v]) => `<option value="${k}">${v.ico} ${v.lbl}</option>`).join('');
+  }
+
+  function upgradeQuickDayPopup() {
+    const popup = document.getElementById('p22-day-popup');
+    if (!popup || document.getElementById('p25-qa-cat')) return;
+    const timeGrid = popup.querySelector('.fgrid');
+    if (!timeGrid) return;
+    const opts = Object.entries(G.CATS).filter(([k]) => !['official_holiday','holiday'].includes(k))
+      .map(([k, v]) => `<option value="${k}" ${k==='note'?'selected':''}>${v.ico} ${v.lbl}</option>`).join('');
+    timeGrid.insertAdjacentHTML('afterend', `
+      <div class="fgrid" style="margin-bottom:7px">
+        <div class="fgroup"><label>Kategori Amblemi</label><select id="p25-qa-cat">${opts}</select></div>
+        <div class="fgroup"><label>📷 Fotoğraf / Fiş (İsteğe Bağlı)</label><input type="file" id="p25-qa-photo" accept="image/*" style="padding:4px;font-size:.74rem"></div>
+      </div>
+    `);
+    window.__p25QaPhotoData = '';
+    const fin = document.getElementById('p25-qa-photo');
+    if (fin) {
+      fin.onchange = function () {
+        const f = this.files && this.files[0];
+        if (!f) { window.__p25QaPhotoData = ''; return; }
+        const r = new FileReader();
+        r.onload = function (ev) { window.__p25QaPhotoData = ev.target.result || ''; };
+        r.readAsDataURL(f);
+      };
+    }
+    const origSaveQuick = window.saveP22QuickEvent;
+    if (typeof origSaveQuick === 'function') {
+      window.saveP22QuickEvent = function () {
+        const prevLen = (state.events || []).length;
+        const r = origSaveQuick.apply(this, arguments);
+        if ((state.events || []).length > prevLen) {
+          const newest = state.events[state.events.length - 1];
+          const cSel = document.getElementById('p25-qa-cat');
+          if (newest && cSel) newest.cat = cSel.value;
+          if (newest && window.__p25QaPhotoData) newest.photo = window.__p25QaPhotoData;
+          window.__p25QaPhotoData = '';
+          if (fin) fin.value = '';
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderCalendar === 'function') renderCalendar();
+        }
+        return r;
+      };
+    }
+  }
+
+  G.enhanceProgramRows = function () {
+    const scrollBox = document.querySelector('.p6-agenda-scroll');
+    if (!scrollBox || typeof state !== 'object') return;
+    scrollBox.querySelectorAll('.p6-agenda-row').forEach(row => {
+      if (row.dataset.p25Enhanced) return;
+      row.dataset.p25Enhanced = '1';
+      const txt = (row.textContent || '').trim();
+      const matched = (state.events || []).find(ev => ev.title && txt.includes(ev.title));
+      if (!matched) return;
+      const cat = G.detectCat(matched);
+      const firstDiv = row.querySelector('div') || row;
+      if (!row.querySelector('.p25-ag-cat-badge')) {
+        const b = document.createElement('span');
+        b.className = 'p25-ag-cat-badge';
+        b.title = cat.lbl;
+        b.textContent = `${cat.ico} ${cat.lbl}`;
+        firstDiv.prepend(b);
+      }
+      if (matched.photo && !row.querySelector('.p25-ag-thumb')) {
+        const img = document.createElement('img');
+        img.src = matched.photo; img.className = 'p25-ag-thumb'; img.alt = matched.title;
+        img.title = 'Fotoğrafı büyütmek için dokunun';
+        img.onclick = function (e) { e.stopPropagation(); if (typeof openImgZoom === 'function') openImgZoom(matched.photo); };
+        row.appendChild(img);
+      }
+      if (!row.querySelector('.p25-ev-cal-btn')) {
+        const cb = document.createElement('button');
+        cb.type = 'button'; cb.className = 'p25-ev-cal-btn';
+        cb.title = 'Bu kaydı Takvime Aktar (.ics / Google Takvim)'; cb.textContent = '📅';
+        cb.onclick = function (e) { e.stopPropagation(); if (window.p25ExportSingleEventICS) window.p25ExportSingleEventICS(matched.id); };
+        row.appendChild(cb);
+      }
+    });
+  };
+
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(function () { upgradeEventModalCategories(); upgradeQuickDayPopup(); G.enhanceProgramRows(); });
+})();
+</script>
+<!-- PATCH_END: YAMA_25_07 -->
+
+<!-- PATCH_START: YAMA_25_08 -->
+<style id="P25_08_CSS">
+  [data-p25-tip] { cursor: help; transition: border-color .15s ease, box-shadow .15s ease; }
+  [data-p25-tip]:hover { border-color: var(--gold) !important; box-shadow: 0 0 0 2px rgba(212, 175, 55, .28); }
+  #p25-bubble {
+    position: fixed; z-index: 21000; width: min(365px, 92vw);
+    background: var(--card); color: var(--text); border: 2px solid var(--gold);
+    border-radius: 13px; padding: 11px 13px; box-shadow: 0 14px 36px rgba(0, 0, 0, .44);
+    display: none; pointer-events: auto; animation: p25Pop .16s ease-out;
+  }
+  #p25-bubble.open { display: block; }
+  @keyframes p25Pop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .p25-bub-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .p25-bub-gok { font-size: 1.38rem; color: var(--turq); margin: 3px 0 6px 0; letter-spacing: 1px; }
+  .p25-bub-desc { font-size: .8rem; line-height: 1.48; margin-bottom: 8px; }
+  .p25-bub-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; border-top: 1px dashed var(--border); padding-top: 7px; }
+</style>
+<script id="P25_08_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p08Loaded) return;
+  G.p08Loaded = true;
+
+  let hideTimer = null;
+  function getBubble() {
+    let b = document.getElementById('p25-bubble');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'p25-bubble';
+      b.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      b.addEventListener('mouseleave', () => scheduleHide(220));
+      document.body.appendChild(b);
+    }
+    return b;
+  }
+  function scheduleHide(ms) {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { const b = document.getElementById('p25-bubble'); if (b) b.classList.remove('open'); }, ms || 200);
+  }
+  window.p25CloseBubble = function () {
+    clearTimeout(hideTimer);
+    const b = document.getElementById('p25-bubble');
+    if (b) b.classList.remove('open');
+  };
+  window.p25GoDetailTarget = function (kind) {
+    window.p25CloseBubble();
+    if (kind === 'age' || kind === 'bday') {
+      if (typeof window.openTab === 'function') window.openTab('p-age', document.getElementById('t-age'));
+      const el = document.getElementById('p-age');
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      return;
+    }
+    if (typeof window.openTab === 'function') window.openTab('p-anim', document.getElementById('t-anim'));
+    const targetId = kind === 'wd' ? 'wd-tamga-grid' : (kind === 'mo' ? 'mo-tamga-grid' : 'anim-grid');
+    setTimeout(() => { const el = document.getElementById(targetId); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 90);
+  };
+
+  function getAnimMean(an) {
+    const code = (typeof state === 'object' && state) ? state.lang : 'tr';
+    if (code === 'en') return an.mean_en || an.mean_tr;
+    if (code === 'ru') return an.mean_ru || an.mean_tr;
+    if (G.CYR_SET && G.CYR_SET.has(code)) return an.mean_tt || an.mean_ru || an.mean_tr;
+    return an.mean_tr;
+  }
+
+  function showBubble(anchorEl, type, extraId) {
+    if (!anchorEl || typeof convertAll13 !== 'function' || typeof state !== 'object' || !G.fmtOrd) return;
+    clearTimeout(hideTimer);
+    const t = G.T(), l = (typeof L === 'function') ? L() : null;
+    const d = convertAll13(state.selJdn);
+    const wdG = TGD_WD_GOK[d.wd.gregIdx] || { ord: 1, name: '', tr: '', gok: '', sym: '📅', mean: '' };
+    const moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+    const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0];
+    const cyc = G.getCycleInfo(d.tgd.y);
+    const locWd = (l && l.wd && l.wd[d.wd.gregIdx]) ? l.wd[d.wd.gregIdx] : wdG.tr;
+    const locAn = (l && l.animals && l.animals[d.tgd.animIdx]) ? l.animals[d.tgd.animIdx] : an.tr;
+
+    let title = '', gok = '', desc = '', goLbl = t.goWd, goKind = type;
+    if (type === 'wd') {
+      title = `${wdG.sym} ${t.weekDayPrefix} ${G.fmtOrd(wdG.ord)} ${t.dayWord}: ${wdG.name} (${locWd})`;
+      gok = wdG.gok;
+      desc = (t.wdMeans && t.wdMeans[d.wd.gregIdx]) || wdG.mean;
+      goLbl = t.goWd;
+    } else if (type === 'mo') {
+      title = `${moG.sym} ${G.fmtOrd(moG.m)} ${t.monthWord}: ${moG.name} (${moG.tr}) — ${moG.days} ${t.daysIs}`;
+      gok = moG.gok;
+      desc = (t.moMeans && t.moMeans[d.tgd.m - 1]) || (typeof MO_FULL_DATA !== 'undefined' && MO_FULL_DATA[d.tgd.m - 1] ? MO_FULL_DATA[d.tgd.m - 1].desc : '');
+      goLbl = t.goMo;
+    } else if (type === 'anim') {
+      title = `${an.sym} ${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} (${cyc.cyclePos}/12) • ${locAn}`;
+      gok = `𐰖𐰃𐰞 ${an.tamga}`;
+      desc = `${getAnimMean(an)}<br><span class="muted" style="font-size:.74rem">📅 ${cyc.startY} – ${cyc.endY} ${t.spanYears} (${d.tgd.leap ? '384 ' + t.daysIs : '354 ' + t.daysIs})</span>`;
+      goLbl = t.goAn;
+    } else if (type === 'bday') {
+      const ev = extraId ? (state.events || []).find(x => String(x.id) === String(extraId)) : null;
+      const evTitle = ev ? ev.title : (anchorEl.getAttribute('data-p25-title') || t.tabAge);
+      const evDesc = ev ? (ev.desc || '') : '';
+      let evJdn = state.selJdn;
+      if (ev && typeof gregToJdn === 'function' && typeof tgdToJdn === 'function') {
+        evJdn = ev.cal === 'tgd' ? tgdToJdn(ev.y, ev.m, ev.d) : gregToJdn(ev.y, ev.m, ev.d);
+      }
+      const ed = convertAll13(evJdn);
+      const eWd = TGD_WD_GOK[ed.wd.gregIdx] || wdG, eMo = TGD_MO_GOK[ed.tgd.m - 1] || moG, eAn = ANIMALS_DATA[ed.tgd.animIdx] || an;
+      const eCyc = G.getCycleInfo(ed.tgd.y), pad2 = n => String(n).padStart(2, '0');
+      title = `🎂 ${evTitle}`;
+      gok = `${eWd.sym} ${eWd.gok} • ${eMo.sym} ${eMo.gok} • ${eAn.sym} ${eAn.tamga}`;
+      desc = `<strong>${pad2(ed.tgd.d)}.${pad2(ed.tgd.m)}.${ed.tgd.y}</strong> (${G.fmtOrd(eCyc.cycleNum)} ${t.cycleWord} • ${eAn.tr})<br>Miladi: ${typeof fmtGreg === 'function' ? fmtGreg(ed.greg, l) : ''}${evDesc ? '<br>' + evDesc : ''}`;
+      goLbl = t.goAge; goKind = 'age';
+    }
+
+    const b = getBubble();
+    b.innerHTML = `
+      <div class="p25-bub-top">
+        <strong style="color:var(--gold);font-size:.86rem">${title}</strong>
+        <button type="button" class="btn-o btn-sm" style="padding:1px 6px" onclick="window.p25CloseBubble()">✕</button>
+      </div>
+      <div class="p25-bub-gok gok">${gok}</div>
+      <div class="p25-bub-desc">${desc}</div>
+      <div class="p25-bub-foot">
+        <button type="button" class="btn btn-sm" onclick="window.p25GoDetailTarget('${goKind}')">${goLbl}</button>
+        <button type="button" class="btn-o btn-sm" onclick="window.p25OpenTranslate && window.p25OpenTranslate(${JSON.stringify(title + ' — ' + desc.replace(/<[^>]+>/g, ' '))})">🌐</button>
+      </div>
+    `;
+    b.classList.add('open');
+    const rect = anchorEl.getBoundingClientRect();
+    const bw = b.offsetWidth || 335, bh = b.offsetHeight || 165;
+    let left = Math.max(10, Math.min(window.innerWidth - bw - 10, rect.left));
+    let top = rect.bottom + 8;
+    if (top + bh > window.innerHeight - 10) top = Math.max(10, rect.top - bh - 8);
+    b.style.left = left + 'px'; b.style.top = top + 'px';
+  }
+
+  G.attachBubble = function (el, type, extraId) {
+    if (!el || el._p25TipBound) return;
+    el._p25TipBound = true;
+    el.setAttribute('data-p25-tip', type);
+    el.title = (G.T ? G.T().hoverHint : '');
+    if (!G.IS_APK) {
+      el.addEventListener('mouseenter', () => showBubble(el, type, extraId));
+      el.addEventListener('mouseleave', () => scheduleHide(260));
+    }
+    el.addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('button, a, input, select')) return;
+      showBubble(el, type, extraId);
+    });
+  };
+
+  G.bindBubbles = function () {
+    ['p25-hc-wd','p25-dd-wd'].forEach(id => G.attachBubble(document.getElementById(id), 'wd'));
+    ['p25-hc-mo','p25-dd-mo'].forEach(id => G.attachBubble(document.getElementById(id), 'mo'));
+    ['p25-hc-an','p25-dd-an','p25-hero-cyc-box'].forEach(id => G.attachBubble(document.getElementById(id), 'anim'));
+    G.attachBubble(document.getElementById('p8-m-day'), 'wd');
+    G.attachBubble(document.getElementById('p8-m-gok'), 'anim');
+    document.querySelectorAll('#events-list .evrow, #dd-events .evrow').forEach(row => {
+      const editBtn = row.querySelector('button[onclick*="openEventModal("]');
+      let evId = null;
+      if (editBtn) {
+        const m = (editBtn.getAttribute('onclick') || '').match(/openEventModal\(['"]([^'"]+)['"]\)/);
+        if (m) evId = m[1];
+      }
+      G.attachBubble(row, 'bday', evId);
+      if (evId && !row.querySelector('.p25-ev-cal-btn')) {
+        const actRow = row.querySelector('.row:last-child') || row;
+        const cb = document.createElement('button');
+        cb.type = 'button'; cb.className = 'p25-ev-cal-btn';
+        cb.title = 'Takvime Aktar (.ics / Google Takvim)'; cb.textContent = '📅';
+        cb.onclick = function (e) { e.stopPropagation(); if (window.p25ExportSingleEventICS) window.p25ExportSingleEventICS(evId); };
+        actRow.prepend(cb);
+      }
+    });
+  };
+
+  const origEv = window.renderEventsList;
+  if (typeof origEv === 'function') {
+    window.renderEventsList = function () { const r = origEv.apply(this, arguments); setTimeout(G.bindBubbles, 15); return r; };
+  }
+
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(G.bindBubbles);
+})();
+</script>
+<!-- PATCH_END: YAMA_25_08 -->
+
+<!-- PATCH_START: YAMA_25_09 -->
+<style id="P25_09_CSS">
+  .p25-share-trigger {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, var(--turq), #006b94); color: #fff;
+    border: 1px solid var(--gold); padding: 6px 13px; border-radius: 9px;
+    font-size: .8rem; font-weight: 800; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 149, 200, .24);
+  }
+  .p25-share-trigger:hover { filter: brightness(1.08); }
+  .p25-share-trigger svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+  .p25-modal-bg { position: fixed; inset: 0; z-index: 20500; background: rgba(5, 12, 23, .76); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .p25-modal-bg.open { display: flex; }
+  .p25-modal-card { background: var(--card); color: var(--text); border: 2px solid var(--gold); border-radius: 14px; width: min(580px, 96vw); max-height: 88vh; overflow-y: auto; padding: 16px; box-shadow: 0 18px 46px rgba(0, 0, 0, .45); }
+  .p25-share-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; margin-top: 8px; }
+  .p25-sbtn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 7px 10px; border-radius: 9px; font-size: .76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-align: left; }
+  .p25-sbtn:hover { border-color: var(--turq); background: var(--turq-l); }
+</style>
+<script id="P25_09_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p09Loaded) return;
+  G.p09Loaded = true;
+
+  const SHARE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+
+  G.getRichShareText = function (jdn) {
+    const j = jdn || (typeof state === 'object' ? state.selJdn : todayJdn());
+    const t = G.T(), l = (typeof L === 'function') ? L() : null;
+    const d = convertAll13(j);
+    const wdG = TGD_WD_GOK[d.wd.gregIdx] || { ord: 1, name: '', tr: '', gok: '', sym: '' };
+    const moG = TGD_MO_GOK[d.tgd.m - 1] || TGD_MO_GOK[0];
+    const an = ANIMALS_DATA[d.tgd.animIdx] || ANIMALS_DATA[0];
+    const cyc = G.getCycleInfo(d.tgd.y), locWd = (l && l.wd && l.wd[d.wd.gregIdx]) ? l.wd[d.wd.gregIdx] : wdG.tr;
+    const pad2 = n => String(n).padStart(2, '0');
+    return `${l ? l.sysName : 'Türk Gündizimi'}: ${pad2(d.tgd.d)}.${pad2(d.tgd.m)}.${d.tgd.y}\n${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} (${cyc.cyclePos}/12): ${an.sym} ${an.tr} ${an.tamga}\n${G.fmtOrd(moG.m)} ${t.monthWord}: ${moG.sym} ${moG.name} ${moG.gok} (${moG.days} ${t.daysIs} • ${G.fmtOrd(d.tgd.d)} ${t.dayWord})\n${t.weekDayPrefix} ${G.fmtOrd(wdG.ord)} ${t.dayWord}: ${wdG.sym} ${wdG.name} (${locWd}) ${wdG.gok}\nMiladi: ${fmtGreg(d.greg, l)} (${locWd})\nhttps://ttsozluk-creator.github.io/turk-gundizimi/`;
+  };
+
+  G.renderShareTrigger = function () {
+    const t = G.T();
+    const sbar = document.getElementById('dd-share-bar');
+    if (sbar) {
+      sbar.innerHTML = `<button type="button" class="p25-share-trigger" onclick="window.p25OpenShareModal()">${SHARE_SVG} <span>${t.share}</span></button>`;
+    }
+    const heroBtnRow = document.querySelector('.card.hero > .row:last-child');
+    if (heroBtnRow && !document.getElementById('p25-hero-share-btn')) {
+      const sb = document.createElement('button');
+      sb.id = 'p25-hero-share-btn'; sb.type = 'button'; sb.className = 'p25-share-trigger';
+      sb.innerHTML = `${SHARE_SVG} <span>${t.share}</span>`;
+      sb.onclick = window.p25OpenShareModal;
+      heroBtnRow.appendChild(sb);
+    }
+  };
+
+  window.p25OpenTranslate = function (txt) {
+    const s = txt || G.getRichShareText();
+    if (navigator.clipboard) navigator.clipboard.writeText(s).catch(() => {});
+    window.open('https://translate.google.com/?sl=auto&tl=tr&text=' + encodeURIComponent(s), '_blank');
+    if (typeof toast === 'function') toast('🌐 Metin kopyalandı & Google Çeviri açıldı');
+  };
+  window.p25OpenMaps = function () {
+    const c = (typeof state === 'object' && state.cities && state.cities[state.cityIdx]) ? state.cities[state.cityIdx] : { name: 'Ankara', lat: 39.9334, lon: 32.8597 };
+    const q = (c.lat && c.lon) ? `${c.lat},${c.lon}` : encodeURIComponent(c.name || 'Ankara');
+    window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, '_blank');
+  };
+  window.p25DownloadAlbumCard = function () {
+    try {
+      const d = convertAll13(state.selJdn), t = G.T();
+      const wdG = TGD_WD_GOK[d.wd.gregIdx], moG = TGD_MO_GOK[d.tgd.m - 1], an = ANIMALS_DATA[d.tgd.animIdx];
+      const cyc = G.getCycleInfo(d.tgd.y), pad2 = n => String(n).padStart(2, '0');
+      const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+      const grd = ctx.createLinearGradient(0, 0, 1080, 1080); grd.addColorStop(0, '#09182d'); grd.addColorStop(1, '#005b7f');
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, 1080, 1080);
+      ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 14; ctx.strokeRect(36, 36, 1008, 1008);
+      ctx.fillStyle = '#D4AF37'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TÜRK GÜNDİZİMİ', 540, 150);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 116px sans-serif'; ctx.fillText(`${pad2(d.tgd.d)}.${pad2(d.tgd.m)}.${d.tgd.y}`, 540, 330);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 44px sans-serif'; ctx.fillText(`${G.fmtOrd(cyc.cycleNum)} ${t.cycleWord} (${cyc.cyclePos}/12) • ${an.tr} Yılı`, 540, 425);
+      ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(`${G.fmtOrd(moG.m)} ${t.monthWord}: ${moG.name} (${moG.days} ${t.daysIs}) • ${G.fmtOrd(d.tgd.d)} ${t.dayWord}`, 540, 530);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 44px sans-serif'; ctx.fillText(`${t.weekDayPrefix} ${G.fmtOrd(wdG.ord)} ${t.dayWord}: ${wdG.name} (${wdG.tr})`, 540, 620);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '40px sans-serif'; ctx.fillText(`Miladi: ${fmtGreg(d.greg)}`, 540, 740);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '32px sans-serif'; ctx.fillText('ttsozluk-creator.github.io/turk-gundizimi', 540, 960);
+
+      canvas.toBlob(async function (blob) {
+        const fname = `Turk_Gundizimi_${d.tgd.y}_${pad2(d.tgd.m)}_${pad2(d.tgd.d)}.png`;
+        if (blob && navigator.canShare) {
+          const f = new File([blob], fname, { type: 'image/png' });
+          if (navigator.canShare({ files: [f] })) { try { await navigator.share({ title: 'Türk Gündizimi', files: [f] }); return; } catch (e) {} }
+        }
+        const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        if (typeof toast === 'function') toast('🖼️ PNG kartı kaydedildi!');
+      }, 'image/png');
+    } catch (e) {}
+  };
+  window.p25ExportContactVcf = async function () {
+    const name = prompt('Rehbere eklenecek kişi adı (Doğum günü):', 'Türk Gündizimi');
+    if (!name) return;
+    const d = convertAll13(state.selJdn), pad2 = n => String(n).padStart(2, '0'), pad4 = n => String(n).padStart(4, '0');
+    const bday = `${pad4(d.greg.ay)}-${pad2(d.greg.m)}-${pad2(d.greg.d)}`;
+    const vcf = `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${name}\r\nBDAY:${bday}\r\nNOTE:Türk Gündizimi: ${pad2(d.tgd.d)}.${pad2(d.tgd.m)}.${d.tgd.y}\r\nEND:VCARD`;
+    const fname = `${name.replace(/[^\wÇĞİÖŞÜçğıöşü-]+/g, '_')}.vcf`;
+    try {
+      const f = new File([vcf], fname, { type: 'text/vcard' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ title: name, files: [f] }); return; }
+    } catch (e) {}
+    const a = document.createElement('a'); a.href = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcf); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (typeof toast === 'function') toast('👤 Kişi kartı (.vcf) hazırlandı!');
+  };
+
+  window.p25ShareChannel = async function (ch) {
+    const modal = document.getElementById('p25-share-modal'); if (modal) modal.classList.remove('open');
+    const txt = G.getRichShareText(), enc = encodeURIComponent(txt);
+    if (ch === 'cal') { window.downloadSelectedICS(); return; }
+    if (ch === 'native') {
+      if (navigator.share) { try { await navigator.share({ title: 'Türk Gündizimi', text: txt, url: 'https://ttsozluk-creator.github.io/turk-gundizimi/' }); return; } catch (e) {} }
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      if (typeof toast === 'function') toast('📋 Panoya kopyalandı!');
+    } else if (ch === 'wa') window.open(`https://wa.me/?text=${enc}`, '_blank');
+    else if (ch === 'tg') window.open(`https://t.me/share/url?url=${encodeURIComponent('https://ttsozluk-creator.github.io/turk-gundizimi/')}&text=${enc}`, '_blank');
+    else if (ch === 'bip') {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      if (navigator.share) { try { await navigator.share({ title: 'BiP', text: txt }); return; } catch (e) {} }
+      window.open('https://bip.com/', '_blank');
+    } else if (ch === 'mail') window.location.href = `mailto:?subject=${encodeURIComponent('Türk Gündizimi')}&body=${enc}`;
+    else if (ch === 'sms') window.location.href = `sms:?body=${enc}`;
+    else if (ch === 'keep') { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); window.open('https://keep.google.com/', '_blank'); }
+    else if (ch === 'drive') { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); window.open('https://drive.google.com/drive/my-drive', '_blank'); }
+    else if (ch === 'meet') { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); window.open('https://meet.google.com/new', '_blank'); }
+    else if (ch === 'note') { if (typeof openEventModal === 'function') openEventModal(); }
+    else if (ch === 'maps') window.p25OpenMaps();
+    else if (ch === 'album') window.p25DownloadAlbumCard();
+    else if (ch === 'vcf') window.p25ExportContactVcf();
+    else if (ch === 'translate') window.p25OpenTranslate(txt);
+    else if (ch === 'copy') { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); if (typeof toast === 'function') toast('📋 Panoya kopyalandı!'); }
+  };
+
+  window.p25OpenShareModal = function () {
+    const t = G.T();
+    let bg = document.getElementById('p25-share-modal');
+    if (!bg) {
+      bg = document.createElement('div'); bg.id = 'p25-share-modal'; bg.className = 'p25-modal-bg';
+      bg.onclick = function (e) { if (e.target === bg) bg.classList.remove('open'); };
+      document.body.appendChild(bg);
+    }
+    bg.innerHTML = `
+      <div class="p25-modal-card">
+        <div class="row-between" style="margin-bottom:8px">
+          <strong style="color:var(--turq)">${G.getEmblemHtml ? G.getEmblemHtml() : ''} ${t.shareTitle}</strong>
+          <button type="button" class="btn-o btn-sm" onclick="document.getElementById('p25-share-modal').classList.remove('open')">✕</button>
+        </div>
+        <div class="p25-share-grid">
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('native')">${t.shareNative}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('cal')">${t.shareCal}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('wa')">💬 WhatsApp</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('bip')">🔵 BiP</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('tg')">✈️ Telegram</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('mail')">📧 E-posta</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('sms')">📱 SMS</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('drive')">${t.shareDrive}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('album')">${t.shareAlbum}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('maps')">${t.shareMaps}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('vcf')">${t.shareVcf}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('keep')">🗒️ Google Keep</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('note')">${t.shareNote}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('translate')">${t.shareTr}</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('meet')">📹 Google Meet</button>
+          <button type="button" class="p25-sbtn" onclick="window.p25ShareChannel('copy')">📋 Kopyala</button>
+        </div>
+      </div>
+    `;
+    bg.classList.add('open');
+  };
+
+  function openIcsModal(filename, icsText, summary, dtStart, dtEnd, desc) {
+    const t = G.T();
+    let bg = document.getElementById('p25-ics-modal');
+    if (!bg) {
+      bg = document.createElement('div'); bg.id = 'p25-ics-modal'; bg.className = 'p25-modal-bg';
+      bg.onclick = function (e) { if (e.target === bg) bg.classList.remove('open'); };
+      document.body.appendChild(bg);
+    }
+    const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(summary)}&dates=${dtStart}/${dtEnd}&details=${encodeURIComponent(desc)}`;
+    window.__p25LastIcs = { filename, icsText, summary, gcalUrl };
+    bg.innerHTML = `
+      <div class="p25-modal-card">
+        <div class="row-between" style="margin-bottom:8px">
+          <strong style="color:var(--turq)">${G.getEmblemHtml ? G.getEmblemHtml() : ''} ${t.icsTitle}</strong>
+          <button type="button" class="btn-o btn-sm" onclick="document.getElementById('p25-ics-modal').classList.remove('open')">✕</button>
+        </div>
+        <div class="p25-share-grid">
+          <button type="button" class="btn" onclick="window.open(window.__p25LastIcs.gcalUrl, '_blank')">${t.icsGcal}</button>
+          <button type="button" class="btn-g" onclick="window.p25ShareIcsFile()">${t.icsShare}</button>
+          <button type="button" class="btn-o" onclick="window.p25ForceDownloadIcs()">${t.icsDl}</button>
+          <button type="button" class="btn-o" onclick="window.p25CopyIcsText()">${t.icsCopy}</button>
+        </div>
+      </div>
+    `;
+    bg.classList.add('open');
+  }
+  window.p25ShareIcsFile = async function () {
+    const it = window.__p25LastIcs; if (!it) return;
+    try {
+      const f = new File([it.icsText], it.filename, { type: 'text/calendar' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ title: it.summary, text: it.summary, files: [f] }); return; }
+      if (navigator.share) { await navigator.share({ title: it.summary, text: it.summary + '\n' + it.gcalUrl }); return; }
+    } catch (e) {}
+    window.p25ForceDownloadIcs();
+  };
+  window.p25ForceDownloadIcs = function () {
+    const it = window.__p25LastIcs; if (!it) return;
+    try {
+      const a = document.createElement('a'); a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(it.icsText); a.download = it.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      if (typeof toast === 'function') toast('📅 .ics indirildi!');
+    } catch (e) { window.p25CopyIcsText(); }
+  };
+  window.p25CopyIcsText = function () {
+    const it = window.__p25LastIcs; if (!it) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(it.icsText).catch(() => {});
+    if (typeof toast === 'function') toast('📋 .ics kopyalandı!');
+  };
+
+  function exportIcs(jdn, sum, desc, alarmMin) {
+    const d = convertAll13(jdn), pad2 = n => String(n).padStart(2, '0'), pad4 = n => String(n).padStart(4, '0');
+    const dt = pad4(d.greg.ay) + pad2(d.greg.m) + pad2(d.greg.d);
+    const g2 = jdnToGreg(jdn + 1), dt2 = pad4(g2.ay) + pad2(g2.m) + pad2(g2.d);
+    const escI = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const al = parseInt(alarmMin, 10) || 15;
+    const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Turk Gundizimi//TR','BEGIN:VEVENT',`UID:tgd-${jdn}-${Date.now()}@turkgundizimi`,`DTSTART;VALUE=DATE:${dt}`,`DTEND;VALUE=DATE:${dt2}`,`SUMMARY:${escI(sum)}`,`DESCRIPTION:${escI(desc)}`,'BEGIN:VALARM','ACTION:DISPLAY',`TRIGGER:-PT${al}M`,`DESCRIPTION:${escI(sum)}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    if (!G.IS_APK && typeof triggerDownload === 'function') triggerDownload(`Gundizimi_${dt}.ics`, ics, 'text/calendar;charset=utf-8');
+    openIcsModal(`Gundizimi_${dt}.ics`, ics, sum, dt, dt2, desc);
+  }
+
+  window.downloadSelectedICS = function () {
+    if (typeof convertAll13 !== 'function' || typeof state !== 'object') return;
+    const d = convertAll13(state.selJdn), wdG = TGD_WD_GOK[d.wd.gregIdx], moG = TGD_MO_GOK[d.tgd.m - 1];
+    const evs = (typeof getEventsForJdn === 'function') ? getEventsForJdn(state.selJdn) : [];
+    const sum = evs.length ? evs.map(e => e.title).join(' | ') : `${G.fmtOrd(d.tgd.d)} Gün ${moG.name} ${d.tgd.y} — ${wdG.name}`;
+    exportIcs(state.selJdn, sum, G.getRichShareText(state.selJdn), 15);
+  };
+
+  window.p25ExportSingleEventICS = function (evId) {
+    const ev = (state.events || []).find(x => String(x.id) === String(evId));
+    if (!ev) { window.downloadSelectedICS(); return; }
+    let jdn = state.selJdn;
+    if (typeof gregToJdn === 'function' && typeof tgdToJdn === 'function') {
+      jdn = ev.cal === 'tgd' ? tgdToJdn(ev.y, ev.m, ev.d) : gregToJdn(ev.y, ev.m, ev.d);
+    }
+    const cat = G.detectCat ? G.detectCat(ev) : { ico: '📅', lbl: 'Etkinlik' };
+    exportIcs(jdn, `${cat.ico} ${ev.title}`, `${cat.ico} ${cat.lbl}\n${ev.desc || ''}\n\n${G.getRichShareText(jdn)}`, ev.alarm || 30);
+  };
+
+  G.onBoot = G.onBoot || [];
+  G.onBoot.push(G.renderShareTrigger);
+})();
+</script>
+<!-- PATCH_END: YAMA_25_09 -->
+
+<!-- PATCH_START: YAMA_25_10 -->
+<script id="P25_10_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p10Loaded) return;
+  G.p10Loaded = true;
+
+  G.PROFILES = Object.assign(G.PROFILES || {}, {"tr": {"script": "lat", "full": "Tam", "med": "Orta", "compact": "Küçük", "vert": "↕️ Dikey", "horiz": "↔️ Yatay", "guide": "📖 Kılavuz", "share": "Paylaş", "close": "🚪 Kapat", "fsOpen": "⛶ Tam Ekran", "about": "Hakkında", "tabCal": "🗓️ Aylık Gündizimi", "tabNotes": "📓 Not Defteri", "tabConv": "🔄 13 Takvim Çevirici", "tabAge": "🎂 Doğum Günü & Yaş", "tabAnim": "🐉 Tamgalar & 12 Hayvan", "tabGuide": "📖 Kullanma Kılavuzu", "wdHdr": "🌅 1. Haftanın 7 Günü (Tang – Kök • Eski Türk Adları & Göktürk Tamgaları)", "wdNote": "Türk Gündizimi haftası 1'inci gün Tang (Çarşamba) ile başlar ve 7'nci gün Kök (Salı) ile tamamlanır.", "moHdr": "🌱 2. Türk Gündiziminin 13 Ayı (Toguş – Teng • Göktürk Tamgaları)", "moNote": "354–354–384 günlük döngüde ilk 12 ay 30 gündür ve 29 gündür; artık yılda 13'üncü ay Teng (30 gündür) eklenir.", "anHdr": "🐉 3. 12 Hayvanlı Türk Yıl Döngüsü & Göktürk Tamgaları", "goWd": "🔍 Haftanın Günlerine Git →", "goMo": "🔍 13 Ay Detayına Git →", "goAn": "🔍 12 Hayvan Döngüsüne Git →", "goAge": "🎂 Doğum Günü & Yaşa Git →", "hoverHint": "Üzerine gelin veya dokunun (Göktürk damgası & anlamı)", "shareTitle": "Paylaş & Uygulamalara Gönder", "shareNative": "📡 Tüm Uygulamalar / Bluetooth", "shareCal": "📅 Takvime Ekle (.ics / Google)", "shareAlbum": "🖼️ Albüm Kartı (PNG)", "shareMaps": "📍 Google Haritalar", "shareVcf": "👤 Rehbere Ekle (.vcf)", "shareNote": "➕ Yeni Not Ekle", "shareTr": "🌐 Google Çeviri'de Aç", "shareDrive": "☁️ Google Drive", "icsTitle": "Takvime Aktar (.ics)", "icsGcal": "📆 Google Takvim'de Aç", "icsShare": "📤 Takvim Uygulamasına Paylaş", "icsDl": "💾 .ics İndir", "icsCopy": "📋 İçeriği Kopyala", "openSub": "Damga birleşti • Açılıyor (Geçmek için dokunun)", "closeTitle": "ESEN KALIN • TÜRK GÜNDİZİMİ", "closeSub": "Damga mühürlendi, kapatılıyor...", "wnTitle": "Yama 25 (25.1 – 25.13) — Neler Güncellendi?", "wnOk": "✅ Anladım, Devam Et", "daysIs": "gündür", "cycleWord": "Döngü", "dayWord": "Gün", "monthWord": "Ay", "yearWord": "Yıl", "weekDayPrefix": "Haftanın", "thisMonthPrefix": "Bu ay", "todayOfMonthPrefix": "Bugün ayın", "dayIsWord": "günüdür", "spanYears": "yılları arası", "longIntro": "{yOrd} yıl, M.Ö. 220 (21 Mart) başlangıcından bu yana {cOrd} 12 Hayvan Döngüsünün {cPos}/12 ({anName}) yılıdır. {mOrd} ay olan {moName} ({moTr}) ayı {moDays} gündür ve seçili tarih bu ayın {dOrd} günüdür. Haftanın {wOrd} günü olan {wdName} ({locWd}): {wdMean}", "wdMeans": ["Yer ile gök arasındaki hareketi, rüzgârı, haber taşımayı ve canlılığı simgeler.", "Tüm varlıkları kuşatan yüce gök kubbeyi temsil eder, 7 günlük haftayı tamamlar.", "21 Mart M.Ö. 220 başlangıç günüdür; şafak, ilk ışık ve uyanışı simgeler.", "Geceyi aydınlatan ve zamanı ölçen doğal ay döngüsünü temsil eder.", "Ocağın canlı ısısını, diriliği, emeği ve çalışma enerjisini simgeler.", "Ateşin (Kor) dengeleyicisi, yaşam, arınma ve bereket kaynağıdır.", "Orhun yazıtlarındaki Yir-Sub kavramının temelidir; sağlamlık ve köklenmeyi anlatır."], "moMeans": ["Bahar ekinoksuyla yeni yılın doğuşu ve canlanma dönemidir (30 gündür).", "Toprağın ve doğanın uyanışı, ilk filizlenme zamanıdır (29 gündür).", "Gelişimin hızlandığı, ileri atılım ve üretim ayıdır (30 gündür).", "Güneşin ve yaşam enerjisinin yükseldiği dönemdir (29 gündür).", "Ürünlerin ve işlerin olgunlaşmaya doğru geliştiği aydır (30 gündür).", "Yılın sıcaklık ve olgunluk bakımından zirve noktasıdır (29 gündür).", "Yazdan güze, hasattan yeni hazırlığa geçiş dönemidir (30 gündür).", "Bereketin ve olgunluğun tamamlandığı dönemdir (29 gündür).", "Mevsimin dingin akışı ve kış öncesi düzenlenme zamanıdır (30 gündür).", "Soğuklarla birlikte doğanın durulma ve dinlenme ayıdır (29 gündür).", "Günlerin yeniden uzamaya döndüğü kış dönümü sürecidir (30 gündür).", "Normal 354 günlük yılın tamamlanıp kapanışa erdiği aydır (29 gündür).", "Artık yıllarda (384 gün) takvimi güneş yılıyla dengeleyen 13'üncü aydır (30 gündür)."]}, "az": {"script": "lat", "full": "Tam", "med": "Orta", "compact": "Kiçik", "vert": "↕️ Şaquli", "horiz": "↔️ Üfüqi", "guide": "📖 Bələdçi", "share": "Paylaş", "close": "🚪 Bağla", "fsOpen": "⛶ Tam Ekran", "about": "Haqqında", "tabCal": "🗓️ Aylıq Gündizimi", "tabNotes": "📓 Qeyd Dəftəri", "tabConv": "🔄 13 Təqvim Çevirici", "tabAge": "🎂 Doğum Günü & Yaş", "tabAnim": "🐉 Damğalar & 12 Heyvan", "tabGuide": "📖 İstifadə Bələdçisi", "wdHdr": "🌅 1. Həftənin 7 Günü (Tanq – Kök • Göytürk Damğaları)", "wdNote": "Türk Gündizimi həftəsi 1-ci gün Tanq (Çərşənbə) ilə başlayır.", "moHdr": "🌱 2. Türk Gündiziminin 13 Ayı (Toğuş – Tenq • Göytürk Damğaları)", "moNote": "354–354–384 günlük dövrdə ilk 12 ay 30 və 29 gündür; 13-cü ay Tenq (30 gündür).", "anHdr": "🐉 3. 12 Heyvanlı Türk İl Dövrü və Göytürk Damğaları", "goWd": "🔍 Həftənin Günlərinə Keç →", "goMo": "🔍 13 Ay Bölməsinə Keç →", "goAn": "🔍 12 Heyvan Dövrünə Keç →", "goAge": "🎂 Doğum Günü & Yaşa Keç →", "hoverHint": "Üzərinə gəlin və ya toxunun (Göytürk damğası & mənası)", "shareTitle": "Paylaş və Tətbiqlərə Göndər", "shareNative": "📡 Bütün Tətbiqlər / Bluetooth", "shareCal": "📅 Təqvimə Əlavə Et (.ics)", "shareAlbum": "🖼️ Albom Kartı (PNG)", "shareMaps": "📍 Google Xəritə", "shareVcf": "👤 Kontaktlara Əlavə Et (.vcf)", "shareNote": "➕ Yeni Qeyd", "shareTr": "🌐 Google Tərcümə", "shareDrive": "☁️ Google Drive", "icsTitle": "Təqvimə Köçür (.ics)", "icsGcal": "📆 Google Təqvimdə Aç", "icsShare": "📤 Təqvim Tətbiqinə Göndər", "icsDl": "💾 .ics Yüklə", "icsCopy": "📋 Kopyala", "openSub": "Damğa birləşdi • Açılır", "closeTitle": "SAĞ OLUN • TÜRK GÜNDİZİMİ", "closeSub": "Damğa möhürləndi, bağlanır...", "wnTitle": "Yama 25 — Nələr Yeniləndi?", "wnOk": "✅ Anladım, Davam Et", "daysIs": "gündür", "cycleWord": "Dövr", "dayWord": "Gün", "monthWord": "Ay", "yearWord": "İl", "weekDayPrefix": "Həftənin", "thisMonthPrefix": "Bu ay", "todayOfMonthPrefix": "Bu gün ayın", "dayIsWord": "günüdür", "spanYears": "illəri arası", "longIntro": "{yOrd} il, e.ə. 220-ci ildən bəri {cOrd} 12 Heyvan Dövrünün {cPos}/12 ({anName}) ilidir. {mOrd} ay ({moName}) {moDays} gündür və seçilmiş tarix ayın {dOrd} günüdür."}, "uz": {"script": "lat", "full": "Toʻliq", "med": "Oʻrta", "compact": "Kichik", "vert": "↕️ Tik", "horiz": "↔️ Yotiq", "guide": "📖 Qoʻllanma", "share": "Ulashish", "close": "🚪 Yopish", "fsOpen": "⛶ Toʻliq ekran", "about": "Haqida", "tabCal": "🗓️ Oylik Kuntizma", "tabNotes": "📓 Qayd daftari", "tabConv": "🔄 13 Taqvim", "tabAge": "🎂 Tugʻilgan kun & Yosh", "tabAnim": "🐉 Tamgʻalar & 12 Hayvon", "tabGuide": "📖 Qoʻllanma", "wdHdr": "🌅 1. Haftaning 7 Kuni (Tang – Koʻk • Tamgʻalar)", "wdNote": "Turk Kuntizmasi haftasi 1-kun Tang bilan boshlanadi.", "moHdr": "🌱 2. Turk Kuntizmasining 13 Oyi (Togʻush – Teng)", "moNote": "354–354–384 kunlik davrda 13-oy Teng (30 kun) qoʻshiladi.", "anHdr": "🐉 3. 12 Hayvonli Turkiy Yil Davri va Tamgʻalar", "goWd": "🔍 Hafta kunlariga oʻtish →", "goMo": "🔍 13 Oy boʻlimiga oʻtish →", "goAn": "🔍 12 Hayvon boʻlimiga oʻtish →", "goAge": "🎂 Tugʻilgan kunga oʻtish →", "hoverHint": "Ustiga olib boring yoki bosing (Koʻkturk tamgʻasi)", "shareTitle": "Ulashish va Ilovalarga Yuborish", "shareNative": "📡 Barcha ilovalar / Bluetooth", "shareCal": "📅 Taqvimda ochish (.ics)", "shareAlbum": "🖼️ Albom kartasi (PNG)", "shareMaps": "📍 Google Xarita", "shareVcf": "👤 Kontaktga qoʻshish (.vcf)", "shareNote": "➕ Yangi qayd", "shareTr": "🌐 Google Tarjimon", "shareDrive": "☁️ Google Drive", "icsTitle": "Taqvimga oʻtkazish (.ics)", "icsGcal": "📆 Google Taqvimda ochish", "icsShare": "📤 Ilovaga ulashish", "icsDl": "💾 .ics yuklash", "icsCopy": "📋 Nusxalash", "openSub": "Tamgʻa birlashdi • Ochilmoqda", "closeTitle": "OMON BOʻLING • TURK KUNTIZMASI", "closeSub": "Tamgʻa muhrlandi, yopilmoqda...", "wnTitle": "Yangilanish 25 — Nimalar oʻzgardi?", "wnOk": "✅ Tushundim", "daysIs": "kundir", "cycleWord": "Muchal", "dayWord": "Kun", "monthWord": "Oy", "yearWord": "Yil", "weekDayPrefix": "Haftaning", "thisMonthPrefix": "Bu oy", "todayOfMonthPrefix": "Bugun oyning", "dayIsWord": "kunidir", "spanYears": "yillar oraligʻi", "longIntro": "{yOrd} yil, mil. avv. 220-yildan beri {cOrd} 12 Muchal davrining {cPos}/12 ({anName}) yilidir. {mOrd} oy ({moName}) {moDays} kundir; bugun oyning {dOrd} kunidir."}, "tk": {"script": "lat", "full": "Doly", "med": "Orta", "compact": "Kiçi", "vert": "↕️ Dik", "horiz": "↔️ Kese", "guide": "📖 Gollanma", "share": "Paýlaş", "close": "🚪 Ýap", "fsOpen": "⛶ Doly ekran", "about": "Hakynda", "tabCal": "🗓️ Aýlyk Gündizim", "tabNotes": "📓 Bellik depderi", "tabConv": "🔄 13 Sene Öwrüji", "tabAge": "🎂 Doglan gün & Ýaş", "tabAnim": "🐉 Tamgalar & 12 Haýwan", "tabGuide": "📖 Gollanma", "wdHdr": "🌅 1. Hepdäniň 7 Güni (Taň – Gök • Tamgalar)", "wdNote": "Türk Gündizimi hepdesi 1-nji gün Taň bilen başlaýar.", "moHdr": "🌱 2. Türk Gündiziminiň 13 Aýy (Doguş – Teň)", "moNote": "354–354–384 günlük aýlawda 13-nji aý Teň (30 gündür).", "anHdr": "🐉 3. 12 Haýwanly Türk Ýyl Aýlawy we Tamgalar", "goWd": "🔍 Hepde günlerine git →", "goMo": "🔍 13 Aý bölümine git →", "goAn": "🔍 12 Haýwan bölümine git →", "goAge": "🎂 Doglan gün bölümine git →", "hoverHint": "Üstüne getiriň ýa-da basyň (Göktürk tamgasy)", "shareTitle": "Paýlaş we Programmalara Iber", "shareNative": "📡 Ähli programmalar / Bluetooth", "shareCal": "📅 Senä geçir (.ics)", "shareAlbum": "🖼️ Albom karty (PNG)", "shareMaps": "📍 Google Karta", "shareVcf": "👤 Kontaktlara goş (.vcf)", "shareNote": "➕ Täze bellik", "shareTr": "🌐 Google Terjime", "shareDrive": "☁️ Google Drive", "icsTitle": "Senä geçir (.ics)", "icsGcal": "📆 Google Senesinde aç", "icsShare": "📤 Paýlaş (.ics)", "icsDl": "💾 .ics ýükle", "icsCopy": "📋 Göçür", "openSub": "Tamga birleşdi • Açylýar", "closeTitle": "SAG BOLUŇ • TÜRK GÜNDİZİMİ", "closeSub": "Tamga möhürlendi, ýapylýar...", "wnTitle": "Täzelenme 25 — Nämeler täzelendi?", "wnOk": "✅ Düşündim", "daysIs": "gündür", "cycleWord": "Müçe", "dayWord": "Gün", "monthWord": "Aý", "yearWord": "Ýyl", "weekDayPrefix": "Hepdäniň", "thisMonthPrefix": "Bu aý", "todayOfMonthPrefix": "Şu gün aýyň", "dayIsWord": "günüdir", "spanYears": "ýyllary arasy", "longIntro": "{yOrd} ýyl, b.e.öň 220-nji ýyldan bäri {cOrd} 12 Müçe aýlawynyň {cPos}/12 ({anName}) ýylydyr. {mOrd} aý ({moName}) {moDays} gündür."}, "tt_lat": {"script": "lat", "full": "Tulı", "med": "Urta", "compact": "Keçkenä", "vert": "↕️ Tik", "horiz": "↔️ Yatqı", "guide": "📖 Qullanma", "share": "Büleş", "close": "🚪 Yab", "fsOpen": "⛶ Tulı ekran", "about": "Turında", "tabCal": "🗓️ Aylıq Köntezmä", "tabNotes": "📓 Yazma däftäre", "tabConv": "🔄 13 Täqwim", "tabAge": "🎂 Tuğan kön & Yäş", "tabAnim": "🐉 Tamğalar & 12 Xaywan", "tabGuide": "📖 Qullanma", "wdHdr": "🌅 1. Atnanıñ 7 Köne (Tañ – Kük • Borınğı Tamğalar)", "wdNote": "Törki Köntezmä atnası 1-nçe kön Tañ belän başlana.", "moHdr": "🌱 2. Törki Köntezmäneñ 13 Aye (Toğuş – Teñ)", "moNote": "354–354–384 könlek äyläneştä 13-nçe ay Teñ (30 könder) östelä.", "anHdr": "🐉 3. 12 Xaywanlı Törki Yıl Äyläneşe häm Tamğalar", "goWd": "🔍 Atna könnäre bülegenä →", "goMo": "🔍 13 Ay bülegenä →", "goAn": "🔍 12 Xaywan bülegenä →", "goAge": "🎂 Tuğan kön bülegenä →", "hoverHint": "Östenä kiteregez yäki basığız (Göktürk tamğası)", "shareTitle": "Büleşü häm Quşımtalarğa Cibärü", "shareNative": "📡 Barlıq quşımtalar / Bluetooth", "shareCal": "📅 Täqwimgä östä (.ics)", "shareAlbum": "🖼️ Albom kartı (PNG)", "shareMaps": "📍 Google Xarita", "shareVcf": "👤 Kontaktlarğa östä (.vcf)", "shareNote": "➕ Yaña yazma", "shareTr": "🌐 Google Tärcemä", "shareDrive": "☁️ Google Drive", "icsTitle": "Täqwimgä küçerü (.ics)", "icsGcal": "📆 Google Täqwimdä aç", "icsShare": "📤 Büleş (.ics)", "icsDl": "💾 .ics yökla", "icsCopy": "📋 Küçerep al", "openSub": "Tamğa berläşte • Açıla", "closeTitle": "İSÄN BULIĞIZ • TÖRKİ KÖNTEZMÄ", "closeSub": "Tamğa möherlände, yapıla...", "wnTitle": "Yañartu 25 — Nilär üzgärde?", "wnOk": "✅ Añladım", "daysIs": "könder", "cycleWord": "Däwer", "dayWord": "Kön", "monthWord": "Ay", "yearWord": "Yıl", "weekDayPrefix": "Atnanıñ", "thisMonthPrefix": "Bu ay", "todayOfMonthPrefix": "Bügen ayniñ", "dayIsWord": "köneder", "spanYears": "yılları arası", "longIntro": "{yOrd} yıl, b.e.q. 220 yıldan birle {cOrd} 12 Xaywan däwereneñ {cPos}/12 ({anName}) yılıdır. {mOrd} ay ({moName}) {moDays} könder."}});
+  G.LANG_MAP = Object.assign(G.LANG_MAP || {}, {"ari_turk": "tr", "az": "az", "azb": "az", "crh": "tt_lat", "fyk": "uz", "gag": "tr", "ili": "uz", "jct": "tt_lat", "kaa": "tt_lat", "kdr": "tt_lat", "klj": "tr", "kmz": "az", "qxq": "az", "slr": "uz", "tk": "tk", "tr": "tr", "tr_bl": "tr", "tr_iq": "az", "tr_sy": "tr", "tt_lat": "tt_lat", "tt_ses": "tt_lat", "ug": "uz", "ug_lop": "uz", "uum": "tr", "uz": "uz", "ybe": "uz"});
+
+  // Latin dillerde eski Kiril sızıntılarını KESİN temizleyen kilit
+  G.cleanLatinUI = function () {
+    const t = G.T();
+    if (t.script !== 'lat') return;
+    [['t-cal', t.tabCal], ['t-notes', t.tabNotes], ['t-conv', t.tabConv],
+     ['t-age', t.tabAge], ['t-anim', t.tabAnim], ['t-guide', t.tabGuide]].forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el && val && /[\u0400-\u04FF]/.test(el.textContent || '')) el.textContent = val;
+    });
+    const activeLbl = document.getElementById('p6-active-tab-lbl');
+    if (activeLbl && /[\u0400-\u04FF]/.test(activeLbl.textContent || '')) activeLbl.textContent = t.tabCal;
+    ['#p-notes .sec-h', '#p-conv .sec-h', '#p-age .sec-h'].forEach((sel, idx) => {
+      const el = document.querySelector(sel);
+      if (el && /[\u0400-\u04FF]/.test(el.textContent || '')) el.textContent = [t.tabNotes, t.tabConv, t.tabAge][idx];
+    });
+  };
+})();
+</script>
+<!-- PATCH_END: YAMA_25_10 -->
+
+<!-- PATCH_START: YAMA_25_11 -->
+<script id="P25_11_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p11Loaded) return;
+  G.p11Loaded = true;
+
+  G.PROFILES = Object.assign(G.PROFILES || {}, {"tt": {"script": "cyr", "full": "Тулы", "med": "Урта", "compact": "Кечкенә", "vert": "↕️ Тик", "horiz": "↔️ Яткы", "guide": "📖 Кулланма", "share": "Бүлешү", "close": "🚪 Ябу", "fsOpen": "⛶ Тулы экран", "about": "Турында", "tabCal": "🗓️ Айлык Көнтезмә", "tabNotes": "📓 Язма дәфтәре", "tabConv": "🔄 13 Тәкъвим", "tabAge": "🎂 Туган көн & Яшь", "tabAnim": "🐉 Тамгалар & 12 Хайван", "tabGuide": "📖 Кулланма", "wdHdr": "🌅 1. Атнаның 7 Көне (Таң – Күк • Тамгалар)", "wdNote": "Төрки Көнтезмә атнасы 1 нче көн Таң белән башлана.", "moHdr": "🌱 2. Төрки Көнтезмәнең 13 Ае (Тогуш – Тең)", "moNote": "354–354–384 көнлек әйләнештә 13 нче ай Тең (30 көн) өстәлә.", "anHdr": "🐉 3. 12 Хайванлы Төрки Ел Әйләнеше һәм Тамгалар", "goWd": "🔍 Атна көннәре бүлегенә →", "goMo": "🔍 13 Ай бүлегенә →", "goAn": "🔍 12 Хайван бүлегенә →", "goAge": "🎂 Туган көн бүлегенә →", "hoverHint": "Өстенә китерегез яки басыгыз (Күктөрк тамгасы)", "shareTitle": "Бүлешү һәм Кушымталарга Җибәрү", "shareNative": "📡 Барлык кушымталар / Bluetooth", "shareCal": "📅 Тәкъвимгә өстәү (.ics)", "shareAlbum": "🖼️ Альбом карты (PNG)", "shareMaps": "📍 Google Карта", "shareVcf": "👤 Контактларга өстәү (.vcf)", "shareNote": "➕ Яңа язма", "shareTr": "🌐 Google Тәрҗемә", "shareDrive": "☁️ Google Drive", "icsTitle": "Тәкъвимгә күчерү (.ics)", "icsGcal": "📆 Google Тәкъвимдә ачу", "icsShare": "📤 Бүлешү (.ics)", "icsDl": "💾 .ics йөкләү", "icsCopy": "📋 Күчереп алу", "openSub": "Тамга берләште • Ачыла", "closeTitle": "ИСӘН БУЛЫГЫЗ • ТӨРКИ КӨНТЕЗМӘ", "closeSub": "Тамга мөһерләнде, ябыла...", "wnTitle": "Яңарту 25 — Ниләр үзгәрде?", "wnOk": "✅ Аңладым", "daysIs": "көн", "cycleWord": "Дәвер", "dayWord": "Көн", "monthWord": "Ай", "yearWord": "Ел", "weekDayPrefix": "Атнаның", "thisMonthPrefix": "Бу ай", "todayOfMonthPrefix": "Бүген айның", "dayIsWord": "көне", "spanYears": "еллар арасы", "longIntro": "{yOrd} ел — б.э.к. 220 елдан бирле {cOrd} 12 Хайван дәверенең {cPos}/12 ({anName}) елы. {mOrd} ай ({moName}) {moDays} көннән тора.", "wdMeans": ["Җир белән күк арасындагы хәрәкәтне һәм җанлылыкны белдерә.", "Бөтен барлыкны колачлаган югары күк гөмбәзен аңлата.", "Б.э.к. 220 елның 21 марты башлангыч көне; таң ату һәм уяну көне.", "Төнне яктыртучы һәм вакытны үлчәүче табигый ай әйләнеше.", "Учак җылысын, хезмәт һәм яшәү көчен белдерә.", "Утны тигезләүче, тормыш һәм бәрәкәт чыганагы.", "Орхон язмаларындагы Җир-Су нигезе; ныклык һәм тамырлану."], "moMeans": ["Язгы көн-төн тигезлеге белән яңа ел тууы (30 көн).", "Табигатьнең уяну чоры (29 көн).", "Үсеш һәм хезмәтнең тизләнү ае (30 көн).", "Кояш һәм тормыш көченең күтәрелүе (29 көн).", "Уңыш һәм эшләрнең өлгерү ае (30 көн).", "Елның җылылык түбәсе (29 көн).", "Җәйдән көзгә күчү чоры (30 көн).", "Бәрәкәт һәм муллык ае (29 көн).", "Тыныч агым һәм кышка әзерлек ае (30 көн).", "Табигатьнең ял итү чоры (29 көн).", "Көннәрнең яңадан озынаюга борылуы (30 көн).", "Гади 354 көнлек елның төгәлләнүе (29 көн).", "Кәбисә елында (384 көн) кояш елы белән тигезләү ае (30 көн)."]}, "kk": {"script": "cyr", "full": "Толық", "med": "Орта", "compact": "Кіші", "vert": "↕️ Тік", "horiz": "↔️ Көлденең", "guide": "📖 Нұсқаулық", "share": "Бөлісу", "close": "🚪 Жабу", "fsOpen": "⛶ Толық экран", "about": "Туралы", "tabCal": "🗓️ Айлық Күнтізбе", "tabNotes": "📓 Жазба дәптері", "tabConv": "🔄 13 Күнтізбе", "tabAge": "🎂 Туған күн & Жас", "tabAnim": "🐉 Таңбалар & 12 Мүшел", "tabGuide": "📖 Нұсқаулық", "wdHdr": "🌅 1. Аптаның 7 Күні (Таң – Көк • Таңбалар)", "wdNote": "Түркі Күнтізбесі аптасы 1-күн Таңнан басталады.", "moHdr": "🌱 2. Түркі Күнтізбесінің 13 Айы (Тоғуш – Тең)", "moNote": "354–354–384 күндік айналымда 13-ай Тең (30 күн).", "anHdr": "🐉 3. 12 Мүшел Жыл Айналымы және Таңбалар", "goWd": "🔍 Апта күндеріне өту →", "goMo": "🔍 13 Ай бөліміне өту →", "goAn": "🔍 12 Мүшел бөліміне өту →", "goAge": "🎂 Туған күнге өту →", "hoverHint": "Үстіне апарыңыз немесе басыңыз (Көктүрік таңбасы)", "shareTitle": "Бөлісу және Қосымшаларға Жіберу", "shareNative": "📡 Барлық қосымшалар / Bluetooth", "shareCal": "📅 Күнтізбеге қосу (.ics)", "shareAlbum": "🖼️ Альбом картасы (PNG)", "shareMaps": "📍 Google Карта", "shareVcf": "👤 Контактіге қосу (.vcf)", "shareNote": "➕ Жаңа жазба", "shareTr": "🌐 Google Аудармашы", "shareDrive": "☁️ Google Drive", "icsTitle": "Күнтізбеге өткізу (.ics)", "icsGcal": "📆 Google Күнтізбеде ашу", "icsShare": "📤 Бөлісу (.ics)", "icsDl": "💾 .ics жүктеу", "icsCopy": "📋 Көшіру", "openSub": "Таңба бірікті • Ашылуда", "closeTitle": "АМАН БОЛЫҢЫЗ • ТҮРКІ КҮНТІЗБЕСІ", "closeSub": "Таңба мөрленді, жабылуда...", "wnTitle": "Жаңарту 25 — Не жаңарды?", "wnOk": "✅ Түсіндім", "daysIs": "күн", "cycleWord": "Мүшел", "dayWord": "Күн", "monthWord": "Ай", "yearWord": "Жыл", "weekDayPrefix": "Аптаның", "thisMonthPrefix": "Бұл ай", "todayOfMonthPrefix": "Бүгін айдың", "dayIsWord": "күні", "spanYears": "жылдар аралығы", "longIntro": "{yOrd} жыл — б.з.д. 220 жылдан бері {cOrd} 12 Мүшел айналымының {cPos}/12 ({anName}) жылы. {mOrd} ай ({moName}) {moDays} күннен тұрады."}, "ky": {"script": "cyr", "full": "Толук", "med": "Орто", "compact": "Кичи", "vert": "↕️ Тик", "horiz": "↔️ Туура", "guide": "📖 Колдонмо", "share": "Бөлүшүү", "close": "🚪 Жабуу", "fsOpen": "⛶ Толук экран", "about": "Жөнүндө", "tabCal": "🗓️ Айлык Күнтизме", "tabNotes": "📓 Жазуу дептери", "tabConv": "🔄 13 Күнтизме", "tabAge": "🎂 Туулган күн & Жаш", "tabAnim": "🐉 Тамгалар & 12 Мүчөл", "tabGuide": "📖 Колдонмо", "wdHdr": "🌅 1. Аптанын 7 Күнү (Таң – Көк • Тамгалар)", "wdNote": "Түрк Күнтизмеси аптасы 1-күн Таңдан башталат.", "moHdr": "🌱 2. Түрк Күнтизмесинин 13 Айы (Тогуш – Тең)", "moNote": "354–354–384 күндүк айлампа боюнча 13-ай Тең (30 күн).", "anHdr": "🐉 3. 12 Мүчөл Жыл Айлампасы жана Тамгалар", "goWd": "🔍 Апта күндөрүнө өтүү →", "goMo": "🔍 13 Ай бөлүмүнө өтүү →", "goAn": "🔍 12 Мүчөл бөлүмүнө өтүү →", "goAge": "🎂 Туулган күнгө өтүү →", "hoverHint": "Үстүнө алып барыңыз же басыңыз (Көктүрк тамгасы)", "shareTitle": "Бөлүшүү жана Колдонмолорго Жөнөтүү", "shareNative": "📡 Бардык колдонмолор / Bluetooth", "shareCal": "📅 Күнтизмеге кошуу (.ics)", "shareAlbum": "🖼️ Альбом картасы (PNG)", "shareMaps": "📍 Google Карта", "shareVcf": "👤 Байланышка кошуу (.vcf)", "shareNote": "➕ Жаңы жазуу", "shareTr": "🌐 Google Котормочу", "shareDrive": "☁️ Google Drive", "icsTitle": "Күнтизмеге өткөрүү (.ics)", "icsGcal": "📆 Google Күнтизмеде ачуу", "icsShare": "📤 Бөлүшүү (.ics)", "icsDl": "💾 .ics жүктөө", "icsCopy": "📋 Көчүрүү", "openSub": "Тамга бирикти • Ачылууда", "closeTitle": "ЭСЕН БОЛУҢУЗ • ТҮРК КҮНТИЗМЕСИ", "closeSub": "Тамга мөөрлөндү, жабылууда...", "wnTitle": "Жаңыртуу 25 — Эмнелер жаңырды?", "wnOk": "✅ Түшүндүм", "daysIs": "күн", "cycleWord": "Мүчөл", "dayWord": "Күн", "monthWord": "Ай", "yearWord": "Жыл", "weekDayPrefix": "Аптанын", "thisMonthPrefix": "Бул ай", "todayOfMonthPrefix": "Бүгүн айдын", "dayIsWord": "күнү", "spanYears": "жылдар аралыгы", "longIntro": "{yOrd} жыл — б.з.ч. 220-жылдан бери {cOrd} 12 Мүчөл айлампасынын {cPos}/12 ({anName}) жылы."}, "ru": {"script": "cyr", "full": "Полный", "med": "Средний", "compact": "Малый", "vert": "↕️ Вертикально", "horiz": "↔️ Горизонтально", "guide": "📖 Справка", "share": "Поделиться", "close": "🚪 Закрыть", "fsOpen": "⛶ Полный экран", "about": "О программе", "tabCal": "🗓️ Месячный календарь", "tabNotes": "📓 Блокнот", "tabConv": "🔄 13 Календарей", "tabAge": "🎂 День рождения & Возраст", "tabAnim": "🐉 Тамги & 12 Животных", "tabGuide": "📖 Руководство", "wdHdr": "🌅 1. Семь дней недели (Танг – Кёк • Тамги)", "wdNote": "Неделя начинается с 1-го дня Танг (среда).", "moHdr": "🌱 2. Тринадцать месяцев Тюркского календаря (Тогуш – Тенг)", "moNote": "В цикле 354–354–384 дней 13-й месяц Тенг (30 дн.).", "anHdr": "🐉 3. 12-летний животный цикл и тамги", "goWd": "🔍 Перейти к дням недели →", "goMo": "🔍 Перейти к 13 месяцам →", "goAn": "🔍 Перейти к 12 животным →", "goAge": "🎂 Перейти к дате рождения →", "hoverHint": "Наведите или нажмите (руническая тамга и значение)", "shareTitle": "Поделиться и отправить в приложения", "shareNative": "📡 Все приложения / Bluetooth", "shareCal": "📅 В календарь (.ics / Google)", "shareAlbum": "🖼️ Карточка альбома (PNG)", "shareMaps": "📍 Google Карты", "shareVcf": "👤 В контакты (.vcf)", "shareNote": "➕ Новая заметка", "shareTr": "🌐 Google Переводчик", "shareDrive": "☁️ Google Диск", "icsTitle": "Экспорт в календарь (.ics)", "icsGcal": "📆 Открыть в Google Календаре", "icsShare": "📤 Поделиться (.ics)", "icsDl": "💾 Скачать .ics", "icsCopy": "📋 Копировать", "openSub": "Тамга соединена • Открытие...", "closeTitle": "ДО ВСТРЕЧИ • ТЮРКСКИЙ КАЛЕНДАРЬ", "closeSub": "Тамга скреплена, закрытие...", "wnTitle": "Обновление 25 — Что нового?", "wnOk": "✅ Понятно, продолжить", "daysIs": "дн.", "cycleWord": "Цикл", "dayWord": "День", "monthWord": "Месяц", "yearWord": "Год", "weekDayPrefix": "День недели:", "thisMonthPrefix": "Этот месяц", "todayOfMonthPrefix": "Сегодня", "dayIsWord": "день месяца", "spanYears": "годы цикла", "longIntro": "{yOrd} год — это {cPos}/12 год ({anName}) {cOrd} 12-летнего цикла от 220 г. до н.э. {mOrd} месяц ({moName}) длится {moDays} дн.; выбран {dOrd} день месяца.", "wdMeans": ["Символизирует движение между небом и землёй, весть и живость.", "Символизирует высший небесный свод, завершающий неделю.", "Начальный день эпохи 21 марта 220 г. до н.э. — свет и пробуждение.", "Естественный лунный цикл, измеряющий время и освещающий ночь.", "Тепло очага, жизненная сила и энергия труда.", "Равновесие огня, источник жизни, очищения и изобилия.", "Основа орхонского понятия Йир-Суб; опора, стойкость и корни."], "moMeans": ["Начало нового года с весеннего равноденствия (30 дн.).", "Пробуждение земли и природы (29 дн.).", "Время активного роста и начинаний (30 дн.).", "Подъём солнца и жизненных сил (29 дн.).", "Созревание дел и плодов (30 дн.).", "Пик лета и зрелости года (29 дн.).", "Переход от лета к осени (30 дн.).", "Полнота урожая и достатка (29 дн.).", "Спокойное течение сезона перед зимой (30 дн.).", "Затишье и отдых природы (29 дн.).", "Поворот к удлинению дня (30 дн.).", "Завершение обычного 354-дневного года (29 дн.).", "Високосный 13-й месяц для согласования с солнечным годом (30 дн.)."]}, "en": {"script": "lat", "full": "Full", "med": "Medium", "compact": "Small", "vert": "↕️ Vertical", "horiz": "↔️ Horizontal", "guide": "📖 Guide", "share": "Share", "close": "🚪 Close", "fsOpen": "⛶ Fullscreen", "about": "About", "tabCal": "🗓️ Monthly Calendar", "tabNotes": "📓 Notebook", "tabConv": "🔄 13-Calendar Converter", "tabAge": "🎂 Birthday & Age", "tabAnim": "🐉 Tamgas & 12 Animals", "tabGuide": "📖 User Guide", "wdHdr": "🌅 1. Seven Days of the Week (Tang – Kök • Tamgas)", "wdNote": "The Turkic week begins on 1st day Tang (Wednesday).", "moHdr": "🌱 2. Thirteen Months of the Turkic Day Sequence (Toguş – Teng)", "moNote": "In the 354–354–384 cycle, leap years add 13th month Teng (30 days).", "anHdr": "🐉 3. 12-Animal Turkic Year Cycle & Göktürk Tamgas", "goWd": "🔍 Go to Weekdays →", "goMo": "🔍 Go to 13 Months →", "goAn": "🔍 Go to 12-Animal Cycle →", "goAge": "🎂 Go to Birthday & Age →", "hoverHint": "Hover or tap for Göktürk tamga & meaning", "shareTitle": "Share & Send to Apps", "shareNative": "📡 All Apps / Bluetooth", "shareCal": "📅 Add to Calendar (.ics / Google)", "shareAlbum": "🖼️ Album Card (PNG)", "shareMaps": "📍 Google Maps", "shareVcf": "👤 Add to Contacts (.vcf)", "shareNote": "➕ New Note", "shareTr": "🌐 Open in Google Translate", "shareDrive": "☁️ Google Drive", "icsTitle": "Export to Calendar (.ics)", "icsGcal": "📆 Open in Google Calendar", "icsShare": "📤 Share (.ics)", "icsDl": "💾 Download .ics", "icsCopy": "📋 Copy .ics", "openSub": "Tamga united • Opening (Tap to skip)", "closeTitle": "FAREWELL • TURKIC DAY SEQUENCE", "closeSub": "Tamga sealed, closing...", "wnTitle": "Patch 25 — What's New?", "wnOk": "✅ Got It, Continue", "daysIs": "days", "cycleWord": "Cycle", "dayWord": "Day", "monthWord": "Month", "yearWord": "Year", "weekDayPrefix": "Weekday", "thisMonthPrefix": "This month", "todayOfMonthPrefix": "Selected day is the", "dayIsWord": "day", "spanYears": "cycle years", "longIntro": "Year {yOrd} is year {cPos}/12 ({anName}) of the {cOrd} 12-Animal Cycle since 220 BCE. The {mOrd} month ({moName}) has {moDays} days; today is its {dOrd} day.", "wdMeans": ["Represents movement between sky and earth, news, and vitality.", "Symbolizes the vast sky dome completing the 7-day week.", "Epoch day (21 March 220 BCE) — first light and awakening.", "Represents the natural lunar cycle measuring time.", "Hearth warmth, vitality, and working energy.", "Balances fire; source of life, clarity, and abundance.", "Foundation of Orkhon 'Yir-Sub'; stability and rootedness."], "moMeans": ["New year birth at the spring equinox (30 days).", "Awakening of soil and nature (29 days).", "Acceleration of growth and work (30 days).", "Rising sun and vitality (29 days).", "Maturation of crops and efforts (30 days).", "Peak warmth and fullness of the year (29 days).", "Transition from summer to autumn (30 days).", "Completion of harvest and abundance (29 days).", "Calm seasonal flow before winter (30 days).", "Calm and rest of nature in winter (29 days).", "Turning point as days lengthen again (30 days).", "Completion of the 354-day standard year (29 days).", "Leap 13th month aligning lunar and solar cycles (30 days)."]}});
+  G.LANG_MAP = Object.assign(G.LANG_MAP || {}, {"en": "en", "alt": "ky", "ba": "tt", "cjs": "ky", "clw": "ky", "cv": "tt", "dlg": "ky", "kim": "ky", "kjh": "ky", "kk": "kk", "krc": "kk", "kum": "kk", "ky": "ky", "nog": "kk", "ru": "ru", "sah": "ky", "sty": "tt", "tt": "tt", "tyv": "ky"});
+
+  G.syncAnimalsHeadings = function () {
+    const t = G.T();
+    const wdGrid = document.getElementById('wd-tamga-grid');
+    if (wdGrid && wdGrid.parentElement) {
+      const h = wdGrid.parentElement.querySelector('.sec-h'); if (h && t.wdHdr) h.textContent = t.wdHdr;
+      const p = wdGrid.parentElement.querySelector('p'); if (p && t.wdNote) p.textContent = t.wdNote;
+    }
+    const moGrid = document.getElementById('mo-tamga-grid');
+    if (moGrid && moGrid.parentElement) {
+      const h = moGrid.parentElement.querySelector('.sec-h'); if (h && t.moHdr) h.textContent = t.moHdr;
+      const p = moGrid.parentElement.querySelector('p'); if (p && t.moNote) p.textContent = t.moNote;
+    }
+    const anGrid = document.getElementById('anim-grid');
+    if (anGrid && anGrid.parentElement) {
+      const h = anGrid.parentElement.querySelector('.sec-h'); if (h && t.anHdr) h.textContent = t.anHdr;
+    }
+  };
+
+  G.applyAll45UI = function () {
+    const t = G.T();
+    const setT = (id, val) => { const e = document.getElementById(id); if (e && val) e.textContent = val; };
+    setT('p25-hdr-guide-btn', t.guide);
+    setT('t-guide', t.tabGuide);
+    const pill = document.getElementById('ui-ver-pill');
+    if (pill && typeof jdnToTgd === 'function' && typeof todayJdn === 'function') {
+      const tn = jdnToTgd(todayJdn()), p2 = n => String(n).padStart(2, '0');
+      pill.textContent = `v${tn.y}.${p2(tn.m)}.${p2(tn.d)} • ${t.about}`;
+    }
+    if (G.cleanLatinUI) G.cleanLatinUI();
+    G.syncAnimalsHeadings();
+    if (G.syncSingleSizeBtn) G.syncSingleSizeBtn();
+  };
+
+  const origAnim = window.renderAnimalsTab;
+  if (typeof origAnim === 'function') {
+    window.renderAnimalsTab = function () { const r = origAnim.apply(this, arguments); G.syncAnimalsHeadings(); return r; };
+  }
+})();
+</script>
+<!-- PATCH_END: YAMA_25_11 -->
+
+<!-- PATCH_START: YAMA_25_12 -->
+<script id="P25_12_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p12Loaded) return;
+  G.p12Loaded = true;
+
+  // Tum 13 parca dahil temiz tam belgeyi sakla (PRISTINE_DOC korumasi)
+  let FULL_CLEAN_SNAP = '';
+  setTimeout(() => { FULL_CLEAN_SNAP = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; }, 50);
+
+  // Tembel Kilavuz cizimi (yalnizca p-guide acikken cizilir, kasma biter)
+  G.guideDirty = true;
+  const origGuide = window.renderTgVisualGuide;
+  if (typeof origGuide === 'function') {
+    window.renderTgVisualGuide = function (force) {
+      const pg = document.getElementById('p-guide');
+      if (!force && pg && !pg.classList.contains('active')) { G.guideDirty = true; return; }
+      G.guideDirty = false;
+      return origGuide.apply(this, arguments);
+    };
+  }
+
+  // Tek cizim kilitleri (re-entrancy guards)
+  let heroLock = false;
+  const origHero = window.renderHero;
+  if (typeof origHero === 'function') {
+    window.renderHero = function () {
+      if (heroLock) return;
+      heroLock = true;
+      try {
+        const r = origHero.apply(this, arguments);
+        if (G.enhanceHero) G.enhanceHero();
+        return r;
+      } finally { heroLock = false; }
+    };
+  }
+
+  let calLock = false;
+  const origCal = window.renderCalendar;
+  if (typeof origCal === 'function') {
+    window.renderCalendar = function () {
+      if (calLock) return;
+      calLock = true;
+      try {
+        const r = origCal.apply(this, arguments);
+        setTimeout(() => { if (G.ensureCalendarDamgas) G.ensureCalendarDamgas(); }, 20);
+        return r;
+      } finally { calLock = false; }
+    };
+  }
+
+  const origOpenTab = window.openTab;
+  if (typeof origOpenTab === 'function') {
+    window.openTab = function (id, btn) {
+      const r = origOpenTab.apply(this, arguments);
+      if (id === 'p-guide' && G.guideDirty && typeof window.renderTgVisualGuide === 'function') window.renderTgVisualGuide(true);
+      if (id === 'p-anim' && G.syncAnimalsHeadings) G.syncAnimalsHeadings();
+      if (id === 'p-conv' && G.enhanceConverter) setTimeout(G.enhanceConverter, 20);
+      if (id === 'p-age' && G.enhanceAge) setTimeout(() => { G.enhanceAge(); if (G.bindBubbles) G.bindBubbles(); }, 25);
+      return r;
+    };
+  }
+
+  let langTimer = null;
+  const origApplyLang = window.applyLanguage;
+  window.applyLanguage = function () {
+    const r = (typeof origApplyLang === 'function') ? origApplyLang.apply(this, arguments) : undefined;
+    G.guideDirty = true;
+    if (G.applyAll45UI) G.applyAll45UI();
+    clearTimeout(langTimer);
+    langTimer = setTimeout(() => {
+      if (G.enhanceHero) G.enhanceHero();
+      if (typeof window.renderDayDetail === 'function') window.renderDayDetail();
+      if (G.ensureCalendarDamgas) G.ensureCalendarDamgas();
+      if (G.replaceWolves) G.replaceWolves(document.body);
+      const pg = document.getElementById('p-guide');
+      if (pg && pg.classList.contains('active') && typeof window.renderTgVisualGuide === 'function') window.renderTgVisualGuide(true);
+    }, 45);
+    return r;
+  };
+
+  // HTML Gomulu Kaydet sirasinda Yama 25.01–25.13 modullerinin asla dusmemesini garantile
+  const prevEmbed = window.buildEmbeddedHtmlString;
+  window.buildEmbeddedHtmlString = function () {
+    const out = (typeof prevEmbed === 'function') ? prevEmbed.apply(this, arguments) : '';
+    if (out && out.indexOf('PATCH_START: YAMA_25_01') !== -1) return out;
+    const snap = FULL_CLEAN_SNAP || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+    try {
+      const m = out.match(/<!--__EMBEDDED_START__-->([\s\S]*?)<!--__EMBEDDED_END__-->/);
+      if (m) return snap.replace(/<!--__EMBEDDED_START__-->[\s\S]*?<!--__EMBEDDED_END__-->/, `<!--__EMBEDDED_START__-->${m[1]}<!--__EMBEDDED_END__-->`);
+    } catch (e) {}
+    return snap;
+  };
+})();
+</script>
+<!-- PATCH_END: YAMA_25_12 -->
+
+<!-- PATCH_START: YAMA_25_13 -->
+<style id="P25_13_CSS">
+  #t-guide.p6-hidden-tab { display: inline-flex !important; }
+  .p25-guide-hdr-btn {
+    background: rgba(212, 175, 55, .24); color: #fff; border: 1px solid var(--gold);
+    padding: 5px 10px; border-radius: 8px; font-size: .76rem; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .p25-wn-sec { background: var(--bg); border-left: 4px solid var(--turq); border-radius: 8px; padding: 9px 11px; margin: 8px 0; font-size: .82rem; }
+  .p25-wn-sec.fix { border-left-color: var(--gold); }
+  .p25-wn-sec.rem { border-left-color: #d93848; }
+  .p25-wn-sec ul { margin: 5px 0 0 18px; padding: 0; }
+  .p25-wn-sec li { margin: 3px 0; }
+</style>
+<script id="P25_13_JS">
+(function () {
+  'use strict';
+  const G = window.TG25 = window.TG25 || {};
+  if (G.p13Loaded) return;
+  G.p13Loaded = true;
+
+  document.title = 'Türk Gündizimi — v25 (Parça 25.1 – 25.13 • 45 Dil & Özgün Ay-Yıldız Motoru)';
+
+  window.p25OpenGuide = function () {
+    const tg = document.getElementById('t-guide');
+    if (tg) tg.classList.remove('p6-hidden-tab');
+    if (typeof window.openTab === 'function') window.openTab('p-guide', tg);
+    if (typeof window.renderTgVisualGuide === 'function') { try { window.renderTgVisualGuide(true); } catch (e) {} }
+    const pg = document.getElementById('p-guide');
+    if (pg) pg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  window.p25OpenWhatsNew = function (force) {
+    if (!force && localStorage.getItem(G.PATCH_SEEN_KEY) === G.PATCH_VER) return;
+    const t = G.T();
+    let bg = document.getElementById('p25-wn-modal');
+    if (!bg) { bg = document.createElement('div'); bg.id = 'p25-wn-modal'; bg.className = 'p25-modal-bg'; document.body.appendChild(bg); }
+    bg.innerHTML = `
+      <div class="p25-modal-card">
+        <div class="row-between" style="margin-bottom:8px">
+          <strong style="color:var(--gold);font-size:1.02rem">${G.getEmblemHtml ? G.getEmblemHtml() : ''} ${t.wnTitle}</strong>
+          <button type="button" class="btn-o btn-sm" onclick="window.p25DismissWhatsNew()">✕</button>
+        </div>
+        <div class="p25-wn-sec">
+          <strong>✅ Eklenenler (Parça 25.1 – 25.13)</strong>
+          <ul>
+            <li><strong>Özgün 12 Köşeli Ay-Yıldız Amblemi:</strong> Tüm eski kurt simgeleri kaldırıldı; Ayarlar'dan <em>12 Köşeli Özgün</em> veya <em>8 Köşeli Selçuklu Ay-Yıldız</em> seçilebilir.</li>
+            <li><strong>188'inci Döngü + Sade 2 Satırlı Kartlar:</strong> Üst satırda <em>188'inci Döngü • 10/12 (🐓 Tavuk 𐱃𐰴𐰍𐰆)</em>; 3 kartta ikon + Göktürk damgası yan yana; <em>"Bu ay 30 gündür • Bugün ayın 27'nci günüdür"</em> şeridi en altta.</li>
+            <li><strong>Program Görünümünde 13 Kategori & Fotoğraf Önizleme:</strong> Hastane/Doktor, İlaç, Araç, Uçuş, Mahkeme, Ramazan, Yemek, Fatura, Veteriner ikonları, belge fotoğrafı önizlemesi ve tek tıkla <strong>📅 Takvime Aktar</strong>.</li>
+            <li><strong>Seçilebilir Mühür Sesi & Açılış Modu:</strong> <em>Keskin Mühür (Şak!) / Tok Mühür (Dong) / Sessiz</em> ve <em>Birleşen Damga / Resimli / Kapalı</em>.</li>
+            <li><strong>Etkileşimli Baloncuklar + Tek Amblemli Paylaş + Görünür Kılavuz:</strong> Üzerine gelince/dokununca Göktürk damgası, aktif dilde anlam, döngü yıl aralığı ve <em>Detay için Git</em> bağlantısı.</li>
+          </ul>
+        </div>
+        <div class="p25-wn-sec fix">
+          <strong>🔧 Düzeltilenler</strong>
+          <ul>
+            <li><strong>Tek Düğmeli Tam → Orta → Küçük & Dikey/Yatay:</strong> Ayrı çubuk kalktı, kaybolma bitti.</li>
+            <li><strong>Her Ekrana Akıllı Uyum:</strong> Telefon (APK %135 varsayılan), Tablet (%50–%95 ince adımlar), 14" Dizüstü, 27" Yatay & Dikey (Pivot) monitörler + Yazı Boyutu Sıfırlama (<code>↺</code>).</li>
+            <li><strong>Her Yerde Damga & İkon:</strong> Haftalık, 3 Günlük, Günlük, Aylık, Yıllık, 13 Takvim Çevirici ve Doğum Günü sekmelerinin tamamı damgalandı.</li>
+            <li><strong>45 Dil Kiril Kilidi, Hız & Gömülü Kayıt:</strong> Kiril kalıntıları sıfırlandı, tek çizim kilidiyle kasma giderildi, <code>HTML Gömülü Kaydet</code> tüm 13 parçayı eksiksiz korur.</li>
+          </ul>
+        </div>
+        <div class="p25-wn-sec rem">
+          <strong>🗑️ Sadeleştirilenler</strong>
+          <ul>
+            <li><strong>Tam Ekran</strong> düğmesi APK'dan çıkarıldı (yalnızca HTML Web'de aktif); üst bar sadeleştirildi.</li>
+          </ul>
+        </div>
+        <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">
+          <button type="button" class="btn-o btn-sm" onclick="window.p25DismissWhatsNew(); window.p25OpenGuide();">${t.guide}</button>
+          <button type="button" class="btn" onclick="window.p25DismissWhatsNew()">${t.wnOk}</button>
+        </div>
+      </div>
+    `;
+    bg.classList.add('open');
+  };
+
+  window.p25DismissWhatsNew = function () {
+    try { localStorage.setItem(G.PATCH_SEEN_KEY, G.PATCH_VER); } catch (e) {}
+    const bg = document.getElementById('p25-wn-modal'); if (bg) bg.classList.remove('open');
+  };
+
+  function mountControls() {
+    const t = G.T();
+    const hdrRow = document.querySelector('header .h-flex > .row:last-child');
+    if (hdrRow && !document.getElementById('p25-hdr-guide-btn')) {
+      const gb = document.createElement('button');
+      gb.id = 'p25-hdr-guide-btn'; gb.type = 'button'; gb.className = 'p25-guide-hdr-btn';
+      gb.textContent = t.guide; gb.onclick = window.p25OpenGuide;
+      hdrRow.appendChild(gb);
+    }
+    if (!G.IS_APK && hdrRow && !document.getElementById('p17-fs-hdr-btn')) {
+      const fb = document.createElement('button');
+      fb.id = 'p17-fs-hdr-btn'; fb.type = 'button'; fb.className = 'p17-fs-btn';
+      fb.textContent = t.fsOpen;
+      fb.onclick = function () { if (typeof window.toggleAppFullscreen === 'function') window.toggleAppFullscreen(); };
+      hdrRow.appendChild(fb);
+    }
+    const tg = document.getElementById('t-guide'); if (tg) tg.classList.remove('p6-hidden-tab');
+
+    const clBox = document.getElementById('pkg-changelog-list');
+    if (clBox && clBox.parentNode && !document.getElementById('p25-reopen-wn-btn')) {
+      const b = document.createElement('button');
+      b.id = 'p25-reopen-wn-btn'; b.type = 'button'; b.className = 'btn-g btn-sm'; b.style.marginBottom = '8px';
+      b.textContent = '🆕 Yama 25 (25.1 – 25.13) Güncelleme Notlarını Aç';
+      b.onclick = () => window.p25OpenWhatsNew(true);
+      clBox.parentNode.insertBefore(b, clBox);
+    }
+
+    const dBody = document.querySelector('#p4-drawer .p4-dbody');
+    if (dBody && !document.getElementById('p25-drawer-top')) {
+      const curSnd = localStorage.getItem(G.SEAL_SOUND_KEY) || 'snap';
+      const curSpl = localStorage.getItem(G.SPLASH_MODE_KEY) || 'damga';
+      const curEmb = localStorage.getItem(G.EMBLEM_STYLE_KEY) || 'star12';
+      const curScr = localStorage.getItem(G.WEB_SCREEN_KEY) || 'auto';
+      const box = document.createElement('div');
+      box.id = 'p25-drawer-top'; box.className = 'p4-dsec';
+      box.innerHTML = `
+        <h4>${G.getEmblemHtml ? G.getEmblemHtml() : ''} Kılavuz & Yama 25</h4>
+        <button type="button" class="btn p4-dbtn" onclick="if(typeof closeP4Drawer==='function')closeP4Drawer(); window.p25OpenGuide();">${t.guide}</button>
+        <button type="button" class="btn-g p4-dbtn" onclick="if(typeof closeP4Drawer==='function')closeP4Drawer(); window.p25OpenWhatsNew(true);">🆕 ${t.wnTitle}</button>
+        <div class="fgroup">
+          <label>⭐ Amblem Seçimi (Ay-Yıldızlı)</label>
+          <select onchange="window.p25SetEmblemStyle && window.p25SetEmblemStyle(this.value)">
+            <option value="star12" ${curEmb==='star12'?'selected':''}>⭐ 12 Köşeli Özgün Ay-Yıldız</option>
+            <option value="seljuk8" ${curEmb==='seljuk8'?'selected':''}>✴️ 8 Köşeli Selçuklu Ay-Yıldız</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>🔊 Mühür Sesi (Açılış / Kapanış)</label>
+          <select onchange="window.p25SetSealSound && window.p25SetSealSound(this.value)">
+            <option value="snap" ${curSnd==='snap'?'selected':''}>🔊 Keskin Mühür (Şak!)</option>
+            <option value="dong" ${curSnd==='dong'?'selected':''}>🔔 Tok Mühür (Dong)</option>
+            <option value="off" ${curSnd==='off'?'selected':''}>🔕 Sessiz</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>🎬 Açılış Görünümü</label>
+          <select onchange="window.p25SetSplashMode && window.p25SetSplashMode(this.value)">
+            <option value="damga" ${curSpl==='damga'?'selected':''}>⭐ Birleşen Damga Animasyonu</option>
+            <option value="image" ${curSpl==='image'?'selected':''}>🖼️ Klasik Resimli Açılış</option>
+            <option value="off" ${curSpl==='off'?'selected':''}>⛔ Açılış Ekranı Kapalı</option>
+          </select>
+        </div>
+        ${!G.IS_APK ? `
+        <div class="fgroup">
+          <label>🖥️ Ekran Sığdırma (14" • 27" Yatay/Dikey)</label>
+          <select id="p25-drawer-screen-sel" onchange="window.p25SetWebScreenMode && window.p25SetWebScreenMode(this.value)">
+            <option value="auto" ${curScr==='auto'?'selected':''}>🖥️ Otomatik (Tüm Ekranlar)</option>
+            <option value="wide" ${curScr==='wide'?'selected':''}>🖥️ Geniş (27"+ Monitör)</option>
+            <option value="fit" ${curScr==='fit'?'selected':''}>💻 Sığdır (14" Dizüstü)</option>
+            <option value="slim" ${curScr==='slim'?'selected':''}>⊟ Kompakt / Tablet</option>
+          </select>
+        </div>` : ''}
+        <div class="row" style="gap:5px">
+          <button type="button" class="btn-o btn-sm" style="flex:1" onclick="if(typeof toggleMiniWidget==='function')toggleMiniWidget()">📌 Alt Widget</button>
+          <button type="button" class="btn-o btn-sm" style="flex:1" onclick="if(typeof toggleViewMode==='function')toggleViewMode()">📱 Mobil/PC</button>
+        </div>
+        <button type="button" class="btn-o p4-dbtn" onclick="if(typeof closeP4Drawer==='function')closeP4Drawer(); window.p25PlayDamgaOpen && window.p25PlayDamgaOpen();">▶️ Damga & Ses Önizleme</button>
+        <button type="button" class="btn-o p4-dbtn" onclick="if(typeof closeP4Drawer==='function')closeP4Drawer(); window.p25PlayDamgaClose && window.p25PlayDamgaClose(false);">🚪 Kapat (Damgalı Kapanış)</button>
+        <button type="button" class="btn-o p4-dbtn" onclick="window.open('${G.GUIDE_DOC_URL}','_blank')">📄 Google Dokümanı Kılavuzu</button>
+      `;
+      dBody.prepend(box);
+    }
+  }
+
+  function runAllBoots() {
+    mountControls();
+    (G.onBoot || []).forEach(fn => { try { fn(); } catch (e) {} });
+    if (G.applyAll45UI) G.applyAll45UI();
+    if (G.replaceWolves) G.replaceWolves(document.body);
+
+    const splMode = localStorage.getItem(G.SPLASH_MODE_KEY) || 'damga';
+    const oldSp = document.getElementById('p9-splash-ov');
+    if (splMode !== 'image' && oldSp) oldSp.classList.remove('open');
+
+    if (!window.__p25SplashPlayed) {
+      window.__p25SplashPlayed = true;
+      if (splMode === 'damga' && G.playDamga) {
+        G.playDamga('open', () => { if (localStorage.getItem(G.PATCH_SEEN_KEY) !== G.PATCH_VER) window.p25OpenWhatsNew(false); });
+      } else if (splMode === 'off') {
+        if (localStorage.getItem(G.PATCH_SEEN_KEY) !== G.PATCH_VER) setTimeout(() => window.p25OpenWhatsNew(false), 450);
+      } else {
+        setTimeout(() => { if (localStorage.getItem(G.PATCH_SEEN_KEY) !== G.PATCH_VER) window.p25OpenWhatsNew(false); }, 3700);
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => setTimeout(runAllBoots, 130));
+  setTimeout(runAllBoots, 420);
+  setTimeout(runAllBoots, 1350);
+})();
+</script>
+<!-- PATCH_END: YAMA_25_13 -->
+
+</body>
+</html>
