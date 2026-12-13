@@ -1,4 +1,4 @@
-name: Reklamsiz Android APK Uret
+name: Reklamsiz Android APK Uret (4 Ana Ekran Widgetli)
 
 on:
   push:
@@ -40,11 +40,452 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
+      - name: Android Ana Ekran Widgetlarini Ekle (4 Widget)
+        run: |
+          python3 - << 'EOF_WIDGETS'
+          import os
+
+          PKG_DIR = "android/app/src/main/java/com/iptes/turkgundizimi"
+          RES_DIR = "android/app/src/main/res"
+          MANIFEST = "android/app/src/main/AndroidManifest.xml"
+
+          os.makedirs(PKG_DIR, exist_ok=True)
+          for sub in ("drawable", "layout", "xml"):
+              os.makedirs(os.path.join(RES_DIR, sub), exist_ok=True)
+
+          TGD_MATH_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.util.Calendar;
+          import org.json.JSONObject;
+
+          public class TgdMath {
+              public static final int[] T_STARTS = {1,31,60,90,119,149,178,208,237,267,296,326,355};
+              public static final int[] T_MLENS  = {30,29,30,29,30,29,30,29,30,29,30,29,30};
+              public static final String[] WD_NAME = {"Yel","K\\u00f6k","Tang","Ay","Kor","Sub","Yir"};
+              public static final String[] WD_TR   = {"Pzt","Sal","\\u00c7ar","Per","Cum","Cmt","Paz"};
+              public static final String[] WD_GOK  = {"\\ud803\\udc18\\ud803\\udc20","\\ud803\\udc1a\\ud803\\udc07\\ud803\\udc1a","\\ud803\\udc43\\ud803\\udc2d","\\ud803\\udc00\\ud803\\udc16","\\ud803\\udc34\\ud803\\udc06\\ud803\\udc3a","\\ud803\\udc3d\\ud803\\udc06\\ud803\\udc09","\\ud803\\udc18\\ud803\\udc03\\ud803\\udc3c"};
+              public static final String[] MO_NAME = {"Togu\\u015f","Odunu\\u015f","At\\u0131l\\u0131\\u015f","Y\\u00fckse\\u015f","Keli\\u015f","Toruk","Ke\\u00e7i\\u015f","Bolgun","Ak\\u0131\\u015f","Turulu\\u015f","T\\u00f6n\\u00fc\\u015f","T\\u00fckel","Teng"};
+              public static final String[] MO_GOK  = {"\\ud803\\udc43\\ud803\\udc06\\ud803\\udc0d\\ud803\\udc06\\ud803\\udc41","\\ud803\\udc06\\ud803\\udc11\\ud803\\udc06\\ud803\\udc23\\ud803\\udc06\\ud803\\udc41","\\ud803\\udc00\\ud803\\udc43\\ud803\\udc03\\ud803\\udc1e\\ud803\\udc03\\ud803\\udc41","\\ud803\\udc18\\ud803\\udc07\\ud803\\udc1a\\ud803\\udc3e\\ud803\\udc41","\\ud803\\udc1a\\ud803\\udc20\\ud803\\udc03\\ud803\\udc41","\\ud803\\udc43\\ud803\\udc06\\ud803\\udc3a\\ud803\\udc06\\ud803\\udc34","\\ud803\\udc1a\\ud803\\udc32\\ud803\\udc03\\ud803\\udc41","\\ud803\\udc09\\ud803\\udc06\\ud803\\udc1e\\ud803\\udc0d\\ud803\\udc06\\ud803\\udc23","\\ud803\\udc00\\ud803\\udc34\\ud803\\udc03\\ud803\\udc41","\\ud803\\udc43\\ud803\\udc06\\ud803\\udc3a\\ud803\\udc06\\ud803\\udc1e\\ud803\\udc06\\ud803\\udc41","\\ud803\\udc45\\ud803\\udc07\\ud803\\udc24\\ud803\\udc07\\ud803\\udc41","\\ud803\\udc45\\ud803\\udc07\\ud803\\udc1a\\ud803\\udc20","\\ud803\\udc45\\ud803\\udc2d"};
+              public static final String[] AN_NAME = {"S\\u0131\\u00e7an","\\u00d6k\\u00fcz","Pars","Tav\\u015fan","Ejderha","Y\\u0131lan","At","Koyun","Maymun","Tavuk","K\\u00f6pek","Domuz"};
+              public static final String[] AN_GOK  = {"\\ud803\\udc3d\\ud803\\udc03\\ud803\\udc32\\ud803\\udc0d\\ud803\\udc23","\\ud803\\udc07\\ud803\\udc1c\\ud803\\udc15","\\ud803\\udc09\\ud803\\udc3a\\ud803\\udc3d","\\ud803\\udc43\\ud803\\udc09\\ud803\\udc3d\\ud803\\udc0d\\ud803\\udc23","\\ud803\\udc20\\ud803\\udc06","\\ud803\\udc16\\ud803\\udc1e\\ud803\\udc23","\\ud803\\udc00\\ud803\\udc43","\\ud803\\udc34\\ud803\\udc06\\ud803\\udc16","\\ud803\\udc09\\ud803\\udc31\\ud803\\udc24","\\ud803\\udc43\\ud803\\udc34\\ud803\\udc0d\\ud803\\udc06","\\ud803\\udc03\\ud803\\udc45","\\ud803\\udc43\\ud803\\udc06\\ud803\\udc2d\\ud803\\udc06\\ud803\\udc15"};
+              public static final String[] GREG_M  = {"Ocak","\\u015eubat","Mart","Nisan","May\\u0131s","Haziran","Temmuz","A\\u011fustos","Eyl\\u00fcl","Ekim","Kas\\u0131m","Aral\\u0131k"};
+              private static final int[] G_NORM = {0,31,59,90,120,151,181,212,243,273,304,334};
+              private static final int[] G_LEAP = {0,31,60,91,121,152,182,213,244,274,305,335};
+
+              public static class TgdDate {
+                  public int jdn, y, m, d, animIdx, cycleNum, cyclePos, wdIdx, gY, gM, gD;
+                  public boolean leap;
+              }
+
+              private static int floorDiv(int a, int b) {
+                  int r = a / b;
+                  if ((a ^ b) < 0 && (r * b != a)) r--;
+                  return r;
+              }
+              private static int mod(int a, int b) { int r = a % b; return r < 0 ? r + b : r; }
+              public static boolean isGregLeap(int y) { return mod(y, 4) == 0 && (mod(y, 100) != 0 || mod(y, 400) == 0); }
+              private static int gregYStart(int y) { return (y - 1) * 365 + floorDiv(y - 1, 4) - floorDiv(y - 1, 100) + floorDiv(y - 1, 400); }
+
+              public static int gregToJdn(int y, int m, int d) {
+                  int[] arr = isGregLeap(y) ? G_LEAP : G_NORM;
+                  return 1721426 + gregYStart(y) + arr[Math.max(1, Math.min(12, m)) - 1] + (d - 1);
+              }
+
+              public static TgdDate fromJdn(int jdn) {
+                  TgdDate t = new TgdDate();
+                  t.jdn = jdn;
+                  int f = jdn - 1641152;
+                  int cyc3 = floorDiv(f, 1092);
+                  int g = f - cyc3 * 1092;
+                  t.y = cyc3 * 3 + (g < 354 ? 1 : (g < 708 ? 2 : 3));
+                  int doy = g < 354 ? g + 1 : (g < 708 ? g - 354 + 1 : g - 708 + 1);
+                  int m = 13;
+                  for (int i = 12; i >= 0; i--) { if (doy >= T_STARTS[i]) { m = i + 1; break; } }
+                  t.m = m;
+                  t.d = doy - T_STARTS[m - 1] + 1;
+                  t.leap = (mod(t.y - 1, 3) == 2);
+                  t.animIdx = mod(t.y - 1, 12);
+                  t.cycleNum = floorDiv(t.y - 1, 12) + 1;
+                  t.cyclePos = t.animIdx + 1;
+                  t.wdIdx = mod(jdn, 7);
+
+                  int gf = jdn - 1721426;
+                  int gy = 1 + (int) Math.floor(gf / 365.2425);
+                  if (gf < gregYStart(gy)) gy--;
+                  else if (gf >= gregYStart(gy + 1)) gy++;
+                  int grem = gf - gregYStart(gy);
+                  int[] garr = isGregLeap(gy) ? G_LEAP : G_NORM;
+                  int gm = 12;
+                  for (int i = 11; i >= 0; i--) { if (grem >= garr[i]) { gm = i + 1; break; } }
+                  t.gY = gy; t.gM = gm; t.gD = grem - garr[gm - 1] + 1;
+                  return t;
+              }
+
+              public static TgdDate today() {
+                  Calendar c = Calendar.getInstance();
+                  return fromJdn(gregToJdn(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)));
+              }
+
+              public static String pad2(int v) { return (v < 10 ? "0" : "") + v; }
+
+              public static String fmtNumeric(TgdDate t) {
+                  return pad2(t.d) + "." + pad2(t.m) + "." + t.y;
+              }
+
+              public static String fmtGreg(TgdDate t) {
+                  return t.gD + " " + GREG_M[t.gM - 1] + " " + t.gY + " (" + WD_TR[t.wdIdx] + ")";
+              }
+
+              public static PendingIntent openAppIntent(Context ctx, int reqCode) {
+                  Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+                  if (launch == null) launch = new Intent(Intent.ACTION_MAIN);
+                  launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  return PendingIntent.getActivity(ctx, reqCode, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              public static String wmoLabel(int code) {
+                  if (code == 0) return "A\\u00e7\\u0131k";
+                  if (code <= 3) return "Par\\u00e7al\\u0131 Bulutlu";
+                  if (code <= 48) return "Sisli";
+                  if (code <= 67) return "Ya\\u011fmurlu";
+                  if (code <= 77) return "Karl\\u0131";
+                  if (code <= 82) return "Sa\\u011fanak";
+                  return "F\\u0131rt\\u0131nal\\u0131";
+              }
+
+              public static String getCachedWeather(Context ctx) {
+                  SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                  return sp.getString("weather_txt", "Ankara • --°C");
+              }
+
+              public static void fetchWeatherAsync(final Context ctx, final Runnable onUpdated) {
+                  new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              URL url = new URL("https://api.open-meteo.com/v1/forecast?latitude=39.93&longitude=32.86&current_weather=true&timezone=auto");
+                              HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                              conn.setConnectTimeout(5000);
+                              conn.setReadTimeout(5000);
+                              BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                              StringBuilder sb = new StringBuilder();
+                              String line;
+                              while ((line = br.readLine()) != null) sb.append(line);
+                              br.close();
+                              JSONObject root = new JSONObject(sb.toString());
+                              JSONObject cw = root.getJSONObject("current_weather");
+                              int temp = (int) Math.round(cw.getDouble("temperature"));
+                              int wcode = cw.getInt("weathercode");
+                              String out = "Ankara • " + temp + "°C • " + wmoLabel(wcode);
+                              ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE).edit().putString("weather_txt", out).apply();
+                              if (onUpdated != null) onUpdated.run();
+                          } catch (Exception ignored) {}
+                      }
+                  }).start();
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdMath.java"), "w", encoding="utf-8") as f:
+              f.write(TGD_MATH_JAVA)
+
+          WIDGET_COMPACT_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class TgdWidgetCompact extends AppWidgetProvider {
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  TgdMath.TgdDate t = TgdMath.today();
+                  for (int id : ids) {
+                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_compact);
+                      rv.setTextViewText(R.id.w1_tgd, TgdMath.fmtNumeric(t));
+                      rv.setTextViewText(R.id.w1_cycle, t.cycleNum + ". D\\u00f6ng\\u00fc (" + t.cyclePos + "/12) • " + TgdMath.AN_NAME[t.animIdx] + " " + TgdMath.AN_GOK[t.animIdx]);
+                      rv.setTextViewText(R.id.w1_damga, TgdMath.WD_NAME[t.wdIdx] + " " + TgdMath.WD_GOK[t.wdIdx] + "  •  " + t.m + ". " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1]);
+                      rv.setTextViewText(R.id.w1_greg, TgdMath.fmtGreg(t));
+                      rv.setOnClickPendingIntent(R.id.w1_root, TgdMath.openAppIntent(ctx, 101));
+                      mgr.updateAppWidget(id, rv);
+                  }
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdWidgetCompact.java"), "w", encoding="utf-8") as f:
+              f.write(WIDGET_COMPACT_JAVA)
+
+          WIDGET_WEATHER_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class TgdWidgetWeather extends AppWidgetProvider {
+              private static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  TgdMath.TgdDate t = TgdMath.today();
+                  String wTxt = TgdMath.getCachedWeather(ctx);
+                  for (int id : ids) {
+                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_weather);
+                      rv.setTextViewText(R.id.w2_tgd, TgdMath.fmtNumeric(t) + "  •  " + t.cycleNum + ". D\\u00f6ng\\u00fc");
+                      rv.setTextViewText(R.id.w2_sub, TgdMath.WD_NAME[t.wdIdx] + " " + TgdMath.WD_GOK[t.wdIdx] + "  |  " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1] + " (" + TgdMath.T_MLENS[t.m - 1] + " g\\u00fcnd\\u00fcr)");
+                      rv.setTextViewText(R.id.w2_animal, TgdMath.AN_NAME[t.animIdx] + " Y\\u0131l\\u0131 " + TgdMath.AN_GOK[t.animIdx] + "  •  " + TgdMath.fmtGreg(t));
+                      rv.setTextViewText(R.id.w2_weather, wTxt);
+                      rv.setOnClickPendingIntent(R.id.w2_root, TgdMath.openAppIntent(ctx, 102));
+                      mgr.updateAppWidget(id, rv);
+                  }
+              }
+
+              @Override
+              public void onUpdate(final Context ctx, final AppWidgetManager mgr, final int[] ids) {
+                  render(ctx, mgr, ids);
+                  TgdMath.fetchWeatherAsync(ctx, new Runnable() {
+                      @Override public void run() { render(ctx, mgr, ids); }
+                  });
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdWidgetWeather.java"), "w", encoding="utf-8") as f:
+              f.write(WIDGET_WEATHER_JAVA)
+
+          WIDGET_CALENDAR_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class TgdWidgetCalendar extends AppWidgetProvider {
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  TgdMath.TgdDate t = TgdMath.today();
+                  int firstJdn = t.jdn - (t.d - 1);
+                  int startDow = TgdMath.fromJdn(firstJdn).wdIdx;
+                  int daysInMo = TgdMath.T_MLENS[t.m - 1];
+                  StringBuilder sb = new StringBuilder();
+                  sb.append("Pzt  Sal  \\u00c7ar  Per  Cum  Cmt  Paz\\n");
+                  int col = 0;
+                  for (int i = 0; i < startDow; i++) { sb.append("  .  "); col++; }
+                  for (int d = 1; d <= daysInMo; d++) {
+                      String cell = (d == t.d) ? ("[" + TgdMath.pad2(d) + "]") : (" " + TgdMath.pad2(d) + " ");
+                      sb.append(cell).append(" ");
+                      col++;
+                      if (col == 7) { sb.append("\\n"); col = 0; }
+                  }
+                  String gridTxt = sb.toString().trim();
+
+                  for (int id : ids) {
+                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_calendar);
+                      rv.setTextViewText(R.id.w3_title, t.m + ". " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1] + " • " + t.y + " (" + t.cycleNum + ". D\\u00f6ng\\u00fc)");
+                      rv.setTextViewText(R.id.w3_grid, gridTxt);
+                      rv.setTextViewText(R.id.w3_foot, "Bug\\u00fcn: " + TgdMath.fmtNumeric(t) + " • " + TgdMath.fmtGreg(t));
+                      rv.setOnClickPendingIntent(R.id.w3_root, TgdMath.openAppIntent(ctx, 103));
+                      mgr.updateAppWidget(id, rv);
+                  }
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdWidgetCalendar.java"), "w", encoding="utf-8") as f:
+              f.write(WIDGET_CALENDAR_JAVA)
+
+          WIDGET_ALLINONE_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class TgdWidgetAllInOne extends AppWidgetProvider {
+              private static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  TgdMath.TgdDate t = TgdMath.today();
+                  String wTxt = TgdMath.getCachedWeather(ctx);
+                  int monJdn = t.jdn - t.wdIdx;
+                  StringBuilder wk = new StringBuilder();
+                  for (int i = 0; i < 7; i++) {
+                      TgdMath.TgdDate wd = TgdMath.fromJdn(monJdn + i);
+                      String mark = (wd.jdn == t.jdn) ? ("[" + TgdMath.pad2(wd.d) + "]") : TgdMath.pad2(wd.d);
+                      wk.append(TgdMath.WD_TR[i]).append(":").append(mark);
+                      if (i < 6) wk.append("  ");
+                  }
+                  String weekLine = wk.toString();
+
+                  for (int id : ids) {
+                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_allinone);
+                      rv.setTextViewText(R.id.w4_tgd, TgdMath.fmtNumeric(t));
+                      rv.setTextViewText(R.id.w4_cycle, t.cycleNum + ". D\\u00f6ng\\u00fc (" + t.cyclePos + "/12) • " + TgdMath.AN_NAME[t.animIdx] + " " + TgdMath.AN_GOK[t.animIdx]);
+                      rv.setTextViewText(R.id.w4_damga, TgdMath.WD_NAME[t.wdIdx] + " " + TgdMath.WD_GOK[t.wdIdx] + "  •  " + t.m + ". " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1] + " (" + TgdMath.T_MLENS[t.m - 1] + " g\\u00fcnd\\u00fcr)");
+                      rv.setTextViewText(R.id.w4_weather, wTxt + "  •  " + TgdMath.fmtGreg(t));
+                      rv.setTextViewText(R.id.w4_week, weekLine);
+                      rv.setOnClickPendingIntent(R.id.w4_root, TgdMath.openAppIntent(ctx, 104));
+                      mgr.updateAppWidget(id, rv);
+                  }
+              }
+
+              @Override
+              public void onUpdate(final Context ctx, final AppWidgetManager mgr, final int[] ids) {
+                  render(ctx, mgr, ids);
+                  TgdMath.fetchWeatherAsync(ctx, new Runnable() {
+                      @Override public void run() { render(ctx, mgr, ids); }
+                  });
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdWidgetAllInOne.java"), "w", encoding="utf-8") as f:
+              f.write(WIDGET_ALLINONE_JAVA)
+
+          BG_XML = """<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#0B192C" android:endColor="#102944" android:angle="135"/>
+              <corners android:radius="16dp"/>
+              <stroke android:width="2dp" android:color="#D4AF37"/>
+          </shape>
+          """
+          with open(os.path.join(RES_DIR, "drawable/tg_widget_bg.xml"), "w", encoding="utf-8") as f:
+              f.write(BG_XML)
+
+          PILL_XML = """<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#153556"/>
+              <corners android:radius="8dp"/>
+              <stroke android:width="1dp" android:color="#0095C8"/>
+          </shape>
+          """
+          with open(os.path.join(RES_DIR, "drawable/tg_widget_pill.xml"), "w", encoding="utf-8") as f:
+              f.write(PILL_XML)
+
+          LAYOUTS = {
+          "widget_compact.xml": """<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w1_root" android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp"
+              android:background="@drawable/tg_widget_bg">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                  <TextView android:id="@+id/w1_tgd" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="27.05.2254" android:textColor="#7FE4FF" android:textSize="19sp" android:textStyle="bold"/>
+                  <TextView android:id="@+id/w1_cycle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:gravity="end" android:text="188. Döngü" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
+              </LinearLayout>
+              <TextView android:id="@+id/w1_damga" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp" android:text="Yir • Keliş" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w1_greg" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp" android:text="Miladi" android:textColor="#CBD5E1" android:textSize="11sp" android:maxLines="1"/>
+          </LinearLayout>
+          """,
+          "widget_weather.xml": """<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w2_root" android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp"
+              android:background="@drawable/tg_widget_bg">
+              <TextView android:id="@+id/w2_tgd" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:text="27.05.2254 • 188. Döngü" android:textColor="#7FE4FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w2_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp" android:text="Yir | Keliş" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w2_animal" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="3dp" android:text="Tavuk Yılı" android:textColor="#CBD5E1" android:textSize="11sp" android:maxLines="1"/>
+              <TextView android:id="@+id/w2_weather" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
+                  android:text="Ankara • --°C" android:textColor="#F1C40F" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+          </LinearLayout>
+          """,
+          "widget_calendar.xml": """<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w3_root" android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:padding="11dp" android:background="@drawable/tg_widget_bg">
+              <TextView android:id="@+id/w3_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:text="5. Keliş • 2254" android:textColor="#F1C40F" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w3_grid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                  android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
+                  android:fontFamily="monospace" android:textColor="#FFFFFF" android:textSize="11sp" android:lineSpacingExtra="2dp"/>
+              <TextView android:id="@+id/w3_foot" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="5dp" android:text="Bugün" android:textColor="#7FE4FF" android:textSize="11sp" android:textStyle="bold" android:maxLines="1"/>
+          </LinearLayout>
+          """,
+          "widget_allinone.xml": """<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w4_root" android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp"
+              android:background="@drawable/tg_widget_bg">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                  <TextView android:id="@+id/w4_tgd" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="27.05.2254" android:textColor="#7FE4FF" android:textSize="20sp" android:textStyle="bold"/>
+                  <TextView android:id="@+id/w4_cycle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:gravity="end" android:text="188. Döngü" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
+              </LinearLayout>
+              <TextView android:id="@+id/w4_damga" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp" android:text="Yir • Keliş" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w4_weather" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
+                  android:text="Ankara • --°C" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w4_week" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
+                  android:fontFamily="monospace" android:text="Hafta" android:textColor="#E2E8F0" android:textSize="10.5sp" android:maxLines="2"/>
+          </LinearLayout>
+          """
+          }
+          for name, content in LAYOUTS.items():
+              with open(os.path.join(RES_DIR, "layout", name), "w", encoding="utf-8") as f:
+                  f.write(content)
+
+          INFOS = {
+              "widget_compact_info.xml": ("widget_compact", "250dp", "60dp"),
+              "widget_weather_info.xml": ("widget_weather", "250dp", "110dp"),
+              "widget_calendar_info.xml": ("widget_calendar", "250dp", "180dp"),
+              "widget_allinone_info.xml": ("widget_allinone", "250dp", "150dp"),
+          }
+          for fname, (lay, mw, mh) in INFOS.items():
+              xml_txt = f"""<?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/{lay}"
+              android:minWidth="{mw}"
+              android:minHeight="{mh}"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000"
+              android:widgetCategory="home_screen" />
+          """
+              with open(os.path.join(RES_DIR, "xml", fname), "w", encoding="utf-8") as f:
+                  f.write(xml_txt)
+
+          with open(MANIFEST, "r", encoding="utf-8") as f:
+              mf = f.read()
+
+          RECEIVERS = """
+                  <receiver android:name=".TgdWidgetCompact" android:exported="true" android:label="Türk Gündizimi • Tarih &amp; Damga">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_compact_info" />
+                  </receiver>
+                  <receiver android:name=".TgdWidgetWeather" android:exported="true" android:label="Türk Gündizimi • Tarih &amp; Hava">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_weather_info" />
+                  </receiver>
+                  <receiver android:name=".TgdWidgetCalendar" android:exported="true" android:label="Türk Gündizimi • Aylık Takvim">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_calendar_info" />
+                  </receiver>
+                  <receiver android:name=".TgdWidgetAllInOne" android:exported="true" android:label="Türk Gündizimi • Hepsi Bir Arada">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_allinone_info" />
+                  </receiver>
+          """
+          if "TgdWidgetCompact" not in mf:
+              mf = mf.replace("</application>", RECEIVERS + "\n    </application>", 1)
+              with open(MANIFEST, "w", encoding="utf-8") as f:
+                  f.write(mf)
+          print("4 Android Home Screen Widgets injected successfully!")
+          EOF_WIDGETS
+
       - name: Surum Kodunu Otomatik Artir ve Sabit Imzayi Hazirla
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > android/app/turk-gundizimi.jks
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/g" android/app/build.gradle
 
@@ -56,10 +497,10 @@ jobs:
         run: |
           cd android
           ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/turk-gundizimi.jks" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/android/app/turk-gundizimi.jks \
+            -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
+            -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
+            -Pandroid.injected.signing.key.password=$KEY_PASSWORD
 
       - name: APK Dosyasini Adlandir
         run: |
