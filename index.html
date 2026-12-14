@@ -7998,7 +7998,7 @@ try {
       }
       const mailBtn = document.getElementById('p8-mailto-btn');
       if (mailBtn) mailBtn.href = 'mailto:' + (state.devEmail || 'ttsozluk@gmail.com') + '?subject=' + encodeURIComponent('Türk Gündizimi Geri Bildirim / Yama');
-      const noteEl = inp.closest('.modal')?.querySelector('.muted');
+      const _allM = inp.closest('.modal')?.querySelectorAll('.muted'); const noteEl = (_allM && _allM.length) ? _allM[_allM.length - 1] : null;
       if (noteEl) noteEl.innerHTML = '🔒 <strong>Yetkili Koruma:</strong> Geliştirici e-postası (<code>' + esc(state.devEmail || 'ttsozluk@gmail.com') + '</code>) kullanıcılar tarafından değiştirilemez; yalnızca geliştiricinin yetkili <code>.json</code> yaması (<code>devEmail</code> alanı) ile güncellenebilir.';
     }
   };
@@ -8808,7 +8808,6 @@ try {
       box.innerHTML = `
         <img src="${P9_IMGS.logo_6280}" class="p9-about-logo" alt="Geliştirici Amblemi">
         <div style="flex:1">
-          <div style="font-size:.75rem;color:var(--gold);font-weight:800;text-transform:uppercase">Yapan / Geliştirici Amblemi</div>
           <strong style="font-size:.98rem;color:var(--turq)">Türk Gündizimi Projesi</strong>
           <div class="muted" style="font-size:.76rem">21 Mart M.Ö. 220 (Büyük Hun) • 13 Dünya Takvimi • 40+ Türk Dili & Arı Türk Abecesi</div>
           <div class="row" style="margin-top:6px;gap:5px">
@@ -13011,10 +13010,10 @@ try {
       if (chs.length === 7) {
         colOrder.forEach((gi, i) => {
           const wg = TGD_WD_GOK[gi];
-          const gr = P17_GREG_SHORT[gi];
+          const _colLoc = (typeof window.y26GetCalColShort === 'function') ? window.y26GetCalColShort(gi) : { tg: P17_TGD_SHORT[gi], gr: P17_GREG_SHORT[gi] };
           const star = (gi === 2) ? '★' : '';
-          chs[i].innerHTML = `<div class="ch-stack"><span class="ch-ico">${wg.sym}</span><span class="ch-txt">${P17_TGD_SHORT[gi]}</span><span class="ch-sub">${gr}${star}</span></div>`;
-          chs[i].title = `${wg.ord}. Gün: ${wg.name} (${wg.tr}) • ${wg.gok}`;
+          chs[i].innerHTML = `<div class="ch-stack"><span class="ch-ico">${wg.sym}</span><span class="ch-txt">${_colLoc.tg}</span><span class="ch-sub">${_colLoc.gr}${star}</span></div>`;
+          chs[i].title = `${_colLoc.tg} (${_colLoc.gr}) • ${wg.gok}`;
         });
       }
     }
@@ -13025,8 +13024,9 @@ try {
       if (whs.length === 8) {
         colOrder.forEach((gi, i) => {
           const wg = TGD_WD_GOK[gi];
+          const _colLoc = (typeof window.y26GetCalColShort === 'function') ? window.y26GetCalColShort(gi) : { tg: P17_TGD_SHORT[gi], gr: P17_GREG_SHORT[gi] };
           const star = (gi === 2) ? '★' : '';
-          whs[i + 1].innerHTML = `<div class="p17-mini-wh ${gi===2?'is-wed':''}" title="${wg.name} (${wg.tr})"><span class="mw-ic">${wg.sym}</span><span class="mw-tg">${P17_TGD_SHORT[gi]}</span><span class="mw-gr">${P17_GREG_SHORT[gi]}${star}</span></div>`;
+          whs[i + 1].innerHTML = `<div class="p17-mini-wh ${gi===2?'is-wed':''}" title="${_colLoc.tg} (${_colLoc.gr})"><span class="mw-ic">${wg.sym}</span><span class="mw-tg">${_colLoc.tg}</span><span class="mw-gr">${_colLoc.gr}${star}</span></div>`;
         });
       }
 
@@ -21081,15 +21081,19 @@ html[data-view="mobile"] #p6-tabs-inner .tab:last-child {
       const allItems = (window.__Y26_REGISTRY || []).slice().sort((a, b) => a.id.localeCompare(b.id, 'tr', { numeric: true }));
       const coreItems = allItems.filter(it => Number(String(it.id).split('.')[1] || 0) <= 10);
       const langItems = allItems.filter(it => Number(String(it.id).split('.')[1] || 0) >= 11);
-      box.innerHTML = `
-        <summary><span>✨ Yama 26.55 — Yenilikler ve Düzeltmeler Özeti (${coreItems.length} Ana Özellik + ${langItems.length} Dil Paketi)</span><span>▼</span></summary>
-        <div class="fold-inner">
-          <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px">
-            Yama 26.55 ile eklenen temel özellikler aşağıda özetlenmiştir; 45 dilin tamamı aktif dil motoruna bağlıdır:
-          </div>
-          ${coreItems.map(it => `<div class="y26-wn-item"><strong style="color:var(--gold)">Yama ${it.id} — ${it.title}:</strong><div style="margin-top:2px">${it.desc}</div></div>`).join('')}
-          ${langItems.length ? `<div class="y26-wn-item" style="border-left-color:var(--gold)"><strong style="color:var(--gold)">🌐 45 Dil Paketi (Yama 26.11 – 26.55):</strong><div style="margin-top:4px;font-size:.76rem;color:var(--muted)">${langItems.map(x => x.title.replace(/^Dil Yaması:\s*/, '')).join(' • ')}</div></div>` : ''}
-        </div>`;
+      if (typeof window.y26BuildGuideWhatsNewHtml === 'function') {
+        box.innerHTML = window.y26BuildGuideWhatsNewHtml(coreItems, langItems);
+      } else {
+        box.innerHTML = `
+          <summary><span>✨ Yama 26.55 — Yenilikler ve Düzeltmeler Özeti (${coreItems.length} Ana Özellik + ${langItems.length} Dil Paketi)</span><span>▼</span></summary>
+          <div class="fold-inner">
+            <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px">
+              Yama 26.55 ile eklenen temel özellikler aşağıda özetlenmiştir; 45 dilin tamamı aktif dil motoruna bağlıdır:
+            </div>
+            ${coreItems.map(it => `<div class="y26-wn-item"><strong style="color:var(--gold)">Yama ${it.id} — ${it.title}:</strong><div style="margin-top:2px">${it.desc}</div></div>`).join('')}
+            ${langItems.length ? `<div class="y26-wn-item" style="border-left-color:var(--gold)"><strong style="color:var(--gold)">🌐 45 Dil Paketi (Yama 26.11 – 26.55):</strong><div style="margin-top:4px;font-size:.76rem;color:var(--muted)">${langItems.map(x => x.title.replace(/^Dil Yaması:\s*/, '')).join(' • ')}</div></div>` : ''}
+          </div>`;
+      }
     }
     if (typeof state === 'object' && Array.isArray(state.changelog)) {
       const idx = state.changelog.findIndex(c => String(c.version || '').includes('Yama 26'));
@@ -22778,48 +22782,132 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
   color: #bae6fd; font-size: .76rem; font-weight: 800; cursor: pointer;
 }
 .y26-refresh-btn:hover { border-color: var(--gold); color: var(--gold); }
-/* Sadeleştirilmiş 5 Gruplu Ayarlar Çekmecesi */
-.y26-drw-acc {
+
+/* Ayarlar Çekmecesi: Asla sıkışma / kesilme olmaz; 5 temiz kategori butonu tıklanınca geniş üst pencere açar! */
+#p4-drawer .p4-dbody {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  overflow-y: auto !important;
+  padding: 12px !important;
+}
+#p4-drawer .p4-dbody > * {
+  flex-shrink: 0 !important;
+}
+.y26-drw-quick {
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-left: 3.5px solid var(--turq);
-  border-radius: 10px;
-  margin-bottom: 8px;
-  overflow: hidden;
-}
-.y26-drw-acc[open] { border-left-color: var(--gold); }
-.y26-drw-acc > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 9px 11px;
-  font-size: .82rem;
-  font-weight: 800;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  background: rgba(0,153,204,.07);
-}
-.y26-drw-acc > summary::-webkit-details-marker { display: none; }
-.y26-drw-acc > summary::after { content: '▾'; color: var(--gold); font-size: .85rem; transition: transform .18s; }
-.y26-drw-acc[open] > summary::after { transform: rotate(180deg); }
-.y26-drw-acc-body {
-  padding: 8px 9px;
+  border: 1.5px solid var(--gold);
+  border-radius: 11px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
-.y26-drw-acc-body .p4-dsec {
-  margin: 0 !important;
-  padding: 7px !important;
-  border: 1px dashed var(--border) !important;
-  background: transparent !important;
+.y26-drw-acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: .76rem;
+  color: var(--muted);
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--border);
 }
-.y26-drw-acc-body .p4-dsec > h4 {
-  font-size: .72rem !important;
-  opacity: .85;
-  margin-bottom: 3px !important;
+.y26-drw-cat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--turq);
+  border-radius: 10px;
+  font-size: .83rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.y26-drw-cat-btn:hover {
+  border-color: var(--gold);
+  background: var(--turq-l);
+  transform: translateX(2px);
+}
+.y26-drw-cat-btn .y26-cat-sub {
+  display: block;
+  font-size: .7rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.y26-drw-cat-arrow {
+  font-size: 1.15rem;
+  color: var(--gold);
+  font-weight: 900;
+  flex-shrink: 0;
+}
+#y26-drw-parking {
+  display: none !important;
+}
+
+/* Geniş, Tam Ekran Üstüne Açılan Ayarlar Alt Penceresi (Overlay Sub-Modal) */
+.y26-set-ov-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 10085;
+  background: rgba(4, 10, 20, .78);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.y26-set-ov-bg.open {
+  display: flex;
+}
+.y26-set-ov-card {
+  width: min(640px, 96vw);
+  max-height: 88vh;
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid var(--gold);
+  border-radius: 15px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.y26-set-ov-hdr {
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #0082B3, #0B2545);
+  color: #fff;
+  border-bottom: 2px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.y26-set-ov-body {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  -webkit-overflow-scrolling: touch;
+}
+.y26-set-ov-body .p4-dsec {
+  flex-shrink: 0;
+  margin: 0 !important;
+  padding: 12px !important;
+  border: 1px solid var(--border) !important;
+  border-left: 4px solid var(--turq) !important;
+  background: var(--bg) !important;
+  border-radius: 10px !important;
 }
 </style>
 <script id="JS_YAMA_26_08">
@@ -23890,15 +23978,19 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
       }
     }
 
-    // 8) Sadeleştirilmiş 5 Ayarlar Çekmecesi akordeon başlıkları
-    const trG = ['⚡ Hızlı İşlemler, Kayıt & Dil Yenileme', '🎨 Görünüm, Ekran Sığdırma & Düğme', '🌍 Dil, Saat Dilimi & Takvim Biçimi', '☁️ Kişisel Bulut, Hesap & Mobil (PWA)', '📦 Sistem, Yamalar, Kılavuz & Güncelleme'];
+    // 8) 5 Temiz Ayarlar Kategori Düğmesi Başlıkları
+    const trG = ['💾 Kalıcı Gömülü Kayıt & Hızlı Araçlar', '🎨 Görünüm, Amblem, Ekran Sığdırma & Düğme', '🌍 Dil, Saat Dilimi & Takvim Biçimi', '☁️ Hesap, Kişisel Bulut, .tgbackup & Mobil (PWA)', '📦 Yamalar, Sistem, Diyanet, Kılavuz & Güncelleme'];
     const gArr = (code === 'tr' || !blk) ? trG : blk.drwGroups;
     for (let i = 0; i < 5; i++) {
-      const sum = document.querySelector(`#y26-drw-g${i + 1} > summary > span`);
-      if (sum && sum.textContent !== gArr[i]) sum.textContent = gArr[i];
+      const sp = document.querySelector(`#y26-drw-btn-cat${i + 1} .y26-cat-title`);
+      if (sp && sp.textContent !== gArr[i]) sp.textContent = gArr[i];
     }
+    syncQuickAccountBadge();
 
-    // 9) Hakkında Modalı (TÜM bölümler — üst geliştirici kutusu + orta detay + alt Yetkili Koruma!)
+    // 9) Derin İçerik Yerelleştirme (55 Tatil, Tamgalar, Diyanet, Arı Türk, Kılavuz)
+    localizeDeepInnerContent(code, pk, blk);
+
+    // 10) Hakkında Modalı
     localizeAboutModal();
   }
 
@@ -23915,13 +24007,12 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
     const mailBtn = document.getElementById('p8-mailto-btn');
     if (mailBtn && blk && code !== 'tr') mailBtn.textContent = blk.mailtoBtn;
 
-    // Üst Geliştirici Amblemi kutusu (#p9-maker-box)
+    // Üst Geliştirici kutusu (#p9-maker-box): gereksiz 'Yapan/Geliştirici Amblemi' başlığını gizle, yan yana butonları yerelleştir!
     const maker = document.getElementById('p9-maker-box');
-    if (maker && blk && code !== 'tr') {
-      const divs = maker.querySelectorAll('div');
-      divs.forEach(d => {
-        if (/YAPAN \/ GELİŞTİRİCİ|GELİŞTİRİCİ AMBLEMİ/i.test(d.textContent || '') && d.children.length === 0) d.textContent = blk.makerLbl;
-        else if (/Yetkili Koruma|kullanıcılar tarafından/i.test(d.textContent || '') && !d.querySelector('button')) d.innerHTML = blk.makerProt;
+    if (maker) {
+      maker.querySelectorAll('div').forEach(d => {
+        if (/YAPAN \/ GELİŞTİRİCİ|GELİŞTİRİCİ AMBLEMİ|ЯСАУЧЫ|CREATOR|ЭМБЛЕМА/i.test(d.textContent || '') && d.children.length === 0) d.style.display = 'none';
+        else if (blk && code !== 'tr' && /21 Mart|13 Dünya|Büyük Hun/i.test(d.textContent || '') && !d.querySelector('button')) d.textContent = blk.makerSub;
       });
       const st = maker.querySelector('strong');
       if (st && /Türk Gündizimi Projesi/i.test(st.textContent || '')) st.textContent = blk.makerTitle;
@@ -23974,45 +24065,150 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
   }
 
   // ==================== BÖLÜM 4: SADELEŞTİRİLMİŞ 5 GRUPLU AYARLAR ÇEKMECESİ ====================
+  const Y26_DRW_CATS = [
+    { id: 'cat1', idx: 0, icon: '💾', trTitle: 'Kalıcı Gömülü Kayıt & Hızlı Araçlar', trSub: 'HTML Gömülü Kaydet, Kaydet & Kapat, Geri Al, Hızlı Arama' },
+    { id: 'cat2', idx: 1, icon: '🎨', trTitle: 'Görünüm, Amblem, Ekran Sığdırma & Düğme', trSub: 'Otomatik Ekran Sığdırma, Amblem, Mühür Sesi, Logo, Düğme Konumu' },
+    { id: 'cat3', idx: 2, icon: '🌍', trTitle: 'Dil, Saat Dilimi & Takvim Biçimi', trSub: 'Ülke Tarih/Saat, Dünya Saati, Hafta Sonu, Meet, Takvim Düzeni' },
+    { id: 'cat4', idx: 3, icon: '☁️', trTitle: 'Hesap, Kişisel Bulut, .tgbackup & Mobil (PWA)', trSub: 'Oturum, Google E-Tablo / Firebase, URL Takvim, Kısayollar, 4 Widget' },
+    { id: 'cat5', idx: 4, icon: '📦', trTitle: 'Yamalar, Sistem, Diyanet, Kılavuz & Güncelleme', trSub: 'APK / HTML Bağlantıları, Paketler, Raporlar, Hızlı CSS, Kılavuz' }
+  ];
+  const Y26_CAT_NODES = { cat1: [], cat2: [], cat3: [], cat4: [], cat5: [] };
+  let activeSettingsCatId = null;
+
+  function ensureSettingsOverlay() {
+    let ov = document.getElementById('y26-settings-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'y26-settings-overlay';
+      ov.className = 'y26-set-ov-bg';
+      ov.onclick = (e) => { if (e.target === ov) window.closeY26SettingsOverlay(); };
+      ov.innerHTML = `
+        <div class="y26-set-ov-card">
+          <div class="y26-set-ov-hdr">
+            <div class="row" style="gap:8px;align-items:center">
+              <button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="window.closeY26SettingsOverlay()">←</button>
+              <strong id="y26-set-ov-title" style="font-size:.95rem">⚙️ Ayarlar</strong>
+            </div>
+            <button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="window.closeY26SettingsOverlay()">✕</button>
+          </div>
+          <div id="y26-set-ov-body" class="y26-set-ov-body"></div>
+        </div>`;
+      document.body.appendChild(ov);
+    }
+    return ov;
+  }
+
+  function parkActiveOverlayNodes() {
+    const park = document.getElementById('y26-drw-parking');
+    const ovBody = document.getElementById('y26-set-ov-body');
+    if (park && ovBody) {
+      while (ovBody.firstChild) park.appendChild(ovBody.firstChild);
+    }
+    activeSettingsCatId = null;
+  }
+
+  window.closeY26SettingsOverlay = function () {
+    parkActiveOverlayNodes();
+    const ov = document.getElementById('y26-settings-overlay');
+    if (ov) ov.classList.remove('open');
+  };
+
+  window.openY26SettingsOverlay = function (catId) {
+    reorganizeSettingsDrawerCleanly();
+    const ov = ensureSettingsOverlay();
+    const ovBody = document.getElementById('y26-set-ov-body');
+    const ovTitle = document.getElementById('y26-set-ov-title');
+    parkActiveOverlayNodes();
+    const nodes = Y26_CAT_NODES[catId] || [];
+    nodes.forEach(n => { if (n) ovBody.appendChild(n); });
+    activeSettingsCatId = catId;
+
+    const { code, pk } = getActivePack();
+    const blk = getBlockFamily(code);
+    const meta = Y26_DRW_CATS.find(c => c.id === catId) || Y26_DRW_CATS[0];
+    const lbl = (code !== 'tr' && blk && blk.drwGroups && blk.drwGroups[meta.idx]) ? blk.drwGroups[meta.idx] : `${meta.icon} ${meta.trTitle}`;
+    if (ovTitle) ovTitle.textContent = lbl;
+
+    // Sol çekmeceyi hafifçe kapat ki yeni geniş pencere tam ekranın üstünde rahatça görünsün!
+    if (typeof closeP4Drawer === 'function') closeP4Drawer();
+    ov.classList.add('open');
+    ovBody.scrollTop = 0;
+    scheduleDomTranslate(10);
+  };
+
+  function syncQuickAccountBadge() {
+    const src = document.getElementById('p22-drawer-acct-state');
+    const dst = document.getElementById('y26-drw-acct-badge');
+    if (src && dst && dst.textContent !== src.textContent) dst.textContent = src.textContent;
+  }
+
+  function classifyDrawerSection(s) {
+    const id = s.id || '';
+    const h4 = (s.querySelector('h4')?.textContent || '').toLowerCase();
+    if (id === 'y26-i18n-tools-sec' || /kalıcı gömülü|даими эчке|permanent embedded|тұрақты ішкі/i.test(h4)) return 'cat1';
+    if (id === 'p25-drawer-top' || id === 'p5-fab-ctrl' || id === 'p9-vis-sec') return 'cat2';
+    if (id === 'y26-locale-sec') return 'cat3';
+    if (id === 'y26-cloud-sec' || id === 'p22-settings-sec' || id === 'y26-mob-sec') return 'cat4';
+    return 'cat5';
+  }
+
   function reorganizeSettingsDrawerCleanly() {
     const dbody = document.querySelector('#p4-drawer .p4-dbody');
-    if (!dbody || dbody.dataset.y26Grouped === '1') return;
-    // Yalnızca tüm temel kutular yerleştikten sonra grupla
-    const secs = Array.from(dbody.children).filter(el => el.classList && el.classList.contains('p4-dsec'));
-    if (secs.length < 4) return;
-    dbody.dataset.y26Grouped = '1';
+    if (!dbody) return;
 
-    const groups = [
-      { id: 'y26-drw-g1', open: true, title: '⚡ Hızlı İşlemler, Kayıt & Dil Yenileme', items: [] },
-      { id: 'y26-drw-g2', open: false, title: '🎨 Görünüm, Ekran Sığdırma & Düğme', items: [] },
-      { id: 'y26-drw-g3', open: false, title: '🌍 Dil, Saat Dilimi & Takvim Biçimi', items: [] },
-      { id: 'y26-drw-g4', open: false, title: '☁️ Kişisel Bulut, Hesap & Mobil (PWA)', items: [] },
-      { id: 'y26-drw-g5', open: false, title: '📦 Sistem, Yamalar, Kılavuz & Güncelleme', items: [] }
-    ];
+    let park = document.getElementById('y26-drw-parking');
+    if (!park) {
+      park = document.createElement('div');
+      park.id = 'y26-drw-parking';
+      document.body.appendChild(park);
+    }
 
-    secs.forEach(s => {
-      const id = s.id || '';
-      const h4 = (s.querySelector('h4')?.textContent || '').toLowerCase();
-      if (id === 'y26-i18n-tools-sec' || /kalıcı gömülü|даими эчке|permanent embedded/i.test(h4)) groups[0].items.push(s);
-      else if (id === 'p25-drawer-top' || id === 'p5-fab-ctrl' || id === 'p9-vis-sec') groups[1].items.push(s);
-      else if (id === 'y26-locale-sec') groups[2].items.push(s);
-      else if (id === 'y26-cloud-sec' || id === 'p22-settings-sec' || id === 'y26-mob-sec') groups[3].items.push(s);
-      else groups[4].items.push(s);
+    // Çekmeceye yeni eklenen tüm .p4-dsec kutularını topla ve kategorilerine yerleştir
+    const looseSecs = Array.from(dbody.children).filter(el => el.classList && el.classList.contains('p4-dsec'));
+    looseSecs.forEach(sec => {
+      const cat = classifyDrawerSection(sec);
+      if (!Y26_CAT_NODES[cat].includes(sec)) Y26_CAT_NODES[cat].push(sec);
+      park.appendChild(sec);
     });
 
-    const frag = document.createDocumentFragment();
-    groups.forEach(g => {
-      if (!g.items.length) return;
-      const det = document.createElement('details');
-      det.id = g.id;
-      det.className = 'y26-drw-acc';
-      if (g.open) det.setAttribute('open', '');
-      det.innerHTML = `<summary><span>${g.title}</span></summary><div class="y26-drw-acc-body"></div>`;
-      const inner = det.querySelector('.y26-drw-acc-body');
-      g.items.forEach(it => inner.appendChild(it));
-      frag.appendChild(det);
+    if (dbody.dataset.y26OverlayMenu === '1') {
+      syncQuickAccountBadge();
+      return;
+    }
+    dbody.dataset.y26OverlayMenu = '1';
+
+    // 1) Üstte Hızlı Durum + 2 Tek Tık İşlem
+    const qBox = document.createElement('div');
+    qBox.className = 'y26-drw-quick';
+    qBox.innerHTML = `
+      <div class="y26-drw-acct-row">
+        <span id="y26-drw-acct-badge">⚪ Oturum kapalı</span>
+        <button type="button" class="btn-o btn-sm" style="padding:2px 8px;font-size:.71rem" onclick="window.openY26SettingsOverlay('cat4')">☁️ Hesap</button>
+      </div>
+      <div class="row" style="gap:6px">
+        <button type="button" class="btn btn-sm" style="flex:1;justify-content:center" data-y26-i18n="refreshBtn" onclick="window.y26SoftRefreshAll(false)">🔄 Ekranı ve Dili Anında Yenile</button>
+      </div>
+      <div class="row" style="gap:6px">
+        <button type="button" class="btn-ok btn-sm" style="flex:1;justify-content:center" onclick="if(typeof p4SafeEmbedSave==='function')p4SafeEmbedSave(false); else if(typeof saveEmbeddedHtml==='function')saveEmbeddedHtml(false);">💾 HTML Gömülü Kaydet</button>
+      </div>`;
+    dbody.appendChild(qBox);
+
+    // 2) 5 Ferah Kategori Kartı -> Tıklayınca tam ekran üstünde geniş kaydırılabilir pencere açar!
+    Y26_DRW_CATS.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'y26-drw-btn-' + cat.id;
+      btn.className = 'y26-drw-cat-btn';
+      btn.onclick = () => window.openY26SettingsOverlay(cat.id);
+      btn.innerHTML = `
+        <div style="flex:1;min-width:0">
+          <span class="y26-cat-title">${cat.icon} ${cat.trTitle}</span>
+          <span class="y26-cat-sub">${cat.trSub}</span>
+        </div>
+        <span class="y26-drw-cat-arrow">›</span>`;
+      dbody.appendChild(btn);
     });
-    dbody.appendChild(frag);
+    syncQuickAccountBadge();
   }
 
   // ==================== BÖLÜM 5: ÇOK DİLLİ "YAMA 26.55 — NELER GÜNCELLENDİ?" ====================
@@ -24076,6 +24272,638 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
     if (dTop) {
       const h4 = dTop.querySelector('h4'); if (h4) h4.textContent = '⭐ ' + t('wnDrawerHdr');
       const wnBtn = dTop.querySelector('button[onclick*="p25OpenWhatsNew"]'); if (wnBtn) wnBtn.textContent = '🆕 ' + t('wnTitle');
+    }
+  }
+
+
+  // ==================== BÖLÜM 3B: TAKVİM SÜTUN BAŞLIKLARI + 55 TATİL + İÇERİK DERİN YERELLEŞTİRME (v6) ====================
+  const CAL_SHORT_LOC = {
+    tt:  { tg: ['Җил','Күк','Таң','Ай','Кор','Суб','Йир'], gr: ['Дүш','Сиш','Чәр','Пән','Җом','Шим','Якш'] },
+    ba:  { tg: ['Ел','Күк','Таң','Ай','Ҡор','Һыу','Ер'],  gr: ['Дүш','Шиш','Шар','Кес','Йом','Шәм','Йәк'] },
+    kk:  { tg: ['Жел','Көк','Таң','Ай','Қор','Суб','Жер'], gr: ['Дс','Сс','Ср','Бс','Жм','Сб','Жк'] },
+    ky:  { tg: ['Жел','Көк','Таң','Ай','Кор','Суу','Жер'], gr: ['Дш','Шш','Шр','Бш','Жм','Иш','Жк'] },
+    ru:  { tg: ['Йел','Кёк','Тан','Ай','Кор','Суб','Йир'], gr: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'] },
+    cv:  { tg: ['Ҫил','Кӑк','Тан','Уйӑх','Хӗлхем','Шыв','Ҫӗр'], gr: ['Тун','Ытл','Юнк','Кӗҫ','Эрн','Шӑм','Выр'] },
+    sah: { tg: ['Тыал','Күөх','Таҥ','Ый','Уот','Уу','Сир'], gr: ['Бн','Оп','Ср','Чп','Бт','Сб','Бс'] },
+    tyv: { tg: ['Хат','Көк','Таң','Ай','От','Суг','Чер'], gr: ['1х','2х','3х','4х','5х','6х','Ух'] },
+    en:  { tg: ['Yel','Kok','Tang','Ay','Kor','Sub','Yir'], gr: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] },
+    uz:  { tg: ['Yel','Koʻk','Tong','Oy','Qoʻr','Suv','Yer'], gr: ['Du','Se','Ch','Pa','Ju','Sh','Ya'] },
+    tk:  { tg: ['Ýel','Gök','Daň','Aý','Gor','Suw','Ýer'], gr: ['Du','Si','Ça','Pe','An','Şe','Ýe'] },
+    az:  { tg: ['Yel','Göy','Dan','Ay','Qor','Su','Yer'], gr: ['B.e','Ç.a','Çər','C.a','Cüm','Şən','Baz'] }
+  };
+
+  window.y26GetCalColShort = function (gi) {
+    const code = (typeof state === 'object' && state && state.lang) ? state.lang : 'tr';
+    if (code === 'tr' || code === 'ari_turk') {
+      const trTg = ['Yel','Kök','Tang','Ay','Kor','Sub','Yir'];
+      const trGr = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+      return { tg: trTg[gi] || '', gr: trGr[gi] || '' };
+    }
+    const fam = (code === 'tt' || code === 'sty') ? CAL_SHORT_LOC.tt
+              : (code === 'ba') ? CAL_SHORT_LOC.ba
+              : (code === 'kk' || code === 'nog') ? CAL_SHORT_LOC.kk
+              : (code === 'ky' || code === 'krc' || code === 'kum' || code === 'alt' || code === 'kjh' || code === 'cjs' || code === 'clw') ? CAL_SHORT_LOC.ky
+              : (code === 'ru') ? CAL_SHORT_LOC.ru
+              : (code === 'cv') ? CAL_SHORT_LOC.cv
+              : (code === 'sah' || code === 'dlg') ? CAL_SHORT_LOC.sah
+              : (code === 'tyv' || code === 'kim') ? CAL_SHORT_LOC.tyv
+              : (code === 'en') ? CAL_SHORT_LOC.en
+              : (code === 'uz' || code === 'ug' || code === 'ug_lop' || code === 'ili') ? CAL_SHORT_LOC.uz
+              : (code === 'tk' || code === 'slr') ? CAL_SHORT_LOC.tk
+              : CAL_SHORT_LOC.az;
+    const l = (typeof L === 'function') ? L() : null;
+    const grShort = (l && l.wd && l.wd[gi]) ? String(l.wd[gi]).replace(/^[^()]*\(([^()]+)\)$/, '$1').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim().slice(0, 3) : '';
+    return { tg: fam.tg[gi] || '', gr: fam.gr[gi] || grShort };
+  };
+
+  // Tüm 55 yerleşik tatil / özel gün için çok dilli çeviri tablosu (Kazakistan Bağımsızlık Günü vb. %100 hedef dilde!)
+  const HOL_DICT = {
+    tt: {
+      'Büyük Hun Devleti Kuruluşu': 'Бөек Һун Дәүләтенең Төзелүе',
+      'Nevruz / Ergenekon Bayramı': 'Нәүрүз / Эргенекон Бәйрәме',
+      'Nevruz Bayramı — 2. Gün': 'Нәүрүз Бәйрәме — 2-нче Көн',
+      'Çanakkale Zaferi ve Şehitleri Anma': 'Чанаккале Җиңүе һәм Шәһитләрне Искә Алу',
+      'Ulusal Egemenlik ve Çocuk Bayramı': 'Милли Мөстәкыйльлек һәм Балалар Бәйрәме',
+      'Türkçülük Günü': 'Төркичелек Көне',
+      'Hıdırellez': 'Хызыр Ильяс Көне',
+      'Türk Dil Bayramı': 'Төрки Тел Бәйрәме',
+      'Atatürk\'ü Anma, Gençlik ve Spor Bayramı': 'Ататөркне Искә Алу, Яшьләр һәм Спорт Бәйрәме',
+      'İstanbul\'un Fethi': 'Истанбулның Алынуы',
+      'Sabantuy / Saban Bayramı': 'Сабантуй Бәйрәме',
+      'Demokrasi ve Millî Birlik Günü': 'Демократия һәм Милли Бердәмлек Көне',
+      'Malazgirt Zaferi': 'Малазгирт Җиңүе',
+      'Zafer Bayramı': 'Җиңү Бәйрәме',
+      'Türk Devletleri İşbirliği Günü': 'Төрки Дәүләтләр Хезмәттәшлеге Көне',
+      'Cumhuriyet Bayramı': 'Җөмһүрият Бәйрәме',
+      'Atatürk\'ü Anma Günü': 'Ататөркне Искә Алу Көне',
+      'Dünya Türk Dili Ailesi Günü': 'Бөтендөнья Төрки Телләр Гаиләсе Көне',
+      'Nardugan / Gündönümü Şenliği': 'Нардуган / Кояш Борылышы Бәйрәме',
+      '20 Ocak Şehitler Günü': '20 Гыйнвар Шәһитләр Көне',
+      '8 Mart Kadınlar Günü': '8 Март Хатын-кызлар Көне',
+      'Bağımsızlık Günü': 'Бәйсезлек Көне',
+      'Millî Kurtuluş Günü': 'Милли Азатлык Көне',
+      'Silahlı Kuvvetler Günü': 'Кораллы Көчләр Көне',
+      'Zafer Günü': 'Җиңү Көне',
+      'Devlet Bayrağı Günü': 'Дәүләт Байрагы Көне',
+      'Dünya Azerbaycanlıları Dayanışma Günü': 'Бөтендөнья Азәрбайҗанлылар Теләктәшлек Көне',
+      'Kazakistan Halkı Birlik Günü': 'Казахстан Халкы Бердәмлеге Көне',
+      'Vatan Savunucuları Günü': 'Ватан Сакчылары Көне',
+      'Başkent Astana Günü': 'Башкала Астана Көне',
+      'Anayasa Günü': 'Конституция Көне',
+      'Anayasa ve Devlet Bayrağı Günü': 'Конституция һәм Дәүләт Байрагы Көне',
+      'Cumhuriyet Günü': 'Җөмһүрият Көне',
+      'Cumhuriyeti Günü': 'Җөмһүрияте Көне',
+      'Tarih ve Ataları Anma Günü': 'Тарих һәм Ата-бабаларны Искә Алу Көне',
+      'Anma ve Saygı Günü': 'Искә Алу һәм Хөрмәт Көне',
+      'Öğretmenler ve Eğitmenler Günü': 'Укытучылар һәм Остазлар Көне',
+      'Anma Günü': 'Искә Алу Көне',
+      'Tarafsızlık Günü': 'Битарафлык Көне',
+      'Barış ve Özgürlük Bayramı': 'Тынычлык һәм Ирек Бәйрәме',
+      'Isıah (Ysyakh) Yaz Bayramı': 'Ысыах Җәй Бәйрәме',
+      'Özerklik Günü': 'Автономия Көне',
+      'Kırım Tatar Bayrak Günü': 'Кырым Татар Байрагы Көне',
+      'Resmî Tatil': 'Рәсми Ял Көне', 'Millî Gün': 'Милли Көн', 'Orta Asya': 'Урта Азия', 'Türk Dünyası': 'Төрки Дөнья',
+      'Kazakistan': 'Казахстан', 'Azerbaycan': 'Азәрбайҗан', 'Kırgızistan': 'Кыргызстан', 'Özbekistan': 'Үзбәкстан',
+      'Türkmenistan': 'Төркмәнстан', 'Tataristan': 'Татарстан', 'Başkurdistan': 'Башкортстан', 'Çuvaşistan': 'Чувашия',
+      'Yakutistan': 'Якутия', 'Saha': 'Саха', 'Tuva': 'Тыва', 'Gagavuzya': 'Гагаузия', 'Kırım': 'Кырым', 'KKTC': 'ТКТҖ', 'Şuşa': 'Шуша',
+      'Ocak': 'Гыйнвар', 'Şubat': 'Февраль', 'Mart': 'Март', 'Nisan': 'Апрель', 'Mayıs': 'Май', 'Haziran': 'Июнь',
+      'Temmuz': 'Июль', 'Ağustos': 'Август', 'Eylül': 'Сентябрь', 'Ekim': 'Октябрь', 'Kasım': 'Ноябрь', 'Aralık': 'Декабрь'
+    },
+    kk: {
+      'Büyük Hun Devleti Kuruluşu': 'Ұлы Ғұн Мемлекетінің Құрылуы',
+      'Nevruz / Ergenekon Bayramı': 'Наурыз / Ергенекон Мейрамы',
+      'Nevruz Bayramı — 2. Gün': 'Наурыз Мейрамы — 2-күн',
+      'Bağımsızlık Günü': 'Тәуелсіздік Күні', 'Cumhuriyet Bayramı': 'Республика Күні', 'Cumhuriyet Günü': 'Республика Күні',
+      'Cumhuriyeti Günü': 'Республикасы Күні', 'Anayasa Günü': 'Конституция Күні', 'Zafer Bayramı': 'Жеңіс Күні',
+      'Zafer Günü': 'Жеңіс Күні', 'Devlet Bayrağı Günü': 'Мемлекеттік Ту Күні', 'Kadınlar Günü': 'Әйелдер Күні',
+      'Şehitler Günü': 'Шейіттер Күні', 'Birlik Günü': 'Бірлік Күні', 'Vatan Savunucuları Günü': 'Отан Қорғаушылар Күні',
+      'Başkent Astana Günü': 'Астана Күні', 'Silahlı Kuvvetler Günü': 'Қарулы Күштер Күні', 'Tarafsızlık Günü': 'Бейтараптық Күні',
+      'Anma Günü': 'Еске Алу Күні', 'Millî Kurtuluş Günü': 'Ұлттық Құтқарылу Күні', 'Özerklik Günü': 'Автономия Күні',
+      'Dünya Türk Dili Ailesi Günü': 'Дүниежүзілік Түркі Тілдері Күні', 'Türk Devletleri İşbirliği Günü': 'Түркі Мемлекеттері Ынтымақтастық Күні',
+      'Türkçülük Günü': 'Түркішілдік Күні', 'Türk Dil Bayramı': 'Түркі Тілі Мерекесі', 'Malazgirt Zaferi': 'Малазгирт Жеңісі',
+      'İstanbul\'un Fethi': 'Ыстамбұлдың Алынуы', 'Çanakkale Zaferi ve Şehitleri Anma': 'Чанаккале Жеңісі',
+      'Resmî Tatil': 'Ресми Мереке', 'Orta Asya': 'Орталық Азия', 'Türk Dünyası': 'Түркі Әлемі',
+      'Kazakistan': 'Қазақстан', 'Azerbaycan': 'Әзербайжан', 'Kırgızistan': 'Қырғызстан', 'Özbekistan': 'Өзбекстан',
+      'Türkmenistan': 'Түрікменстан', 'Tataristan': 'Татарстан', 'Başkurdistan': 'Башқұртстан', 'Çuvaşistan': 'Чувашия',
+      'Yakutistan': 'Якутия', 'Saha': 'Саха', 'Tuva': 'Тыва', 'Gagavuzya': 'Гагаузия', 'Kırım': 'Қырым', 'KKTC': 'СКТР',
+      'Ocak': 'Қаңтар', 'Şubat': 'Ақпан', 'Mart': 'Наурыз', 'Nisan': 'Сәуір', 'Mayıs': 'Мамыр', 'Haziran': 'Маусым',
+      'Temmuz': 'Шілде', 'Ağustos': 'Тамыз', 'Eylül': 'Қыркүйек', 'Ekim': 'Қазан', 'Kasım': 'Қараша', 'Aralık': 'Желтоқсан'
+    },
+    ru: {
+      'Büyük Hun Devleti Kuruluşu': 'Основание Державы Хунну', 'Nevruz / Ergenekon Bayramı': 'Навруз / Эргенекон',
+      'Nevruz Bayramı — 2. Gün': 'Навруз — 2-й день', 'Bağımsızlık Günü': 'День независимости',
+      'Cumhuriyet Bayramı': 'День Республики', 'Cumhuriyet Günü': 'День Республики', 'Cumhuriyeti Günü': 'День Республики',
+      'Anayasa Günü': 'День Конституции', 'Zafer Bayramı': 'День Победы', 'Zafer Günü': 'День Победы',
+      'Devlet Bayrağı Günü': 'День Государственного флага', '8 Mart Kadınlar Günü': '8 Марта — Женский день',
+      '20 Ocak Şehitler Günü': '20 Января — День скорби', 'Kazakistan Halkı Birlik Günü': 'День единства народа Казахстана',
+      'Vatan Savunucuları Günü': 'День защитника Отечества', 'Başkent Astana Günü': 'День столицы Астаны',
+      'Silahlı Kuvvetler Günü': 'День Вооружённых сил', 'Tarafsızlık Günü': 'День нейтралитета',
+      'Millî Kurtuluş Günü': 'День национального спасения', 'Anma Günü': 'День памяти', 'Anma ve Saygı Günü': 'День памяти и почестей',
+      'Öğretmenler ve Eğitmenler Günü': 'День учителей', 'Barış ve Özgürlük Bayramı': 'День мира и свободы',
+      'Dünya Türk Dili Ailesi Günü': 'Всемирный день тюркских языков', 'Türk Devletleri İşbirliği Günü': 'День сотрудничества тюркских государств',
+      'Resmî Tatil': 'Гос. праздник', 'Orta Asya': 'Центральная Азия', 'Türk Dünyası': 'Тюркский мир',
+      'Kazakistan': 'Казахстан', 'Azerbaycan': 'Азербайджан', 'Kırgızistan': 'Кыргызстан', 'Özbekistan': 'Узбекистан',
+      'Türkmenistan': 'Туркменистан', 'Tataristan': 'Татарстан', 'Başkurdistan': 'Башкортостан', 'Çuvaşistan': 'Чувашия',
+      'Yakutistan': 'Якутия', 'Saha': 'Саха', 'Tuva': 'Тыва', 'Gagavuzya': 'Гагаузия', 'Kırım': 'Крым', 'KKTC': 'ТРСК',
+      'Ocak': 'Январь', 'Şubat': 'Февраль', 'Mart': 'Март', 'Nisan': 'Апрель', 'Mayıs': 'Май', 'Haziran': 'Июнь',
+      'Temmuz': 'Июль', 'Ağustos': 'Август', 'Eylül': 'Сентябрь', 'Ekim': 'Октябрь', 'Kasım': 'Ноябрь', 'Aralık': 'Декабрь'
+    },
+    en: {
+      'Büyük Hun Devleti Kuruluşu': 'Founding of Great Hun Empire', 'Nevruz / Ergenekon Bayramı': 'Nowruz / Ergenekon Festival',
+      'Nevruz Bayramı — 2. Gün': 'Nowruz Holiday — Day 2', 'Bağımsızlık Günü': 'Independence Day',
+      'Cumhuriyet Bayramı': 'Republic Day', 'Cumhuriyet Günü': 'Republic Day', 'Cumhuriyeti Günü': 'Republic Day',
+      'Anayasa Günü': 'Constitution Day', 'Zafer Bayramı': 'Victory Day', 'Zafer Günü': 'Victory Day',
+      'Devlet Bayrağı Günü': 'State Flag Day', '8 Mart Kadınlar Günü': 'March 8 Women\'s Day',
+      '20 Ocak Şehitler Günü': 'January 20 Martyrs\' Day', 'Kazakistan Halkı Birlik Günü': 'Kazakhstan Unity Day',
+      'Vatan Savunucuları Günü': 'Defender of the Fatherland Day', 'Başkent Astana Günü': 'Capital Astana Day',
+      'Silahlı Kuvvetler Günü': 'Armed Forces Day', 'Tarafsızlık Günü': 'Neutrality Day',
+      'Millî Kurtuluş Günü': 'National Salvation Day', 'Anma Günü': 'Memorial Day', 'Anma ve Saygı Günü': 'Day of Memory & Honor',
+      'Öğretmenler ve Eğitmenler Günü': 'Teachers\' Day', 'Barış ve Özgürlük Bayramı': 'Peace & Freedom Day',
+      'Dünya Türk Dili Ailesi Günü': 'World Turkic Language Family Day', 'Türk Devletleri İşbirliği Günü': 'Turkic States Cooperation Day',
+      'Resmî Tatil': 'Public Holiday', 'Orta Asya': 'Central Asia', 'Türk Dünyası': 'Turkic World',
+      'Kazakistan': 'Kazakhstan', 'Azerbaycan': 'Azerbaijan', 'Kırgızistan': 'Kyrgyzstan', 'Özbekistan': 'Uzbekistan',
+      'Türkmenistan': 'Turkmenistan', 'Tataristan': 'Tatarstan', 'Başkurdistan': 'Bashkortostan', 'Çuvaşistan': 'Chuvashia',
+      'Yakutistan': 'Yakutia', 'Saha': 'Sakha', 'Tuva': 'Tuva', 'Gagavuzya': 'Gagauzia', 'Kırım': 'Crimea', 'KKTC': 'TRNC',
+      'Ocak': 'January', 'Şubat': 'February', 'Mart': 'March', 'Nisan': 'April', 'Mayıs': 'May', 'Haziran': 'June',
+      'Temmuz': 'July', 'Ağustos': 'August', 'Eylül': 'September', 'Ekim': 'October', 'Kasım': 'November', 'Aralık': 'December'
+    },
+    uz: {
+      'Bağımsızlık Günü': 'Mustaqillik Kuni', 'Cumhuriyet Bayramı': 'Respublika Kuni', 'Cumhuriyet Günü': 'Respublika Kuni',
+      'Anayasa Günü': 'Konstitutsiya Kuni', 'Zafer Bayramı': 'Gʻalaba Kuni', 'Zafer Günü': 'Gʻalaba Kuni',
+      'Devlet Bayrağı Günü': 'Davlat Bayrogʻi Kuni', 'Kadınlar Günü': 'Ayollar Kuni', 'Nevruz / Ergenekon Bayramı': 'Navroʻz Bayrami',
+      'Resmî Tatil': 'Rasmiy Bayram', 'Kazakistan': 'Qozogʻiston', 'Azerbaycan': 'Ozarbayjon', 'Kırgızistan': 'Qirgʻiziston',
+      'Özbekistan': 'Oʻzbekiston', 'Türkmenistan': 'Turkmaniston', 'Tataristan': 'Tatariston', 'Başkurdistan': 'Boshqirdiston',
+      'Ocak': 'Yanvar', 'Şubat': 'Fevral', 'Mart': 'Mart', 'Nisan': 'Aprel', 'Mayıs': 'May', 'Haziran': 'Iyun',
+      'Temmuz': 'Iyul', 'Ağustos': 'Avgust', 'Eylül': 'Sentabr', 'Ekim': 'Oktabr', 'Kasım': 'Noyabr', 'Aralık': 'Dekabr'
+    },
+    az: {
+      'Bağımsızlık Günü': 'Müstəqillik Günü', 'Cumhuriyet Bayramı': 'Cümhuriyyət Bayramı', 'Anayasa Günü': 'Konstitusiya Günü',
+      'Zafer Bayramı': 'Zəfər Bayramı', 'Zafer Günü': 'Zəfər Günü', 'Devlet Bayrağı Günü': 'Dövlət Bayrağı Günü',
+      'Kadınlar Günü': 'Qadınlar Günü', 'Şehitler Günü': 'Şəhidlər Günü', 'Resmî Tatil': 'Rəsmi Bayram',
+      'Kazakistan': 'Qazaxıstan', 'Azerbaycan': 'Azərbaycan', 'Kırgızistan': 'Qırğızıstan', 'Özbekistan': 'Özbəkistan',
+      'Türkmenistan': 'Türkmənistan', 'Ocak': 'Yanvar', 'Şubat': 'Fevral', 'Mart': 'Mart', 'Nisan': 'Aprel',
+      'Mayıs': 'May', 'Haziran': 'İyun', 'Temmuz': 'İyul', 'Ağustos': 'Avqust', 'Eylül': 'Sentyabr',
+      'Ekim': 'Oktyabr', 'Kasım': 'Noyabr', 'Aralık': 'Dekabr'
+    }
+  };
+
+  window.y26LocalizeHolidayText = function (str, code) {
+    if (!str || code === 'tr') return str;
+    const map = (code === 'tt' || code === 'sty' || code === 'ba') ? HOL_DICT.tt
+              : (code === 'ru') ? HOL_DICT.ru
+              : (code === 'en') ? HOL_DICT.en
+              : isCyrLang(code) ? HOL_DICT.kk
+              : (code === 'uz' || code === 'ug' || code === 'ug_lop' || code === 'ili' || code === 'kaa') ? HOL_DICT.uz
+              : HOL_DICT.az;
+    let out = String(str);
+    const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+    for (let i = 0; i < keys.length; i++) {
+      if (out.includes(keys[i])) out = out.split(keys[i]).join(map[keys[i]]);
+    }
+    return out;
+  };
+
+  // Kılavuz içi Yama 26.55 Yenilikler Özeti (tamamen aktif dilde!)
+  window.y26BuildGuideWhatsNewHtml = function (coreItems, langItems) {
+    const { code, pk, tr } = getActivePack();
+    const t = k => pk[k] || tr[k] || '';
+    const sumTitle = (code === 'tt' || code === 'sty')
+      ? `✨ Яма 26.55 — Яңалыклар һәм Төзәтмәләр Күзәтүе (${coreItems.length} Төп Модуль + ${langItems.length} Тел Пакеты)`
+      : (code === 'en')
+      ? `✨ Patch 26.55 — Summary of New Features & Fixes (${coreItems.length} Core Modules + ${langItems.length} Language Packs)`
+      : (code === 'ru')
+      ? `✨ Патч 26.55 — Обзор обновлений и исправлений (${coreItems.length} модулей + ${langItems.length} языков)`
+      : (isCyrLang(code))
+      ? `✨ Жаңарту 26.55 — Жаңалықтар мен Түзетулер (${coreItems.length} Негізгі Модуль + ${langItems.length} Тіл Пакеті)`
+      : (code === 'tr')
+      ? `✨ Yama 26.55 — Yenilikler ve Düzeltmeler Özeti (${coreItems.length} Ana Özellik + ${langItems.length} Dil Paketi)`
+      : `✨ ${t('wnTitle')}`;
+
+    const intro = (code === 'tt' || code === 'sty')
+      ? 'Яма 26.55 белән өстәлгән төп 10 модуль һәм 45 тел пакеты түбәндә күрсәтелгән:'
+      : (code === 'en')
+      ? 'All 10 core modules and 45 language packs included in Patch 26.55:'
+      : (code === 'ru')
+      ? 'Основные 10 модулей и 45 языковых пакетов обновления 26.55:'
+      : (isCyrLang(code))
+      ? '26.55 жаңартуына енгізілген 10 негізгі модуль және 45 тіл пакеті:'
+      : 'Yama 26.55 ile eklenen 10 temel modül ve 45 dil paketi aşağıda özetlenmiştir:';
+
+    const coreSummaries = (code === 'tt' || code === 'sty') ? [
+      ['26.01', '8 Төп Бүлек Бер Юлда, 1-нче Карт һәм Сүргү Төзәтүе'],
+      ['26.02', 'Тулы Күрсәтмә Эзләве һәм 5 Даими Катламлы Орхон'],
+      ['26.03', 'Ирекле Дата Аралыгы (Көн/Атна/Ай/1–10 Ел) һәм Атна Башы'],
+      ['26.04', 'Шәхси һәм Уртак Тәкъвимнәр (Чиксез Шәхес/Тема)'],
+      ['26.05', 'Дару, Укол Чираты, Хастаханә Күзәтүе һәм Табиб Хисабы (PDF)'],
+      ['26.06', 'Дөнья Сәгате, Ил Дата/Вакыт Форматы һәм Хисапсыз Чакыру/Meet'],
+      ['26.07', '3 Ысуллы Шәхси Болыт, URL Тәкъвим һәм .tgbackup'],
+      ['26.08', '45 Тел Тәрҗемә Моторы, 5 Төркемле Көйләүләр һәм Тиз Яңарту'],
+      ['26.09', 'Кәрәзле HTML / APK, PWA һәм 4 Android Виджеты'],
+      ['26.10', '4 Катламлы Әлифба һәм Тамга Моторы (45 Тел × 4 = 180)']
+    ] : (code === 'en') ? [
+      ['26.01', 'Single-Row 8 Tabs on PC/Laptop, Hero Card & Scrollbar Cleanup'],
+      ['26.02', 'Direct Full Guide Search & 5-Layer Orkhon / Pure Turkic'],
+      ['26.03', 'Free Custom Range (Days/Weeks/Months/1–10 Years) & Per-Calendar Week Start'],
+      ['26.04', 'Unlimited Personal & Shared Calendar Profiles'],
+      ['26.05', 'Multi-Medication, Injection Rotation, Clinic Tracker & Doctor PDF'],
+      ['26.06', 'World Clock, Country Date/Time Format & No-Account Invite/Meet'],
+      ['26.07', '3-Option Personal Cloud, URL Calendar Subscriptions & .tgbackup'],
+      ['26.08', 'Live 45-Language Engine, 5-Panel Overlay Settings & Instant Refresh'],
+      ['26.09', 'Mobile HTML = APK Feel, PWA Install & 4 Widget Bridge'],
+      ['26.10', '4-Layer Alphabet & Tamga Engine (45 Languages × 4 = 180)']
+    ] : (code === 'ru') ? [
+      ['26.01', '8 вкладок в 1 строку на ПК/ноутбуке и чистка прокрутки'],
+      ['26.02', 'Поиск по подробной справке и 5 слоёв Орхона'],
+      ['26.03', 'Свободный диапазон (дни/недели/месяцы/1–10 лет) и начало недели'],
+      ['26.04', 'Безлимитные личные и общие профили календарей'],
+      ['26.05', 'Лекарства, ротация уколов, приёмы врача и PDF-сводка'],
+      ['26.06', 'Мировое время, формат даты страны и приглашения/Meet без аккаунта'],
+      ['26.07', 'Личное облако (3 варианта), URL-календари и .tgbackup'],
+      ['26.08', 'Движок 45 языков, 5-панельные настройки и мгновенное обновление'],
+      ['26.09', 'Мобильный HTML / APK, PWA и мост 4 виджетов'],
+      ['26.10', '4 слоя алфавита и тамги (45 языков × 4 = 180)']
+    ] : (isCyrLang(code)) ? [
+      ['26.01', 'ДК/Ноутбукта 8 Бөлім Бір Жолда және Таза Жылжыту'],
+      ['26.02', 'Толық Нұсқаулық Іздеуі және 5 Тұрақты Орхон Қабаты'],
+      ['26.03', 'Еркін Күн Аралығы (Күн/Апта/Ай/1–10 Жыл) және Апта Басы'],
+      ['26.04', 'Шексіз Жеке және Ортақ Күнтізбе Профильдері'],
+      ['26.05', 'Дәрі, Екпе Кезегі, Емхана Бақылауы және Дәрігер PDF'],
+      ['26.06', 'Әлем Сағаты, Ел Форматы және Есепсіз Шақыру/Meet'],
+      ['26.07', '3 Әдісті Жеке Бұлт, URL Күнтізбе және .tgbackup'],
+      ['26.08', '45 Тіл Моторы, 5 Панельді Баптаулар және Дереу Жаңарту'],
+      ['26.09', 'Мобильді HTML / APK, PWA және 4 Виджет Көпірі'],
+      ['26.10', '4 Қабатты Әліпби және Таңба Моторы (45 Тіл × 4 = 180)']
+    ] : null;
+
+    const listHtml = coreSummaries
+      ? coreSummaries.map(([id, ttl]) => `<div class="y26-wn-item"><strong style="color:var(--gold)">${id} — ${ttl}</strong></div>`).join('')
+      : coreItems.map(it => `<div class="y26-wn-item"><strong style="color:var(--gold)">Yama ${it.id} — ${it.title}:</strong><div style="margin-top:2px">${it.desc}</div></div>`).join('');
+
+    return `
+      <summary><span>${sumTitle}</span><span>▼</span></summary>
+      <div class="fold-inner">
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px">${intro}</div>
+        ${listHtml}
+      </div>`;
+  };
+
+  // Tamgalar + Diyanet + Arı Türk + Tatiller + Kılavuz derin iç içerik yerelleştiricisi!
+  const EXTRA_DEEP_BLOCKS = {
+    tt: {
+      ariPrinciples: `
+        <ul style="margin-left:18px;font-size:.82rem;line-height:1.6">
+          <li><strong>34 Хәрефле Уртак Төрки Әлифба һәм Тел Белеме:</strong> 2024 Баку килешүендәге 29+5 хәрефле нигез бары тик әлифба яраклаштыруы гына; төрки телләрнең грамматикасы үзгәртелми.</li>
+          <li><strong>Аваз Нигезле Язу (Ачык Әйтелеш):</strong> «e язып i уку» кебек катлаулылыкны бетерә; авыздан нинди аваз чыкса, шул хәреф языла.</li>
+          <li><strong>Бер Озынлык Билгесе (·):</strong> Озын сузыклар өчен хәреф кабатлау урынына бер билге (<code>·</code>) кулланыла.</li>
+          <li><strong>Ике Катламлы Уңайлы Чишелеш:</strong> Көндәлек уку өчен <b>Саф Төрки Әлифба (Аваз Нигезле)</b>, төрки дөнья уртак аралашуы өчен <b>34 Хәрефле Уртак Төрки Әлифба</b> янәшә бирелә.</li>
+        </ul>`,
+      whatIs4: `
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>1. Система Исеме һәм Тамыры:</strong> Гарәп алынмасы «тәкъвим» сүзе урынына саф төркичә <strong>Төрки Көнтезмәсе</strong> атамасы кулланыла. Башлангыч ноктасы — беренче төрки дәүләт Бөек Һун Дәүләтенең төзелү елы <strong>Б.Э.К. 220</strong> һәм уртак яз бәйрәме <strong>21 Март Нәүрүз</strong> (Чәршәмбе).</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>2. Ел һәм Кәбисә Ай Тәртибе:</strong> Гади елларда 12 ай (так айлар 30, җөп айлар 29 көн = <strong>354 көн</strong>), һәр 3-нче елда исә 30 көнлек <strong>13-нче Кәбисә Ай</strong> өстәлеп <strong>384 көн</strong> исәпләнә. 3 еллык гомуми сан даими <strong>1092 көн</strong>.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>3. Атна Тәртибе:</strong> 21 Март Б.Э.К. 220 Чәршәмбегә туры килгәнгә, Төрки Көнтезмә атнасы <strong>Чәршәмбе (Таң) = 1-нче Көн</strong> дип кабул ителә; уңайлык өчен айлык җәдвәлдә ике атна тәртибе дә күрсәтелә.</p>
+        <p style="font-size:.84rem"><strong>4. Б.Э.К. 0 Елы Кагыйдәсе:</strong> Тарихи исәпләүләрдә Б.Э.К. 1 елдан туры Б.Э. 1 елга күчелә (0 елы төшереп калдырыла).</p>`,
+      diyMethod: 'Диния Идарәсе Ысулы (Method 13)',
+      prayerNames: ['Имсак', 'Кояш', 'Өйлә', 'Икенде', 'Ахшам', 'Ястү'],
+      imsCols: ['Дата', 'Һиҗри', 'Имсак', 'Кояш', 'Өйлә', 'Икенде', 'Ахшам', 'Ястү'],
+      dirs: {'Kuzey':'Төньяк','Güney':'Көньяк','Doğu':'Көнчыгыш','Batı':'Көнбатыш','Güney-Güneydoğu':'Көньяк-Көньяк-Көнчыгыш','Güneydoğu':'Көньяк-Көнчыгыш','Güneybatı':'Көньяк-Көнбатыш','Kuzeydoğu':'Төньяк-Көнчыгыш','Kuzeybatı':'Төньяк-Көнбатыш'},
+      animMeans: [
+        'Хәрәкәтчәнлек, уяулык, җитезлек һәм яңа чорның башлануы.',
+        'Сабырлык, ныклык, тырышлык һәм хезмәт нәтиҗәсе.',
+        'Көч, батырлык, горурлык һәм җитәкчелек сыйфаты.',
+        'Тизлек, өлгерлек, саклык һәм муллык / бәрәкәт.',
+        'Дастанлы кодрәт, бөеклек, яклаучылык һәм зур бәрәкәт.',
+        'Зирәклек, сизгерлек, яңарыш һәм тирән фикер.',
+        'Ирек, кыюлык, юлчылык һәм дала мәдәниятенең нигезе.',
+        'Татулык, йомшак күңеллелек, җәмгыять тынычлыгы һәм бәрәкәт.',
+        'Акыл, кызыксынучанлык, тапкырлык һәм иҗади зирәклек.',
+        'Тәртип, вакытны хәбәр итү, уяулык һәм йорт бәрәкәте.',
+        'Тугрылык, вафа, яклау хисе һәм ышанычлылык.',
+        'Муллык, туклык, чорның тәмамлануы һәм яңа дәвергә әзерлек.'
+      ],
+      wdCards: [
+        ['1. Таң (Таң ату)', 'Чәршәмбе (1-нче көн) — Борынгы «taŋ» тамырыннан; беренче яктылык һәм атна башы.'],
+        ['2. Ай (Ай)', 'Пәнҗешәмбе (2-нче көн) — Борынгы «ay» тамырыннан; төнге яктылык һәм вакыт үлчәве.'],
+        ['3. Кор (Ут/Күмер)', 'Җомга (3-нче көн) — Борынгы «kor» сүзеннән; учак җылысы һәм эш дәрте.'],
+        ['4. Суб (Су)', 'Шимбә (4-нче көн) — Борынгы «sub/suv» сүзеннән; тереклек һәм бәрәкәт чыганагы.'],
+        ['5. Йир (Җир)', 'Якшәмбе (5-нче көн) — Орхон язмаларындагы «Йир-Суб» төшенчәсеннән; ныклык.'],
+        ['6. Җил (Йел)', 'Дүшәмбе (6-нчы көн) — Борынгы «yel» сүзеннән; хәрәкәт һәм җанлылык.'],
+        ['7. Күк (Көк)', 'Сишәмбе (7-нче көн) — Борынгы «kök» сүзеннән; атнаны тәмамлаучы югары күк.']
+      ],
+      moDesc: (m, days) => `${days} көн — Төрки Көнтезмәсенең ${m}-нче ае (борынгы төрки тамырлы табигать дәвере).`
+    },
+    en: {
+      ariPrinciples: `
+        <ul style="margin-left:18px;font-size:.82rem;line-height:1.6">
+          <li><strong>34-Letter Common Turkic &amp; Grammar:</strong> The 2024 Baku 29+5 framework harmonizes orthography only; it never alters Turkic grammar.</li>
+          <li><strong>Phonetic Transparency:</strong> Eliminates mismatches between spelling and speech; every spoken sound maps directly to its letter.</li>
+          <li><strong>Single Elongation Mark (·):</strong> Uses one mark (<code>·</code>) instead of repeating letters for long vowels.</li>
+          <li><strong>Dual Practical Layer:</strong> Uses <b>Pure Turkic (Phonetic)</b> for natural reading alongside <b>34-Letter Common Turkic</b> for pan-Turkic exchange.</li>
+        </ul>`,
+      whatIs4: `
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>1. System Name &amp; Origin:</strong> Uses the pure Turkic term <strong>Turkic Day Sequence</strong>. Its epoch is <strong>21 March 220 BC</strong> (Wednesday, Nowruz), marking the founding of the Great Hun Empire.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>2. Year &amp; Leap Month Cycle:</strong> Common years have 12 months (30/29 alternating = <strong>354 days</strong>); every 3rd year adds a 30-day <strong>13th Leap Month</strong> (<strong>384 days</strong>). Every 3-year cycle equals exactly <strong>1,092 days</strong>.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>3. Week Structure:</strong> Since 21 March 220 BC fell on Wednesday, the Turkic week starts on <strong>Wednesday (Tang) = Day 1</strong>, shown alongside standard Monday–Sunday grids.</p>
+        <p style="font-size:.84rem"><strong>4. No Year Zero Rule:</strong> Historical counting moves directly from 1 BC to 1 AD (skipping year 0).</p>`,
+      diyMethod: 'Diyanet Calculation Method (Method 13)',
+      prayerNames: ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
+      imsCols: ['Date', 'Hijri', 'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
+      dirs: {'Kuzey':'North','Güney':'South','Doğu':'East','Batı':'West','Güney-Güneydoğu':'South-Southeast','Güneydoğu':'Southeast','Güneybatı':'Southwest','Kuzeydoğu':'Northeast','Kuzeybatı':'Northwest'},
+      animMeans: [
+        'Agility, alertness, quick wit, and the start of a new cycle.',
+        'Patience, endurance, steadiness, and the reward of hard work.',
+        'Strength, courage, majesty, and leadership.',
+        'Speed, nimbleness, caution, and fertility / abundance.',
+        'Mythic power, grandeur, protection, and extraordinary prosperity.',
+        'Wisdom, intuition, transformation, and depth.',
+        'Freedom, boldness, travel, and the pillar of steppe culture.',
+        'Harmony, gentleness, communal peace, and pastoral prosperity.',
+        'Intelligence, curiosity, quick wit, and creative agility.',
+        'Order, herald of time, vigilance, and household prosperity.',
+        'Loyalty, fidelity, protective instinct, and reliability.',
+        'Plenty, fulfillment, completion of the cycle, and renewal.'
+      ],
+      wdCards: [
+        ['1. Tang (Dawn)', 'Wednesday (Day 1) — From Old Turkic "taŋ"; first light and start of the week.'],
+        ['2. Ay (Moon)', 'Thursday (Day 2) — From Old Turkic "ay"; nocturnal light and timekeeper.'],
+        ['3. Kor (Ember)', 'Friday (Day 3) — From Old Turkic "kor"; warmth of the hearth and vitality.'],
+        ['4. Sub (Water)', 'Saturday (Day 4) — From Old Turkic "sub/suv"; source of life and balance.'],
+        ['5. Yir (Earth)', 'Sunday (Day 5) — From Orkhon "Yir-Sub"; grounding and steadiness.'],
+        ['6. Yel (Wind)', 'Monday (Day 6) — From Old Turkic "yel"; movement, breeze, and energy.'],
+        ['7. Kok (Sky)', 'Tuesday (Day 7) — From Old Turkic "kök"; the overarching sky closing the week.']
+      ],
+      moDesc: (m, days) => `${days} days — Month ${m} of the Turkic Day Sequence (seasonal nature cycle).`
+    },
+    ru: {
+      ariPrinciples: `
+        <ul style="margin-left:18px;font-size:.82rem;line-height:1.6">
+          <li><strong>34-буквенный общетюркский алфавит и грамматика:</strong> Бакинская система 2024 года (29+5) унифицирует лишь графику и не меняет грамматику тюркских языков.</li>
+          <li><strong>Фонетическая прозрачность:</strong> Устраняет расхождение между написанием и произношением — каждый звук передаётся своим знаком.</li>
+          <li><strong>Единый знак долготы (·):</strong> Вместо удвоения букв используется один знак (<code>·</code>).</li>
+          <li><strong>Двухслойный подход:</strong> Фонетическая запись для удобного чтения и <b>34-буквенный общетюркский алфавит</b> для межнационального общения.</li>
+        </ul>`,
+      whatIs4: `
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>1. Название и истоки:</strong> Используется исконно тюркское название <strong>Тюркский ряд дней</strong>. Точка отсчёта — <strong>21 марта 220 г. до н.э.</strong> (среда, Навруз), год основания Великой Державы Хунну.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>2. Год и високосный месяц:</strong> В обычном году 12 месяцев (чередование 30 и 29 дней = <strong>354 дня</strong>), каждый 3-й год добавляется 30-дневный <strong>13-й месяц</strong> (<strong>384 дня</strong>). Трёхлетний цикл строго равен <strong>1092 дням</strong>.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>3. Неделя:</strong> Так как 21 марта 220 до н.э. выпало на среду, тюркская неделя начинается со <strong>Среды (Тан) = 1-й день</strong>.</p>
+        <p style="font-size:.84rem"><strong>4. Правило нулевого года:</strong> В историческом счёте после 1 г. до н.э. сразу следует 1 г. н.э. (0-й год отсутствует).</p>`,
+      diyMethod: 'Метод расчёта Диянет (Метод 13)',
+      prayerNames: ['Имсак', 'Восход', 'Зухр', 'Аср', 'Магриб', 'Иша'],
+      imsCols: ['Дата', 'Хиджра', 'Имсак', 'Восход', 'Зухр', 'Аср', 'Магриб', 'Иша'],
+      dirs: {'Kuzey':'Север','Güney':'Юг','Doğu':'Восток','Batı':'Запад','Güney-Güneydoğu':'Юго-юго-восток','Güneydoğu':'Юго-восток','Güneybatı':'Юго-запад','Kuzeydoğu':'Северо-восток','Kuzeybatı':'Северо-запад'},
+      animMeans: [
+        'Подвижность, бдительность, ловкость и начало нового цикла.',
+        'Терпение, выносливость, степенность и плоды упорного труда.',
+        'Сила, отвага, величие и лидерский характер.',
+        'Быстрота, ловкость, осмотрительность и плодородие.',
+        'Легендарная мощь, величие, покровительство и изобилие.',
+        'Мудрость, интуиция, преображение и глубина.',
+        'Свобода, стремительность, путь и опора степной культуры.',
+        'Гармония, мягкость, мир в общине и достаток.',
+        'Ум, любознательность, находчивость и творческая гибкость.',
+        'Порядок, вестник времени, бдительность и домашний достаток.',
+        'Верность, преданность, защита и надёжность.',
+        'Изобилие, сытость, завершение цикла и подготовка к новому.'
+      ],
+      wdCards: [
+        ['1. Тан (Рассвет)', 'Среда (1-й день) — От древнетюркского «taŋ»; первый свет и начало недели.'],
+        ['2. Ай (Луна)', 'Четверг (2-й день) — От «ay»; ночное светило и мера времени.'],
+        ['3. Кор (Жар)', 'Пятница (3-й день) — От «kor»; тепло очага и жизненная энергия.'],
+        ['4. Суб (Вода)', 'Суббота (4-й день) — От «sub/suv»; источник жизни и равновесия.'],
+        ['5. Йир (Земля)', 'Воскресенье (5-й день) — Из орхонского «Йир-Суб»; опора и прочность.'],
+        ['6. Йел (Ветер)', 'Понедельник (6-й день) — От «yel»; движение, ветер и бодрость.'],
+        ['7. Кёк (Небо)', 'Вторник (7-й день) — От «kök»; небесный свод, завершающий неделю.']
+      ],
+      moDesc: (m, days) => `${days} дней — ${m}-й месяц Тюркского ряда дней (природный годовой цикл).`
+    },
+    kk: {
+      ariPrinciples: `
+        <ul style="margin-left:18px;font-size:.82rem;line-height:1.6">
+          <li><strong>34 Әріпті Ортақ Түркі Әліпбиі және Тіл Ережесі:</strong> 2024 Баку 29+5 жүйесі тек әліпби үйлесімі; түркі тілдерінің грамматикасын өзгертпейді.</li>
+          <li><strong>Дыбысқа Негізделген Жазу:</strong> Ауыздан шыққан әр дыбыс өз әрпімен анық жазылады.</li>
+          <li><strong>Бір Созылу Белгісі (·):</strong> Созылыңқы дауыстылар үшін әріп қайталамай бір белгі (<code>·</code>) қойылады.</li>
+          <li><strong>Екі Қабатты Шешім:</strong> Күнделікті оқуға <b>Саф Түркі Әліпбиі</b>, ортақ қатынасқа <b>34 Әріпті Ортақ Әліпби</b> қатар қолданылады.</li>
+        </ul>`,
+      whatIs4: `
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>1. Жүйе Атауы және Бастауы:</strong> <strong>Түркі Күнтізбесі</strong> бастау нүктесі — Ұлы Ғұн мемлекетінің құрылған жылы <strong>б.з.д. 220</strong> және ортақ көктем мерекесі <strong>21 Наурыз</strong> (Сәрсенбі).</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>2. Жыл және Кібісе Ай:</strong> Қалыпты жылда 12 ай (<strong>354 күн</strong>), әр 3-ші жылы 30 күндік <strong>13-ші Кібісе Ай</strong> қосылып <strong>384 күн</strong> болады. 3 жылдық цикл тұрақты <strong>1092 күн</strong>.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>3. Апта Тәртібі:</strong> 21 Наурыз б.з.д. 220 Сәрсенбіге келгендіктен апта <strong>Сәрсенбі (Таң) = 1-күн</strong> болып басталады.</p>
+        <p style="font-size:.84rem"><strong>4. Нөлдік Жыл Ережесі:</strong> Тарихи есепте б.з.д. 1 жылдан тікелей б.з. 1 жылға өтеді (0 жылы жоқ).</p>`,
+      diyMethod: 'Диянет Есептеу Әдісі (Method 13)',
+      prayerNames: ['Имсак', 'Күн', 'Бесін', 'Екінті', 'Ақшам', 'Құптан'],
+      imsCols: ['Күн', 'Һижри', 'Имсак', 'Күн', 'Бесін', 'Екінті', 'Ақшам', 'Құптан'],
+      dirs: {'Kuzey':'Солтүстік','Güney':'Оңтүстік','Doğu':'Шығыс','Batı':'Батыс','Güney-Güneydoğu':'Оңтүстік-Оңтүстік-Шығыс','Güneydoğu':'Оңтүстік-Шығыс','Güneybatı':'Оңтүстік-Батыс','Kuzeydoğu':'Солтүстік-Шығыс','Kuzeybatı':'Солтүстік-Батыс'},
+      animMeans: [
+        'Қозғалыс, сергектік, ептілік және жаңа мүшелдің басталуы.',
+        'Сабырлылық, төзімділік, еңбекқорлық және еңбек жемісі.',
+        'Күш, батылдық, айбындылық және көшбасшылық.',
+        'Жылдамдық, ширақтық, сақтық және береке.',
+        'Аңыздық қуат, ұлылық, қорғаушылық және молшылық.',
+        'Даналық, сезімталдық, жаңару және терең ой.',
+        'Еркіндік, өрлік, сапар және дала мәдениетінің тірегі.',
+        'Татулық, жұмсақтық, береке және тыныштық.',
+        'Ақыл, білуге құмарлық, тапқырлық және икемділік.',
+        'Тәртіп, уақыт хабаршысы, қырағылық және үй берекесі.',
+        'Адалдық, уәдеге беріктік, қорғау және сенімділік.',
+        'Молшылық, тоқтық, мүшелдің аяқталуы және жаңа кезең.'
+      ],
+      wdCards: [
+        ['1. Таң (Таң ату)', 'Сәрсенбі (1-ші күн) — Көне «taŋ» түбірінен; алғашқы жарық және апта басы.'],
+        ['2. Ай (Ай)', 'Бейсенбі (2-ші күн) — Көне «ay» сөзінен; түнгі жарық және уақыт өлшемі.'],
+        ['3. Қор (От/Шоқ)', 'Жұма (3-ші күн) — Көне «kor» сөзінен; ошақ жылуы және жігер.'],
+        ['4. Суб (Су)', 'Сенбі (4-ші күн) — Көне «sub/suv» сөзінен; тіршілік және береке көзі.'],
+        ['5. Жер (Йир)', 'Жексенбі (5-ші күн) — Орхон жазбаларындағы «Йир-Суб»; беріктік.'],
+        ['6. Жел (Йел)', 'Дүйсенбі (6-шы күн) — Көне «yel» сөзінен; қозғалыс және серпін.'],
+        ['7. Көк (Көк)', 'Сейсенбі (7-ші күн) — Көне «kök» сөзінен; аптаны аяқтайтын биік аспан.']
+      ],
+      moDesc: (m, days) => `${days} күн — Түркі Күнтізбесінің ${m}-ші айы (табиғи жылдық цикл).`
+    },
+    az: {
+      ariPrinciples: `
+        <ul style="margin-left:18px;font-size:.82rem;line-height:1.6">
+          <li><strong>34 Hərfli Ortaq Türk Əlifbası və Qrammatika:</strong> 2024 Bakı 29+5 çərçivəsi yalnız əlifba uyğunlaşdırmasıdır; türk dillərinin qrammatikasını dəyişmir.</li>
+          <li><strong>Səs Əsaslı Yazım:</strong> Ağızdan çıxan gerçək səs birbaşa öz hərfi ilə yazılır.</li>
+          <li><strong>Tək Uzatma İşarəsi (·):</strong> Uzun səslər üçün hərf təkrarlamaq əvəzinə tək işarə (<code>·</code>) qoyulur.</li>
+          <li><strong>İki Qatlı Praktik Həll:</strong> Gündəlik oxu üçün <b>Saf Türk Əlifbası</b>, ortaq ünsiyyət üçün <b>34 Hərfli Ortaq Əlifba</b> yanaşı istifadə olunur.</li>
+        </ul>`,
+      whatIs4: `
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>1. Sistem Adı və Mənşəyi:</strong> <strong>Türk Gündizimi</strong> başlanğıc nöqtəsi Böyük Hun dövlətinin quruluş ili <strong>e.ə. 220</strong> və ortaq bahar bayramı <strong>21 Mart Novruz</strong> (Çərşənbə) günüdür.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>2. İl və Artıq Ay Düzeni:</strong> Adi illərdə 12 ay (<strong>354 gün</strong>), hər 3-cü ildə isə 30 günlük <strong>13-cü Artıq Ay</strong> əlavə edilərək <strong>384 gün</strong> hesablanır. 3 illik cəm sabit <strong>1092 gündür</strong>.</p>
+        <p style="font-size:.84rem;margin-bottom:8px"><strong>3. Həftə Düzeni:</strong> 21 Mart e.ə. 220 Çərşənbə gününə düşdüyü üçün həftə <strong>Çərşənbə (Dan) = 1-ci Gün</strong> qəbul edilir.</p>
+        <p style="font-size:.84rem"><strong>4. Sıfırıncı İl Qaydası:</strong> Tarixi hesablamalarda e.ə. 1-ci ildən birbaşa b.e. 1-ci ilinə keçilir (0 ili yoxdur).</p>`,
+      diyMethod: 'Diyanet Hesablama Üsulu (Method 13)',
+      prayerNames: ['İmsak', 'Günəş', 'Zöhr', 'Əsr', 'Məğrib', 'İşa'],
+      imsCols: ['Tarix', 'Hicri', 'İmsak', 'Günəş', 'Zöhr', 'Əsr', 'Məğrib', 'İşa'],
+      dirs: {'Kuzey':'Şimal','Güney':'Cənub','Doğu':'Şərq','Batı':'Qərb','Güney-Güneydoğu':'Cənub-Cənub-Şərq','Güneydoğu':'Cənub-Şərq','Güneybatı':'Cənub-Qərb','Kuzeydoğu':'Şimal-Şərq','Kuzeybatı':'Şimal-Qərb'},
+      animMeans: [
+        'Hərəkətlilik, ayıqlıq, çeviklik və yeni dövrün başlanğıcı.',
+        'Səbir, dözümlülük, ağırbaşlılıq və əməyin bəhrəsi.',
+        'Güc, cəsarət, heybət və liderlik xarakteri.',
+        'Sürət, çeviklik, ehtiyatlılıq və bərəkət.',
+        'Əfsanəvi qüdrət, əzəmət, qoruyuculuq və bolluq.',
+        'Müdriklik, fəhm, yenilənmə və dərin düşüncə.',
+        'Azadlıq, igidlik, səfər və çöl mədəniyyətinin dayağı.',
+        'Ahəng, mülayimlik, ictimai dinclik və bərəkət.',
+        'Zəka, maraq, hazırcavablıq və yaradıcı çeviklik.',
+        'Nizam, zamanın xəbərçisi, ayıqlıq və ev bərəkəti.',
+        'Sədaqət, vəfa, qoruma hissi və etibarlılıq.',
+        'Bolluq, toxluq, dövrün tamamlanması və yeni mərhələ.'
+      ],
+      wdCards: [
+        ['1. Dan / Tang', 'Çərşənbə (1-ci gün) — Qədim «taŋ» kökündən; ilk işıq və həftənin başlanğıcı.'],
+        ['2. Ay', 'Cümə axşamı (2-ci gün) — Qədim «ay» sözündən; gecə işığı və zaman ölçüsü.'],
+        ['3. Qor (Od)', 'Cümə (3-cü gün) — Qədim «kor» kökündən; ocaq istisi və enerji.'],
+        ['4. Su (Sub)', 'Şənbə (4-cü gün) — Qədim «sub/suv» kökündən; həyat və bərəkət qaynağı.'],
+        ['5. Yer (Yir)', 'Bazar (5-ci gün) — Orxon «Yir-Sub» anlayışından; möhkəmlik və köklənmə.'],
+        ['6. Yel', 'Bazar ertəsi (6-cı gün) — Qədim «yel» kökündən; hərəkət və canlılıq.'],
+        ['7. Göy (Kök)', 'Çərşənbə axşamı (7-ci gün) — Qədim «kök» kökündən; həftəni tamamlayan səma.']
+      ],
+      moDesc: (m, days) => `${days} gün — Türk Gündiziminin ${m}-ci ayı (illik təbiət dövrü).`
+    }
+  };
+
+  function getDeepBlock(code) {
+    if (code === 'tr' || code === 'ari_turk') return null;
+    if (code === 'tt' || code === 'sty' || code === 'ba') return EXTRA_DEEP_BLOCKS.tt;
+    if (code === 'en') return EXTRA_DEEP_BLOCKS.en;
+    if (code === 'ru') return EXTRA_DEEP_BLOCKS.ru;
+    if (isCyrLang(code)) return EXTRA_DEEP_BLOCKS.kk;
+    return EXTRA_DEEP_BLOCKS.az;
+  }
+
+  function localizeDeepInnerContent(code, pk, blk) {
+    if (code === 'tr') return;
+    const db = getDeepBlock(code);
+
+    // A) Takvim, Program, Gün Detayı ve Doğum Günü listelerindeki 55 gömülü tatili yerelleştir!
+    document.querySelectorAll('.evtag, .p6-agenda-row, #dd-events .evrow, #events-list .evrow').forEach(el => {
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = tw.nextNode())) {
+        const s = n.nodeValue;
+        if (!s || s.trim().length < 4) continue;
+        if (!ORIG_TEXT_MAP.has(n)) ORIG_TEXT_MAP.set(n, s);
+        const orig = ORIG_TEXT_MAP.get(n);
+        const loc = window.y26LocalizeHolidayText(orig, code);
+        if (loc !== orig && n.nodeValue !== loc) n.nodeValue = loc;
+      }
+    });
+
+    if (!db) return;
+
+    // B) Tamgalar (#p-anim): 7 Gün, 13 Ay, 12 Hayvan açıklamaları + 4 paragraflık bilgi + 3 Yıllık Döngü tablosu!
+    const pAnim = document.getElementById('p-anim');
+    if (pAnim) {
+      const wdCards = pAnim.querySelectorAll('#wd-tamga-grid .acard');
+      wdCards.forEach((card, i) => {
+        if (!db.wdCards[i]) return;
+        const st = card.querySelector('strong');
+        const p = card.querySelector('p');
+        const bdg = card.querySelector('.badge');
+        if (st) { const ico = (typeof TGD_WD_GOK !== 'undefined' && TGD_WD_GOK[[2,3,4,5,6,0,1][i]]) ? TGD_WD_GOK[[2,3,4,5,6,0,1][i]].sym + ' ' : ''; st.textContent = ico + db.wdCards[i][0]; }
+        if (p) p.textContent = db.wdCards[i][1];
+        if (bdg) bdg.textContent = window.y26Ordinal(i + 1, code);
+      });
+      const moCards = pAnim.querySelectorAll('#mo-tamga-grid .acard');
+      moCards.forEach((card, i) => {
+        const mNum = i + 1;
+        const moG = (typeof TGD_MO_GOK !== 'undefined' && TGD_MO_GOK[i]) ? TGD_MO_GOK[i] : null;
+        if (!moG) return;
+        const st = card.querySelector('strong');
+        const p = card.querySelector('p');
+        const bdg = card.querySelector('.badge');
+        if (st) st.textContent = `${moG.sym} ${mNum}. ${window.y26LocalizeTgdMo(mNum, moG.name, moG.tr)}`;
+        if (p) p.textContent = db.moDesc(mNum, moG.days);
+        if (bdg) bdg.textContent = window.y26Ordinal(mNum, code);
+      });
+      const anCards = pAnim.querySelectorAll('#anim-grid .acard');
+      anCards.forEach((card, i) => {
+        if (!db.animMeans[i]) return;
+        const p = card.querySelector('p');
+        if (p && p.textContent !== db.animMeans[i]) p.textContent = db.animMeans[i];
+      });
+      // 3 Yıllık Döngü tablosundaki ay adları
+      const tbRows = pAnim.querySelectorAll('#tgd-months-tbody tr');
+      tbRows.forEach((trEl, i) => {
+        const tds = trEl.querySelectorAll('td');
+        const moG = (typeof TGD_MO_GOK !== 'undefined' && TGD_MO_GOK[i]) ? TGD_MO_GOK[i] : null;
+        if (tds.length >= 5 && moG) {
+          const nv = `${i + 1}. ${window.y26LocalizeTgdMo(i + 1, moG.name, moG.tr)} ${moG.gok}`;
+          if (tds[1].textContent !== nv) tds[1].textContent = nv;
+        }
+      });
+      // 4 Paragraflık "Türk Gündizimi Nedir ve Nasıl İşler?" kutusu
+      const whatIsHdr = Array.from(pAnim.querySelectorAll('.sec-h')).find(el => /Нәрсә|Ничек|What Is|Nedir|Что такое|Не және|Nədir/i.test(el.textContent || ''));
+      if (whatIsHdr && whatIsHdr.parentElement) {
+        let wrap = whatIsHdr.parentElement.querySelector('.y26-whatis-body');
+        if (!wrap) {
+          const ps = Array.from(whatIsHdr.parentElement.querySelectorAll('p'));
+          if (ps.length >= 3) {
+            wrap = document.createElement('div');
+            wrap.className = 'y26-whatis-body';
+            ps.forEach(pp => wrap.appendChild(pp));
+            whatIsHdr.parentElement.appendChild(wrap);
+          }
+        }
+        if (wrap) setBlockHtmlSafe(wrap, db.whatIs4, code);
+      }
+    }
+
+    // C) Diyanet / Namaz Vakitleri (#p-diyanet): iç başlıklar, vakit adları, Kıble açısı, İmsakiye tablosu!
+    const pDiy = document.getElementById('p-diyanet');
+    if (pDiy) {
+      const diyLoc = document.getElementById('p4-diy-loc');
+      if (diyLoc && /Diyanet İşleri Başkanlığı/i.test(diyLoc.textContent || '')) {
+        diyLoc.textContent = diyLoc.textContent.replace(/Diyanet İşleri Başkanlığı[^)]*\)/i, db.diyMethod);
+      }
+      const qInfo = document.getElementById('p4-qibla-info');
+      if (qInfo) {
+        let qi = qInfo.innerHTML;
+        if (qi.includes('Kıble Açısı:') || qi.includes('Kâbe Mesafesi:')) {
+          qi = qi.replace(/Kıble Açısı:/g, (pk.replacements && pk.replacements['Kıble:']) || 'Qibla:')
+                 .replace(/Kâbe Mesafesi:/g, (pk.replacements && pk.replacements['Kâbe Mesafesi:']) || 'Kaaba:');
+          Object.keys(db.dirs).sort((a,b)=>b.length-a.length).forEach(dk => { qi = qi.split(dk).join(db.dirs[dk]); });
+          qInfo.innerHTML = qi;
+        }
+      }
+      const pBoxes = pDiy.querySelectorAll('#p4-prayer-grid .p4-pbox');
+      pBoxes.forEach((bx, i) => {
+        if (!db.prayerNames[i]) return;
+        const lbl = bx.querySelector('strong') || bx.firstElementChild;
+        if (lbl && /İmsak|Güneş|Öğle|İkindi|Akşam|Yatsı/i.test(lbl.textContent || '')) {
+          lbl.textContent = db.prayerNames[i];
+        }
+      });
+      const imsThs = pDiy.querySelectorAll('#p9-ims-tbl-wrap thead th');
+      if (imsThs.length >= 8) {
+        for (let i = 0; i < 8; i++) {
+          if (imsThs[i].textContent !== db.imsCols[i]) imsThs[i].textContent = db.imsCols[i];
+        }
+      }
+    }
+
+    // D) Arı Türk Abecesi (#p-ariturk): Temel İlkeler (4 madde) + Orhun yön etiketleri (tarihî alıntıyı koruyarak!)
+    const pAri = document.getElementById('p-ariturk');
+    if (pAri) {
+      const princSum = Array.from(pAri.querySelectorAll('details > summary')).find(s => /İlkeleri|Кагыйдәләре|Principles|Принципы|Ережелері/i.test(s.textContent || ''));
+      if (princSum && princSum.nextElementSibling) {
+        setBlockHtmlSafe(princSum.nextElementSibling, db.ariPrinciples, code);
+      }
+    }
+
+    // E) Kullanma Kılavuzu (#p-guide): Kılavuz dil çubuğu & Yama 26.55 özet kutusu
+    const glBar = document.querySelector('#p-guide .tg-glang-bar');
+    if (glBar) {
+      const okPill = glBar.querySelector('.pill-ok');
+      const wnPill = glBar.querySelector('.pill-warn');
+      if (okPill && /Kendi Dilinde/i.test(okPill.textContent || '')) okPill.textContent = (code === 'en') ? '✓ Native Language' : (code === 'ru' ? '✓ На выбранном языке' : '✓ ' + (pk.replacements && pk.replacements['Kendi'] || 'Native'));
+      if (wnPill && /Yakın Dil:/i.test(wnPill.textContent || '')) wnPill.textContent = wnPill.textContent.replace('Yakın Dil:', code === 'en' ? 'Close Language:' : (code === 'ru' ? 'Близкий язык:' : '≈'));
+    }
+    if (typeof window.renderYama26DocsAndChangelog === 'function') {
+      const wnBox = document.getElementById('y26-guide-whatsnew');
+      if (wnBox && wnBox.dataset.y26Lang !== code) {
+        wnBox.dataset.y26Lang = code;
+        window.renderYama26DocsAndChangelog();
+      }
     }
   }
 
@@ -24160,7 +24988,7 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
         const tag = pEl.tagName;
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'CODE' || tag === 'PRE') continue;
         if (pEl.hasAttribute('data-y26-i18n') || pEl.classList.contains('gok') || pEl.classList.contains('p10-gok-rtl')) continue;
-        if (pEl.closest && (pEl.closest('#p11-lang-menu') || pEl.closest('#lang-select') || pEl.closest('#city-sel') || pEl.closest('.p9-gok-diff-tbl'))) continue;
+        if (pEl.closest && (pEl.closest('#p11-lang-menu') || pEl.closest('#lang-select') || pEl.closest('#city-sel') || pEl.closest('.p9-gok-diff-tbl') || pEl.closest('.p8-bk-row') || pEl.closest('#p7-out-tr') || pEl.closest('#p7-out-ari') || pEl.closest('#p7-out-ortak') || pEl.closest('#p12-lib-stage') || pEl.closest('.y26-whatis-body'))) continue;
         if (pEl.id && skipIds.has(pEl.id)) continue;
 
         if (!ORIG_TEXT_MAP.has(nd)) ORIG_TEXT_MAP.set(nd, cur);
