@@ -189,6 +189,10 @@ tr.hi-row td{background:var(--turq-l);font-weight:700}
 .clock-sec-row{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:.78rem;color:#CBD5E1;font-variant-numeric:tabular-nums}
 .clock-sec-pill{background:rgba(212,175,55,.22);color:var(--gold);border:1px solid rgba(212,175,55,.5);padding:1px 7px;border-radius:6px;font-weight:800;font-size:.8rem}
 .clock-tz-pill{background:rgba(0,180,229,.2);color:#7FE4FF;border:1px solid rgba(0,180,229,.45);padding:1px 7px;border-radius:6px;font-weight:700;font-size:.74rem}
+.mech-clk-wrap{display:none;align-items:center;justify-content:center;flex-shrink:0}
+@media(min-width:820px){html:not([data-view="mobile"]) .mech-clk-wrap{display:flex}}
+body.tg-mode-small .mech-clk-wrap,body.tg-mode-medium .mech-clk-wrap{display:none !important}
+.mech-clk-svg{width:74px;height:74px;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
 .tbtn-grp{display:inline-flex;align-items:center;gap:3px;background:rgba(11,25,44,.45);padding:3px;border-radius:8px;border:1px solid rgba(255,255,255,.28)}
 .tbtn-mini{background:transparent;color:#fff;border:0;padding:4px 8px;border-radius:6px;font-size:.78rem;font-weight:800;cursor:pointer}
 .tbtn-mini:hover{background:rgba(255,255,255,.18)}
@@ -1240,6 +1244,34 @@ html[data-view="mobile"] .p21-hub-grid{grid-template-columns:1fr 1fr;gap:6px;pad
             <span class="clock-sec-pill" id="w-clock-sec">00 sn</span>
             <span class="clock-tz-pill" id="w-clock-tz">UTC+3</span>
           </div>
+        </div>
+        <div class="mech-clk-wrap" id="tg-mech-clk-wrap" aria-hidden="true">
+          <svg class="mech-clk-svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill="#071222" stroke="#D4AF37" stroke-width="2.6"/>
+            <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(127,228,255,.22)" stroke-width="1"/>
+            <g stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round">
+              <line x1="50" y1="8" x2="50" y2="15"/>
+              <line x1="92" y1="50" x2="85" y2="50"/>
+              <line x1="50" y1="92" x2="50" y2="85"/>
+              <line x1="8" y1="50" x2="15" y2="50"/>
+            </g>
+            <g stroke="rgba(147,168,193,.72)" stroke-width="1.4" stroke-linecap="round">
+              <line x1="71" y1="13.6" x2="68.5" y2="18"/>
+              <line x1="86.4" y1="29" x2="82" y2="31.5"/>
+              <line x1="86.4" y1="71" x2="82" y2="68.5"/>
+              <line x1="71" y1="86.4" x2="68.5" y2="82"/>
+              <line x1="29" y1="86.4" x2="31.5" y2="82"/>
+              <line x1="13.6" y1="71" x2="18" y2="68.5"/>
+              <line x1="13.6" y1="29" x2="18" y2="31.5"/>
+              <line x1="29" y1="13.6" x2="31.5" y2="18"/>
+            </g>
+            <line id="tg-clk-hr" x1="50" y1="50" x2="50" y2="27" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/>
+            <line id="tg-clk-min" x1="50" y1="50" x2="50" y2="17" stroke="#7FE4FF" stroke-width="2.5" stroke-linecap="round"/>
+            <g id="tg-clk-sec">
+              <line x1="50" y1="58" x2="50" y2="14" stroke="#F1C40F" stroke-width="1.35" stroke-linecap="round"/>
+            </g>
+            <circle cx="50" cy="50" r="3.4" fill="#F1C40F" stroke="#071222" stroke-width="1"/>
+          </svg>
         </div>
         <div style="text-align:right">
           <div id="w-temp" style="font-size:1.75rem;font-weight:900;color:#7FE4FF;line-height:1.1">--°C</div>
@@ -3463,6 +3495,18 @@ function tickLiveClock() {
   const _tzNice = (typeof window.y26LocalizeTzName === 'function') ? window.y26LocalizeTzName(clk.tzName) : (clk.tzName === 'Europe/Istanbul' ? 'Türkiye Standart Saati' : clk.tzName);
   if (secEl) secEl.textContent = `${clk.sec} ${_secU}`;
   if (tzEl) tzEl.textContent = `${clk.offsetTxt} • ${_tzNice}`;
+  try {
+    const _hp = String(clk.hm || '00:00').split(':');
+    const _hh = (parseInt(_hp[0], 10) || 0) % 12;
+    const _mm = parseInt(_hp[1], 10) || 0;
+    const _ss = parseInt(clk.sec, 10) || 0;
+    const _hrEl = document.getElementById('tg-clk-hr');
+    const _mnEl = document.getElementById('tg-clk-min');
+    const _scEl = document.getElementById('tg-clk-sec');
+    if (_hrEl) _hrEl.setAttribute('transform', `rotate(${(_hh + _mm / 60) * 30} 50 50)`);
+    if (_mnEl) _mnEl.setAttribute('transform', `rotate(${(_mm + _ss / 60) * 6} 50 50)`);
+    if (_scEl) _scEl.setAttribute('transform', `rotate(${_ss * 6} 50 50)`);
+  } catch (e) {}
 
   const abTime = document.getElementById('ab-live-time');
   if (abTime) abTime.textContent = `${clk.hm}:${clk.sec} (${clk.offsetTxt})`;
@@ -5761,6 +5805,7 @@ try {
     document.getElementById('p4-drawer').classList.remove('open');
   };
   window.p4Go = function(tabId, tabBtnId, subId, subBtnId) {
+    if (typeof window.closeY26SettingsOverlay === 'function') window.closeY26SettingsOverlay(false);
     closeP4Drawer();
     openTab(tabId, document.getElementById(tabBtnId));
     if (subId && subBtnId) openSubTab(subId, document.getElementById(subBtnId));
@@ -9162,7 +9207,7 @@ try {
       const hObj = d.uaq || d.hc;
       P9_ISLAMIC_DEF.forEach(isl => {
         if (hObj.m === isl.hm && hObj.d === isl.hd) {
-          const nm = isl.names[state.lang] || isl.names.tr;
+          const nm = (typeof window.y26GetIslamicDayName === 'function') ? window.y26GetIslamicDayName(isl.id, state.lang, isl.names) : (isl.names[state.lang] || isl.names.tr);
           list.push({
             id: isl.id + '_' + hObj.y,
             pkgId: 'islamic_auto',
@@ -10394,7 +10439,7 @@ try {
     if (hc.islamic !== false) {
       const g = jdnToGreg(jdn);
       if ((g.ay === 2026 && g.m === 12 && g.d === 10) || (g.ay === 2027 && g.m === 12 && g.d === 2)) {
-        const rName = state.lang === 'en' ? '☪️ Regaib Night (Diyanet)' : (state.lang === 'ru' ? '☪️ Ночь Рагаиб (Диянет)' : (state.lang === 'tt' ? '☪️ Рәгаиб кичәсе' : (state.lang === 'tt_lat' ? '☪️ Räğaib kiçäse' : (state.lang === 'tt_ses' ? '☪️ Ragaip kiçesi' : '☪️ Regaip Kandili (Diyanet)'))));
+        const rName = (typeof window.y26GetIslamicDayName === 'function') ? window.y26GetIslamicDayName('islamic_regaip', state.lang, {tr:'☪️ Regaip Kandili',en:'☪️ Regaib Night',ru:'☪️ Ночь Рагаиб',tt:'☪️ Рәгаиб кичәсе',tt_lat:'☪️ Räğaib kiçäse',tt_ses:'☪️ Ragaip kiçesi',az:'☪️ Rəğaib Gecəsi'}) : '☪️ Regaip Kandili';
         if (!list.some(x => String(x.id).includes('regaip'))) {
           list.push({ id:'islamic_regaip_' + g.ay, pkgId:'islamic_auto', title:rName, cal:'greg', y:g.ay, m:g.m, d:g.d, cat:'islamic_day', color:'#15803D', desc:'Diyanet İşleri Başkanlığı Dinî Günler Takvimi' });
         }
@@ -22891,6 +22936,35 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
   gap: 8px;
   flex-shrink: 0;
 }
+.y26-ov-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 4px;
+  padding: 7px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.y26-ov-tab {
+  flex: 1 0 auto;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: .73rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+}
+.y26-ov-tab:hover { border-color: var(--turq); }
+.y26-ov-tab.active {
+  background: var(--turq);
+  color: #fff;
+  border-color: var(--gold);
+}
 .y26-set-ov-body {
   padding: 14px;
   overflow-y: auto;
@@ -23987,8 +24061,9 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
     }
     syncQuickAccountBadge();
 
-    // 9) Derin İçerik Yerelleştirme (55 Tatil, Tamgalar, Diyanet, Arı Türk, Kılavuz)
+    // 9) Derin İçerik Yerelleştirme (55 Tatil, Tamgalar, Diyanet, Arı Türk, Kılavuz, Ayarlar & Şehirler)
     localizeDeepInnerContent(code, pk, blk);
+    localizeSettingsAndCitiesV7(code, pk, blk);
 
     // 10) Hakkında Modalı
     localizeAboutModal();
@@ -24074,6 +24149,7 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
   ];
   const Y26_CAT_NODES = { cat1: [], cat2: [], cat3: [], cat4: [], cat5: [] };
   let activeSettingsCatId = null;
+  let lastSettingsCatId = 'cat1';
 
   function ensureSettingsOverlay() {
     let ov = document.getElementById('y26-settings-overlay');
@@ -24081,15 +24157,26 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
       ov = document.createElement('div');
       ov.id = 'y26-settings-overlay';
       ov.className = 'y26-set-ov-bg';
-      ov.onclick = (e) => { if (e.target === ov) window.closeY26SettingsOverlay(); };
+      ov.onclick = (e) => { if (e.target === ov) window.closeY26SettingsOverlay(false); };
       ov.innerHTML = `
         <div class="y26-set-ov-card">
           <div class="y26-set-ov-hdr">
-            <div class="row" style="gap:8px;align-items:center">
-              <button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="window.closeY26SettingsOverlay()">←</button>
-              <strong id="y26-set-ov-title" style="font-size:.95rem">⚙️ Ayarlar</strong>
+            <strong id="y26-set-ov-title" style="font-size:.94rem">⚙️ Ayarlar</strong>
+            <button type="button" id="y26-ov-close-btn" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="window.closeY26SettingsOverlay(false)">✕ Kapat</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 11px;background:var(--navy);border-bottom:1px solid var(--border);flex-shrink:0">
+            <span id="y26-drw-acct-badge" style="font-size:.73rem;color:#cbd5e1">⚪ Oturum kapalı</span>
+            <div class="row" style="gap:5px">
+              <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:.72rem" data-y26-i18n="refreshBtn" onclick="window.y26SoftRefreshAll(false)">🔄 Ekranı ve Dili Anında Yenile</button>
+              <button type="button" id="y26-ov-quick-save" class="btn-ok btn-sm" style="padding:3px 8px;font-size:.72rem" onclick="if(typeof p4SafeEmbedSave==='function')p4SafeEmbedSave(false); else if(typeof saveEmbeddedHtml==='function')saveEmbeddedHtml(false);">💾 HTML Gömülü Kaydet</button>
             </div>
-            <button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="window.closeY26SettingsOverlay()">✕</button>
+          </div>
+          <div class="y26-ov-tabs" id="y26-ov-tabs">
+            <button type="button" class="y26-ov-tab" id="y26-ov-tab-cat1" onclick="window.openY26SettingsOverlay('cat1')">💾 Kayıt</button>
+            <button type="button" class="y26-ov-tab" id="y26-ov-tab-cat2" onclick="window.openY26SettingsOverlay('cat2')">🎨 Görünüm</button>
+            <button type="button" class="y26-ov-tab" id="y26-ov-tab-cat3" onclick="window.openY26SettingsOverlay('cat3')">🌍 Dil/Saat</button>
+            <button type="button" class="y26-ov-tab" id="y26-ov-tab-cat4" onclick="window.openY26SettingsOverlay('cat4')">☁️ Bulut</button>
+            <button type="button" class="y26-ov-tab" id="y26-ov-tab-cat5" onclick="window.openY26SettingsOverlay('cat5')">📦 Sistem</button>
           </div>
           <div id="y26-set-ov-body" class="y26-set-ov-body"></div>
         </div>`;
@@ -24115,22 +24202,33 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
 
   window.openY26SettingsOverlay = function (catId) {
     reorganizeSettingsDrawerCleanly();
+    const targetCat = catId || lastSettingsCatId || 'cat1';
+    lastSettingsCatId = targetCat;
     const ov = ensureSettingsOverlay();
     const ovBody = document.getElementById('y26-set-ov-body');
     const ovTitle = document.getElementById('y26-set-ov-title');
     parkActiveOverlayNodes();
-    const nodes = Y26_CAT_NODES[catId] || [];
+    const nodes = Y26_CAT_NODES[targetCat] || [];
     nodes.forEach(n => { if (n) ovBody.appendChild(n); });
-    activeSettingsCatId = catId;
+    activeSettingsCatId = targetCat;
 
-    const { code, pk } = getActivePack();
+    for (let i = 1; i <= 5; i++) {
+      const tb = document.getElementById('y26-ov-tab-cat' + i);
+      if (tb) tb.classList.toggle('active', ('cat' + i) === targetCat);
+    }
+
+    const { code } = getActivePack();
     const blk = getBlockFamily(code);
-    const meta = Y26_DRW_CATS.find(c => c.id === catId) || Y26_DRW_CATS[0];
+    const meta = Y26_DRW_CATS.find(c => c.id === targetCat) || Y26_DRW_CATS[0];
     const lbl = (code !== 'tr' && blk && blk.drwGroups && blk.drwGroups[meta.idx]) ? blk.drwGroups[meta.idx] : `${meta.icon} ${meta.trTitle}`;
     if (ovTitle) ovTitle.textContent = lbl;
 
-    // Sol çekmeceyi hafifçe kapat ki yeni geniş pencere tam ekranın üstünde rahatça görünsün!
-    if (typeof closeP4Drawer === 'function') closeP4Drawer();
+    // Sol eski dar çekmeceyi gizli tut, tek geniş 5 sekmeli Ayarlar paneli açık kalsın!
+    const oldDrw = document.getElementById('p4-drawer');
+    const oldBg = document.getElementById('p4-drawer-bg');
+    if (oldDrw) oldDrw.classList.remove('open');
+    if (oldBg) oldBg.classList.remove('open');
+
     ov.classList.add('open');
     ovBody.scrollTop = 0;
     scheduleDomTranslate(10);
@@ -24183,7 +24281,7 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
     qBox.innerHTML = `
       <div class="y26-drw-acct-row">
         <span id="y26-drw-acct-badge">⚪ Oturum kapalı</span>
-        <button type="button" class="btn-o btn-sm" style="padding:2px 8px;font-size:.71rem" onclick="window.openY26SettingsOverlay('cat4')">☁️ Hesap</button>
+        <button type="button" class="btn-o btn-sm" style="padding:2px 8px;font-size:.71rem" id="y26-drw-acct-btn" onclick="window.openY26SettingsOverlay('cat4')">☁️ Hesap</button>
       </div>
       <div class="row" style="gap:6px">
         <button type="button" class="btn btn-sm" style="flex:1;justify-content:center" data-y26-i18n="refreshBtn" onclick="window.y26SoftRefreshAll(false)">🔄 Ekranı ve Dili Anında Yenile</button>
@@ -24907,6 +25005,564 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
     }
   }
 
+
+  // ==================== BÖLÜM 3C: 17 DİNİ GÜN/KANDİL + 61 ŞEHİR/ÜLKE + AYARLAR TAM YERELLEŞTİRME (v7) ====================
+  const ISLAMIC_LOC = {
+    ba: {
+      islamic_hicri_yilbasi: '☪️ Һижри Яңы Йыл (1 Мөхәррәм)',
+      islamic_asure: '☪️ Ғәшүрә көнө (10 Мөхәррәм)',
+      islamic_mevlid: '☪️ Мәүлит байрамы (12 Рабиғүл-әүәл)',
+      islamic_ucaylar: '☪️ Өс Ай Башланыуы (1 Рәжәб)',
+      islamic_regaip: '☪️ Рәғәиб кисәһе (Рәжәб)',
+      islamic_mirac: '☪️ Миғраж кисәһе (27 Рәжәб)',
+      islamic_berat: '☪️ Бәрәғәт кисәһе (15 Шәғбан)',
+      islamic_ramazan_bas: '☪️ Рамаҙан Башланыуы (1 Рамаҙан)',
+      islamic_kadir: '☪️ Ҡәҙер кисәһе (27 Рамаҙан)',
+      islamic_ram_bay1: '☪️ Ураҙа байрамы — 1-се көн',
+      islamic_ram_bay2: '☪️ Ураҙа байрамы — 2-се көн',
+      islamic_ram_bay3: '☪️ Ураҙа байрамы — 3-сө көн',
+      islamic_arefe: '☪️ Ғәрәфә көнө (9 Зөлхизә)',
+      islamic_kurb_bay1: '☪️ Ҡорбан байрамы — 1-се көн',
+      islamic_kurb_bay2: '☪️ Ҡорбан байрамы — 2-се көн',
+      islamic_kurb_bay3: '☪️ Ҡорбан байрамы — 3-сө көн',
+      islamic_kurb_bay4: '☪️ Ҡорбан байрамы — 4-се көн'
+    },
+    kk: {
+      islamic_hicri_yilbasi: '☪️ Һижри Жаңа Жыл (1 Мұхаррам)',
+      islamic_asure: '☪️ Ашура күні (10 Мұхаррам)',
+      islamic_mevlid: '☪️ Мәуліт мерекесі (12 Рәбиғул-әуәл)',
+      islamic_ucaylar: '☪️ Үш Ай Басталуы (1 Ережеп)',
+      islamic_regaip: '☪️ Рағаиб түні (Ережеп)',
+      islamic_mirac: '☪️ Миғраж түні (27 Ережеп)',
+      islamic_berat: '☪️ Бәрәәт түні (15 Шағбан)',
+      islamic_ramazan_bas: '☪️ Рамазан Басталуы (1 Рамазан)',
+      islamic_kadir: '☪️ Қадір түні (27 Рамазан)',
+      islamic_ram_bay1: '☪️ Ораза айт — 1-күн',
+      islamic_ram_bay2: '☪️ Ораза айт — 2-күн',
+      islamic_ram_bay3: '☪️ Ораза айт — 3-күн',
+      islamic_arefe: '☪️ Арапа күні (9 Зұлхижжа)',
+      islamic_kurb_bay1: '☪️ Құрбан айт — 1-күн',
+      islamic_kurb_bay2: '☪️ Құрбан айт — 2-күн',
+      islamic_kurb_bay3: '☪️ Құрбан айт — 3-күн',
+      islamic_kurb_bay4: '☪️ Құрбан айт — 4-күн'
+    },
+    ky: {
+      islamic_hicri_yilbasi: '☪️ Һижри Жаңы Жыл (1 Мухаррам)',
+      islamic_asure: '☪️ Ашура күнү (10 Мухаррам)',
+      islamic_mevlid: '☪️ Мавлид майрамы (12 Рабиул-аввал)',
+      islamic_ucaylar: '☪️ Үч Ай Башталышы (1 Ражаб)',
+      islamic_regaip: '☪️ Рагаиб түнү (Ражаб)',
+      islamic_mirac: '☪️ Мираж түнү (27 Ражаб)',
+      islamic_berat: '☪️ Бараат түнү (15 Шаабан)',
+      islamic_ramazan_bas: '☪️ Рамазан Башталышы (1 Рамазан)',
+      islamic_kadir: '☪️ Кадыр түнү (27 Рамазан)',
+      islamic_ram_bay1: '☪️ Орозо айт — 1-күн',
+      islamic_ram_bay2: '☪️ Орозо айт — 2-күн',
+      islamic_ram_bay3: '☪️ Орозо айт — 3-күн',
+      islamic_arefe: '☪️ Арапа күнү (9 Зулхижжа)',
+      islamic_kurb_bay1: '☪️ Курман айт — 1-күн',
+      islamic_kurb_bay2: '☪️ Курман айт — 2-күн',
+      islamic_kurb_bay3: '☪️ Курман айт — 3-күн',
+      islamic_kurb_bay4: '☪️ Курман айт — 4-күн'
+    },
+    uz: {
+      islamic_hicri_yilbasi: '☪️ Hijriy Yangi Yil (1 Muharram)',
+      islamic_asure: '☪️ Ashuro kuni (10 Muharram)',
+      islamic_mevlid: '☪️ Mavlud kechasi (12 Rabiul-avval)',
+      islamic_ucaylar: '☪️ Uch Oy Boshlanishi (1 Rajab)',
+      islamic_regaip: '☪️ Ragʻoyib kechasi (Rajab)',
+      islamic_mirac: '☪️ Meʼroj kechasi (27 Rajab)',
+      islamic_berat: '☪️ Baroat kechasi (15 Shaʼbon)',
+      islamic_ramazan_bas: '☪️ Ramazon Boshlanishi (1 Ramazon)',
+      islamic_kadir: '☪️ Qadr kechasi (27 Ramazon)',
+      islamic_ram_bay1: '☪️ Ramazon Hayiti — 1-kun',
+      islamic_ram_bay2: '☪️ Ramazon Hayiti — 2-kun',
+      islamic_ram_bay3: '☪️ Ramazon Hayiti — 3-kun',
+      islamic_arefe: '☪️ Arafa kuni (9 Zulhijja)',
+      islamic_kurb_bay1: '☪️ Qurbon Hayiti — 1-kun',
+      islamic_kurb_bay2: '☪️ Qurbon Hayiti — 2-kun',
+      islamic_kurb_bay3: '☪️ Qurbon Hayiti — 3-kun',
+      islamic_kurb_bay4: '☪️ Qurbon Hayiti — 4-kun'
+    },
+    tk: {
+      islamic_hicri_yilbasi: '☪️ Hijri Täze Ýyl (1 Muharrem)',
+      islamic_asure: '☪️ Aşura güni (10 Muharrem)',
+      islamic_mevlid: '☪️ Möwlüt gijesi (12 Rebiülawwal)',
+      islamic_ucaylar: '☪️ Üç Aý Başlangyjy (1 Rejep)',
+      islamic_regaip: '☪️ Ragaýyp gijesi (Rejep)',
+      islamic_mirac: '☪️ Magraç gijesi (27 Rejep)',
+      islamic_berat: '☪️ Berat gijesi (15 Şagban)',
+      islamic_ramazan_bas: '☪️ Oraza Aýynyň Başlangyjy (1 Remezan)',
+      islamic_kadir: '☪️ Gadyr gijesi (27 Remezan)',
+      islamic_ram_bay1: '☪️ Oraza baýramy — 1-nji gün',
+      islamic_ram_bay2: '☪️ Oraza baýramy — 2-nji gün',
+      islamic_ram_bay3: '☪️ Oraza baýramy — 3-nji gün',
+      islamic_arefe: '☪️ Arapa güni (9 Zülhijje)',
+      islamic_kurb_bay1: '☪️ Gurban baýramy — 1-nji gün',
+      islamic_kurb_bay2: '☪️ Gurban baýramy — 2-nji gün',
+      islamic_kurb_bay3: '☪️ Gurban baýramy — 3-nji gün',
+      islamic_kurb_bay4: '☪️ Gurban baýramy — 4-nji gün'
+    },
+    crh: {
+      islamic_hicri_yilbasi: '☪️ Hicriy Yañı Yıl (1 Muharrem)',
+      islamic_asure: '☪️ Aşure küni (10 Muharrem)',
+      islamic_mevlid: '☪️ Mevlüd gecesi (12 Rebiülevvel)',
+      islamic_ucaylar: '☪️ Üç Aylar Başlanğıçı (1 Recep)',
+      islamic_regaip: '☪️ Regaip gecesi (Recep)',
+      islamic_mirac: '☪️ Miraç gecesi (27 Recep)',
+      islamic_berat: '☪️ Berat gecesi (15 Şaban)',
+      islamic_ramazan_bas: '☪️ Ramazan Başlanğıçı (1 Ramazan)',
+      islamic_kadir: '☪️ Qadir gecesi (27 Ramazan)',
+      islamic_ram_bay1: '☪️ Oraza Bayramı — 1-nci kün',
+      islamic_ram_bay2: '☪️ Oraza Bayramı — 2-nci kün',
+      islamic_ram_bay3: '☪️ Oraza Bayramı — 3-nci kün',
+      islamic_arefe: '☪️ Arefe küni (9 Zilhicce)',
+      islamic_kurb_bay1: '☪️ Qurban Bayramı — 1-nci kün',
+      islamic_kurb_bay2: '☪️ Qurban Bayramı — 2-nci kün',
+      islamic_kurb_bay3: '☪️ Qurban Bayramı — 3-nci kün',
+      islamic_kurb_bay4: '☪️ Qurban Bayramı — 4-nci kün'
+    },
+    ug: {
+      islamic_hicri_yilbasi: '☪️ Hijriy Yéngi Yil (1 Muharrem)',
+      islamic_asure: '☪️ Ashura küni (10 Muharrem)',
+      islamic_mevlid: '☪️ Mewlud kéchisi (12 Rebiʼul-ewwel)',
+      islamic_ucaylar: '☪️ Üch Ay Bashlinishi (1 Rejeb)',
+      islamic_regaip: '☪️ Reghaib kéchisi (Rejeb)',
+      islamic_mirac: '☪️ Miʻraj kéchisi (27 Rejeb)',
+      islamic_berat: '☪️ Baraʼet kéchisi (15 Shaʼban)',
+      islamic_ramazan_bas: '☪️ Ramizan Bashlinishi (1 Ramizan)',
+      islamic_kadir: '☪️ Qedir kéchisi (27 Ramizan)',
+      islamic_ram_bay1: '☪️ Roza Héyt — 1-kün',
+      islamic_ram_bay2: '☪️ Roza Héyt — 2-kün',
+      islamic_ram_bay3: '☪️ Roza Héyt — 3-kün',
+      islamic_arefe: '☪️ Erepa küni (9 Zulhijje)',
+      islamic_kurb_bay1: '☪️ Qurban Héyt — 1-kün',
+      islamic_kurb_bay2: '☪️ Qurban Héyt — 2-kün',
+      islamic_kurb_bay3: '☪️ Qurban Héyt — 3-kün',
+      islamic_kurb_bay4: '☪️ Qurban Héyt — 4-kün'
+    }
+  };
+
+  window.y26GetIslamicDayName = function (id, code, origNames) {
+    if (origNames && origNames[code]) return origNames[code];
+    const fam = (code === 'ba') ? ISLAMIC_LOC.ba
+              : (code === 'tt' || code === 'sty') ? origNames
+              : (code === 'kk' || code === 'nog') ? ISLAMIC_LOC.kk
+              : (code === 'ky' || code === 'krc' || code === 'kum' || code === 'alt' || code === 'kjh' || code === 'cjs' || code === 'clw') ? ISLAMIC_LOC.ky
+              : (code === 'uz' || code === 'kaa' || code === 'fyk' || code === 'ybe') ? ISLAMIC_LOC.uz
+              : (code === 'tk' || code === 'slr') ? ISLAMIC_LOC.tk
+              : (code === 'crh' || code === 'kdr' || code === 'uum' || code === 'jct') ? ISLAMIC_LOC.crh
+              : (code === 'ug' || code === 'ug_lop' || code === 'ili') ? ISLAMIC_LOC.ug
+              : (code === 'ru' || code === 'cv' || code === 'sah' || code === 'dlg' || code === 'tyv' || code === 'kim') ? null
+              : (code === 'en') ? null
+              : (code === 'tr' || code === 'ari_turk') ? null
+              : null;
+    if (fam && fam[id]) return fam[id];
+    if (code === 'tt' || code === 'sty') return (origNames && origNames.tt) || (origNames && origNames.tr) || '';
+    if (code === 'tt_lat' || code === 'tt_ses') return (origNames && origNames[code]) || (origNames && origNames.tr) || '';
+    if (code === 'ru' || code === 'cv' || code === 'sah' || code === 'dlg' || code === 'tyv' || code === 'kim') return (origNames && origNames.ru) || (origNames && origNames.tr) || '';
+    if (code === 'en') return (origNames && origNames.en) || (origNames && origNames.tr) || '';
+    if (code !== 'tr' && code !== 'ari_turk' && origNames && origNames.az) return origNames.az;
+    return (origNames && origNames.tr) || '';
+  };
+
+  // Şehir ve Ülke/Bölge Yerelleştirme Haritası (Ankara (Türkiye) -> Башҡортса: Анкара (Төркиә), Татарча: Анкара (Төркия), Русский: Анкара (Турция), English: Ankara (Turkey)!)
+  const CITY_COUNTRY_CYR = {
+    'Ankara':'Анкара','İzmir':'Измир','İstanbul':'Истанбул','Bursa':'Бурса','Antalya':'Анталья',
+    'Lefkoşa':'Лефкоша','Bakü':'Баку','Gence':'Гәнҗә','Astana':'Астана','Almatı':'Алматы',
+    'Türkistan':'Түркістан','Taşkent':'Ташкент','Semerkant':'Сәмәрканд','Buhara':'Бохара',
+    'Bişkek':'Бишкек','Oş':'Ош','Aşkabat':'Ашхабад','Merv / Mary':'Мерв / Мары',
+    'Kazan':'Казан','Bulgar':'Болгар','Ufa':'Өфө','Şupaşkar / Çeboksarı':'Шупашкар / Чебоксары',
+    'Nalçik':'Нальчик','Çerkessk':'Черкесск','Mahaçkale':'Махачкала','Terekli-Mekteb':'Терекли-Мектеб',
+    'Trakai':'Тракай','Bahçesaray':'Бахчисарай','Akmescit / Simferopol':'Акмесджит / Симферополь',
+    'Komrat':'Комрат','Mariupol / Azak':'Мариуполь / Азов','Karasubazar':'Карасубазар',
+    'Yakutsk':'Якутск','Dudinka':'Дудинка','Kızıl':'Кызыл','Abakan':'Абакан',
+    'Gorno-Altaysk':'Горно-Алтайск','Taştagol':'Таштагол','Teguldet':'Тегульдет','Alıgcer':'Алыгджер',
+    'Fuyu / Qiqihar':'Фуюй / Цицикар','Tobolsk':'Тобольск','Tümen':'Тюмень',
+    'Urumçi':'Өремче','Kaşgar':'Кашгар','Nukus':'Нукус','Xunhua':'Сюньхуа','Sunan':'Сунань',
+    'Gulca / Yining':'Кульджа','Lopnor / Yuli':'Лобнор','Şiraz':'Шираз','Bocnurd':'Боджнурд',
+    'Halaçistan / Kum':'Кум','Tebriz':'Тәбриз','Kerkük':'Керкүк','Erbil':'Эрбиль',
+    'Halep / Bayırbucak':'Хәлеб','Prizren':'Призрен','Üsküp':'Скопье','Kırcaali':'Кырджали','Gümülcine':'Комотини'
+  };
+  const COUNTRY_MAP = {
+    ba: {'Türkiye':'Төркиә','KKTC':'ТКТЙ','Azerbaycan':'Әзербайжан','Kazakistan':'Ҡаҙағстан','Kırgızistan':'Ҡырғыҙстан','Özbekistan':'Үзбәкстан','Türkmenistan':'Төркмәнстан','Tataristan':'Татарстан','Başkurdistan':'Башҡортостан','Çuvaşistan':'Сыуашстан','Doğu Türkistan':'Көнсығыш Төркөстан','Saha':'Саха','Tuva':'Тыва','Hakasya':'Хакасия','Altay':'Алтай','Kırım':'Ҡырым','Gagavuzya':'Гагаузия','Rusya':'Рәсәй','Türk Dünyası':'Төрки Донъя','Avrupa':'Европа','Orta Avrupa':'Урта Европа','Birleşik Krallık':'Бөйөк Британия','ABD Doğu':'АҠШ Көнсығыш','Moskova':'Мәскәү','Pekin':'Пекин','Londra':'Лондон','Berlin':'Берлин','Viyana':'Вена','Standart Saati':'Стандарт Ваҡыты','Özerk':'Автономия','Ortak':'Уртаҡ','Moldova':'Молдова','Litvanya':'Литва','Dağıstan':'Дағстан','Karaçay-Balkar':'Ҡарасай-Балҡар','Kumuk':'Ҡумыҡ','Nogay Bozkırı':'Нуғай Далаһы','Kırımçak':'Ҡырымсаҡ','Karay':'Ҡарай','Yakutistan':'Яҡутстан','Şorya':'Шория','Çulım':'Чулым','Tofalarya':'Тофалария','Sibirya':'Себер','Karakalpakistan':'Ҡараҡалпаҡстан','İran':'Иран','Irak':'Ираҡ','Suriye':'Сүриә','Balkanlar':'Балҡандар','Çin':'Ҡытай','Güney':'Көньяҡ','Kuzey':'Төньяҡ','Batı':'Көнбайыш','Doğu':'Көнсығыш','Rumeli':'Румели','Büyük':'Бөйөк'},
+    tt: {'Türkiye':'Төркия','KKTC':'ТКТҖ','Azerbaycan':'Азәрбайҗан','Kazakistan':'Казахстан','Kırgızistan':'Кыргызстан','Özbekistan':'Үзбәкстан','Türkmenistan':'Төркмәнстан','Tataristan':'Татарстан','Başkurdistan':'Башкортстан','Çuvaşistan':'Чувашия','Doğu Türkistan':'Көнчыгыш Төркестан','Saha':'Саха','Tuva':'Тыва','Hakasya':'Хакасия','Altay':'Алтай','Kırım':'Кырым','Gagavuzya':'Гагаузия','Rusya':'Россия','Türk Dünyası':'Төрки Дөнья','Avrupa':'Европа','Orta Avrupa':'Урта Европа','Birleşik Krallık':'Бөекбритания','ABD Doğu':'АКШ Көнчыгыш','Moskova':'Мәскәү','Pekin':'Пекин','Londra':'Лондон','Berlin':'Берлин','Viyana':'Вена','Standart Saati':'Стандарт Вакыты','Özerk':'Автономия','Ortak':'Уртак','Moldova':'Молдова','Litvanya':'Литва','Dağıstan':'Дагыстан','Karaçay-Balkar':'Карачай-Балкар','Kumuk':'Кумык','Nogay Bozkırı':'Нугай Даласы','Kırımçak':'Кырымчак','Karay':'Карай','Yakutistan':'Якутия','Şorya':'Шория','Çulım':'Чулым','Tofalarya':'Тофалария','Sibirya':'Себер','Karakalpakistan':'Каракалпакстан','İran':'Иран','Irak':'Гыйрак','Suriye':'Сүрия','Balkanlar':'Балканнар','Çin':'Кытай','Güney':'Көньяк','Kuzey':'Төньяк','Batı':'Көнбатыш','Doğu':'Көнчыгыш','Rumeli':'Румели'},
+    kk: {'Türkiye':'Түркия','KKTC':'СКТР','Azerbaycan':'Әзербайжан','Kazakistan':'Қазақстан','Kırgızistan':'Қырғызстан','Özbekistan':'Өзбекстан','Türkmenistan':'Түрікменстан','Tataristan':'Татарстан','Başkurdistan':'Башқұртстан','Çuvaşistan':'Чувашия','Doğu Türkistan':'Шығыс Түркістан','Saha':'Саха','Tuva':'Тыва','Hakasya':'Хакасия','Altay':'Алтай','Kırım':'Қырым','Gagavuzya':'Гагаузия','Rusya':'Ресей','Türk Dünyası':'Түркі Әлемі','Avrupa':'Еуропа','Orta Avrupa':'Орталық Еуропа','Birleşik Krallık':'Ұлыбритания','ABD Doğu':'АҚШ Шығыс','Moskova':'Мәскеу','Pekin':'Бейжің','Londra':'Лондон','Berlin':'Берлин','Viyana':'Вена','Standart Saati':'Стандартты Уақыты','Özerk':'Автономия','Ortak':'Ортақ','Moldova':'Молдова','Litvanya':'Литва','Dağıstan':'Дағыстан','Karaçay-Balkar':'Қарашай-Балқар','Kumuk':'Құмық','Nogay Bozkırı':'Ноғай Даласы','Kırımçak':'Қырымшақ','Karay':'Қарай','Yakutistan':'Якутия','Şorya':'Шория','Çulım':'Чулым','Tofalarya':'Тофалария','Sibirya':'Сібір','Karakalpakistan':'Қарақалпақстан','İran':'Иран','Irak':'Ирак','Suriye':'Сирия','Balkanlar':'Балқан','Çin':'Қытай','Güney':'Оңтүстік','Kuzey':'Солтүстік','Batı':'Батыс','Doğu':'Шығыс','Rumeli':'Румели'},
+    ru: {'Türkiye':'Турция','KKTC':'ТРСК','Azerbaycan':'Азербайджан','Kazakistan':'Казахстан','Kırgızistan':'Киргизия','Özbekistan':'Узбекистан','Türkmenistan':'Туркменистан','Tataristan':'Татарстан','Başkurdistan':'Башкортостан','Çuvaşistan':'Чувашия','Doğu Türkistan':'Восточный Туркестан','Saha':'Якутия','Tuva':'Тыва','Hakasya':'Хакасия','Altay':'Алтай','Kırım':'Крым','Gagavuzya':'Гагаузия','Rusya':'Россия','Türk Dünyası':'Тюркский мир','Avrupa':'Европа','Orta Avrupa':'Центральная Европа','Birleşik Krallık':'Великобритания','ABD Doğu':'США (Восток)','Moskova':'Москва','Pekin':'Пекин','Londra':'Лондон','Berlin':'Берлин','Viyana':'Вена','Standart Saati':'стандартное время','Özerk':'Автономия','Ortak':'Общий','Moldova':'Молдова','Litvanya':'Литва','Dağıstan':'Дагестан','Karaçay-Balkar':'Карачаево-Балкария','Kumuk':'Кумыкский','Nogay Bozkırı':'Ногайская степь','Kırımçak':'Крымчакский','Karay':'Караимский','Yakutistan':'Якутия','Şorya':'Шория','Çulım':'Чулым','Tofalarya':'Тофалария','Sibirya':'Сибирь','Karakalpakistan':'Каракалпакстан','İran':'Иран','Irak':'Ирак','Suriye':'Сирия','Balkanlar':'Балканы','Çin':'Китай','Güney':'Южный','Kuzey':'Северный','Batı':'Западный','Doğu':'Восточный','Rumeli':'Румелия'},
+    en: {'Türkiye':'Turkey','KKTC':'TRNC','Azerbaycan':'Azerbaijan','Kazakistan':'Kazakhstan','Kırgızistan':'Kyrgyzstan','Özbekistan':'Uzbekistan','Türkmenistan':'Turkmenistan','Tataristan':'Tatarstan','Başkurdistan':'Bashkortostan','Çuvaşistan':'Chuvashia','Doğu Türkistan':'East Turkestan','Saha':'Sakha','Tuva':'Tuva','Hakasya':'Khakassia','Altay':'Altai','Kırım':'Crimea','Gagavuzya':'Gagauzia','Rusya':'Russia','Türk Dünyası':'Turkic World','Avrupa':'Europe','Orta Avrupa':'Central Europe','Birleşik Krallık':'United Kingdom','ABD Doğu':'US Eastern','Moskova':'Moscow','Pekin':'Beijing','Londra':'London','Berlin':'Berlin','Viyana':'Vienna','Standart Saati':'Standard Time','İzmir':'Izmir','İstanbul':'Istanbul','Bakü':'Baku','Taşkent':'Tashkent','Bişkek':'Bishkek','Aşkabat':'Ashgabat','Urumçi':'Urumqi','Semerkant':'Samarkand','Buhara':'Bukhara','Almatı':'Almaty','Türkistan':'Turkistan','Özerk':'Autonomous','Ortak':'Common','Moldova':'Moldova','Litvanya':'Lithuania','Dağıstan':'Dagestan','Karaçay-Balkar':'Karachay-Balkar','Kumuk':'Kumyk','Nogay Bozkırı':'Nogai Steppe','Kırımçak':'Krymchak','Karay':'Karaim','Yakutistan':'Yakutia','Şorya':'Shoria','Çulım':'Chulym','Tofalarya':'Tofalaria','Sibirya':'Siberia','Karakalpakistan':'Karakalpakstan','İran':'Iran','Irak':'Iraq','Suriye':'Syria','Balkanlar':'Balkans','Çin':'China','Güney':'South','Kuzey':'North','Batı':'West','Doğu':'East','Rumeli':'Rumelia'},
+    uz: {'Türkiye':'Turkiya','Azerbaycan':'Ozarbayjon','Kazakistan':'Qozogʻiston','Kırgızistan':'Qirgʻiziston','Özbekistan':'Oʻzbekiston','Türkmenistan':'Turkmaniston','Tataristan':'Tatariston','Başkurdistan':'Boshqirdiston','Türk Dünyası':'Turkiy Dunyo','Avrupa':'Yevropa','Rusya':'Rossiya','Standart Saati':'Standart Vaqti','Özerk':'Avtonom','Ortak':'Umumiy','Moldova':'Moldova','Litvanya':'Litva','Dağıstan':'Dogʻiston','Sibirya':'Sibir','İran':'Eron','Irak':'Iroq','Suriye':'Suriya','Çin':'Xitoy','Güney':'Janubiy','Kuzey':'Shimoliy','Batı':'Gʻarbiy','Doğu':'Sharqiy'},
+    tk: {'Türkiye':'Türkiýe','Azerbaycan':'Azerbaýjan','Kazakistan':'Gazagystan','Kırgızistan':'Gyrgyzystan','Özbekistan':'Özbegistan','Türkmenistan':'Türkmenistan','Tataristan':'Tatarstan','Başkurdistan':'Başgyrdystan','Türk Dünyası':'Türki Dünýä','Avrupa':'Ýewropa','Rusya':'Russiýa','Standart Saati':'Standart Wagty','Özerk':'Awtonom','Ortak':'Umumy','Moldova':'Moldowa','Litvanya':'Litwa','Dağıstan':'Dagystan','Sibirya':'Sibir','İran':'Eýran','Irak':'Yrak','Suriye':'Siriýa','Çin':'Hytaý','Güney':'Günorta','Kuzey':'Demirgazyk','Batı':'Günbatar','Doğu':'Gündogar'},
+    az: {'Türkiye':'Türkiyə','Azerbaycan':'Azərbaycan','Kazakistan':'Qazaxıstan','Kırgızistan':'Qırğızıstan','Özbekistan':'Özbəkistan','Türkmenistan':'Türkmənistan','Başkurdistan':'Başqırdıstan','Türk Dünyası':'Türk Dünyası','Avrupa':'Avropa','Rusya':'Rusiya','Standart Saati':'Standart Vaxtı','Özerk':'Muxtar','Ortak':'Ortaq','Moldova':'Moldova','Litvanya':'Litva','Dağıstan':'Dağıstan','Sibirya':'Sibir','İran':'İran','Irak':'İraq','Suriye':'Suriya','Çin':'Çin','Güney':'Cənub','Kuzey':'Şimal','Batı':'Qərb','Doğu':'Şərq'}
+  };
+
+  window.y26LocalizeCityCountry = function (str, code) {
+    if (!str || code === 'tr' || code === 'ari_turk') return str;
+    let out = String(str);
+    const cmap = (code === 'ba') ? COUNTRY_MAP.ba
+               : (code === 'tt' || code === 'sty') ? COUNTRY_MAP.tt
+               : (code === 'ru') ? COUNTRY_MAP.ru
+               : (code === 'en') ? COUNTRY_MAP.en
+               : isCyrLang(code) ? COUNTRY_MAP.kk
+               : (code === 'uz' || code === 'ug' || code === 'ug_lop' || code === 'ili' || code === 'kaa') ? COUNTRY_MAP.uz
+               : (code === 'tk' || code === 'slr') ? COUNTRY_MAP.tk
+               : COUNTRY_MAP.az;
+    if (isCyrLang(code)) {
+      const cKeys = Object.keys(CITY_COUNTRY_CYR).sort((a, b) => b.length - a.length);
+      for (let i = 0; i < cKeys.length; i++) {
+        if (out.includes(cKeys[i])) {
+          let dst = CITY_COUNTRY_CYR[cKeys[i]];
+          if (cKeys[i] === 'Ufa' && code !== 'ba') dst = 'Уфа';
+          out = out.split(cKeys[i]).join(dst);
+        }
+      }
+    }
+    const mKeys = Object.keys(cmap).sort((a, b) => b.length - a.length);
+    for (let i = 0; i < mKeys.length; i++) {
+      if (out.includes(mKeys[i])) out = out.split(mKeys[i]).join(cmap[mKeys[i]]);
+    }
+    return out;
+  };
+
+  // Ayarlar Çekmecesi + Üst Pencere + FAB + Dock 9 Düğme + Durum Satırı + Locale Seçenekleri Tam Yerelleştirme!
+  const SETTINGS_UI_LOC = {
+    ba: {
+      fab: '⚙️ Көйләүҙәр һәм Һаҡлау',
+      tabs: ['💾 Һаҡлау','🎨 Күренеш','🌍 Тел/Ваҡыт','☁️ Болот','📦 Система'],
+      subs: ['HTML эсенә һаҡлау, Кире алыу, Тиҙ эҙләү','Экранға һыйҙырыу, Тамға, Мөһөр тауышы, Төймә','Ил форматы, Донъя сәғәте, Ял көндәре, Meet','Иҫәп, Google Таблица / Firebase, .tgbackup, PWA','APK / HTML, Пакеттар, Хисаптар, CSS, Ҡулланма'],
+      backBtn: '← Көйләүҙәр', closeBtn: '✕ Ябыу',
+      unsaved: '🟡 <strong>Һаҡланмаған үҙгәреш бар!</strong> Аҫтан HTML эсенә һаҡлағыҙ.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Эске Хәл Яңыртылған</strong> • ${p} яма • ${l} тел • ${c} ҡала • ${e} яҙма`,
+      fabHdr: '📍 Көйләү Төймәһе Урыны (Беркет йәки Күсер)',
+      fabDesc: 'Ғәҙәти урын — <b>Уң Өҫкө</b> мөйөш. Теләһәгеҙ тотоп күсерегеҙ йәки аҫтан теләгән мөйөшкә беркетегеҙ:',
+      dock: ['↖ Һул Өҫ','⬆ Өҫ Урта','↗ Уң Өҫ','⬅ Һул Урта','📌 Бында Беркет','➡ Уң Урта','↙ Һул Аҫ','⬇ Аҫ Урта','↘ Уң Аҫ'],
+      countryLbl: 'Ил:', fmtLbl: 'Формат:', acctBtn: '☁️ Иҫәп'
+    },
+    tt: {
+      fab: '⚙️ Көйләүләр һәм Саклау',
+      tabs: ['💾 Саклау','🎨 Күренеш','🌍 Тел/Вакыт','☁️ Болыт','📦 Система'],
+      subs: ['HTML эченә саклау, Кире алу, Тиз эзләү','Экранга сыю, Тамга, Мөһер тавышы, Төймә','Ил форматы, Дөнья сәгате, Ял көннәре, Meet','Хисап, Google Таблица / Firebase, .tgbackup, PWA','APK / HTML, Пакетлар, Хисаплар, CSS, Күрсәтмә'],
+      backBtn: '← Көйләүләр', closeBtn: '✕ Ябу',
+      unsaved: '🟡 <strong>Сакланмаган үзгәреш бар!</strong> Астан HTML эченә саклагыз.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Эчке Хәл Яңартылган</strong> • ${p} яма • ${l} тел • ${c} шәһәр • ${e} язма`,
+      fabHdr: '📍 Көйләү Төймәсе Урыны (Беркет яки Күчер)',
+      fabDesc: 'Гадәти урын — <b>Уң Өске</b> почмак. Теләсәгез тотып күчерегез яки астан теләгән почмакка беркетегез:',
+      dock: ['↖ Сул Өс','⬆ Өс Урта','↗ Уң Өс','⬅ Сул Урта','📌 Монда Беркет','➡ Уң Урта','↙ Сул Ас','⬇ Ас Урта','↘ Уң Ас'],
+      countryLbl: 'Ил:', fmtLbl: 'Формат:', acctBtn: '☁️ Хисап'
+    },
+    kk: {
+      fab: '⚙️ Баптаулар және Сақтау',
+      tabs: ['💾 Сақтау','🎨 Көрініс','🌍 Тіл/Уақыт','☁️ Бұлт','📦 Жүйе'],
+      subs: ['HTML ішіне сақтау, Болдырмау, Жылдам іздеу','Экранға сыйдыру, Таңба, Мөр дыбысы, Түйме','Ел форматы, Әлем сағаты, Демалыс, Meet','Есеп, Google Кесте / Firebase, .tgbackup, PWA','APK / HTML, Пакеттер, Есептер, CSS, Нұсқаулық'],
+      backBtn: '← Баптаулар', closeBtn: '✕ Жабу',
+      unsaved: '🟡 <strong>Сақталмаған өзгеріс бар!</strong> Төменнен HTML ішіне сақтаңыз.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Ішкі Күй Жаңартылған</strong> • ${p} яма • ${l} тіл • ${c} қала • ${e} жазба`,
+      fabHdr: '📍 Баптау Түймесінің Орны (Бекіту / Жылжыту)',
+      fabDesc: 'Әдепкі орын — <b>Оң Жоғарғы</b> бұрыш. Сүйреп ауыстырыңыз немесе төменнен бекітіңіз:',
+      dock: ['↖ Сол Жоғары','⬆ Жоғары Орта','↗ Оң Жоғары','⬅ Сол Орта','📌 Осында Бекіт','➡ Оң Орта','↙ Сол Төмен','⬇ Төмен Орта','↘ Оң Төмен'],
+      countryLbl: 'Ел:', fmtLbl: 'Формат:', acctBtn: '☁️ Есеп'
+    },
+    ky: {
+      fab: '⚙️ Орнотуулар жана Сактоо',
+      tabs: ['💾 Сактоо','🎨 Көрүнүш','🌍 Тил/Убакыт','☁️ Булут','📦 Система'],
+      subs: ['HTML ичине сактоо, Жокко чыгаруу, Издөө','Экранга батыруу, Тамга, Мөөр үнү, Баскыч','Өлкө форматы, Дүйнө сааты, Дем алыш, Meet','Эсеп, Google Таблица / Firebase, .tgbackup, PWA','APK / HTML, Пакеттер, Отчёттор, CSS, Нускама'],
+      backBtn: '← Орнотуулар', closeBtn: '✕ Жабуу',
+      unsaved: '🟡 <strong>Сакталбаган өзгөрүү бар!</strong> Төмөндөн HTML ичине сактаңыз.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Ички Абал Жаңыртылган</strong> • ${p} яма • ${l} тил • ${c} шаар • ${e} жазма`,
+      fabHdr: '📍 Орнотуу Баскычынын Орду (Бекитүү / Жылдыруу)',
+      fabDesc: 'Баштапкы орун — <b>Оң Жогорку</b> бурч. Сүйрөп жылдырыңыз же төмөндөн бекитиңиз:',
+      dock: ['↖ Сол Жогору','⬆ Жогору Орто','↗ Оң Жогору','⬅ Сол Орто','📌 Бул Жерге Бекит','➡ Оң Орто','↙ Сол Төмөн','⬇ Төмөн Орто','↘ Оң Төмөн'],
+      countryLbl: 'Өлкө:', fmtLbl: 'Формат:', acctBtn: '☁️ Эсеп'
+    },
+    uz: {
+      fab: '⚙️ Sozlamalar va Saqlash',
+      tabs: ['💾 Saqlash','🎨 Koʻrinish','🌍 Til/Vaqt','☁️ Bulut','📦 Tizim'],
+      subs: ['HTML ichiga saqlash, Bekor qilish, Tezkor qidiruv','Ekranga moslash, Tamgʻa, Muhr ovozi, Tugma','Davlat formati, Jahon soati, Dam olish, Meet','Hisob, Google Jadval / Firebase, .tgbackup, PWA','APK / HTML, Paketlar, Hisobotlar, CSS, Qoʻllanma'],
+      backBtn: '← Sozlamalar', closeBtn: '✕ Yopish',
+      unsaved: '🟡 <strong>Saqlanmagan oʻzgarish bor!</strong> Quyidan HTML ichiga saqlang.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Ichki Holat Dolzarb</strong> • ${p} yama • ${l} til • ${c} shahar • ${e} yozuv`,
+      fabHdr: '📍 Sozlamalar Tugmasi Joyi (Mahkamlash / Surish)',
+      fabDesc: 'Asosiy joy — <b>Oʻng Yuqori</b> burchak. Surib oʻzgartiring yoki quyidan mahkamlang:',
+      dock: ['↖ Chap Yuqori','⬆ Yuqori Oʻrta','↗ Oʻng Yuqori','⬅ Chap Oʻrta','📌 Shu Yerga Mahkamla','➡ Oʻng Oʻrta','↙ Chap Past','⬇ Past Oʻrta','↘ Oʻng Past'],
+      countryLbl: 'Davlat:', fmtLbl: 'Format:', acctBtn: '☁️ Hisob'
+    },
+    tk: {
+      fab: '⚙️ Sazlamalar we Saklamak',
+      tabs: ['💾 Saklamak','🎨 Görnüş','🌍 Dil/Wagt','☁️ Bulut','📦 Ulgam'],
+      subs: ['HTML içine saklamak, Yzyna almak, Çalt gözleg','Ekrana sygdyrmak, Tamga, Möhür sesi, Düwme','Ýurt formaty, Dünýä sagady, Dynç günleri, Meet','Hasap, Google Tablisa / Firebase, .tgbackup, PWA','APK / HTML, Bukjalar, Hasabatlar, CSS, Gollanma'],
+      backBtn: '← Sazlamalar', closeBtn: '✕ Ýapmak',
+      unsaved: '🟡 <strong>Ýatda saklanmadyk üýtgeşme bar!</strong> Aşakdan HTML içine saklaň.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Içki Ýagdaý Täze</strong> • ${p} ýama • ${l} dil • ${c} şäher • ${e} ýazgy`,
+      fabHdr: '📍 Sazlama Düwmesiniň Ýeri (Berkitmek / Süýşürmek)',
+      fabDesc: 'Esasy ýer — <b>Sag Ýokarky</b> burç. Süýşüriň ýa-da aşakdan berkidiň:',
+      dock: ['↖ Çep Ýokary','⬆ Ýokary Orta','↗ Sag Ýokary','⬅ Çep Orta','📌 Şu Ýerde Berkit','➡ Sag Orta','↙ Çep Aşak','⬇ Aşak Orta','↘ Sag Aşak'],
+      countryLbl: 'Ýurt:', fmtLbl: 'Format:', acctBtn: '☁️ Hasap'
+    },
+    ru: {
+      fab: '⚙️ Настройки и Сохранение',
+      tabs: ['💾 Сохранение','🎨 Вид','🌍 Язык/Время','☁️ Облако','📦 Система'],
+      subs: ['Сохранение в HTML, Отмена, Быстрый поиск','Масштаб экрана, Эмблема, Звук печати, Кнопка','Формат страны, Мировое время, Выходные, Meet','Аккаунт, Google Таблица / Firebase, .tgbackup, PWA','APK / HTML, Пакеты, Отчёты, CSS, Справка'],
+      backBtn: '← Настройки', closeBtn: '✕ Закрыть',
+      unsaved: '🟡 <strong>Есть несохранённые изменения!</strong> Сохраните в HTML ниже.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Встроенные данные актуальны</strong> • ${p} патчей • ${l} языков • ${c} городов • ${e} записей`,
+      fabHdr: '📍 Положение кнопки настроек (Закрепить / Перетащить)',
+      fabDesc: 'По умолчанию — <b>Правый верхний</b> угол. Перетащите или закрепите ниже:',
+      dock: ['↖ Верх-Лево','⬆ Верх-Центр','↗ Верх-Право','⬅ Лево-Центр','📌 Закрепить здесь','➡ Право-Центр','↙ Низ-Лево','⬇ Низ-Центр','↘ Низ-Право'],
+      countryLbl: 'Страна:', fmtLbl: 'Формат:', acctBtn: '☁️ Аккаунт'
+    },
+    en: {
+      fab: '⚙️ Settings & Save',
+      tabs: ['💾 Save','🎨 Display','🌍 Locale','☁️ Cloud','📦 System'],
+      subs: ['Save Embedded HTML, Undo, Quick Search','Auto Screen Fit, Emblem, Seal Sound, Button Position','Country Date/Time, World Clock, Weekends, Meet','Account, Google Sheets / Firebase, .tgbackup, PWA','APK / HTML Links, Packs, Reports, CSS, Guide'],
+      backBtn: '← Settings', closeBtn: '✕ Close',
+      unsaved: '🟡 <strong>Unsaved changes!</strong> Click Save Embedded HTML below.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Embedded State Up to Date</strong> • ${p} packs • ${l} langs • ${c} cities • ${e} entries`,
+      fabHdr: '📍 Settings Button Position (Dock or Drag)',
+      fabDesc: 'Default is <b>Top Right</b>. Drag anywhere or dock to a corner below:',
+      dock: ['↖ Top Left','⬆ Top Center','↗ Top Right','⬅ Mid Left','📌 Pin Here','➡ Mid Right','↙ Bot Left','⬇ Bot Center','↘ Bot Right'],
+      countryLbl: 'Country:', fmtLbl: 'Format:', acctBtn: '☁️ Account'
+    },
+    az: {
+      fab: '⚙️ Parametrlər və Yaddaş',
+      tabs: ['💾 Yaddaş','🎨 Görünüş','🌍 Dil/Saat','☁️ Bulud','📦 Sistem'],
+      subs: ['HTML Daxilinə Saxla, Geri Al, Sürətli Axtarış','Ekran Uyğunluğu, Emblem, Möhür Səsi, Düymə','Ölkə Formatı, Dünya Saatı, Həftə Sonu, Meet','Hesab, Google Cədvəl / Firebase, .tgbackup, PWA','APK / HTML, Paketlər, Hesabatlar, CSS, Təlimat'],
+      backBtn: '← Parametrlər', closeBtn: '✕ Bağla',
+      unsaved: '🟡 <strong>Saxlanmamış dəyişiklik var!</strong> Aşağıdan HTML daxilinə saxlayın.',
+      savedFmt: (p, l, c, e) => `🟢 <strong>Daxili Vəziyyət Yenidir</strong> • ${p} yama • ${l} dil • ${c} şəhər • ${e} qeyd`,
+      fabHdr: '📍 Parametrlər Düyməsi Yeri (Sabitlə / Sürüşdür)',
+      fabDesc: 'Susmaya görə <b>Sağ Yuxarı</b> küncdür. İstədiyiniz küncə sabitləyin:',
+      dock: ['↖ Sol Üst','⬆ Üst Orta','↗ Sağ Üst','⬅ Sol Orta','📌 Buraya Sabitlə','➡ Sağ Orta','↙ Sol Alt','⬇ Alt Orta','↘ Sağ Alt'],
+      countryLbl: 'Ölkə:', fmtLbl: 'Format:', acctBtn: '☁️ Hesab'
+    }
+  };
+
+  function getSettingsUiLoc(code) {
+    if (code === 'tr') return null;
+    if (code === 'ba') return SETTINGS_UI_LOC.ba;
+    if (code === 'tt' || code === 'sty') return SETTINGS_UI_LOC.tt;
+    if (code === 'kk' || code === 'nog') return SETTINGS_UI_LOC.kk;
+    if (code === 'ky' || code === 'krc' || code === 'kum' || code === 'alt' || code === 'kjh' || code === 'cjs' || code === 'clw' || code === 'cv' || code === 'sah' || code === 'dlg' || code === 'tyv' || code === 'kim') return SETTINGS_UI_LOC.ky;
+    if (code === 'uz' || code === 'ug' || code === 'ug_lop' || code === 'ili' || code === 'kaa' || code === 'fyk' || code === 'ybe') return SETTINGS_UI_LOC.uz;
+    if (code === 'tk' || code === 'slr') return SETTINGS_UI_LOC.tk;
+    if (code === 'ru') return SETTINGS_UI_LOC.ru;
+    if (code === 'en') return SETTINGS_UI_LOC.en;
+    return SETTINGS_UI_LOC.az;
+  }
+
+  function localizeSettingsAndCitiesV7(code, pk, blk) {
+    const sui = getSettingsUiLoc(code);
+
+    // 1) Sağ üst / köşe Ayarlar Düğmesi (#p4-fab) -> HER 45 DİLDE!
+    const fab = document.getElementById('p4-fab');
+    if (fab) {
+      const targetFab = (code === 'tr') ? '⚙️ Ayarlar & Kayıt' : (sui ? sui.fab : '⚙️ ' + (pk.drwTitle || 'Ayarlar & Kayıt'));
+      if (fab.textContent !== targetFab) fab.textContent = targetFab;
+    }
+
+    // 2) Ayarlar içi Gömülü Durum kutusu (#p4-d-status)
+    const dStat = document.getElementById('p4-d-status');
+    if (dStat) {
+      const unsaved = (typeof hasUnsavedEmbed !== 'undefined' && hasUnsavedEmbed);
+      const pkgC = (typeof state === 'object' && state.installedPackages) ? state.installedPackages.length : 4;
+      const langC = Object.keys(window.Y26_I18N_PACKS).length || 45;
+      const cityC = (typeof state === 'object' && state.cities) ? state.cities.length : 62;
+      const evC = (typeof state === 'object' && state.events) ? state.events.length : 68;
+      const targetHtml = (code === 'tr' || !sui)
+        ? (unsaved ? '🟡 <strong>Gömülmemiş değişiklik var!</strong> Aşağıdan HTML Gömülü Kaydet yapın.' : `🟢 <strong>Gömülü Durum Güncel</strong> • ${pkgC} yama • ${langC} dil • ${cityC} şehir • ${evC} kayıt`)
+        : (unsaved ? sui.unsaved : sui.savedFmt(pkgC, langC, cityC, evC));
+      if (dStat.innerHTML !== targetHtml) dStat.innerHTML = targetHtml;
+    }
+
+    // 3) 5 Kategori Sekmesi, Üst Başlık ve Kapat Düğmesi
+    const trSubs = ['HTML Gömülü Kaydet, Kaydet & Kapat, Geri Al, Hızlı Arama','Otomatik Ekran Sığdırma, Amblem, Mühür Sesi, Logo, Düğme Konumu','Ülke Tarih/Saat, Dünya Saati, Hafta Sonu, Meet, Takvim Düzeni','Oturum, Google E-Tablo / Firebase, URL Takvim, Kısayollar, 4 Widget','APK / HTML Bağlantıları, Paketler, Raporlar, Hızlı CSS, Kılavuz'];
+    const trTabs = ['💾 Kayıt','🎨 Görünüm','🌍 Dil/Saat','☁️ Bulut','📦 Sistem'];
+    for (let i = 0; i < 5; i++) {
+      const subEl = document.querySelector(`#y26-drw-btn-cat${i + 1} .y26-cat-sub`);
+      const nvSub = (code === 'tr' || !sui) ? trSubs[i] : sui.subs[i];
+      if (subEl && subEl.textContent !== nvSub) subEl.textContent = nvSub;
+      const ovTab = document.getElementById(`y26-ov-tab-cat${i + 1}`);
+      const nvTab = (code === 'tr' || !sui) ? trTabs[i] : sui.tabs[i];
+      if (ovTab && ovTab.textContent !== nvTab) ovTab.textContent = nvTab;
+    }
+    const clsBtn = document.getElementById('y26-ov-close-btn');
+    if (clsBtn) clsBtn.textContent = (code === 'tr' || !sui) ? '✕ Kapat' : sui.closeBtn;
+    const ovSaveBtn = document.getElementById('y26-ov-quick-save');
+    if (ovSaveBtn) ovSaveBtn.textContent = '💾 ' + ((pk.replacements && pk.replacements['HTML Gömülü Kaydet']) || 'HTML Gömülü Kaydet');
+    const ovTitle = document.getElementById('y26-set-ov-title');
+    if (ovTitle && activeSettingsCatId) {
+      const meta = Y26_DRW_CATS.find(c => c.id === activeSettingsCatId) || Y26_DRW_CATS[0];
+      const lbl = (code !== 'tr' && blk && blk.drwGroups && blk.drwGroups[meta.idx]) ? blk.drwGroups[meta.idx] : `${meta.icon} ${meta.trTitle}`;
+      if (ovTitle.textContent !== lbl) ovTitle.textContent = lbl;
+    }
+
+    // 4) FAB Konum / 9 Yön Kenetleme + Kilit + 10sn Gizle (#p5-fab-ctrl)
+    const fabCtrl = document.getElementById('p5-fab-ctrl');
+    if (fabCtrl && sui && code !== 'tr') {
+      const h4 = fabCtrl.querySelector('h4'); if (h4 && h4.textContent !== sui.fabHdr) h4.textContent = sui.fabHdr;
+      const desc = fabCtrl.querySelector('.muted'); if (desc && desc.innerHTML !== sui.fabDesc) desc.innerHTML = sui.fabDesc;
+      const dBtns = fabCtrl.querySelectorAll('.p6-dock-btn');
+      if (dBtns.length === 9) dBtns.forEach((b, i) => { if (b.textContent !== sui.dock[i]) b.textContent = sui.dock[i]; });
+      const lockB = document.getElementById('p5-lock-btn');
+      if (lockB) {
+        const isL = !!(typeof state === 'object' && state.fabLocked);
+        const lTxt = isL ? ('🔒 ' + ((pk.replacements && pk.replacements['Konum Kilitli (Kilidi Aç)']) || 'Locked'))
+                         : ('🔓 ' + ((pk.replacements && pk.replacements['Konum Serbest (Sürüklenebilir)']) || 'Free'));
+        if (lockB.textContent !== lTxt) lockB.textContent = lTxt;
+      }
+      fabCtrl.querySelectorAll('button').forEach(b => {
+        if (/Ekran Görüntüsü Alırken/i.test(b.textContent || '')) {
+          b.textContent = '📷 ' + ((pk.replacements && pk.replacements['Ekran Görüntüsü İçin 10 sn Gizle']) || '10s Hide');
+        }
+      });
+    }
+
+    // 5) Logo & Görseller (#p9-vis-sec): Tatarca Kare/Yuvarlak düğmesi
+    const p9Vis = document.getElementById('p9-vis-sec');
+    if (p9Vis && code !== 'tr') {
+      p9Vis.querySelectorAll('button').forEach(b => {
+        if (/Tatarca Kare/i.test(b.textContent || '')) {
+          b.textContent = (code === 'ba') ? '⇄ Татарса шаҡмаҡ / түңәрәк тамғаны алыштырыу'
+                        : (code === 'tt' || code === 'sty') ? '⇄ Татарча шакмак / түгәрәк тамганы алыштыру'
+                        : (code === 'en') ? '⇄ Toggle Tatar Square / Round Icon'
+                        : (code === 'ru') ? '⇄ Переключить квадратный / круглый знак Татарстана'
+                        : (isCyrLang(code)) ? '⇄ Татарша төртбұрыш / дөңгелек белгіні ауыстыру'
+                        : '⇄ Tatarca Kvadrat / Dairəvi Nişanı Dəyiş';
+        }
+      });
+    }
+
+    // 6) Dil & Saat Dilimi Kutusu (#y26-locale-sec): Ülke + Biçim + Süre/Ara + 14 Saat Dilimi + Alt Not!
+    const locSec = document.getElementById('y26-locale-sec');
+    if (locSec) {
+      const curCountry = document.getElementById('y26-cur-country');
+      if (curCountry) {
+        const rawC = curCountry.dataset.y26RawCountry || ((typeof LANG_FLAG_MAP !== 'undefined' && LANG_FLAG_MAP[code]) ? LANG_FLAG_MAP[code][2].split(' (')[0] : 'Türkiye');
+        const nvC = (code === 'tr') ? rawC : window.y26LocalizeCityCountry(rawC, code);
+        if (curCountry.textContent !== nvC) curCountry.textContent = nvC;
+        const infoDiv = curCountry.parentElement;
+        if (infoDiv && code !== 'tr' && sui) {
+          const dfVal = document.getElementById('y26-set-datefmt')?.value || 'DD.MM.YYYY';
+          const t24 = (document.getElementById('y26-set-time24')?.value !== '0');
+          const amPm = t24 ? '13:00' : (code === 'en' ? '1:00 PM' : '1:00');
+          const nvLine = `${sui.countryLbl} <strong id="y26-cur-country" data-y26-raw-country="${rawC}" style="color:var(--gold)">${nvC}</strong> • ${sui.fmtLbl} <strong>${dfVal} / ${amPm}</strong>`;
+          if (infoDiv.innerHTML !== nvLine) infoDiv.innerHTML = nvLine;
+        }
+      }
+      ['y26-set-tz', 'y26-set-datefmt'].forEach(sid => {
+        const sel = document.getElementById(sid);
+        if (!sel) return;
+        Array.from(sel.options).forEach(opt => {
+          if (!ORIG_OPT_MAP.has(opt)) ORIG_OPT_MAP.set(opt, opt.textContent);
+          const orig = ORIG_OPT_MAP.get(opt);
+          const nv = (code === 'tr') ? orig : window.y26LocalizeCityCountry(orig, code);
+          if (opt.textContent !== nv) opt.textContent = nv;
+        });
+      });
+      const minU = (code === 'en') ? 'min' : (code === 'ba' || code === 'tt' || code === 'sty' || code === 'ru' || code === 'kk' || code === 'ky') ? 'мин' : (code === 'uz' ? 'daq' : 'dk');
+      const hrU = (code === 'en') ? 'h' : (isCyrLang(code) ? 'с' : 's');
+      const t24Sel = document.getElementById('y26-set-time24');
+      if (t24Sel && t24Sel.options.length === 2 && code !== 'tr') {
+        t24Sel.options[0].textContent = `13:00 (24${hrU})`;
+        t24Sel.options[1].textContent = `1:00 (12${hrU})`;
+      }
+      const durSel = document.getElementById('y26-set-dur');
+      if (durSel && code !== 'tr') {
+        Array.from(durSel.options).forEach(opt => {
+          const m = (opt.value || '').match(/\d+/);
+          if (m) opt.textContent = `${m[0]} ${minU}`;
+        });
+      }
+      const bufSel = document.getElementById('y26-set-buf');
+      if (bufSel && code !== 'tr') {
+        const noBuf = (code === 'ba') ? 'Тәнәфес юҡ' : (code === 'tt' || code === 'sty') ? 'Тәнәфес юк' : (code === 'en') ? 'No buffer' : (code === 'ru') ? 'Без перерыва' : (isCyrLang(code)) ? 'Үзіліссіз' : 'Ara yoxdur';
+        Array.from(bufSel.options).forEach(opt => {
+          const v = parseInt(opt.value, 10) || 0;
+          opt.textContent = v === 0 ? noBuf : `+${v} ${minU}`;
+        });
+      }
+      const noteDiv = locSec.lastElementChild;
+      if (noteDiv && noteDiv.tagName === 'DIV' && /Alternatif Takvim/i.test(noteDiv.textContent || '') && code !== 'tr') {
+        noteDiv.innerHTML = (code === 'ba') ? '💡 Календарь тәртибе: <strong>2-ле (Төп + Икенсел)</strong> ябай йоҙаҡ әүҙем.'
+                          : (code === 'tt' || code === 'sty') ? '💡 Тәкъвим тәртибе: <strong>2-ле (Төп + Икенчел)</strong> гади йозак актив.'
+                          : (code === 'en') ? '💡 Dual Calendar Lock: Clean <strong>Primary + Secondary</strong> pair active.'
+                          : (code === 'ru') ? '💡 Режим календарей: активна простая пара <strong>Основной + Дополнительный</strong>.'
+                          : '💡 <strong>2 (Primary + Secondary)</strong>';
+      }
+    }
+
+    // 7) Bulut durumu (#y26-cloud-status) & Mobil Ortam/Ağ Rozetleri (#y26-mob-sec)
+    const cst = document.getElementById('y26-cloud-status');
+    if (cst && code !== 'tr') {
+      const ct = cst.textContent || '';
+      if (/Çevrimdışı/i.test(ct)) cst.textContent = ct.replace(/Çevrimdışı \(Sadece Cihaz\)/i, (code === 'ba' ? 'Офлайн (Тик ҡоролма)' : (code === 'tt' ? 'Офлайн (Тик җайланма)' : (code === 'en' ? 'Offline (Device Only)' : (code === 'ru' ? 'Офлайн (только устройство)' : 'Офлайн')))));
+      else if (/Google E-Tablo/i.test(ct)) cst.textContent = ct.replace(/Google E-Tablo Köprüsü/i, 'Google Sheets');
+      else if (/Firebase Bulut/i.test(ct)) cst.textContent = ct.replace(/Firebase Bulut/i, 'Firebase Cloud');
+    }
+    const mobSec = document.getElementById('y26-mob-sec');
+    if (mobSec && code !== 'tr') {
+      const envB = mobSec.querySelector('.y26-env-badge');
+      if (envB && /Masaüstü|Mobil|Web/i.test(envB.textContent || '')) {
+        let et = envB.textContent;
+        if (code === 'ba') et = et.replace('Masaüstü / Dizüstü','Өҫтәл / Ноутбук').replace('Mobil Tarayıcı','Кәрәҙле Браузер').replace('Kurulu','Ҡуйылған');
+        else if (code === 'tt' || code === 'sty') et = et.replace('Masaüstü / Dizüstü','Өстәл / Ноутбук').replace('Mobil Tarayıcı','Кәрәзле Браузер').replace('Kurulu','Куелган');
+        else if (code === 'ru') et = et.replace('Masaüstü / Dizüstü','ПК / Ноутбук').replace('Mobil Tarayıcı','Мобильный браузер').replace('Kurulu','Установлено');
+        else if (code === 'en') et = et.replace('Masaüstü / Dizüstü','Desktop / Laptop').replace('Mobil Tarayıcı','Mobile Browser').replace('Kurulu','Installed');
+        else if (isCyrLang(code)) et = et.replace('Masaüstü / Dizüstü','ДК / Ноутбук').replace('Mobil Tarayıcı','Мобильді браузер').replace('Kurulu','Орнатылған');
+        if (envB.textContent !== et) envB.textContent = et;
+      }
+      const netB = document.getElementById('y26-net-badge');
+      if (netB && /Çevrimiçi|Çevrimdışı/i.test(netB.textContent || '')) {
+        const onl = navigator.onLine;
+        netB.textContent = (code === 'ba') ? (onl ? '🟢 Онлайн — бөтә өлөштәр әҙер' : '🟠 Офлайн — календарь һәм яҙмалар әҙер')
+                         : (code === 'tt' || code === 'sty') ? (onl ? '🟢 Онлайн — барлык өлешләр әзер' : '🟠 Офлайн — тәкъвим һәм язмалар әзер')
+                         : (code === 'en') ? (onl ? '🟢 Online — all modules ready' : '🟠 Offline — calendar & notes ready')
+                         : (code === 'ru') ? (onl ? '🟢 В сети — все модули готовы' : '🟠 Офлайн — календарь и заметки готовы')
+                         : (isCyrLang(code)) ? (onl ? '🟢 Онлайн — барлық бөлімдер дайын' : '🟠 Офлайн — күнтізбе дайын')
+                         : (onl ? '🟢 Onlayn' : '🟠 Oflayn');
+      }
+    }
+
+    // 8) Üst Şehir Seçici (#city-sel), Konum (#w-loc), Bölge (#w-region-lbl) ve Üst Bayrak Bölge Etiketi (#hdr-lang-flag)!
+    // KESİN ÇÖZÜM: Stale cache kullanma, doğrudan state.cities[state.cityIdx] ve LANG_FLAG_MAP[code] üzerinden oku!
+    const citySel = document.getElementById('city-sel');
+    if (citySel && typeof state === 'object' && Array.isArray(state.cities)) {
+      Array.from(citySel.options).forEach((opt, i) => {
+        const c = state.cities[i];
+        if (!c || !c.name) return;
+        const locName = (code === 'tr' || code === 'ari_turk') ? c.name : window.y26LocalizeCityCountry(c.name, code);
+        let nv;
+        if (isCyrLang(code)) {
+          // Kiril dillerinde "[TR]" Latin öneki yerine temiz bayrak + Kiril şehir/ülke adı!
+          nv = `${c.flag || '📍'} ${locName}`;
+        } else {
+          if (!ORIG_OPT_MAP.has(opt)) ORIG_OPT_MAP.set(opt, opt.textContent);
+          const mPref = (ORIG_OPT_MAP.get(opt) || '').match(/^(\[[A-Z]+\]|🌍)\s*/);
+          nv = (mPref ? mPref[1] + ' ' : '') + locName;
+        }
+        if (opt.textContent !== nv) opt.textContent = nv;
+      });
+    }
+    const curCity = (typeof state === 'object' && Array.isArray(state.cities)) ? (state.cities[state.cityIdx] || state.cities[0]) : null;
+    if (curCity) {
+      const wLoc = document.getElementById('w-loc');
+      if (wLoc) {
+        const nvLoc = (code === 'tr' || code === 'ari_turk') ? curCity.name : window.y26LocalizeCityCountry(curCity.name, code);
+        if (wLoc.textContent !== nvLoc) wLoc.textContent = nvLoc;
+      }
+      const wReg = document.getElementById('w-region-lbl');
+      if (wReg && typeof resolveCityFlags === 'function') {
+        const regRaw = (resolveCityFlags(curCity)[2]) || '';
+        const nvReg = (code === 'tr' || code === 'ari_turk') ? regRaw : window.y26LocalizeCityCountry(regRaw, code);
+        if (nvReg && wReg.textContent !== nvReg) wReg.textContent = nvReg;
+      }
+    }
+    const hdrFlagSpan = document.querySelector('#hdr-lang-flag > span:last-child');
+    if (hdrFlagSpan && typeof LANG_FLAG_MAP !== 'undefined' && LANG_FLAG_MAP[code]) {
+      const rawRegion = LANG_FLAG_MAP[code][2] || '';
+      const nvH = (code === 'tr' || code === 'ari_turk') ? rawRegion : window.y26LocalizeCityCountry(rawRegion, code);
+      if (nvH && hdrFlagSpan.textContent !== nvH) hdrFlagSpan.textContent = nvH;
+    }
+  }
+
   // ==================== BÖLÜM 6: ANA CANLI DOM TARAYICISI ====================
   function applyY26LanguagePackToDOM() {
     if (isApplyingDom) return;
@@ -25127,14 +25783,39 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
       window.toast = wToast;
     }
 
+    // Ayarlar düğmesine tıklayınca doğrudan 5 sekmeli geniş Ayarlar panelini son kalınan sekmede aç!
+    if (typeof window.openP4Drawer === 'function' && !window.openP4Drawer.__y26StickyWrapped) {
+      const _origOpenP4 = window.openP4Drawer;
+      const _stickyOpen = function () {
+        try { _origOpenP4.apply(this, arguments); } catch (e) {}
+        window.openY26SettingsOverlay(lastSettingsCatId || 'cat1');
+      };
+      _stickyOpen.__y26StickyWrapped = true;
+      window.openP4Drawer = _stickyOpen;
+      const _fabEl = document.getElementById('p4-fab');
+      if (_fabEl) _fabEl.onclick = _stickyOpen;
+    }
+    // Dış pencere açan veya ekran görüntüsü gizleyen eylemler Ayarlar panelini temizce kapatsın (iş bitince/aktarımda)
+    ['openAboutModal','openBugModal','openP4LangModal','openP22CloudModal','showSplashScreen','showClosingScreen','p25OpenGuide','p25OpenWhatsNew','hideFabForScreenshot'].forEach(mfn => {
+      const _om = window[mfn];
+      if (typeof _om === 'function' && !_om.__y26OvClose) {
+        const _wm = function () {
+          window.closeY26SettingsOverlay(false);
+          return _om.apply(this, arguments);
+        };
+        _wm.__y26OvClose = true;
+        window[mfn] = _wm;
+      }
+    });
+
     const hookFns = [
-      'openP4Drawer', 'openTab', 'openSubTab', 'openPkgSubTab', 'switchGuideTab',
+      'openTab', 'openSubTab', 'openPkgSubTab', 'switchGuideTab',
       'changeLang', 'applyLanguage', 'openAboutModal', 'openEventModal', 'openBugModal',
       'openP4LangModal', 'openP22CloudModal', 'openP22DayPopup',
       'openY26HealthModal', 'openY26FeedsModal', 'openY26KbdModal', 'openY26PastCleanupModal',
       'renderConverter', 'calcAge', 'renderEventsList', 'renderAnimalsTab',
       'renderCalendar', 'renderNotebookTab', 'renderPackagesCenter', 'renderUpdateEventsTable',
-      'renderTgVisualGuide', 'renderOrhunLibPassage', 'loadDiyanetPrayers', 'toggleP4TamgaStrip'
+      'renderTgVisualGuide', 'renderOrhunLibPassage', 'loadDiyanetPrayers', 'toggleP4TamgaStrip', 'fetchCityWeather', 'populateCitySelect', 'updateHeaderLangFlag'
     ];
     hookFns.forEach(fn => {
       const orig = window[fn];
