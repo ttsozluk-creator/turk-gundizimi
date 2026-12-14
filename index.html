@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Türk Gündizimi — v25.2 (13 Modül • 45 Dil • Özgün Ay-Yıldız & Damga Motoru) (13 Takvim • 45 Türk Dili • Diyanet & Hibrit Kıble)</title>
+<title>Türk Gündizimi — Yama 26.55 (55 Modül • 45 Dil × 4 Abece/Damga • İlaç/Poliklinik • Serbest Aralık • Çoklu Bulut)</title>
 <meta name="theme-color" content="#0082B3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -20736,7 +20736,8 @@ html[data-view="mobile"].p11-scroll-on #cal-stage,
     gap: 6px !important;
     padding: 8px !important;
   }
-  html:not([data-view="mobile"]) #p6-tabs-inner .tab {
+  #p6-tabs-inner .tab.p6-hidden-tab { display: none !important; }
+  html:not([data-view="mobile"]) #p6-tabs-inner .tab:not(.p6-hidden-tab) {
     padding: 8px 6px !important;
     font-size: .75rem !important;
     min-height: 42px !important;
@@ -22235,6 +22236,10 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
   };
 
   function renderWorldClockStrip() {
+    const tzClockEl = document.getElementById('w-clock-tz');
+    if (tzClockEl && tzClockEl.textContent && tzClockEl.textContent.includes('Europe/Istanbul')) {
+      tzClockEl.textContent = tzClockEl.textContent.replace(/Europe\/Istanbul/g, 'Türkiye Standart Saati');
+    }
     const c = loadCfg();
     let strip = document.getElementById('y26-wc-strip');
     if (!c.showWorldClock && !c.showExtraTz) { if (strip) strip.style.display = 'none'; return; }
@@ -22262,7 +22267,7 @@ html.y26-uniform-30m .ev-chip, html.y26-uniform-30m .ev-item { min-height: 26px 
     root.classList.toggle('y26-hide-weekends', !c.showWeekends);
     root.classList.toggle('y26-dim-past', !!c.dimPast);
     root.classList.toggle('y26-uniform-30m', !!c.uniform30m);
-    document.querySelectorAll('#w-tz, #p9-tz-lbl, .tz-badge, #w-meta').forEach(el => {
+    document.querySelectorAll('#w-tz, #w-clock-tz, #p9-tz-lbl, .tz-badge, #w-meta').forEach(el => {
       if (el.textContent && el.textContent.includes('Europe/Istanbul')) {
         el.textContent = el.textContent.replace(/Europe\/Istanbul/g, 'Türkiye Standart Saati');
       }
@@ -30831,5 +30836,193 @@ html[data-view="mobile"] body.y26-mob-dock-on #y26-mob-nav { display: block !imp
 </script>
 <!-- PATCH_END: YAMA_26_55 -->
 
+
+<!-- PATCH_START: YAMA_26_55_SURUM_OZETI -->
+<script id="JS_YAMA_26_55_SURUM_OZETI">
+(function () {
+  'use strict';
+  if (window.__YAMA_26_55_OZET_LOADED) return;
+  window.__YAMA_26_55_OZET_LOADED = true;
+
+  const Y26_VER = '26.55';
+  const Y26_SEEN_KEY = 'tg_y26_55_whatsnew_seen_v1';
+
+  function getY26PopupTexts() {
+    const code = (typeof state === 'object' && state.lang) ? state.lang : 'tr';
+    if (code === 'en') {
+      return {
+        title: `Patch ${Y26_VER} — What's New? (55 Modules • 45 Languages)`,
+        drawerHdr: `Guide & Patch ${Y26_VER}`,
+        ok: '✅ Got It, Continue',
+        guide: '📖 View All 55 Modules in Guide',
+        added: '✅ Added (Patches 26.01 – 26.55)',
+        fixed: '🔧 Fixed & Upgraded',
+        simplified: '🗑️ Simplified & Cleaned'
+      };
+    }
+    if (code === 'ru') {
+      return {
+        title: `Патч ${Y26_VER} — Что нового? (55 модулей • 45 языков)`,
+        drawerHdr: `Справка и Патч ${Y26_VER}`,
+        ok: '✅ Понятно, продолжить',
+        guide: '📖 Все 55 модулей в справке',
+        added: '✅ Добавлено (Патчи 26.01 – 26.55)',
+        fixed: '🔧 Исправлено и улучшено',
+        simplified: '🗑️ Упрощено и очищено'
+      };
+    }
+    if (code === 'tt') {
+      return {
+        title: `Яма ${Y26_VER} — Ниләр Яңарды? (55 Модуль • 45 Тел)`,
+        drawerHdr: `Күрсәтмә һәм Яма ${Y26_VER}`,
+        ok: '✅ Аңладым, Дәвам Итү',
+        guide: '📖 Барлык 55 Модульне Күрү',
+        added: '✅ Өстәлде (Яма 26.01 – 26.55)',
+        fixed: '🔧 Төзәтелде һәм Яхшыртылды',
+        simplified: '🗑️ Гадиләштерелде'
+      };
+    }
+    if (code === 'az') {
+      return {
+        title: `Yama ${Y26_VER} — Nələr Yeniləndi? (55 Modul • 45 Dil)`,
+        drawerHdr: `Təlimat və Yama ${Y26_VER}`,
+        ok: '✅ Anladım, Davam Et',
+        guide: '📖 55 Modulun Hamısını Gör',
+        added: '✅ Əlavə Edilənlər (Yama 26.01 – 26.55)',
+        fixed: '🔧 Düzəldilənlər',
+        simplified: '🗑️ Sadələşdirilənlər'
+      };
+    }
+    return {
+      title: `Yama ${Y26_VER} — Neler Güncellendi? (55 Modül • 45 Dil)`,
+      drawerHdr: `Kılavuz & Yama ${Y26_VER}`,
+      ok: '✅ Anladım, Devam Et',
+      guide: '📖 55 Modülün Tamamını Kılavuzda Gör',
+      added: '✅ Eklenenler (Yama 26.01 – 26.55)',
+      fixed: '🔧 Düzeltilenler',
+      simplified: '🗑️ Sadeleştirilenler'
+    };
+  }
+
+  window.p25DismissWhatsNew = function () {
+    try {
+      localStorage.setItem(Y26_SEEN_KEY, Y26_VER);
+      localStorage.setItem('tg_p25_2_seen', '25.2');
+    } catch (e) {}
+    const bg = document.getElementById('p25-wn-modal');
+    if (bg) bg.classList.remove('open');
+  };
+
+  window.p25OpenWhatsNew = function (force) {
+    if (!force && localStorage.getItem(Y26_SEEN_KEY) === Y26_VER) return;
+    const t = getY26PopupTexts();
+    const modCnt = (window.__Y26_REGISTRY || []).length || 55;
+    const langCnt = window.Y26_I18N_PACKS ? Object.keys(window.Y26_I18N_PACKS).length : 45;
+    let bg = document.getElementById('p25-wn-modal');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'p25-wn-modal';
+      bg.className = 'p25-modal-bg';
+      document.body.appendChild(bg);
+    }
+    bg.innerHTML = `
+      <div class="p25-modal-card" style="max-height:88vh;overflow-y:auto">
+        <div class="row-between" style="margin-bottom:8px">
+          <strong style="color:var(--gold);font-size:1.03rem">⭐ ${t.title}</strong>
+          <button type="button" class="btn-o btn-sm" onclick="window.p25DismissWhatsNew()">✕</button>
+        </div>
+        <div style="font-size:.76rem;color:#7dd3fc;margin-bottom:8px">
+          📦 Aktif Modül: <strong>${modCnt}</strong> • 🌐 Dil Paketi: <strong>${langCnt} / 45</strong> (18 Kiril + 27 Latin) • ✒️ 4 Abece/Damga Katmanı (180 Kombinasyon)
+        </div>
+
+        <div class="p25-wn-sec">
+          <strong>${t.added}</strong>
+          <ul>
+            <li><strong>💊 Çoklu İlaç, İğne Rotasyonu &amp; Poliklinik Merkezi (26.05):</strong> Günlük, Her X Günde Bir, 1–4 Haftada Bir ve 2/3/4/6/12 Ayda Bir (Romatoloji, Nöroloji vb.) döngüler; otomatik uygulama yeri rotasyonu, saat damgalı <em>"Yapıldı ✅"</em> geçmişi, kalan doz/reçete &amp; ilaç raporu bitiş uyarıları, <strong>1 sayfalık Doktor Özeti (PDF/Yazdır)</strong> ve <strong>Biten İşleri Temizle</strong>.</li>
+            <li><strong>📐 Serbest Takvim &amp; Diyanet İmsakiye Aralıkları (26.03):</strong> Sabit 3 Günlük yerine serbest Gün (1–365g), Hafta (1–52+h), Ay (1–24ay), <strong>1–10 Yıllık</strong> görünüm, <em>"Başlangıç–Bitiş Tarihine Kadar"</em> özel rapor aralığı ve <strong>13 takvimin her biri için ayrı hafta başı</strong>.</li>
+            <li><strong>👥 Limitsiz "+" Kişi / Konu Takibi (26.04):</strong> Sayfayı uzatmadan tıklayınca açılan yatay kaydırmalı panelde <em>Kendim, Annem, Babam, Yaşlı Takibi, Aile, Resmî</em> + limitsiz yeni kişi/konu göster-gizle ve <em>"Kimin İçin?"</em> seçimi.</li>
+            <li><strong>✒️ 4 Katmanlı Dinamik Abece &amp; Damga Motoru (26.10):</strong> Hangi dil açık olursa olsun (EN/RU dâhil) tek tıkla <em>Kendi Abecesi • 34 Harfli Ortak Türk Abecesi • Eski Göktürk (Orhun) • Yeni Göktürk (Ses Esaslı)</em> aktarımı.</li>
+            <li><strong>🌍 Ülke Tarih/Saat, Dünya Saati &amp; Hesapsız Davet/Meet (26.06):</strong> Dile göre otomatik <code>31.12.2026</code> &amp; <code>13:00</code>, bölge saat dilimleri (Türkiye Standart Saati), canlı Dünya Saati, hesap açmadan <em>WhatsApp, BiP, Telegram, SMS, E-posta, Google Takvim &amp; Google Meet</em> daveti.</li>
+            <li><strong>☁️ 3 Seçenekli Kişisel Bulut, URL Takvim &amp; .tgbackup (26.07):</strong> <em>Çevrimdışı / Google E-Tablo + Apps Script Köprüsü (HTML + APK) / Firebase</em>, URL ile takvim izleme, hazır Türk Dünyası &amp; dinî takvim kataloğu, klavye kısayolları (<code>?</code>) ve tek dosya <code>.tgbackup</code> tam kurtarma yedeği.</li>
+            <li><strong>📱 Mobil HTML = APK Hissi &amp; 4 Widget Köprüsü (26.09):</strong> Telefon tarayıcısında tek el alt gezinme çubuğu, dokunmatik kaydırma, PWA <em>"Ana Ekrana Kur"</em> ve 4 Android Widget veri köprüsü.</li>
+          </ul>
+        </div>
+
+        <div class="p25-wn-sec fix">
+          <strong>${t.fixed}</strong>
+          <ul>
+            <li><strong>🌐 45 Bağımsız Dil Yaması (26.11 – 26.55) + Kapatıp Açmadan Anında Yenile (26.08):</strong> Kayıpsız geri dönüşlü (<code>WeakMap</code>) dil motoruyla <code>tr ↔ Arı Türk ↔ Kiril ↔ EN/RU</code> geçişlerinde sıfır eski dil kalıntısı; <strong>Hakkında</strong> penceresi 45 dilde; Tatarca <strong>ST</strong> etiketi ve doğru sıra ekleri (<code>-нче/-нчы</code>); tek tık <strong>🔍 Eksik Çeviri &amp; Hata Tara</strong>.</li>
+            <li><strong>🖥️ PC'de 8 Sekme Tek Satır + 1. Kart &amp; Sürgü Onarımı (26.01):</strong> Geniş PC ekranında 8 ana sekme tek satırda her zaman açık; Bugünkü Tarih 1. kartındaki çift <em>Yel</em> ve çift ikon temizlendi; iç içe çirkin sürgüler kaldırıldı; yanlış yerlere düşen 12 köşeli amblemler düzeltildi.</li>
+            <li><strong>🔍 Detaylı Kılavuz Araması (26.02):</strong> Arama kutusu kısa notları karıştırmadan doğrudan <em>Uzun Detaylı Kullanma Kılavuzu</em> içinde arar.</li>
+          </ul>
+        </div>
+
+        <div class="p25-wn-sec rem">
+          <strong>${t.simplified}</strong>
+          <ul>
+            <li><strong>5 Sabit Katmanlı Orhun &amp; Arı Türk (26.02):</strong> 49 satırlık tekrar yığınları kaldırıldı; yalnızca 4 sabit abece + aktif dil gösterilir ve isteyen için 7 anıt sıralı açılım sunulur.</li>
+            <li><strong>Sade Takvim Adlandırması (26.08):</strong> Karmaşık <code>.ics</code> / <code>IJS</code> kısaltmaları 45 dilin tamamında anlaşılır <em>"Takvim Dosyası İçe / Dışa Aktar"</em> adına dönüştürüldü.</li>
+          </ul>
+        </div>
+
+        <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">
+          <button type="button" class="btn-o btn-sm" onclick="window.p25DismissWhatsNew(); if(typeof window.p25OpenGuide==='function')window.p25OpenGuide(); if(typeof window.switchGuideTab==='function')window.switchGuideTab('detail');">${t.guide}</button>
+          <button type="button" class="btn" onclick="window.p25DismissWhatsNew()">${t.ok}</button>
+        </div>
+      </div>`;
+    bg.classList.add('open');
+  };
+
+  function upgradeY26VersionLabels() {
+    const t = getY26PopupTexts();
+    // 1) Üst başlık sürüm hapı (#ui-ver-pill)
+    const vp = document.getElementById('ui-ver-pill');
+    if (vp) {
+      vp.textContent = `Yama ${Y26_VER} • v2254.05.28 • Hakkında`;
+    }
+    // 2) Ayarlar Çekmecesi üstündeki "Kılavuz & Yama 25.2" kutusu -> "Kılavuz & Yama 26.55"
+    const dTop = document.getElementById('p25-drawer-top');
+    if (dTop) {
+      const h4 = dTop.querySelector('h4');
+      if (h4) h4.textContent = '⭐ ' + t.drawerHdr;
+      const wnBtn = dTop.querySelector('button[onclick*="p25OpenWhatsNew"]');
+      if (wnBtn) wnBtn.textContent = '🆕 ' + t.title;
+    }
+    // 3) Hakkında modalındaki sürüm kodu
+    const abVer = document.getElementById('ab-ver-code');
+    if (abVer) abVer.textContent = `Yama ${Y26_VER} (v2254.05.28)`;
+  }
+
+  function initY2655Summary() {
+    upgradeY26VersionLabels();
+    // Eğer eski Yama 25.2 penceresi açıksa anında Yama 26.55 penceresine çevir
+    const existingModal = document.getElementById('p25-wn-modal');
+    if (existingModal && existingModal.classList.contains('open')) {
+      window.p25OpenWhatsNew(true);
+    } else if (localStorage.getItem(Y26_SEEN_KEY) !== Y26_VER) {
+      setTimeout(() => window.p25OpenWhatsNew(false), 600);
+    }
+
+    ['applyLanguage', 'changeLang', 'openAboutModal'].forEach(fn => {
+      const orig = window[fn];
+      if (typeof orig === 'function' && !orig.__y2655Wrapped) {
+        const w = function () {
+          const r = orig.apply(this, arguments);
+          setTimeout(upgradeY26VersionLabels, 30);
+          return r;
+        };
+        w.__y2655Wrapped = true;
+        window[fn] = w;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initY2655Summary);
+  else initY2655Summary();
+  setTimeout(initY2655Summary, 500);
+  setTimeout(upgradeY26VersionLabels, 1400);
+})();
+</script>
+<!-- PATCH_END: YAMA_26_55_SURUM_OZETI -->
 </body>
 </html>
