@@ -1,5 +1,5 @@
-// Türk Gündizimi — Yama 27.01 Çevrimdışı PWA & Paylaşım Hizmet Çalışanı (Service Worker)
-const CACHE_NAME = 'turk-gundizimi-v27.01';
+// Türk Gündizimi — Yama 27.02 Çevrimdışı PWA & Paylaşım Hizmet Çalışanı (Service Worker)
+const CACHE_NAME = 'turk-gundizimi-v27.02';
 const CORE_ASSETS = [
   './',
   './index.html',
