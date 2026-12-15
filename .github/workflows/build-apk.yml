@@ -1,4 +1,4 @@
-name: Reklamsiz Android APK Uret (4 Ana Ekran Widgetli)
+name: Reklamsiz Android APK Uret (4 Widget + Izinler + Paylas + Bildirim)
 
 on:
   push:
@@ -31,6 +31,8 @@ jobs:
           mkdir -p www
           cp index.html www/
           cp manifest.json www/ || true
+          cp sw.js www/ || true
+          cp version.json www/ || true
           cp icon-192.png www/ || true
           cp icon-512.png www/ || true
 
@@ -481,13 +483,346 @@ jobs:
           print("4 Android Home Screen Widgets injected successfully!")
           EOF_WIDGETS
 
+      - name: Android Izinler, Paylas Hedefi ve Bildirim Dinleyici Ekle
+        run: |
+          python3 - << 'EOF_NATIVE'
+          import os
+
+          PKG_DIR = "android/app/src/main/java/com/iptes/turkgundizimi"
+          MANIFEST = "android/app/src/main/AndroidManifest.xml"
+          os.makedirs(PKG_DIR, exist_ok=True)
+
+          # 1) Thread-safe Native Queue (ACTION_SEND & NotificationListener -> WebView)
+          TGD_NATIVE_STORE_JAVA = r'''package com.iptes.turkgundizimi;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class TgdNativeStore {
+              private static final String PREF = "tgd_native_bridge_queue";
+              private static final String KEY = "pending_items";
+
+              public static synchronized void enqueue(Context ctx, String kind, String appName, String pkg, String title, String text) {
+                  if (ctx == null) return;
+                  try {
+                      SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+                      JSONArray arr = new JSONArray(sp.getString(KEY, "[]"));
+                      JSONObject obj = new JSONObject();
+                      obj.put("kind", kind != null ? kind : "notif");
+                      obj.put("appName", appName != null ? appName : "");
+                      obj.put("packageName", pkg != null ? pkg : "");
+                      obj.put("title", title != null ? title : "");
+                      obj.put("text", text != null ? text : "");
+                      obj.put("ts", System.currentTimeMillis());
+                      arr.put(obj);
+                      if (arr.length() > 40) {
+                          JSONArray trimmed = new JSONArray();
+                          for (int i = arr.length() - 40; i < arr.length(); i++) {
+                              trimmed.put(arr.get(i));
+                          }
+                          arr = trimmed;
+                      }
+                      sp.edit().putString(KEY, arr.toString()).apply();
+                  } catch (Exception ignored) {}
+              }
+
+              public static synchronized String consumeAll(Context ctx) {
+                  if (ctx == null) return "[]";
+                  try {
+                      SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+                      String raw = sp.getString(KEY, "[]");
+                      sp.edit().putString(KEY, "[]").apply();
+                      return raw;
+                  } catch (Exception ignored) {
+                      return "[]";
+                  }
+              }
+          }
+          '''
+          with open(os.path.join(PKG_DIR, "TgdNativeStore.java"), "w", encoding="utf-8") as f:
+              f.write(TGD_NATIVE_STORE_JAVA)
+
+          # 2) JavascriptInterface exposed as window.TgdNative
+          TGD_NATIVE_BRIDGE_JAVA = r'''package com.iptes.turkgundizimi;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.content.pm.PackageInfo;
+          import android.os.Build;
+          import android.provider.Settings;
+          import android.webkit.JavascriptInterface;
+          import androidx.core.app.ActivityCompat;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          public class TgdNativeBridge {
+              private final Activity activity;
+
+              public TgdNativeBridge(Activity activity) {
+                  this.activity = activity;
+              }
+
+              @JavascriptInterface
+              public String consumePendingItems() {
+                  return TgdNativeStore.consumeAll(activity);
+              }
+
+              @JavascriptInterface
+              public boolean isNotificationAccessEnabled() {
+                  try {
+                      String flat = Settings.Secure.getString(activity.getContentResolver(), "enabled_notification_listeners");
+                      return flat != null && flat.contains(activity.getPackageName());
+                  } catch (Exception e) {
+                      return false;
+                  }
+              }
+
+              @JavascriptInterface
+              public void openNotificationAccessSettings() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                              intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(intent);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void requestCorePermissions() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              List<String> perms = new ArrayList<>();
+                              perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
+                              perms.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+                              perms.add(Manifest.permission.RECORD_AUDIO);
+                              if (Build.VERSION.SDK_INT >= 33) {
+                                  perms.add("android.permission.POST_NOTIFICATIONS");
+                              }
+                              ActivityCompat.requestPermissions(activity, perms.toArray(new String[0]), 2702);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public String getApkVersion() {
+                  try {
+                      PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
+                      return pi.versionName != null ? pi.versionName : "27.02";
+                  } catch (Exception e) {
+                      return "27.02";
+                  }
+              }
+          }
+          '''
+          with open(os.path.join(PKG_DIR, "TgdNativeBridge.java"), "w", encoding="utf-8") as f:
+              f.write(TGD_NATIVE_BRIDGE_JAVA)
+
+          # 3) Optional NotificationListenerService (Active only when enabled in Android Settings)
+          TGD_NOTIF_LISTENER_JAVA = r'''package com.iptes.turkgundizimi;
+
+          import android.app.Notification;
+          import android.content.pm.ApplicationInfo;
+          import android.content.pm.PackageManager;
+          import android.os.Bundle;
+          import android.service.notification.NotificationListenerService;
+          import android.service.notification.StatusBarNotification;
+
+          public class TgdNotificationListener extends NotificationListenerService {
+              @Override
+              public void onNotificationPosted(StatusBarNotification sbn) {
+                  if (sbn == null) return;
+                  try {
+                      String pkg = sbn.getPackageName();
+                      if (pkg == null || pkg.equals(getPackageName())) return;
+                      Notification n = sbn.getNotification();
+                      if (n == null) return;
+                      if ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0) return;
+
+                      Bundle extras = n.extras;
+                      if (extras == null) return;
+                      CharSequence titleCs = extras.getCharSequence(Notification.EXTRA_TITLE);
+                      CharSequence bigCs = extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
+                      CharSequence textCs = extras.getCharSequence(Notification.EXTRA_TEXT);
+
+                      String title = titleCs != null ? titleCs.toString().trim() : "";
+                      String body = (bigCs != null && bigCs.length() > 0) ? bigCs.toString().trim() : (textCs != null ? textCs.toString().trim() : "");
+                      if (title.isEmpty() && body.isEmpty()) return;
+
+                      String appName = pkg;
+                      try {
+                          PackageManager pm = getPackageManager();
+                          ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+                          CharSequence lbl = pm.getApplicationLabel(ai);
+                          if (lbl != null) appName = lbl.toString();
+                      } catch (Exception ignored) {}
+
+                      TgdNativeStore.enqueue(getApplicationContext(), "notif", appName, pkg, title, body);
+                      MainActivity.deliverPendingToWeb();
+                  } catch (Exception ignored) {}
+              }
+          }
+          '''
+          with open(os.path.join(PKG_DIR, "TgdNotificationListener.java"), "w", encoding="utf-8") as f:
+              f.write(TGD_NOTIF_LISTENER_JAVA)
+
+          # 4) MainActivity: ACTION_SEND Share Target + Mixed Content (HTTP Radio) + TgdNative Bridge
+          MAIN_ACTIVITY_JAVA = r'''package com.iptes.turkgundizimi;
+
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+          import java.lang.ref.WeakReference;
+
+          public class MainActivity extends BridgeActivity {
+              private static WeakReference<MainActivity> activeRef = new WeakReference<>(null);
+              private boolean bridgeAttached = false;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  activeRef = new WeakReference<>(this);
+                  configureWebViewBridge();
+                  captureIncomingShare(getIntent());
+              }
+
+              @Override
+              public void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  captureIncomingShare(intent);
+                  deliverPendingToWeb();
+              }
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+                  activeRef = new WeakReference<>(this);
+                  configureWebViewBridge();
+                  deliverPendingToWeb();
+              }
+
+              private void configureWebViewBridge() {
+                  if (bridgeAttached) return;
+                  try {
+                      if (getBridge() != null && getBridge().getWebView() != null) {
+                          WebView wv = getBridge().getWebView();
+                          wv.addJavascriptInterface(new TgdNativeBridge(this), "TgdNative");
+                          WebSettings ws = wv.getSettings();
+                          ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+                          ws.setMediaPlaybackRequiresUserGesture(false);
+                          bridgeAttached = true;
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private void captureIncomingShare(Intent intent) {
+                  if (intent == null) return;
+                  try {
+                      String action = intent.getAction();
+                      String type = intent.getType();
+                      if (Intent.ACTION_SEND.equals(action) && type != null && type.startsWith("text/")) {
+                          String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+                          String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+                          if (sharedText != null && !sharedText.trim().isEmpty()) {
+                              TgdNativeStore.enqueue(getApplicationContext(), "share", "Android Paylas", "", subject != null ? subject : "", sharedText.trim());
+                          }
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              public static void deliverPendingToWeb() {
+                  final MainActivity act = activeRef.get();
+                  if (act == null || act.isFinishing()) return;
+                  act.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (act.getBridge() != null && act.getBridge().getWebView() != null) {
+                                  act.getBridge().getWebView().evaluateJavascript(
+                                      "if(typeof window.y27ConsumeAndroidBridge==='function'){window.y27ConsumeAndroidBridge();}",
+                                      null
+                                  );
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+          }
+          '''
+          with open(os.path.join(PKG_DIR, "MainActivity.java"), "w", encoding="utf-8") as f:
+              f.write(MAIN_ACTIVITY_JAVA)
+
+          # 5) Patch AndroidManifest.xml cleanly (Permissions + Cleartext Radio + ACTION_SEND + NotificationListener)
+          with open(MANIFEST, "r", encoding="utf-8") as f:
+              mf = f.read()
+
+          PERMS = [
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.VIBRATE",
+              "android.permission.WAKE_LOCK",
+              "android.permission.SCHEDULE_EXACT_ALARM",
+              "android.permission.RECEIVE_BOOT_COMPLETED",
+          ]
+          perm_lines = []
+          for p in PERMS:
+              if p not in mf:
+                  perm_lines.append('    <uses-permission android:name="' + p + '" />')
+          if perm_lines:
+              mf = mf.replace("<application", "\n".join(perm_lines) + "\n\n    <application", 1)
+
+          if 'android:usesCleartextTraffic' not in mf:
+              mf = mf.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+
+          SEND_FILTER = '''            <intent-filter>
+                          <action android:name="android.intent.action.SEND" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="text/plain" />
+                      </intent-filter>'''
+          if "android.intent.action.SEND" not in mf:
+              mf = mf.replace("</activity>", SEND_FILTER + "\n        </activity>", 1)
+
+          NOTIF_SERVICE = '''        <service
+                      android:name=".TgdNotificationListener"
+                      android:label="Türk Gündizimi Bildirim Yakalayıcı"
+                      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.service.notification.NotificationListenerService" />
+                      </intent-filter>
+                  </service>'''
+          if "TgdNotificationListener" not in mf:
+              mf = mf.replace("</application>", NOTIF_SERVICE + "\n    </application>", 1)
+
+          with open(MANIFEST, "w", encoding="utf-8") as f:
+              f.write(mf)
+
+          print("Android permissions, ACTION_SEND share target, HTTP radio support & NotificationListener injected successfully!")
+          EOF_NATIVE
+
       - name: Surum Kodunu Otomatik Artir ve Sabit Imzayi Hazirla
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.02'))" 2>/dev/null || echo "27.02")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/g" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
       - name: Imzali Release APK Derle
         env:
