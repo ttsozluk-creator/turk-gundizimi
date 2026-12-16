@@ -1,8 +1,8 @@
 {
-  "version": "27.02",
+  "version": "27.03",
   "tgdVersion": "v2254.05.30",
-  "releasedAt": "2026-12-16T02:40:00+03:00",
-  "notes": "Tam İzinli Android APK v2 (GPS, Mikrofon, Bildirim, HTTP Radyo, Paylaş Hedefi, Bildirim Dinleyici, 4 Widget) + Uzak Sürüm Kontrolü.",
+  "releasedAt": "2026-12-16T03:05:00+03:00",
+  "notes": "Gerçek Android Üst Medya Bildirimi (Önceki/Duraklat/Sonraki/✕ Kapat) • Radyo/TV Oynatma Motoru v2 (HLS + Canlı 30.000+ Dizin) • 4 Dinamik Widget • APK Yerel Ses & Kısayollar • 🎮 Eğlence & Puan Merkezi.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }

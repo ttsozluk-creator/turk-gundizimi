@@ -1,5 +1,5 @@
-// Türk Gündizimi — Yama 27.02 Çevrimdışı PWA & Paylaşım Hizmet Çalışanı (Service Worker)
-const CACHE_NAME = 'turk-gundizimi-v27.02';
+// Türk Gündizimi — Yama 27.03 Çevrimdışı PWA & Paylaşım Hizmet Çalışanı (Service Worker)
+const CACHE_NAME = 'turk-gundizimi-v27.03';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (/version\.json/i.test(req.url)) return;
   const url = new URL(req.url);
 
   // Canlı API, radyo/TV akışı ve dış servisleri önbelleğe alma

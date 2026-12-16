@@ -1,7 +1,7 @@
 {
   "name": "Türk Gündizimi — 13 Dünya Takvimi & Yaşam Merkezi",
   "short_name": "Türk Gündizimi",
-  "description": "45 Türk Dili, 13 Dünya Takvimi, Diyanet & Kıble, Radyo/TV, Sağlık & İlaç, Acil & Resmî İşler ve Paylaşım Merkezi (Yama 27.02)",
+  "description": "45 Türk Dili, 13 Dünya Takvimi, Diyanet & Kıble, Radyo/TV Üst Bildirim, Sağlık & İlaç, Eğlence & Puan Merkezi (Yama 27.03)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -48,6 +48,11 @@
       "name": "Radyo & Canlı TV",
       "short_name": "Radyo",
       "url": "./index.html#radio"
+    },
+    {
+      "name": "Eğlence & Puan",
+      "short_name": "Eğlence",
+      "url": "./index.html#game"
     }
   ]
 }

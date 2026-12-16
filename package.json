@@ -1,7 +1,7 @@
 {
   "name": "turk-gundizimi",
-  "version": "27.02.0",
-  "description": "Türk Gündizimi — Reklamsız Web + Android APK (4 Widget + Bildirim + Paylaş)",
+  "version": "27.03.0",
+  "description": "Türk Gündizimi — Reklamsız Web + Android APK (Üst Medya Bildirimi + 4 Dinamik Widget + Eğlence & Puan)",
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.1.2",
