@@ -1,8 +1,8 @@
 {
-  "version": "27.08",
+  "version": "27.09",
   "tgdVersion": "v2254.05.30",
-  "releasedAt": "2026-12-16T20:15:00+03:00",
-  "notes": "Kısa Güncelleme Sorusu & Geçici Bilge Sözü • Yüzen Küçük TV (PiP + APK Yatay) • Sokak Konumu + Android 17 Pil/İzin + 🏠 Eve Git (Haritalar) • 🌍 Çoklu Şehir Karşılaştırma • Cihaz Dili Öncelikli A–Z & Esenlikler • Oyun Düzelt/Paylaş • Anında Ön Takvim Kartı.",
+  "releasedAt": "2026-12-16T21:30:00+03:00",
+  "notes": "Tek Selçuklu Yıldızı Açılışı & Sakin 4 Adımlı Akış • Bölüm Bölüm Güncelleme Özeti • APK Gerçek Arka Plan PiP & Kenardan Kapat • 📷 Kamera Kıble (AR) • İkonlu Görsel Gün Kartı (Tang/Keliş/Tavuk) • Diyanet↔Hava Eşitleme & Google Haritalar Eve Git • Oyun Baştan Başla.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
