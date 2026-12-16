@@ -1096,7 +1096,7 @@ jobs:
               }
 
               @JavascriptInterface
-              public void updatePrayerBar(final String title, final String subtitle) {
+              public void updatePrayerBarNotification(final String title, final String body) {
                   activity.runOnUiThread(new Runnable() {
                       @Override
                       public void run() {
@@ -1107,7 +1107,7 @@ jobs:
                               String chId = "tgd_prayer_bar_channel";
                               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                   NotificationChannel ch = new NotificationChannel(chId, "Namaz Vakti \u00dcst \u00c7ubuk", NotificationManager.IMPORTANCE_LOW);
-                                  ch.setDescription("S\u0131radaki namaz vaktini bildirim \u00e7ubu\u011funda g\u00f6sterir");
+                                  ch.setDescription("S\u0131radaki namaz vaktini \u00fcst bildirimde g\u00f6sterir");
                                   ch.setShowBadge(false);
                                   nm.createNotificationChannel(ch);
                               }
@@ -1117,30 +1117,29 @@ jobs:
                               int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
                               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
                               PendingIntent pi = PendingIntent.getActivity(activity, 2711, openIntent, piFlags);
-
                               Notification.Builder nb = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                                   ? new Notification.Builder(activity, chId)
                                   : new Notification.Builder(activity);
                               nb.setSmallIcon(R.mipmap.ic_launcher)
-                                .setContentTitle(title != null && !title.isEmpty() ? title : "T\u00fcrk G\u00fcndizimi \u2022 Diyanet")
-                                .setContentText(subtitle != null ? subtitle : "")
+                                .setContentTitle(title != null ? title : "Diyanet Vakitleri")
+                                .setContentText(body != null ? body : "")
                                 .setOngoing(true)
                                 .setOnlyAlertOnce(true)
                                 .setContentIntent(pi);
-                              nm.notify(27032, nb.build());
+                              nm.notify(27098, nb.build());
                           } catch (Exception ignored) {}
                       }
                   });
               }
 
               @JavascriptInterface
-              public void stopPrayerBar() {
+              public void clearPrayerBarNotification() {
                   activity.runOnUiThread(new Runnable() {
                       @Override
                       public void run() {
                           try {
                               NotificationManager nm = (NotificationManager) activity.getSystemService(Context.NOTIFICATION_SERVICE);
-                              if (nm != null) nm.cancel(27032);
+                              if (nm != null) nm.cancel(27098);
                           } catch (Exception ignored) {}
                       }
                   });
@@ -1472,8 +1471,72 @@ jobs:
           with open(MANIFEST, "w", encoding="utf-8") as f:
               f.write(mf)
 
-          # 8) 12 Android ISO 639-1 Localized App Names (Auto-matches Phone System Language!)
-          ANDROID_LOCALES = {
+          print("TgdMediaService, Dynamic Widgets, Native Voice, Shortcuts & Permissions injected successfully!")
+          EOF_NATIVE
+
+      - name: Selcuklu Yildizi Uygulama Simgesi ve Coklu Dil Isimleri Ekle
+        run: |
+          python3 -m pip install --quiet pillow || true
+          python3 - << 'EOF_ICON_LANG'
+          import os, shutil
+
+          RES_DIR = "android/app/src/main/res"
+
+          # 1) Replace Capacitor default >< launcher icons with our Seljuk Star icon (icon-512.png)
+          src_icon = "icon-512.png" if os.path.exists("icon-512.png") else ("icon-192.png" if os.path.exists("icon-192.png") else None)
+          if src_icon:
+              try:
+                  from PIL import Image
+                  im = Image.open(src_icon).convert("RGBA")
+                  sizes = {
+                      "mipmap-mdpi": 48,
+                      "mipmap-hdpi": 72,
+                      "mipmap-xhdpi": 96,
+                      "mipmap-xxhdpi": 144,
+                      "mipmap-xxxhdpi": 192,
+                  }
+                  fg_sizes = {
+                      "mipmap-mdpi": 108,
+                      "mipmap-hdpi": 162,
+                      "mipmap-xhdpi": 216,
+                      "mipmap-xxhdpi": 324,
+                      "mipmap-xxxhdpi": 432,
+                  }
+                  for folder, sz in sizes.items():
+                      d = os.path.join(RES_DIR, folder)
+                      os.makedirs(d, exist_ok=True)
+                      resized = im.resize((sz, sz), Image.LANCZOS)
+                      resized.save(os.path.join(d, "ic_launcher.png"), "PNG")
+                      resized.save(os.path.join(d, "ic_launcher_round.png"), "PNG")
+                      fsz = fg_sizes[folder]
+                      canvas = Image.new("RGBA", (fsz, fsz), (11, 25, 44, 0))
+                      inner = int(fsz * 0.68)
+                      pad = (fsz - inner) // 2
+                      sm = im.resize((inner, inner), Image.LANCZOS)
+                      canvas.paste(sm, (pad, pad), sm)
+                      canvas.save(os.path.join(d, "ic_launcher_foreground.png"), "PNG")
+                  print("Seljuk Star PNG launcher icons generated for all mipmap densities!")
+              except Exception as e:
+                  print("PIL fallback, copying raw icon:", e)
+                  for folder in ("mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"):
+                      d = os.path.join(RES_DIR, folder)
+                      os.makedirs(d, exist_ok=True)
+                      shutil.copyfile(src_icon, os.path.join(d, "ic_launcher.png"))
+                      shutil.copyfile(src_icon, os.path.join(d, "ic_launcher_round.png"))
+                      shutil.copyfile(src_icon, os.path.join(d, "ic_launcher_foreground.png"))
+
+          bg_color_xml = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B192C</color>\n</resources>\n'
+          os.makedirs(os.path.join(RES_DIR, "values"), exist_ok=True)
+          with open(os.path.join(RES_DIR, "values/ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+              f.write(bg_color_xml)
+
+          for rel in ("drawable/ic_launcher_foreground.xml", "drawable-v24/ic_launcher_foreground.xml"):
+              p = os.path.join(RES_DIR, rel)
+              if os.path.exists(p):
+                  os.remove(p)
+
+          # 2) Multi-language Android App Name (automatically matches phone system language!)
+          APP_NAMES = {
               "tr": "Türk Gündizimi",
               "az": "Türk Gündizimi",
               "kk": "Түркі Күнтізбесі",
@@ -1482,27 +1545,27 @@ jobs:
               "tk": "Türk Gündizimi",
               "tt": "Төрки Көнтезмәсе",
               "ba": "Төрки Көнтиҙмәһе",
-              "cv": "Тӗрӗк Кунйӗрки",
-              "ug": "Türk Kündizimi",
               "ru": "Тюркский ряд дней",
               "en": "Turkic Day Sequence",
+              "de": "Türkischer Tageskalender",
+              "ar": "التقويم التركي",
           }
-          for lc, app_lbl in ANDROID_LOCALES.items():
-              vdir = os.path.join(RES_DIR, "values-" + lc)
+          for lang, label in APP_NAMES.items():
+              vdir = os.path.join(RES_DIR, "values-" + lang)
               os.makedirs(vdir, exist_ok=True)
-              s_xml = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">' + app_lbl + '</string>\n    <string name="title_activity_main">' + app_lbl + '</string>\n</resources>\n'
-              with open(os.path.join(vdir, "strings.xml"), "w", encoding="utf-8") as sf:
-                  sf.write(s_xml)
+              xml_s = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">' + label + '</string>\n    <string name="title_activity_main">' + label + '</string>\n</resources>\n'
+              with open(os.path.join(vdir, "strings.xml"), "w", encoding="utf-8") as f:
+                  f.write(xml_s)
 
-          print("TgdMediaService, Prayer Bar, 12 Android Locales, Dynamic Widgets, Native Voice & Shortcuts injected!")
-          EOF_NATIVE
+          print("Multi-language app_name strings.xml generated for", len(APP_NAMES), "languages!")
+          EOF_ICON_LANG
 
       - name: Surum Kodunu Otomatik Artir ve Sabit Imzayi Hazirla
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.05'))" 2>/dev/null || echo "27.05")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.03'))" 2>/dev/null || echo "27.05")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
