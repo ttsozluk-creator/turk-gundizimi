@@ -392,7 +392,7 @@ jobs:
               android:background="@drawable/tg_widget_bg">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                   <TextView android:id="@+id/w1_tgd" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:text="27.06.2254" android:textColor="#7FE4FF" android:textSize="19sp" android:textStyle="bold"/>
+                      android:text="27.09.2254" android:textColor="#7FE4FF" android:textSize="19sp" android:textStyle="bold"/>
                   <TextView android:id="@+id/w1_cycle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                       android:gravity="end" android:text="188. Döngü" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
               </LinearLayout>
@@ -408,7 +408,7 @@ jobs:
               android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp"
               android:background="@drawable/tg_widget_bg">
               <TextView android:id="@+id/w2_tgd" android:layout_width="match_parent" android:layout_height="wrap_content"
-                  android:text="27.06.2254 • 188. Döngü" android:textColor="#7FE4FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1"/>
+                  android:text="27.09.2254 • 188. Döngü" android:textColor="#7FE4FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1"/>
               <TextView android:id="@+id/w2_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
                   android:layout_marginTop="4dp" android:text="Yir | Keliş" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
               <TextView android:id="@+id/w2_animal" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -438,7 +438,7 @@ jobs:
               android:background="@drawable/tg_widget_bg">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                   <TextView android:id="@+id/w4_tgd" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:text="27.06.2254" android:textColor="#7FE4FF" android:textSize="20sp" android:textStyle="bold"/>
+                      android:text="27.09.2254" android:textColor="#7FE4FF" android:textSize="20sp" android:textStyle="bold"/>
                   <TextView android:id="@+id/w4_cycle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                       android:gravity="end" android:text="188. Döngü" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
               </LinearLayout>
@@ -582,6 +582,8 @@ jobs:
           import android.graphics.Bitmap;
           import android.graphics.BitmapFactory;
           import android.media.AudioAttributes;
+          import android.location.Location;
+          import android.location.LocationManager;
           import android.media.AudioManager;
           import android.media.MediaMetadata;
           import android.media.MediaPlayer;
@@ -604,6 +606,7 @@ jobs:
               public static final String ACTION_NEXT           = "com.iptes.turkgundizimi.MEDIA_NEXT";
               public static final String ACTION_STOP           = "com.iptes.turkgundizimi.MEDIA_STOP";
               public static final String ACTION_DISMISS_SILENT = "com.iptes.turkgundizimi.MEDIA_DISMISS_SILENT";
+              public static final String ACTION_STOP_AUDIO_ONLY = "com.iptes.turkgundizimi.MEDIA_STOP_AUDIO_ONLY";
               public static final String CUSTOM_CLOSE          = "com.iptes.turkgundizimi.CUSTOM_CLOSE";
 
               private MediaSession mediaSession;
@@ -802,6 +805,12 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {
                   if (intent == null) return START_NOT_STICKY;
                   String act = intent.getAction();
+                  if (ACTION_STOP_AUDIO_ONLY.equals(act)) {
+                      playSeq++;
+                      releaseNativePlayer();
+                      curPlaying = false;
+                      return START_NOT_STICKY;
+                  }
                   if (ACTION_DISMISS_SILENT.equals(act)) {
                       stopAndClear();
                       return START_NOT_STICKY;
@@ -941,7 +950,7 @@ jobs:
                           android.R.drawable.ic_menu_close_clear_cancel, "Kapat", svcActionIntent(ACTION_STOP, 2705)).build());
 
                       Notification.MediaStyle style = new Notification.MediaStyle()
-                          .setShowActionsInCompactView(1, 2, 3);
+                          .setShowActionsInCompactView(0, 1, 2);
                       if (mediaSession != null) {
                           style.setMediaSession(mediaSession.getSessionToken());
                       }
@@ -1032,7 +1041,10 @@ jobs:
           import android.media.AudioManager;
           import android.os.Build;
           import android.provider.Settings;
+          import android.app.PictureInPictureParams;
+          import android.net.Uri;
           import android.speech.RecognizerIntent;
+          import android.util.Rational;
           import android.webkit.JavascriptInterface;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
@@ -1121,6 +1133,45 @@ jobs:
                           }
                       }
                   });
+              }
+
+              @JavascriptInterface
+              public void stopNativeAudioOnly() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent i = new Intent(activity, TgdMediaService.class);
+                              i.setAction(TgdMediaService.ACTION_STOP_AUDIO_ONLY);
+                              activity.startService(i);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public String getNativeLocation() {
+                  try {
+                      boolean fine = ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                      boolean coarse = ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                      if (!fine && !coarse) return "";
+                      LocationManager lm = (LocationManager) activity.getSystemService(Context.LOCATION_SERVICE);
+                      if (lm == null) return "";
+                      Location best = null;
+                      String[] providers = new String[] { LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER };
+                      for (String p : providers) {
+                          try {
+                              Location loc = lm.getLastKnownLocation(p);
+                              if (loc != null) {
+                                  if (best == null || loc.getTime() > best.getTime()) best = loc;
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                      if (best == null) return "";
+                      return "{\"lat\":" + best.getLatitude() + ",\"lon\":" + best.getLongitude() + ",\"acc\":" + Math.round(best.getAccuracy()) + "}";
+                  } catch (Exception e) {
+                      return "";
+                  }
               }
 
               @JavascriptInterface
@@ -1259,6 +1310,7 @@ jobs:
                               perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
                               perms.add(Manifest.permission.ACCESS_COARSE_LOCATION);
                               perms.add(Manifest.permission.RECORD_AUDIO);
+                              perms.add(Manifest.permission.CAMERA);
                               if (Build.VERSION.SDK_INT >= 33) {
                                   perms.add("android.permission.POST_NOTIFICATIONS");
                               }
@@ -1436,12 +1488,108 @@ jobs:
               }
 
               @JavascriptInterface
+              public boolean enterPipMode() {
+                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              PictureInPictureParams params = new PictureInPictureParams.Builder()
+                                  .setAspectRatio(new Rational(16, 9))
+                                  .build();
+                              activity.enterPictureInPictureMode(params);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+                  return true;
+              }
+
+              @JavascriptInterface
+              public void setPipTvActive(final boolean active) {
+                  MainActivity.setPipTvActive(active);
+              }
+
+              @JavascriptInterface
+              public void requestCameraPermission() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA}, 2706);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void openMapsNavigation(final double lat, final double lon, final String label) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Uri navUri = Uri.parse("google.navigation:q=" + lat + "," + lon);
+                              Intent mapIntent = new Intent(Intent.ACTION_VIEW, navUri);
+                              mapIntent.setPackage("com.google.android.apps.maps");
+                              mapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(mapIntent);
+                              return;
+                          } catch (Exception ignored) {}
+                          try {
+                              String safeLbl = (label != null && !label.trim().isEmpty()) ? Uri.encode(label.trim()) : "Evim";
+                              Uri geoUri = Uri.parse("geo:" + lat + "," + lon + "?q=" + lat + "," + lon + "(" + safeLbl + ")");
+                              Intent geoIntent = new Intent(Intent.ACTION_VIEW, geoUri);
+                              geoIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(geoIntent);
+                              return;
+                          } catch (Exception ignored) {}
+                          try {
+                              Uri webUri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lon + "&travelmode=driving");
+                              Intent fallback = new Intent(Intent.ACTION_VIEW, webUri);
+                              fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(fallback);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void openBatteryOptimizationSettings() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                  Intent intent = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                                  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                  activity.startActivity(intent);
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void openAppLocationSettings() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                              intent.setData(Uri.fromParts("package", activity.getPackageName(), null));
+                              intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(intent);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.06";
+                      return pi.versionName != null ? pi.versionName : "27.09";
                   } catch (Exception e) {
-                      return "27.06";
+                      return "27.09";
                   }
               }
           }
@@ -1501,9 +1649,14 @@ jobs:
           MAIN_ACTIVITY_JAVA = """package com.iptes.turkgundizimi;
 
           import android.app.Activity;
+          import android.app.PictureInPictureParams;
           import android.content.Intent;
+          import android.content.res.Configuration;
+          import android.os.Build;
           import android.os.Bundle;
+          import android.util.Rational;
           import android.speech.RecognizerIntent;
+          import android.webkit.ValueCallback;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import com.getcapacitor.BridgeActivity;
@@ -1513,7 +1666,44 @@ jobs:
 
           public class MainActivity extends BridgeActivity {
               private static WeakReference<MainActivity> activeRef = new WeakReference<>(null);
+              private static volatile boolean pipTvActive = false;
               private boolean bridgeAttached = false;
+
+              public static void setPipTvActive(boolean active) {
+                  pipTvActive = active;
+              }
+
+              @Override
+              protected void onUserLeaveHint() {
+                  super.onUserLeaveHint();
+                  if (pipTvActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      try {
+                          PictureInPictureParams params = new PictureInPictureParams.Builder()
+                              .setAspectRatio(new Rational(16, 9))
+                              .build();
+                          enterPictureInPictureMode(params);
+                      } catch (Exception ignored) {}
+                  }
+              }
+
+              @Override
+              public void onPictureInPictureModeChanged(boolean isInPip, Configuration newConfig) {
+                  super.onPictureInPictureModeChanged(isInPip, newConfig);
+                  final boolean flag = isInPip;
+                  runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (getBridge() != null && getBridge().getWebView() != null) {
+                                  getBridge().getWebView().evaluateJavascript(
+                                      "if(typeof window.y27OnAndroidPipChanged==='function'){window.y27OnAndroidPipChanged(" + (flag ? "true" : "false") + ");}",
+                                      null
+                                  );
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -1564,6 +1754,33 @@ jobs:
                           }
                       } catch (Exception ignored) {}
                   }
+              }
+
+              @Override
+              @SuppressWarnings("deprecation")
+              public void onBackPressed() {
+                  try {
+                      if (getBridge() != null && getBridge().getWebView() != null) {
+                          getBridge().getWebView().evaluateJavascript(
+                              "(function(){try{return (typeof window.y27HandleBackGesture==='function' && window.y27HandleBackGesture())?'1':'0';}catch(e){return '0';}})()",
+                              new ValueCallback<String>() {
+                                  @Override
+                                  public void onReceiveValue(String val) {
+                                      if (val == null || !val.contains("1")) {
+                                          runOnUiThread(new Runnable() {
+                                              @Override
+                                              public void run() {
+                                                  try { MainActivity.super.onBackPressed(); } catch (Exception ignored) {}
+                                              }
+                                          });
+                                      }
+                                  }
+                              }
+                          );
+                          return;
+                      }
+                  } catch (Exception ignored) {}
+                  super.onBackPressed();
               }
 
               private void configureWebViewBridge() {
@@ -1743,6 +1960,8 @@ jobs:
               "android.permission.RECEIVE_BOOT_COMPLETED",
               "android.permission.FOREGROUND_SERVICE",
               "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+              "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+              "android.permission.CAMERA",
           ]
           perm_lines = []
           for p in PERMS:
@@ -1750,6 +1969,26 @@ jobs:
                   perm_lines.append('    <uses-permission android:name="' + p + '" />')
           if perm_lines:
               mf = mf.replace("<application", "\n".join(perm_lines) + "\n\n    <application", 1)
+
+          QUERIES_BLOCK = """    <queries>
+                  <package android:name="com.google.android.apps.maps" />
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="google.navigation" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="geo" />
+                  </intent>
+              </queries>"""
+          if "<queries>" not in mf:
+              mf = mf.replace("<application", QUERIES_BLOCK + "\n\n    <application", 1)
+
+          if 'android:supportsPictureInPicture' not in mf:
+              mf = mf.replace('<activity', '<activity android:supportsPictureInPicture="true" android:resizeableActivity="true"', 1)
+          if 'smallestScreenSize' not in mf:
+              import re as _re
+              mf = _re.sub(r'android:configChanges="([^"]+)"', r'android:configChanges="\1|smallestScreenSize|screenLayout"', mf, count=1)
 
           if 'android:usesCleartextTraffic' not in mf:
               mf = mf.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
@@ -1876,7 +2115,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.06'))" 2>/dev/null || echo "27.06")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.09'))" 2>/dev/null || echo "27.09")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
@@ -1904,4 +2143,3 @@ jobs:
           name: Turk Gundizimi
           files: Turk_Gundizimi.apk
           make_latest: true
-          
