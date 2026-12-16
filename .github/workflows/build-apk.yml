@@ -597,6 +597,7 @@ jobs:
               public static final String ACTION_PREV   = "com.iptes.turkgundizimi.MEDIA_PREV";
               public static final String ACTION_NEXT   = "com.iptes.turkgundizimi.MEDIA_NEXT";
               public static final String ACTION_STOP   = "com.iptes.turkgundizimi.MEDIA_STOP";
+              public static final String ACTION_DISMISS_SILENT = "com.iptes.turkgundizimi.MEDIA_DISMISS_SILENT";
               public static final String CUSTOM_CLOSE  = "com.iptes.turkgundizimi.CUSTOM_CLOSE";
 
               private MediaSession mediaSession;
@@ -669,6 +670,10 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {
                   if (intent == null) return START_NOT_STICKY;
                   String act = intent.getAction();
+                  if (ACTION_DISMISS_SILENT.equals(act)) {
+                      stopAndClear();
+                      return START_NOT_STICKY;
+                  }
                   if (ACTION_STOP.equals(act)) {
                       MainActivity.sendMediaCommandToWeb("stop");
                       stopAndClear();
@@ -1034,7 +1039,7 @@ jobs:
                       public void run() {
                           try {
                               Intent i = new Intent(activity, TgdMediaService.class);
-                              i.setAction(TgdMediaService.ACTION_STOP);
+                              i.setAction(TgdMediaService.ACTION_DISMISS_SILENT);
                               activity.startService(i);
                           } catch (Exception ignored) {}
                       }
@@ -1094,9 +1099,9 @@ jobs:
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.03";
+                      return pi.versionName != null ? pi.versionName : "27.04";
                   } catch (Exception e) {
-                      return "27.03";
+                      return "27.04";
                   }
               }
           }
@@ -1424,7 +1429,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.03'))" 2>/dev/null || echo "27.03")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.03'))" 2>/dev/null || echo "27.04")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
