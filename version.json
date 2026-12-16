@@ -1,8 +1,8 @@
 {
-  "version": "27.09",
+  "version": "27.10",
   "tgdVersion": "v2254.05.30",
-  "releasedAt": "2026-12-16T21:30:00+03:00",
-  "notes": "Tek Selçuklu Yıldızı Açılışı & Sakin 4 Adımlı Akış • Bölüm Bölüm Güncelleme Özeti • APK Gerçek Arka Plan PiP & Kenardan Kapat • 📷 Kamera Kıble (AR) • İkonlu Görsel Gün Kartı (Tang/Keliş/Tavuk) • Diyanet↔Hava Eşitleme & Google Haritalar Eve Git • Oyun Baştan Başla.",
+  "releasedAt": "2026-12-16T22:50:00+03:00",
+  "notes": "📷 Kamera Kıble (AR) Kesin Onarımı (APK İzin Köprüsü + 3B Dik Pusula + Doğrudan Sekme) • Otomatik 3 Denemeli Gradle APK Derlemesi.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }

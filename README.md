@@ -7,7 +7,7 @@
 * **🌐 Canlı Web ve Cep Tarayıcısı (PWA):** [https://ttsozluk-creator.github.io/turk-gundizimi/](https://ttsozluk-creator.github.io/turk-gundizimi/)
 * **📱 Reklamsız Android APK (Son Sürüm):** [Turk_Gundizimi.apk İndir](https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk)
 
-## ✨ Başlıca Özellikler (Yama 27.09)
+## ✨ Başlıca Özellikler (Yama 27.10)
 
 * **🗓️ 13 Dünya Takvimi & Türk Gündizimi:** Büyük Hun Devleti kuruluşu (21 Mart M.Ö. 220) esaslı 354–354–384 gün döngüsü, Göktürk tamgaları, Günlük / 3 Günlük / Haftalık / Aylık / Yıllık / Program görünümleri.
 * **🌐 45 Türk Dili ve Lehçesi:** Gerçek SVG bayraklar, Arı Türk Abecesi, 34 harfli Ortak Türk Alfabesi, Eski/Yeni Göktürk çevirici, Orhun Kitabeleri ve 45 dilde sesli 100 Günlük Sözlük.
