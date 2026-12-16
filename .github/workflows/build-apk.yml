@@ -582,8 +582,6 @@ jobs:
           import android.graphics.Bitmap;
           import android.graphics.BitmapFactory;
           import android.media.AudioAttributes;
-          import android.location.Location;
-          import android.location.LocationManager;
           import android.media.AudioManager;
           import android.media.MediaMetadata;
           import android.media.MediaPlayer;
@@ -1038,8 +1036,11 @@ jobs:
           import android.content.SharedPreferences;
           import android.content.pm.PackageInfo;
           import android.content.pm.PackageManager;
+          import android.location.Location;
+          import android.location.LocationManager;
           import android.media.AudioManager;
           import android.os.Build;
+          import org.json.JSONObject;
           import android.provider.Settings;
           import android.app.PictureInPictureParams;
           import android.net.Uri;
@@ -1168,7 +1169,11 @@ jobs:
                           } catch (Exception ignored) {}
                       }
                       if (best == null) return "";
-                      return "{\"lat\":" + best.getLatitude() + ",\"lon\":" + best.getLongitude() + ",\"acc\":" + Math.round(best.getAccuracy()) + "}";
+                      JSONObject jo = new JSONObject();
+                      jo.put("lat", best.getLatitude());
+                      jo.put("lon", best.getLongitude());
+                      jo.put("acc", Math.round(best.getAccuracy()));
+                      return jo.toString();
                   } catch (Exception e) {
                       return "";
                   }
@@ -1986,9 +1991,14 @@ jobs:
 
           if 'android:supportsPictureInPicture' not in mf:
               mf = mf.replace('<activity', '<activity android:supportsPictureInPicture="true" android:resizeableActivity="true"', 1)
-          if 'smallestScreenSize' not in mf:
-              import re as _re
-              mf = _re.sub(r'android:configChanges="([^"]+)"', r'android:configChanges="\1|smallestScreenSize|screenLayout"', mf, count=1)
+          import re as _re
+          def _merge_cc(match):
+              parts = [p.strip() for p in match.group(1).split('|') if p.strip()]
+              for req in ('orientation', 'screenSize', 'smallestScreenSize', 'screenLayout'):
+                  if req not in parts:
+                      parts.append(req)
+              return 'android:configChanges="' + '|'.join(parts) + '"'
+          mf = _re.sub(r'android:configChanges="([^"]+)"', _merge_cc, mf, count=1)
 
           if 'android:usesCleartextTraffic' not in mf:
               mf = mf.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
@@ -2143,4 +2153,3 @@ jobs:
           name: Turk Gundizimi
           files: Turk_Gundizimi.apk
           make_latest: true
-          
