@@ -1,4 +1,4 @@
-name: Reklamsiz Android APK Uret (4 Widget + Izinler + Paylas + Bildirim)
+name: Reklamsiz Android APK Uret (Medya Ust Bildirim + 4 Dinamik Widget + Ses + Kisayol)
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Android Ana Ekran Widgetlarini Ekle (4 Widget)
+      - name: Android Ana Ekran Widgetlarini Ekle (4 Dinamik Widget)
         run: |
           python3 - << 'EOF_WIDGETS'
           import os
@@ -66,6 +66,7 @@ jobs:
           import java.net.HttpURLConnection;
           import java.net.URL;
           import java.util.Calendar;
+          import java.util.Locale;
           import org.json.JSONObject;
 
           public class TgdMath {
@@ -165,7 +166,18 @@ jobs:
 
               public static String getCachedWeather(Context ctx) {
                   SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
-                  return sp.getString("weather_txt", "Ankara • --°C");
+                  String city = sp.getString("city_name", "Ankara");
+                  String base = sp.getString("weather_txt", city + " • --°C");
+                  String extra = sp.getString("next_prayer", "");
+                  if (extra != null && !extra.trim().isEmpty()) {
+                      return base + "  •  " + extra.trim();
+                  }
+                  return base;
+              }
+
+              public static String getCachedNextEvent(Context ctx) {
+                  SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                  return sp.getString("next_event", "");
               }
 
               public static void fetchWeatherAsync(final Context ctx, final Runnable onUpdated) {
@@ -173,7 +185,12 @@ jobs:
                       @Override
                       public void run() {
                           try {
-                              URL url = new URL("https://api.open-meteo.com/v1/forecast?latitude=39.93&longitude=32.86&current_weather=true&timezone=auto");
+                              SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                              String city = sp.getString("city_name", "Ankara");
+                              double lat = Double.parseDouble(sp.getString("city_lat", "39.93"));
+                              double lon = Double.parseDouble(sp.getString("city_lon", "32.86"));
+                              String uStr = String.format(Locale.US, "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current_weather=true&timezone=auto", lat, lon);
+                              URL url = new URL(uStr);
                               HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                               conn.setConnectTimeout(5000);
                               conn.setReadTimeout(5000);
@@ -186,8 +203,8 @@ jobs:
                               JSONObject cw = root.getJSONObject("current_weather");
                               int temp = (int) Math.round(cw.getDouble("temperature"));
                               int wcode = cw.getInt("weathercode");
-                              String out = "Ankara • " + temp + "°C • " + wmoLabel(wcode);
-                              ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE).edit().putString("weather_txt", out).apply();
+                              String out = city + " • " + temp + "°C • " + wmoLabel(wcode);
+                              sp.edit().putString("weather_txt", out).apply();
                               if (onUpdated != null) onUpdated.run();
                           } catch (Exception ignored) {}
                       }
@@ -309,6 +326,7 @@ jobs:
               private static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
                   TgdMath.TgdDate t = TgdMath.today();
                   String wTxt = TgdMath.getCachedWeather(ctx);
+                  String evTxt = TgdMath.getCachedNextEvent(ctx);
                   int monJdn = t.jdn - t.wdIdx;
                   StringBuilder wk = new StringBuilder();
                   for (int i = 0; i < 7; i++) {
@@ -318,6 +336,9 @@ jobs:
                       if (i < 6) wk.append("  ");
                   }
                   String weekLine = wk.toString();
+                  if (evTxt != null && !evTxt.trim().isEmpty()) {
+                      weekLine = evTxt.trim() + "\\n" + weekLine;
+                  }
 
                   for (int id : ids) {
                       RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_allinone);
@@ -394,7 +415,7 @@ jobs:
                   android:layout_marginTop="3dp" android:text="Tavuk Yılı" android:textColor="#CBD5E1" android:textSize="11sp" android:maxLines="1"/>
               <TextView android:id="@+id/w2_weather" android:layout_width="match_parent" android:layout_height="wrap_content"
                   android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
-                  android:text="Ankara • --°C" android:textColor="#F1C40F" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                  android:text="Ankara • --°C" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
           </LinearLayout>
           """,
           "widget_calendar.xml": """<?xml version="1.0" encoding="utf-8"?>
@@ -425,10 +446,10 @@ jobs:
                   android:layout_marginTop="4dp" android:text="Yir • Keliş" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
               <TextView android:id="@+id/w4_weather" android:layout_width="match_parent" android:layout_height="wrap_content"
                   android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
-                  android:text="Ankara • --°C" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
+                  android:text="Ankara • --°C" android:textColor="#F1C40F" android:textSize="11.5sp" android:textStyle="bold" android:maxLines="1"/>
               <TextView android:id="@+id/w4_week" android:layout_width="match_parent" android:layout_height="wrap_content"
                   android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
-                  android:fontFamily="monospace" android:text="Hafta" android:textColor="#E2E8F0" android:textSize="10.5sp" android:maxLines="2"/>
+                  android:fontFamily="monospace" android:text="Hafta" android:textColor="#E2E8F0" android:textSize="10sp" android:maxLines="2"/>
           </LinearLayout>
           """
           }
@@ -480,20 +501,23 @@ jobs:
               mf = mf.replace("</application>", RECEIVERS + "\n    </application>", 1)
               with open(MANIFEST, "w", encoding="utf-8") as f:
                   f.write(mf)
-          print("4 Android Home Screen Widgets injected successfully!")
+          print("4 Dynamic Android Home Screen Widgets injected successfully!")
           EOF_WIDGETS
 
-      - name: Android Izinler, Paylas Hedefi ve Bildirim Dinleyici Ekle
+      - name: Android Medya Ust Bildirim Servisi, Ses, Kisayollar ve Izinleri Ekle
         run: |
           python3 - << 'EOF_NATIVE'
           import os
 
           PKG_DIR = "android/app/src/main/java/com/iptes/turkgundizimi"
+          RES_DIR = "android/app/src/main/res"
           MANIFEST = "android/app/src/main/AndroidManifest.xml"
           os.makedirs(PKG_DIR, exist_ok=True)
+          os.makedirs(os.path.join(RES_DIR, "xml"), exist_ok=True)
+          os.makedirs(os.path.join(RES_DIR, "values"), exist_ok=True)
 
-          # 1) Thread-safe Native Queue (ACTION_SEND & NotificationListener -> WebView)
-          TGD_NATIVE_STORE_JAVA = r'''package com.iptes.turkgundizimi;
+          # 1) Thread-safe Native Queue (ACTION_SEND, NotificationListener, App Shortcuts -> WebView)
+          TGD_NATIVE_STORE_JAVA = """package com.iptes.turkgundizimi;
 
           import android.content.Context;
           import android.content.SharedPreferences;
@@ -540,26 +564,320 @@ jobs:
                   }
               }
           }
-          '''
+          """
           with open(os.path.join(PKG_DIR, "TgdNativeStore.java"), "w", encoding="utf-8") as f:
               f.write(TGD_NATIVE_STORE_JAVA)
 
-          # 2) JavascriptInterface exposed as window.TgdNative
-          TGD_NATIVE_BRIDGE_JAVA = r'''package com.iptes.turkgundizimi;
+          # 2) REAL Android Foreground Media Service (Top Notification Shade + Lock Screen Controls + Close X)
+          TGD_MEDIA_SERVICE_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
+          import android.media.MediaMetadata;
+          import android.media.session.MediaSession;
+          import android.media.session.PlaybackState;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.IBinder;
+
+          public class TgdMediaService extends Service {
+              public static final String CHANNEL_ID = "tgd_media_playback_channel";
+              public static final int NOTIF_ID = 27031;
+
+              public static final String ACTION_UPDATE = "com.iptes.turkgundizimi.MEDIA_UPDATE";
+              public static final String ACTION_TOGGLE = "com.iptes.turkgundizimi.MEDIA_TOGGLE";
+              public static final String ACTION_PREV   = "com.iptes.turkgundizimi.MEDIA_PREV";
+              public static final String ACTION_NEXT   = "com.iptes.turkgundizimi.MEDIA_NEXT";
+              public static final String ACTION_STOP   = "com.iptes.turkgundizimi.MEDIA_STOP";
+              public static final String CUSTOM_CLOSE  = "com.iptes.turkgundizimi.CUSTOM_CLOSE";
+
+              private MediaSession mediaSession;
+              private String curTitle = "T\\u00fcrk G\\u00fcndizimi";
+              private String curSub = "Canl\\u0131 Radyo & TV";
+              private boolean curPlaying = false;
+
+              @Override
+              public void onCreate() {
+                  super.onCreate();
+                  createChannel();
+                  initMediaSession();
+              }
+
+              private void createChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                      if (nm != null) {
+                          NotificationChannel ch = new NotificationChannel(
+                              CHANNEL_ID,
+                              "Canl\\u0131 Radyo & TV Oynat\\u0131c\\u0131",
+                              NotificationManager.IMPORTANCE_LOW
+                          );
+                          ch.setDescription("Radyo ve Canl\\u0131 TV \\u00fcst bildirim ve kilit ekran\\u0131 denetimleri");
+                          ch.setShowBadge(false);
+                          ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                          nm.createNotificationChannel(ch);
+                      }
+                  }
+              }
+
+              private void initMediaSession() {
+                  try {
+                      mediaSession = new MediaSession(this, "TgdMediaSession");
+                      mediaSession.setCallback(new MediaSession.Callback() {
+                          @Override
+                          public void onPlay() {
+                              MainActivity.sendMediaCommandToWeb("play");
+                          }
+                          @Override
+                          public void onPause() {
+                              MainActivity.sendMediaCommandToWeb("pause");
+                          }
+                          @Override
+                          public void onSkipToPrevious() {
+                              MainActivity.sendMediaCommandToWeb("prev");
+                          }
+                          @Override
+                          public void onSkipToNext() {
+                              MainActivity.sendMediaCommandToWeb("next");
+                          }
+                          @Override
+                          public void onStop() {
+                              MainActivity.sendMediaCommandToWeb("stop");
+                              stopAndClear();
+                          }
+                          @Override
+                          public void onCustomAction(String action, Bundle extras) {
+                              if (CUSTOM_CLOSE.equals(action)) {
+                                  MainActivity.sendMediaCommandToWeb("stop");
+                                  stopAndClear();
+                              }
+                          }
+                      });
+                      mediaSession.setActive(true);
+                  } catch (Exception ignored) {}
+              }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  if (intent == null) return START_NOT_STICKY;
+                  String act = intent.getAction();
+                  if (ACTION_STOP.equals(act)) {
+                      MainActivity.sendMediaCommandToWeb("stop");
+                      stopAndClear();
+                      return START_NOT_STICKY;
+                  }
+                  if (ACTION_TOGGLE.equals(act)) {
+                      MainActivity.sendMediaCommandToWeb("toggle");
+                      curPlaying = !curPlaying;
+                      showNotification();
+                      return START_NOT_STICKY;
+                  }
+                  if (ACTION_PREV.equals(act)) {
+                      MainActivity.sendMediaCommandToWeb("prev");
+                      return START_NOT_STICKY;
+                  }
+                  if (ACTION_NEXT.equals(act)) {
+                      MainActivity.sendMediaCommandToWeb("next");
+                      return START_NOT_STICKY;
+                  }
+                  if (ACTION_UPDATE.equals(act)) {
+                      String t = intent.getStringExtra("title");
+                      String s = intent.getStringExtra("subtitle");
+                      curTitle = (t != null && !t.trim().isEmpty()) ? t.trim() : "T\\u00fcrk G\\u00fcndizimi";
+                      curSub = (s != null && !s.trim().isEmpty()) ? s.trim() : "Canl\\u0131 Yay\\u0131n";
+                      curPlaying = intent.getBooleanExtra("playing", true);
+                      showNotification();
+                  }
+                  return START_NOT_STICKY;
+              }
+
+              private PendingIntent svcActionIntent(String action, int reqCode) {
+                  Intent i = new Intent(this, TgdMediaService.class);
+                  i.setAction(action);
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      flags |= PendingIntent.FLAG_IMMUTABLE;
+                  }
+                  return PendingIntent.getService(this, reqCode, i, flags);
+              }
+
+              private void showNotification() {
+                  try {
+                      Bitmap art = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+                      if (mediaSession != null) {
+                          MediaMetadata.Builder mb = new MediaMetadata.Builder()
+                              .putString(MediaMetadata.METADATA_KEY_TITLE, curTitle)
+                              .putString(MediaMetadata.METADATA_KEY_ARTIST, curSub)
+                              .putString(MediaMetadata.METADATA_KEY_ALBUM, "T\\u00fcrk G\\u00fcndizimi");
+                          if (art != null) {
+                              mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+                          }
+                          mediaSession.setMetadata(mb.build());
+
+                          long actions = PlaybackState.ACTION_PLAY
+                              | PlaybackState.ACTION_PAUSE
+                              | PlaybackState.ACTION_PLAY_PAUSE
+                              | PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                              | PlaybackState.ACTION_SKIP_TO_NEXT
+                              | PlaybackState.ACTION_STOP;
+                          int st = curPlaying ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
+                          PlaybackState.CustomAction closeAct = new PlaybackState.CustomAction.Builder(
+                              CUSTOM_CLOSE, "Kapat", android.R.drawable.ic_menu_close_clear_cancel
+                          ).build();
+                          PlaybackState ps = new PlaybackState.Builder()
+                              .setActions(actions)
+                              .addCustomAction(closeAct)
+                              .setState(st, PlaybackState.PLAYBACK_POSITION_UNKNOWN, curPlaying ? 1.0f : 0.0f)
+                              .build();
+                          mediaSession.setPlaybackState(ps);
+                          mediaSession.setActive(true);
+                      }
+
+                      Intent openIntent = new Intent(this, MainActivity.class);
+                      openIntent.setAction(Intent.ACTION_MAIN);
+                      openIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+                      openIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                      int openFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          openFlags |= PendingIntent.FLAG_IMMUTABLE;
+                      }
+                      PendingIntent contentPI = PendingIntent.getActivity(this, 2701, openIntent, openFlags);
+
+                      Notification.Builder nb = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                          ? new Notification.Builder(this, CHANNEL_ID)
+                          : new Notification.Builder(this);
+
+                      nb.setSmallIcon(R.mipmap.ic_launcher)
+                        .setContentTitle(curTitle)
+                        .setContentText(curSub)
+                        .setSubText(curPlaying ? "Canl\\u0131 \\u00c7al\\u0131yor" : "Duraklat\\u0131ld\\u0131")
+                        .setContentIntent(contentPI)
+                        .setDeleteIntent(svcActionIntent(ACTION_STOP, 2709))
+                        .setOngoing(curPlaying)
+                        .setVisibility(Notification.VISIBILITY_PUBLIC)
+                        .setOnlyAlertOnce(true);
+
+                      if (art != null) {
+                          nb.setLargeIcon(art);
+                      }
+
+                      int ppIcon = curPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
+                      String ppLabel = curPlaying ? "Duraklat" : "Devam";
+
+                      nb.addAction(new Notification.Action.Builder(
+                          android.R.drawable.ic_media_previous, "\\u00d6nceki", svcActionIntent(ACTION_PREV, 2702)).build());
+                      nb.addAction(new Notification.Action.Builder(
+                          ppIcon, ppLabel, svcActionIntent(ACTION_TOGGLE, 2703)).build());
+                      nb.addAction(new Notification.Action.Builder(
+                          android.R.drawable.ic_media_next, "Sonraki", svcActionIntent(ACTION_NEXT, 2704)).build());
+                      nb.addAction(new Notification.Action.Builder(
+                          android.R.drawable.ic_menu_close_clear_cancel, "Kapat", svcActionIntent(ACTION_STOP, 2705)).build());
+
+                      Notification.MediaStyle style = new Notification.MediaStyle()
+                          .setShowActionsInCompactView(1, 2, 3);
+                      if (mediaSession != null) {
+                          style.setMediaSession(mediaSession.getSessionToken());
+                      }
+                      nb.setStyle(style);
+
+                      Notification notif = nb.build();
+                      if (curPlaying) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                              startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                          } else {
+                              startForeground(NOTIF_ID, notif);
+                          }
+                      } else {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                              stopForeground(STOP_FOREGROUND_DETACH);
+                          } else {
+                              stopForeground(false);
+                          }
+                          NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                          if (nm != null) nm.notify(NOTIF_ID, notif);
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private void stopAndClear() {
+                  try {
+                      if (mediaSession != null) {
+                          mediaSession.setActive(false);
+                      }
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                          stopForeground(STOP_FOREGROUND_REMOVE);
+                      } else {
+                          stopForeground(true);
+                      }
+                      NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                      if (nm != null) nm.cancel(NOTIF_ID);
+                  } catch (Exception ignored) {}
+                  stopSelf();
+              }
+
+              @Override
+              public void onTaskRemoved(Intent rootIntent) {
+                  stopAndClear();
+                  super.onTaskRemoved(rootIntent);
+              }
+
+              @Override
+              public void onDestroy() {
+                  try {
+                      if (mediaSession != null) {
+                          mediaSession.setActive(false);
+                          mediaSession.release();
+                          mediaSession = null;
+                      }
+                  } catch (Exception ignored) {}
+                  super.onDestroy();
+              }
+
+              @Override
+              public IBinder onBind(Intent intent) {
+                  return null;
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdMediaService.java"), "w", encoding="utf-8") as f:
+              f.write(TGD_MEDIA_SERVICE_JAVA)
+
+          # 3) JavascriptInterface exposed as window.TgdNative
+          TGD_NATIVE_BRIDGE_JAVA = """package com.iptes.turkgundizimi;
 
           import android.Manifest;
           import android.app.Activity;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.content.ComponentName;
+          import android.content.Context;
           import android.content.Intent;
+          import android.content.SharedPreferences;
           import android.content.pm.PackageInfo;
+          import android.content.pm.PackageManager;
           import android.os.Build;
           import android.provider.Settings;
+          import android.speech.RecognizerIntent;
           import android.webkit.JavascriptInterface;
           import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
           import java.util.ArrayList;
           import java.util.List;
 
           public class TgdNativeBridge {
               private final Activity activity;
+              private boolean askedNotifOnce = false;
 
               public TgdNativeBridge(Activity activity) {
                   this.activity = activity;
@@ -568,6 +886,16 @@ jobs:
               @JavascriptInterface
               public String consumePendingItems() {
                   return TgdNativeStore.consumeAll(activity);
+              }
+
+              @JavascriptInterface
+              public boolean isPostNotificationsGranted() {
+                  if (Build.VERSION.SDK_INT < 33) return true;
+                  try {
+                      return ContextCompat.checkSelfPermission(activity, "android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
+                  } catch (Exception e) {
+                      return false;
+                  }
               }
 
               @JavascriptInterface
@@ -595,6 +923,28 @@ jobs:
               }
 
               @JavascriptInterface
+              public void openAppNotificationSettings() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent intent = new Intent();
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                  intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                                  intent.putExtra(Settings.EXTRA_APP_PACKAGE, activity.getPackageName());
+                              } else {
+                                  intent.setAction("android.settings.APP_NOTIFICATION_SETTINGS");
+                                  intent.putExtra("app_package", activity.getPackageName());
+                                  intent.putExtra("app_uid", activity.getApplicationInfo().uid);
+                              }
+                              intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(intent);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
               public void requestCorePermissions() {
                   activity.runOnUiThread(new Runnable() {
                       @Override
@@ -614,21 +964,148 @@ jobs:
               }
 
               @JavascriptInterface
+              public void sendTestNotification(final String title, final String body) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (Build.VERSION.SDK_INT >= 33 && !isPostNotificationsGranted()) {
+                                  ActivityCompat.requestPermissions(activity, new String[]{"android.permission.POST_NOTIFICATIONS"}, 2704);
+                                  return;
+                              }
+                              NotificationManager nm = (NotificationManager) activity.getSystemService(Context.NOTIFICATION_SERVICE);
+                              if (nm == null) return;
+                              String chId = "tgd_alerts_channel";
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                  NotificationChannel ch = new NotificationChannel(chId, "T\\u00fcrk G\\u00fcndizimi Hat\\u0131rlat\\u0131c\\u0131lar", NotificationManager.IMPORTANCE_HIGH);
+                                  ch.setDescription("Ezan vakti, ila\\u00e7 ve randevu bildirimleri");
+                                  ch.enableVibration(true);
+                                  nm.createNotificationChannel(ch);
+                              }
+                              Intent openIntent = new Intent(activity, MainActivity.class);
+                              openIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                              int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+                              PendingIntent pi = PendingIntent.getActivity(activity, 2708, openIntent, piFlags);
+
+                              Notification.Builder nb = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                                  ? new Notification.Builder(activity, chId)
+                                  : new Notification.Builder(activity);
+                              nb.setSmallIcon(R.mipmap.ic_launcher)
+                                .setContentTitle(title != null && !title.isEmpty() ? title : "T\\u00fcrk G\\u00fcndizimi")
+                                .setContentText(body != null && !body.isEmpty() ? body : "Bildirim sistemi sorunsuz \\u00e7al\\u0131\\u015f\\u0131yor!")
+                                .setAutoCancel(true)
+                                .setContentIntent(pi);
+                              nm.notify(27099, nb.build());
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void updateMediaNotification(final String title, final String subtitle, final boolean playing) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (Build.VERSION.SDK_INT >= 33 && !isPostNotificationsGranted() && !askedNotifOnce) {
+                                  askedNotifOnce = true;
+                                  ActivityCompat.requestPermissions(activity, new String[]{"android.permission.POST_NOTIFICATIONS"}, 2705);
+                              }
+                              Intent i = new Intent(activity, TgdMediaService.class);
+                              i.setAction(TgdMediaService.ACTION_UPDATE);
+                              i.putExtra("title", title != null ? title : "T\\u00fcrk G\\u00fcndizimi");
+                              i.putExtra("subtitle", subtitle != null ? subtitle : "Canl\\u0131 Yay\\u0131n");
+                              i.putExtra("playing", playing);
+                              if (playing && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                  activity.startForegroundService(i);
+                              } else {
+                                  activity.startService(i);
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void stopMediaNotification() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent i = new Intent(activity, TgdMediaService.class);
+                              i.setAction(TgdMediaService.ACTION_STOP);
+                              activity.startService(i);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void syncWidgetData(final String cityName, final String lat, final String lon, final String nextPrayer, final String nextEvent) {
+                  try {
+                      SharedPreferences sp = activity.getApplicationContext().getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                      SharedPreferences.Editor ed = sp.edit();
+                      if (cityName != null && !cityName.trim().isEmpty()) ed.putString("city_name", cityName.trim());
+                      if (lat != null && !lat.trim().isEmpty()) ed.putString("city_lat", lat.trim());
+                      if (lon != null && !lon.trim().isEmpty()) ed.putString("city_lon", lon.trim());
+                      if (nextPrayer != null) ed.putString("next_prayer", nextPrayer.trim());
+                      if (nextEvent != null) ed.putString("next_event", nextEvent.trim());
+                      ed.apply();
+
+                      Class<?>[] widgets = new Class<?>[] {
+                          TgdWidgetCompact.class,
+                          TgdWidgetWeather.class,
+                          TgdWidgetCalendar.class,
+                          TgdWidgetAllInOne.class
+                      };
+                      AppWidgetManager mgr = AppWidgetManager.getInstance(activity);
+                      for (Class<?> cls : widgets) {
+                          int[] ids = mgr.getAppWidgetIds(new ComponentName(activity, cls));
+                          if (ids != null && ids.length > 0) {
+                              Intent upd = new Intent(activity, cls);
+                              upd.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                              upd.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+                              activity.sendBroadcast(upd);
+                          }
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              @JavascriptInterface
+              public void startNativeVoice(final String langTag) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                              intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                              intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, (langTag != null && !langTag.isEmpty()) ? langTag : "tr-TR");
+                              intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Randevu veya notunuzu s\\u00f6yleyin...");
+                              activity.startActivityForResult(intent, 2703);
+                          } catch (Exception e) {
+                              MainActivity.sendVoiceErrorToWeb();
+                          }
+                      }
+                  });
+              }
+
+              @JavascriptInterface
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.02";
+                      return pi.versionName != null ? pi.versionName : "27.03";
                   } catch (Exception e) {
-                      return "27.02";
+                      return "27.03";
                   }
               }
           }
-          '''
+          """
           with open(os.path.join(PKG_DIR, "TgdNativeBridge.java"), "w", encoding="utf-8") as f:
               f.write(TGD_NATIVE_BRIDGE_JAVA)
 
-          # 3) Optional NotificationListenerService (Active only when enabled in Android Settings)
-          TGD_NOTIF_LISTENER_JAVA = r'''package com.iptes.turkgundizimi;
+          # 4) Optional NotificationListenerService
+          TGD_NOTIF_LISTENER_JAVA = """package com.iptes.turkgundizimi;
 
           import android.app.Notification;
           import android.content.pm.ApplicationInfo;
@@ -671,19 +1148,23 @@ jobs:
                   } catch (Exception ignored) {}
               }
           }
-          '''
+          """
           with open(os.path.join(PKG_DIR, "TgdNotificationListener.java"), "w", encoding="utf-8") as f:
               f.write(TGD_NOTIF_LISTENER_JAVA)
 
-          # 4) MainActivity: ACTION_SEND Share Target + Mixed Content (HTTP Radio) + TgdNative Bridge
-          MAIN_ACTIVITY_JAVA = r'''package com.iptes.turkgundizimi;
+          # 5) MainActivity: Media Cmds + Native Voice Result + ACTION_SEND + App Shortcuts + HTTP Radio
+          MAIN_ACTIVITY_JAVA = """package com.iptes.turkgundizimi;
 
+          import android.app.Activity;
           import android.content.Intent;
           import android.os.Bundle;
+          import android.speech.RecognizerIntent;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import com.getcapacitor.BridgeActivity;
           import java.lang.ref.WeakReference;
+          import java.util.ArrayList;
+          import org.json.JSONObject;
 
           public class MainActivity extends BridgeActivity {
               private static WeakReference<MainActivity> activeRef = new WeakReference<>(null);
@@ -694,14 +1175,14 @@ jobs:
                   super.onCreate(savedInstanceState);
                   activeRef = new WeakReference<>(this);
                   configureWebViewBridge();
-                  captureIncomingShare(getIntent());
+                  captureIncomingIntent(getIntent());
               }
 
               @Override
               public void onNewIntent(Intent intent) {
                   super.onNewIntent(intent);
                   setIntent(intent);
-                  captureIncomingShare(intent);
+                  captureIncomingIntent(intent);
                   deliverPendingToWeb();
               }
 
@@ -711,6 +1192,33 @@ jobs:
                   activeRef = new WeakReference<>(this);
                   configureWebViewBridge();
                   deliverPendingToWeb();
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == 2703 && resultCode == Activity.RESULT_OK && data != null) {
+                      try {
+                          ArrayList<String> res = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                          if (res != null && !res.isEmpty()) {
+                              final String spoken = res.get(0);
+                              final String jsArg = JSONObject.quote(spoken);
+                              runOnUiThread(new Runnable() {
+                                  @Override
+                                  public void run() {
+                                      try {
+                                          if (getBridge() != null && getBridge().getWebView() != null) {
+                                              getBridge().getWebView().evaluateJavascript(
+                                                  "if(typeof window.y27OnNativeVoiceResult==='function'){window.y27OnNativeVoiceResult(" + jsArg + ");}",
+                                                  null
+                                              );
+                                          }
+                                      } catch (Exception ignored) {}
+                                  }
+                              });
+                          }
+                      } catch (Exception ignored) {}
+                  }
               }
 
               private void configureWebViewBridge() {
@@ -727,9 +1235,14 @@ jobs:
                   } catch (Exception ignored) {}
               }
 
-              private void captureIncomingShare(Intent intent) {
+              private void captureIncomingIntent(Intent intent) {
                   if (intent == null) return;
                   try {
+                      String sc = intent.getStringExtra("tgd_shortcut");
+                      if (sc != null && !sc.trim().isEmpty()) {
+                          TgdNativeStore.enqueue(getApplicationContext(), "nav", "Shortcut", "", sc.trim(), sc.trim());
+                          intent.removeExtra("tgd_shortcut");
+                      }
                       String action = intent.getAction();
                       String type = intent.getType();
                       if (Intent.ACTION_SEND.equals(action) && type != null && type.startsWith("text/")) {
@@ -759,12 +1272,96 @@ jobs:
                       }
                   });
               }
+
+              public static void sendMediaCommandToWeb(final String cmd) {
+                  final MainActivity act = activeRef.get();
+                  if (act == null || act.isFinishing()) return;
+                  final String jsArg = JSONObject.quote(cmd != null ? cmd : "stop");
+                  act.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (act.getBridge() != null && act.getBridge().getWebView() != null) {
+                                  act.getBridge().getWebView().evaluateJavascript(
+                                      "if(typeof window.y27OnNativeMediaCmd==='function'){window.y27OnNativeMediaCmd(" + jsArg + ");}",
+                                      null
+                                  );
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              public static void sendVoiceErrorToWeb() {
+                  final MainActivity act = activeRef.get();
+                  if (act == null || act.isFinishing()) return;
+                  act.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (act.getBridge() != null && act.getBridge().getWebView() != null) {
+                                  act.getBridge().getWebView().evaluateJavascript(
+                                      "if(typeof window.y27OnNativeVoiceError==='function'){window.y27OnNativeVoiceError();}",
+                                      null
+                                  );
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
           }
-          '''
+          """
           with open(os.path.join(PKG_DIR, "MainActivity.java"), "w", encoding="utf-8") as f:
               f.write(MAIN_ACTIVITY_JAVA)
 
-          # 5) Patch AndroidManifest.xml cleanly (Permissions + Cleartext Radio + ACTION_SEND + NotificationListener)
+          # 6) Native Android App Icon Long-Press Shortcuts
+          SHORTCUT_STRINGS = """<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="sc_cal_short">Takvim</string>
+              <string name="sc_cal_long">Bugün &amp; Takvim</string>
+              <string name="sc_diy_short">Diyanet</string>
+              <string name="sc_diy_long">Diyanet &amp; Kıble</string>
+              <string name="sc_rad_short">Radyo &amp; TV</string>
+              <string name="sc_rad_long">Radyo &amp; Canlı TV</string>
+              <string name="sc_gam_short">Eğlence</string>
+              <string name="sc_gam_long">Eğlence &amp; Puan Merkezi</string>
+          </resources>
+          """
+          with open(os.path.join(RES_DIR, "values/tgd_shortcuts_strings.xml"), "w", encoding="utf-8") as f:
+              f.write(SHORTCUT_STRINGS)
+
+          SHORTCUTS_XML = """<?xml version="1.0" encoding="utf-8"?>
+          <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+              <shortcut android:shortcutId="sc_cal" android:enabled="true" android:icon="@mipmap/ic_launcher"
+                  android:shortcutShortLabel="@string/sc_cal_short" android:shortcutLongLabel="@string/sc_cal_long">
+                  <intent android:action="android.intent.action.MAIN" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity">
+                      <extra android:name="tgd_shortcut" android:value="#cal" />
+                  </intent>
+              </shortcut>
+              <shortcut android:shortcutId="sc_diyanet" android:enabled="true" android:icon="@mipmap/ic_launcher"
+                  android:shortcutShortLabel="@string/sc_diy_short" android:shortcutLongLabel="@string/sc_diy_long">
+                  <intent android:action="android.intent.action.MAIN" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity">
+                      <extra android:name="tgd_shortcut" android:value="#diyanet" />
+                  </intent>
+              </shortcut>
+              <shortcut android:shortcutId="sc_radio" android:enabled="true" android:icon="@mipmap/ic_launcher"
+                  android:shortcutShortLabel="@string/sc_rad_short" android:shortcutLongLabel="@string/sc_rad_long">
+                  <intent android:action="android.intent.action.MAIN" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity">
+                      <extra android:name="tgd_shortcut" android:value="#radio" />
+                  </intent>
+              </shortcut>
+              <shortcut android:shortcutId="sc_game" android:enabled="true" android:icon="@mipmap/ic_launcher"
+                  android:shortcutShortLabel="@string/sc_gam_short" android:shortcutLongLabel="@string/sc_gam_long">
+                  <intent android:action="android.intent.action.MAIN" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity">
+                      <extra android:name="tgd_shortcut" android:value="#game" />
+                  </intent>
+              </shortcut>
+          </shortcuts>
+          """
+          with open(os.path.join(RES_DIR, "xml/shortcuts.xml"), "w", encoding="utf-8") as f:
+              f.write(SHORTCUTS_XML)
+
+          # 7) Patch AndroidManifest.xml cleanly
           with open(MANIFEST, "r", encoding="utf-8") as f:
               mf = f.read()
 
@@ -778,6 +1375,8 @@ jobs:
               "android.permission.WAKE_LOCK",
               "android.permission.SCHEDULE_EXACT_ALARM",
               "android.permission.RECEIVE_BOOT_COMPLETED",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
           ]
           perm_lines = []
           for p in PERMS:
@@ -789,15 +1388,20 @@ jobs:
           if 'android:usesCleartextTraffic' not in mf:
               mf = mf.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
 
-          SEND_FILTER = '''            <intent-filter>
+          ACTIVITY_EXTRAS = """            <intent-filter>
                           <action android:name="android.intent.action.SEND" />
                           <category android:name="android.intent.category.DEFAULT" />
                           <data android:mimeType="text/plain" />
-                      </intent-filter>'''
+                      </intent-filter>
+                      <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />"""
           if "android.intent.action.SEND" not in mf:
-              mf = mf.replace("</activity>", SEND_FILTER + "\n        </activity>", 1)
+              mf = mf.replace("</activity>", ACTIVITY_EXTRAS + "\n        </activity>", 1)
 
-          NOTIF_SERVICE = '''        <service
+          SERVICES = """        <service
+                      android:name=".TgdMediaService"
+                      android:exported="false"
+                      android:foregroundServiceType="mediaPlayback" />
+                  <service
                       android:name=".TgdNotificationListener"
                       android:label="Türk Gündizimi Bildirim Yakalayıcı"
                       android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
@@ -805,14 +1409,14 @@ jobs:
                       <intent-filter>
                           <action android:name="android.service.notification.NotificationListenerService" />
                       </intent-filter>
-                  </service>'''
-          if "TgdNotificationListener" not in mf:
-              mf = mf.replace("</application>", NOTIF_SERVICE + "\n    </application>", 1)
+                  </service>"""
+          if "TgdMediaService" not in mf:
+              mf = mf.replace("</application>", SERVICES + "\n    </application>", 1)
 
           with open(MANIFEST, "w", encoding="utf-8") as f:
               f.write(mf)
 
-          print("Android permissions, ACTION_SEND share target, HTTP radio support & NotificationListener injected successfully!")
+          print("TgdMediaService, Dynamic Widgets, Native Voice, Shortcuts & Permissions injected successfully!")
           EOF_NATIVE
 
       - name: Surum Kodunu Otomatik Artir ve Sabit Imzayi Hazirla
@@ -820,7 +1424,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.02'))" 2>/dev/null || echo "27.02")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.03'))" 2>/dev/null || echo "27.03")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
