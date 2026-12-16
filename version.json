@@ -1,8 +1,8 @@
 {
-  "version": "27.06",
+  "version": "27.08",
   "tgdVersion": "v2254.05.30",
-  "releasedAt": "2026-12-16T15:05:00+03:00",
-  "notes": "Yerel Android MediaPlayer Radyo Motoru (CORS-Free) • e-Diyanet Ayrı Ekranlar (Çoklu Konum • 7 Kıble Teması • ∞ Kalibrasyon • Otomatik Sessiz Mod) • 6 Android Bildirim Kategorisi • Sade Sağ Köşe Menüsü & Detaylı Bildirim Merkezi.",
+  "releasedAt": "2026-12-16T20:15:00+03:00",
+  "notes": "Kısa Güncelleme Sorusu & Geçici Bilge Sözü • Yüzen Küçük TV (PiP + APK Yatay) • Sokak Konumu + Android 17 Pil/İzin + 🏠 Eve Git (Haritalar) • 🌍 Çoklu Şehir Karşılaştırma • Cihaz Dili Öncelikli A–Z & Esenlikler • Oyun Düzelt/Paylaş • Anında Ön Takvim Kartı.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
