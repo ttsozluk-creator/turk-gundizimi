@@ -1,4 +1,4 @@
-name: Reklamsiz Android APK Uret (Android 8-18+ • 5 Dinamik Widget • Kapali-Ekran Ezan/Alarm • Ortak Paylasim)
+name: Reklamsiz Android APK Uret (Android 8-18+ • 7 Dinamik Widget • Kapali-Ekran Ezan/Alarm • Ortak Paylasim)
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Android Ana Ekran Widgetlarini Ekle (5 Dinamik Widget)
+      - name: Android Ana Ekran Widgetlarini Ekle (7 Dinamik Widget)
         run: |
           python3 - << 'EOF_WIDGETS'
           import os
@@ -461,8 +461,8 @@ jobs:
                       rv.setOnClickPendingIntent(R.id.w6_root, TgdMath.openShortcutIntent(ctx, 106, "#radio"));
                       rv.setOnClickPendingIntent(R.id.w6_btn_radio, TgdMath.openShortcutIntent(ctx, 1061, "#radio"));
                       rv.setOnClickPendingIntent(R.id.w6_btn_tv, TgdMath.openShortcutIntent(ctx, 1062, "#radio"));
-                      Intent stopI = new Intent(ctx, TgdNativeRadioService.class);
-                      stopI.setAction(TgdNativeRadioService.ACTION_STOP);
+                      Intent stopI = new Intent(ctx, TgdMediaService.class);
+                      stopI.setAction(TgdMediaService.ACTION_STOP);
                       PendingIntent stopPi = PendingIntent.getService(ctx, 1063, stopI, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                       rv.setOnClickPendingIntent(R.id.w6_btn_stop, stopPi);
                       mgr.updateAppWidget(id, rv);
