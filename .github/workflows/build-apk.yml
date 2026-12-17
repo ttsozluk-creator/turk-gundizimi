@@ -857,6 +857,8 @@ jobs:
           import android.media.AudioManager;
           import android.media.MediaMetadata;
           import android.media.MediaPlayer;
+          import android.net.Uri;
+          import java.util.HashMap;
           import android.media.session.MediaSession;
           import android.media.session.PlaybackState;
           import android.os.Build;
@@ -950,7 +952,11 @@ jobs:
                       } catch (Exception ignored) {}
 
                       mediaPlayer.setVolume(curVol, curVol);
-                      mediaPlayer.setDataSource(url);
+                      HashMap<String, String> hdrs = new HashMap<>();
+                      hdrs.put("User-Agent", "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36");
+                      hdrs.put("Accept", "*/*");
+                      hdrs.put("Icy-MetaData", "0");
+                      mediaPlayer.setDataSource(getApplicationContext(), Uri.parse(url), hdrs);
                       mediaPlayer.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                           @Override
                           public void onPrepared(MediaPlayer mp) {
@@ -1313,6 +1319,10 @@ jobs:
           import android.location.LocationListener;
           import android.view.Surface;
           import java.util.function.Consumer;
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
           import android.os.Bundle;
           import android.os.Environment;
           import android.os.Looper;
@@ -1369,7 +1379,8 @@ jobs:
               private boolean smoothInit = false;
               private long lastCompassEmitMs = 0L;
               private int lastCompassAcc = 2;
-              private String compassMode = "mag";
+              private String compassMode = "rot";
+              private double lastMagUt = 46.0;
               private double smoothPitch = 0.0, smoothRoll = 0.0;
               private volatile Location freshBestLoc = null;
               private LocationListener freshLocListener = null;
@@ -1918,6 +1929,7 @@ jobs:
                                               if (lastMag != null) hasR = SensorManager.getRotationMatrix(R, null, lastAccel, lastMag);
                                           } else if (event.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
                                               lastCompassAcc = event.accuracy;
+                                              if (event.values.length >= 3) lastMagUt = Math.sqrt(event.values[0]*event.values[0] + event.values[1]*event.values[1] + event.values[2]*event.values[2]);
                                               if (lastMag == null) lastMag = event.values.clone();
                                               else {
                                                   for (int i = 0; i < 3; i++) lastMag[i] = lastMag[i] * 0.78f + event.values[i] * 0.22f;
@@ -1939,6 +1951,7 @@ jobs:
                                           } else if (event.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
                                               lastMag = event.values.clone();
                                               lastCompassAcc = event.accuracy;
+                                              if (event.values.length >= 3) lastMagUt = Math.sqrt(event.values[0]*event.values[0] + event.values[1]*event.values[1] + event.values[2]*event.values[2]);
                                               if (lastAccel != null) hasR = SensorManager.getRotationMatrix(R, null, lastAccel, lastMag);
                                           }
                                       }
@@ -1995,7 +2008,7 @@ jobs:
                                       }
                                       double smCam = (Math.toDegrees(Math.atan2(smoothCamSin, smoothCamCos)) + 360.0) % 360.0;
                                       double smFlat = (Math.toDegrees(Math.atan2(smoothFlatSin, smoothFlatCos)) + 360.0) % 360.0;
-                                      MainActivity.sendNativeCompassToWeb(smCam, smFlat, lastCompassAcc, smoothPitch, smoothRoll);
+                                      MainActivity.sendNativeCompassToWeb(smCam, smFlat, lastCompassAcc, smoothPitch, smoothRoll, lastMagUt);
                                   }
                               };
 
@@ -2413,12 +2426,44 @@ jobs:
               }
 
               @JavascriptInterface
+              public String httpGet(final String urlStr) {
+                  if (urlStr == null || !(urlStr.startsWith("https://") || urlStr.startsWith("http://"))) return "";
+                  HttpURLConnection conn = null;
+                  try {
+                      URL u = new URL(urlStr);
+                      conn = (HttpURLConnection) u.openConnection();
+                      conn.setConnectTimeout(5500);
+                      conn.setReadTimeout(6500);
+                      conn.setInstanceFollowRedirects(true);
+                      conn.setRequestMethod("GET");
+                      conn.setRequestProperty("User-Agent", "TurkGundizimi/27.26 (Android)");
+                      conn.setRequestProperty("Accept", "application/json, text/plain, */*");
+                      int code = conn.getResponseCode();
+                      if (code < 200 || code >= 300) return "";
+                      BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                      StringBuilder sb = new StringBuilder();
+                      String line;
+                      int total = 0;
+                      while ((line = br.readLine()) != null && total < 250000) {
+                          sb.append(line).append('\n');
+                          total += line.length();
+                      }
+                      br.close();
+                      return sb.toString();
+                  } catch (Exception e) {
+                      return "";
+                  } finally {
+                      if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+                  }
+              }
+
+              @JavascriptInterface
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.25";
+                      return pi.versionName != null ? pi.versionName : "27.26";
                   } catch (Exception e) {
-                      return "27.25";
+                      return "27.26";
                   }
               }
           }
@@ -2959,20 +3004,21 @@ jobs:
                   });
               }
 
-              public static void sendNativeCompassToWeb(final double camDeg, final double flatDeg, final int acc, final double pitchDeg, final double rollDeg) {
+              public static void sendNativeCompassToWeb(final double camDeg, final double flatDeg, final int acc, final double pitchDeg, final double rollDeg, final double magUt) {
                   final MainActivity act = activeRef.get();
                   if (act == null || act.isFinishing()) return;
                   final double cR = Math.round(camDeg * 10.0) / 10.0;
                   final double fR = Math.round(flatDeg * 10.0) / 10.0;
                   final double pR = Math.round(pitchDeg * 10.0) / 10.0;
                   final double rR = Math.round(rollDeg * 10.0) / 10.0;
+                  final double mR = Math.round(magUt * 10.0) / 10.0;
                   act.runOnUiThread(new Runnable() {
                       @Override
                       public void run() {
                           try {
                               if (act.getBridge() != null && act.getBridge().getWebView() != null) {
                                   act.getBridge().getWebView().evaluateJavascript(
-                                      "if(typeof window.y27OnNativeCompass==='function'){window.y27OnNativeCompass(" + cR + "," + fR + "," + acc + "," + pR + "," + rR + ");}",
+                                      "if(typeof window.y27OnNativeCompass==='function'){window.y27OnNativeCompass(" + cR + "," + fR + "," + acc + "," + pR + "," + rR + "," + mR + ");}",
                                       null
                                   );
                               }
@@ -3328,7 +3374,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.25'))" 2>/dev/null || echo "27.25")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.26'))" 2>/dev/null || echo "27.26")
           VER_CODE=$(python3 -c "v='${APP_VER}'.split('.'); maj=int(v[0]) if v and v[0].isdigit() else 27; mn=int(v[1]) if len(v)>1 and v[1].isdigit() else 23; print(maj*100000 + mn*1000 + int('${{ github.run_number }}'))" 2>/dev/null || echo "2723001")
           echo "=== APK versionName=${APP_VER} | versionCode=${VER_CODE} ==="
           sed -i -E "s/versionCode [0-9]+/versionCode ${VER_CODE}/g" android/app/build.gradle
