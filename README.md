@@ -1,17 +1,19 @@
-# ✦ Türk Gündizimi — 13 Dünya Takvimi ve Türk Yaşam Merkezi
+# ✦ Türk Gündizimi — 13 Dünya Takvimi ve Türk Yaşam Merkezi (Yama 27.13)
 
-45 Türk dili ve lehçesi, 13 Dünya Takvimi çift yönlü çevirici, Diyanet namaz vakitleri & hibrit Kıble haritası, 56 Radyo & 44 Canlı TV, Sağlık/İlaç takibi, Acil & Resmî işler, Görsel Gün Kartı paylaşımı, Sesle randevu ekleme ve Kontrol Listeleri — tek, reklamsız ve çevrimdışı çalışabilen yaşam merkezinde.
+45 Türk dili ve lehçesi, 13 Dünya Takvimi çift yönlü çevirici, e-Diyanet & AR Kamera Kıble, Kilitli Hibrit Uydu Haritası, 56 Radyo & 44 Canlı TV (PiP + Üst Bildirim), Evrensel Ortak Paylaşım, 0 KB İnternetsiz QR Aktarım, Kapalı-Ekran APK Ezan/Alarm ve 5 Dinamik Ana Ekran Widget'ı — tamamen reklamsız, gizlilik odaklı ve çevrimdışı çalışabilen tek birleşik yaşam merkezinde.
 
 ## 🚀 Hemen Kullan veya İndir
 
 * **🌐 Canlı Web ve Cep Tarayıcısı (PWA):** [https://ttsozluk-creator.github.io/turk-gundizimi/](https://ttsozluk-creator.github.io/turk-gundizimi/)
-* **📱 Reklamsız Android APK (Son Sürüm):** [Turk_Gundizimi.apk İndir](https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk)
+* **📖 45 Dilde Etkileşimli Tanıtım Sayfası:** [https://ttsozluk-creator.github.io/turk-gundizimi/tanitim-45-dil.html](https://ttsozluk-creator.github.io/turk-gundizimi/tanitim-45-dil.html)
+* **📱 Reklamsız Android 8–18+ APK (Son Sürüm):** [Turk_Gundizimi.apk İndir](https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk)
 
-## ✨ Başlıca Özellikler (Yama 27.10)
+## ✨ Başlıca Özellikler (Yama 27.13 • v2254.06.01)
 
+* **🖥️📱 Tek Birleşik Arayüz (PC HTML = Mobil HTML = Android 8–18+ APK):** Tüm cihazlarda birebir aynı temiz deneyim; Android 7/8 (`minSdk 24`) ile Android 18+ arası tam uyum, 5 canlı ana ekran widget'ı (Canlı Vakit Geri Sayımı dahil) ve 38 dilde otomatik ana ekran uygulama adı.
 * **🗓️ 13 Dünya Takvimi & Türk Gündizimi:** Büyük Hun Devleti kuruluşu (21 Mart M.Ö. 220) esaslı 354–354–384 gün döngüsü, Göktürk tamgaları, Günlük / 3 Günlük / Haftalık / Aylık / Yıllık / Program görünümleri.
 * **🌐 45 Türk Dili ve Lehçesi:** Gerçek SVG bayraklar, Arı Türk Abecesi, 34 harfli Ortak Türk Alfabesi, Eski/Yeni Göktürk çevirici, Orhun Kitabeleri ve 45 dilde sesli 100 Günlük Sözlük.
-* **🕌 Diyanet, İmsakiye & Hibrit Kıble Haritası:** 81 il ve dünya geneli konum desteği, canlı uydu Kıble çizgisi, Kur'an sureleri ve vakit bildirimleri.
-* **📻 56 Radyo & 44 Canlı TV:** Bildirim çubuğu / kilit ekranı kontrolü (MediaSession), kaydır-kapat alt mini oynatıcı, uyku zamanlayıcısı ve canlı ses kaydı.
-* **🧭 Türk Yaşam Merkezi:** Sesle randevu ekleme (🎤), Uçuş/Hastane/Araç/Günlük kontrol listeleri (✅), Acil & Resmî işler (🚨), Göktürk tamgalı PNG Gün Kartı (🖼️), Birim/KDV/Altın-Fon hesaplayıcı (📐) ve 45 dilde Paylaş & Aktar merkezi.
-* **💾 Gizlilik ve Yedekleme:** Reklamsız ve tamamen cihazınızda çalışır; tek tıkla HTML Gömülü Kaydet, `.json` yedek veya kişisel Firebase Cloud eşitleme sunar.
+* **🕌 e-Diyanet, AR Kamera Kıble, Kilitli Hibrit Harita & Kapalı-Ekran Alarm:** Taze çoklu-sağlayıcı GPS (`±m` doğruluk), parmakla kaymayan kilitli uydu haritası (`↑↓←→` ince ayar + Bina Sabitleme), doğrudan Google Haritalar uygulaması açma, 5 vakit Ezan Makamı & 15 alarm sesi, cihazdan MP3/WAV seçimi ve uygulama kapalıyken bile çalan yerel APK alarmları (Sustur / 5 dk Ertele).
+* **📤 Evrensel Ortak Paylaşım, Galeriye Kayıt & 0 KB İnternetsiz QR Aktarım:** Tek dokunuşla WhatsApp, BiP, Telegram, Google Keep, Bluetooth ve Quick Share paylaşımı; Görsel Gün Kartı / QR Kartı / fotoğraflı notları galeriye PNG olarak kaydetme; 0 KB çevrimdışı ISO/IEC 18004 QR kod ile cihazlar arası aktarım ve Sabah "Günün Türk Dünyası Sözü & Kelimesi" bildirimi.
+* **📻 56 Radyo & 44 Canlı TV:** Android üst bildirim & kilit ekranı kontrolü (`⏮⏯⏭`), arka plan PiP yüzen TV penceresi, uyku zamanlayıcısı ve canlı ses kaydı.
+* **💾 Gizlilik ve Yedekleme:** Reklamsız ve tamamen cihazınızda çalışır; tek tıkla HTML Gömülü Kaydet, `.json` yedek veya kişisel ücretsiz Firebase Cloud eşitleme sunar.
