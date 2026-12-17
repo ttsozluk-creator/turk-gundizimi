@@ -1,8 +1,8 @@
 {
-  "version": "27.25",
+  "version": "27.26",
   "tgdVersion": "v2254.06.01",
-  "releasedAt": "2026-12-17T23:40:00+03:00",
-  "notes": "📻 Radyo 1 Sn Kapanma Onarımı + Karttan Durdur • 🧭 Saf Manyetik Kıble & Denge • 🧹 Tek Satır Üst Şerit (Kesilmesiz) • 📍 Honor Android 12–17+ GPS & Tanı.",
+  "releasedAt": "2026-12-17T23:58:00+03:00",
+  "notes": "📻 Radyo (User-Agent Yerel + Otomatik Yedek) & 104 Kanal+Küresel Arama Onarımı • 📍 GPS Anahtarı (tg_y27_ediyanet_v2) Birleştirme • 🧭 3B Füzyon + µT Metal Sapma & 🎯 Kıbleye Eşitle.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "introUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/tanitim-45-dil.html",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
