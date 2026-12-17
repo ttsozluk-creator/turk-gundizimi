@@ -1311,6 +1311,8 @@ jobs:
           import android.content.ContentResolver;
           import android.content.ContentValues;
           import android.location.LocationListener;
+          import android.view.Surface;
+          import java.util.function.Consumer;
           import android.os.Bundle;
           import android.os.Environment;
           import android.os.Looper;
@@ -1473,21 +1475,33 @@ jobs:
                       LocationManager lm = (LocationManager) activity.getSystemService(Context.LOCATION_SERVICE);
                       if (lm == null) return "";
                       Location best = null;
-                      String[] providers = new String[] { LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER };
-                      if (freshBestLoc != null && (System.currentTimeMillis() - freshBestLoc.getTime()) < 180000L) {
+                      List<String> providers = new ArrayList<>();
+                      if (Build.VERSION.SDK_INT >= 31) providers.add("fused");
+                      providers.add(LocationManager.GPS_PROVIDER);
+                      providers.add(LocationManager.NETWORK_PROVIDER);
+                      providers.add(LocationManager.PASSIVE_PROVIDER);
+                      try {
+                          List<String> allP = lm.getAllProviders();
+                          if (allP != null) {
+                              for (String ap : allP) {
+                                  if (ap != null && !providers.contains(ap)) providers.add(ap);
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      if (freshBestLoc != null && (System.currentTimeMillis() - freshBestLoc.getTime()) < 300000L) {
                           best = freshBestLoc;
                       }
                       for (String p : providers) {
                           try {
                               Location loc = lm.getLastKnownLocation(p);
-                              if (loc != null) {
+                              if (loc != null && (loc.getLatitude() != 0.0 || loc.getLongitude() != 0.0)) {
                                   if (best == null) {
                                       best = loc;
                                   } else {
                                       long ageBest = Math.abs(System.currentTimeMillis() - best.getTime());
                                       long ageLoc = Math.abs(System.currentTimeMillis() - loc.getTime());
                                       boolean locFresher = ageLoc < 180000L && ageBest > 180000L;
-                                      boolean bothFreshBetterAcc = ageLoc < 300000L && loc.getAccuracy() + 15f < best.getAccuracy();
+                                      boolean bothFreshBetterAcc = ageLoc < 300000L && loc.getAccuracy() + 10f < best.getAccuracy();
                                       if (locFresher || bothFreshBetterAcc) best = loc;
                                   }
                               }
@@ -1865,6 +1879,9 @@ jobs:
 
                               compassListener = new SensorEventListener() {
                                   private final float[] R = new float[9];
+                                  private final float[] RemappedR = new float[9];
+                                  private final float[] orient = new float[3];
+                                  private final float[] rot4 = new float[4];
 
                                   @Override
                                   public void onAccuracyChanged(Sensor sensor, int accuracy) {
@@ -1878,7 +1895,12 @@ jobs:
                                       if (event == null || event.sensor == null) return;
                                       boolean hasR = false;
                                       if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
-                                          SensorManager.getRotationMatrixFromVector(R, event.values);
+                                          if (event.values.length > 4) {
+                                              System.arraycopy(event.values, 0, rot4, 0, 4);
+                                              SensorManager.getRotationMatrixFromVector(R, rot4);
+                                          } else {
+                                              SensorManager.getRotationMatrixFromVector(R, event.values);
+                                          }
                                           hasR = true;
                                       } else if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
                                           lastAccel = event.values.clone();
@@ -1894,29 +1916,47 @@ jobs:
                                       if (now - lastCompassEmitMs < 55) return;
                                       lastCompassEmitMs = now;
 
-                                      // Flat compass heading (device +Y axis projected to World East/North)
-                                      double flatEast = R[1];
-                                      double flatNorth = R[4];
-                                      double flatDeg = (Math.toDegrees(Math.atan2(flatEast, flatNorth)) + compassDeclination + 360.0) % 360.0;
-
-                                      // Upright AR Back-Camera heading (device -Z axis projected to World East/North)
-                                      double camEast = -R[2];
-                                      double camNorth = -R[5];
-                                      if (Math.hypot(camEast, camNorth) < 0.25) {
-                                          camEast = flatEast;
-                                          camNorth = flatNorth;
+                                      // Ekran dönüşüne (Dikey / Yatay) göre eksen eşitleme
+                                      int dispRot = Surface.ROTATION_0;
+                                      try {
+                                          if (activity.getWindowManager() != null && activity.getWindowManager().getDefaultDisplay() != null) {
+                                              dispRot = activity.getWindowManager().getDefaultDisplay().getRotation();
+                                          }
+                                      } catch (Exception ignored) {}
+                                      float[] useR = R;
+                                      if (dispRot == Surface.ROTATION_90) {
+                                          if (SensorManager.remapCoordinateSystem(R, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, RemappedR)) useR = RemappedR;
+                                      } else if (dispRot == Surface.ROTATION_270) {
+                                          if (SensorManager.remapCoordinateSystem(R, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, RemappedR)) useR = RemappedR;
+                                      } else if (dispRot == Surface.ROTATION_180) {
+                                          if (SensorManager.remapCoordinateSystem(R, SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, RemappedR)) useR = RemappedR;
                                       }
-                                      double camDeg = (Math.toDegrees(Math.atan2(camEast, camNorth)) + compassDeclination + 360.0) % 360.0;
 
-                                      // Circular exponential smoothing (eliminates jitter & 359->0 wrap jumps!)
+                                      // Düz pusula açısı + Eğim / Denge (Pitch & Roll)
+                                      SensorManager.getOrientation(useR, orient);
+                                      double pitchDeg = Math.toDegrees(orient[1]);
+                                      double rollDeg  = Math.toDegrees(orient[2]);
+                                      double flatDeg  = (Math.toDegrees(orient[0]) + compassDeclination + 360.0) % 360.0;
+
+                                      // Dik AR Kamera yönü (cihaz arka ekseni -Z)
+                                      double camEast = -useR[2];
+                                      double camNorth = -useR[5];
+                                      double camDeg = (Math.hypot(camEast, camNorth) < 0.25)
+                                          ? flatDeg
+                                          : ((Math.toDegrees(Math.atan2(camEast, camNorth)) + compassDeclination + 360.0) % 360.0);
+
+                                      // Telefon dik tutuluyorsa düz pusulada da dik yönü kullan (eğim sapmasını önler!)
+                                      double effFlat = (Math.abs(pitchDeg) > 58.0) ? camDeg : flatDeg;
+
+                                      // Dairesel yumuşatma (0/360 sıçramasız)
                                       double cRad = Math.toRadians(camDeg);
-                                      double fRad = Math.toRadians(flatDeg);
+                                      double fRad = Math.toRadians(effFlat);
                                       if (!smoothInit) {
                                           smoothCamSin = Math.sin(cRad); smoothCamCos = Math.cos(cRad);
                                           smoothFlatSin = Math.sin(fRad); smoothFlatCos = Math.cos(fRad);
                                           smoothInit = true;
                                       } else {
-                                          double alpha = 0.24;
+                                          double alpha = 0.22;
                                           smoothCamSin = smoothCamSin * (1.0 - alpha) + Math.sin(cRad) * alpha;
                                           smoothCamCos = smoothCamCos * (1.0 - alpha) + Math.cos(cRad) * alpha;
                                           smoothFlatSin = smoothFlatSin * (1.0 - alpha) + Math.sin(fRad) * alpha;
@@ -1924,7 +1964,7 @@ jobs:
                                       }
                                       double smCam = (Math.toDegrees(Math.atan2(smoothCamSin, smoothCamCos)) + 360.0) % 360.0;
                                       double smFlat = (Math.toDegrees(Math.atan2(smoothFlatSin, smoothFlatCos)) + 360.0) % 360.0;
-                                      MainActivity.sendNativeCompassToWeb(smCam, smFlat, lastCompassAcc);
+                                      MainActivity.sendNativeCompassToWeb(smCam, smFlat, lastCompassAcc, pitchDeg, rollDeg);
                                   }
                               };
 
@@ -2043,6 +2083,19 @@ jobs:
                   });
               }
 
+              private void acceptFreshLocation(Location loc) {
+                  if (loc == null || (loc.getLatitude() == 0.0 && loc.getLongitude() == 0.0)) return;
+                  if (freshBestLoc == null || loc.getAccuracy() <= freshBestLoc.getAccuracy() + 5f || (System.currentTimeMillis() - freshBestLoc.getTime()) > 25000L) {
+                      freshBestLoc = loc;
+                  }
+                  MainActivity.sendNativeLocationToWeb(
+                      loc.getLatitude(),
+                      loc.getLongitude(),
+                      Math.round(loc.getAccuracy()),
+                      loc.getProvider() != null ? loc.getProvider() : "Android Fused"
+                  );
+              }
+
               @JavascriptInterface
               public void requestFreshNativeLocation() {
                   activity.runOnUiThread(new Runnable() {
@@ -2051,7 +2104,10 @@ jobs:
                           try {
                               boolean fine = ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
                               boolean coarse = ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-                              if (!fine && !coarse) return;
+                              if (!fine && !coarse) {
+                                  ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2707);
+                                  return;
+                              }
                               final LocationManager lm = (LocationManager) activity.getSystemService(Context.LOCATION_SERVICE);
                               if (lm == null) return;
                               if (freshLocListener != null) {
@@ -2060,11 +2116,8 @@ jobs:
                               freshLocListener = new LocationListener() {
                                   @Override
                                   public void onLocationChanged(Location loc) {
-                                      if (loc == null) return;
-                                      if (freshBestLoc == null || loc.getAccuracy() <= freshBestLoc.getAccuracy() || (System.currentTimeMillis() - freshBestLoc.getTime()) > 30000L) {
-                                          freshBestLoc = loc;
-                                      }
-                                      if (loc.getAccuracy() <= 18f) {
+                                      acceptFreshLocation(loc);
+                                      if (loc != null && loc.getAccuracy() <= 22f) {
                                           try { lm.removeUpdates(this); } catch (Exception ignored) {}
                                       }
                                   }
@@ -2072,18 +2125,54 @@ jobs:
                                   @Override public void onProviderEnabled(String provider) {}
                                   @Override public void onProviderDisabled(String provider) {}
                               };
-                              if (fine && lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                                  lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 600L, 0f, freshLocListener, Looper.getMainLooper());
+
+                              // 1) Android 11-17+ (API 30+ / Honor Magic 8 Pro): getCurrentLocation on FUSED, GPS & NETWORK!
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                  List<String> reqProvs = new ArrayList<>();
+                                  if (Build.VERSION.SDK_INT >= 31) reqProvs.add("fused");
+                                  if (fine) reqProvs.add(LocationManager.GPS_PROVIDER);
+                                  reqProvs.add(LocationManager.NETWORK_PROVIDER);
+                                  for (String rp : reqProvs) {
+                                      try {
+                                          if (lm.isProviderEnabled(rp)) {
+                                              lm.getCurrentLocation(rp, null, activity.getMainExecutor(), new Consumer<Location>() {
+                                                  @Override
+                                                  public void accept(Location loc) {
+                                                      acceptFreshLocation(loc);
+                                                  }
+                                              });
+                                          }
+                                      } catch (Exception ignored) {}
+                                  }
                               }
-                              if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                                  lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 800L, 0f, freshLocListener, Looper.getMainLooper());
+
+                              // 2) Continuous high-accuracy updates (Android 8-17+)
+                              if (Build.VERSION.SDK_INT >= 31) {
+                                  try {
+                                      if (lm.isProviderEnabled("fused")) {
+                                          lm.requestLocationUpdates("fused", 500L, 0f, freshLocListener, Looper.getMainLooper());
+                                      }
+                                  } catch (Exception ignored) {}
                               }
+                              if (fine) {
+                                  try {
+                                      if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                                          lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 600L, 0f, freshLocListener, Looper.getMainLooper());
+                                      }
+                                  } catch (Exception ignored) {}
+                              }
+                              try {
+                                  if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                                      lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 700L, 0f, freshLocListener, Looper.getMainLooper());
+                                  }
+                              } catch (Exception ignored) {}
+
                               activity.getWindow().getDecorView().postDelayed(new Runnable() {
                                   @Override
                                   public void run() {
                                       try { if (freshLocListener != null) lm.removeUpdates(freshLocListener); } catch (Exception ignored) {}
                                   }
-                              }, 5500L);
+                              }, 9500L);
                           } catch (Exception ignored) {}
                       }
                   });
@@ -2268,9 +2357,9 @@ jobs:
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.23";
+                      return pi.versionName != null ? pi.versionName : "27.24";
                   } catch (Exception e) {
-                      return "27.23";
+                      return "27.24";
                   }
               }
           }
@@ -2710,6 +2799,7 @@ jobs:
                           WebSettings ws = wv.getSettings();
                           ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
                           ws.setMediaPlaybackRequiresUserGesture(false);
+                          ws.setGeolocationEnabled(true);
                           bridgeAttached = true;
                       }
                   } catch (Exception ignored) {}
@@ -2792,18 +2882,39 @@ jobs:
                   });
               }
 
-              public static void sendNativeCompassToWeb(final double camDeg, final double flatDeg, final int acc) {
+              public static void sendNativeCompassToWeb(final double camDeg, final double flatDeg, final int acc, final double pitchDeg, final double rollDeg) {
                   final MainActivity act = activeRef.get();
                   if (act == null || act.isFinishing()) return;
                   final double cR = Math.round(camDeg * 10.0) / 10.0;
                   final double fR = Math.round(flatDeg * 10.0) / 10.0;
+                  final double pR = Math.round(pitchDeg * 10.0) / 10.0;
+                  final double rR = Math.round(rollDeg * 10.0) / 10.0;
                   act.runOnUiThread(new Runnable() {
                       @Override
                       public void run() {
                           try {
                               if (act.getBridge() != null && act.getBridge().getWebView() != null) {
                                   act.getBridge().getWebView().evaluateJavascript(
-                                      "if(typeof window.y27OnNativeCompass==='function'){window.y27OnNativeCompass(" + cR + "," + fR + "," + acc + ");}",
+                                      "if(typeof window.y27OnNativeCompass==='function'){window.y27OnNativeCompass(" + cR + "," + fR + "," + acc + "," + pR + "," + rR + ");}",
+                                      null
+                                  );
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              public static void sendNativeLocationToWeb(final double lat, final double lon, final int acc, final String provider) {
+                  final MainActivity act = activeRef.get();
+                  if (act == null || act.isFinishing()) return;
+                  final String pArg = JSONObject.quote(provider != null ? provider : "Android Fused");
+                  act.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (act.getBridge() != null && act.getBridge().getWebView() != null) {
+                                  act.getBridge().getWebView().evaluateJavascript(
+                                      "if(typeof window.y27OnNativeLocation==='function'){window.y27OnNativeLocation(" + lat + "," + lon + "," + acc + "," + pArg + ");}",
                                       null
                                   );
                               }
@@ -3140,7 +3251,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.23'))" 2>/dev/null || echo "27.23")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.24'))" 2>/dev/null || echo "27.24")
           VER_CODE=$(python3 -c "v='${APP_VER}'.split('.'); maj=int(v[0]) if v and v[0].isdigit() else 27; mn=int(v[1]) if len(v)>1 and v[1].isdigit() else 23; print(maj*100000 + mn*1000 + int('${{ github.run_number }}'))" 2>/dev/null || echo "2723001")
           echo "=== APK versionName=${APP_VER} | versionCode=${VER_CODE} ==="
           sed -i -E "s/versionCode [0-9]+/versionCode ${VER_CODE}/g" android/app/build.gradle
