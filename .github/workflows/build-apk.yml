@@ -2074,9 +2074,9 @@ jobs:
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.17";
+                      return pi.versionName != null ? pi.versionName : "27.18";
                   } catch (Exception e) {
-                      return "27.17";
+                      return "27.18";
                   }
               }
           }
@@ -2946,7 +2946,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.17'))" 2>/dev/null || echo "27.17")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.18'))" 2>/dev/null || echo "27.18")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
