@@ -1,8 +1,8 @@
 {
-  "version": "27.23",
+  "version": "27.24",
   "tgdVersion": "v2254.06.01",
-  "releasedAt": "2026-12-17T22:25:00+03:00",
-  "notes": "✒️ Gerçek Canlı Tam Ekran Abece/Damga Motoru (34 Ortak • Eski & Yeni Göktürk) • 📱 Honor / Android 15–16 APK Güncelleme Onarımı (versionCode 2723xxx + apksigner) • 🌐 45 Dil.",
+  "releasedAt": "2026-12-17T23:05:00+03:00",
+  "notes": "📍 Android 12–17+ (Honor) Fused GPS Onarımı • 🧭 Eğim/Denge Korumalı Kıble Pusulası • 📺 44 TV & 60 Radyo Tam Liste • 📱 Samsung S9+/HTML Üst Şerit & Ayarlar Taşma Onarımı • 🎛️ Açılış & Ekran Seçenekleri.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "introUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/tanitim-45-dil.html",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
