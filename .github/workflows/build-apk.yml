@@ -313,7 +313,7 @@ jobs:
                       rv.setTextViewText(R.id.w3_title, t.m + ". " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1] + " • " + t.y + " (" + t.cycleNum + ". D\\u00f6ng\\u00fc)");
                       rv.setTextViewText(R.id.w3_grid, gridTxt);
                       rv.setTextViewText(R.id.w3_foot, "Bug\\u00fcn: " + TgdMath.fmtNumeric(t) + " • " + TgdMath.fmtGreg(t));
-                      rv.setOnClickPendingIntent(R.id.w3_root, TgdMath.openAppIntent(ctx, 103));
+                      rv.setOnClickPendingIntent(R.id.w3_root, TgdMath.openShortcutIntent(ctx, 103, "#cal"));
                       mgr.updateAppWidget(id, rv);
                   }
               }
@@ -432,7 +432,7 @@ jobs:
                       rv.setTextViewText(R.id.w5_countdown, "\\ud83d\\udd4c " + countdown);
                       rv.setTextViewText(R.id.w5_tgd, TgdMath.fmtNumeric(t) + " • " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1]);
                       rv.setTextViewText(R.id.w5_sub, city + " • " + TgdMath.WD_NAME[t.wdIdx] + " • " + TgdMath.AN_NAME[t.animIdx] + " Y\\u0131l\\u0131");
-                      rv.setOnClickPendingIntent(R.id.w5_root, TgdMath.openAppIntent(ctx, 105));
+                      rv.setOnClickPendingIntent(R.id.w5_root, TgdMath.openShortcutIntent(ctx, 105, "#diyanet"));
                       mgr.updateAppWidget(id, rv);
                   }
               }
@@ -446,26 +446,60 @@ jobs:
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
           import android.content.SharedPreferences;
+          import android.os.Build;
           import android.widget.RemoteViews;
 
           public class TgdWidgetMedia extends AppWidgetProvider {
+              public static final String ACTION_WIDGET_STOP = "com.iptes.turkgundizimi.WIDGET_MEDIA_STOP";
+
+              public static void refreshAll(Context ctx) {
+                  if (ctx == null) return;
+                  try {
+                      AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                      int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, TgdWidgetMedia.class));
+                      if (ids != null && ids.length > 0) render(ctx, mgr, ids);
+                  } catch (Exception ignored) {}
+              }
+
               public static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
                   SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
-                  String stName = sp.getString("radio_station", "56 Radyo & 44 Canl\u0131 TV");
+                  String stName = sp.getString("radio_station", "56 Radyo & 44 Canl\\u0131 TV");
+                  if (stName == null || stName.trim().isEmpty()) stName = "56 Radyo & 44 Canl\\u0131 TV";
+                  int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
                   for (int id : ids) {
                       RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_media);
                       rv.setTextViewText(R.id.w6_station, stName);
                       rv.setOnClickPendingIntent(R.id.w6_root, TgdMath.openShortcutIntent(ctx, 106, "#radio"));
                       rv.setOnClickPendingIntent(R.id.w6_btn_radio, TgdMath.openShortcutIntent(ctx, 1061, "#radio"));
-                      rv.setOnClickPendingIntent(R.id.w6_btn_tv, TgdMath.openShortcutIntent(ctx, 1062, "#radio"));
-                      Intent stopI = new Intent(ctx, TgdMediaService.class);
-                      stopI.setAction(TgdMediaService.ACTION_STOP);
-                      PendingIntent stopPi = PendingIntent.getService(ctx, 1063, stopI, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                      rv.setOnClickPendingIntent(R.id.w6_btn_tv, TgdMath.openShortcutIntent(ctx, 1062, "#tv"));
+                      Intent stopB = new Intent(ctx, TgdWidgetMedia.class);
+                      stopB.setAction(ACTION_WIDGET_STOP);
+                      PendingIntent stopPi = PendingIntent.getBroadcast(ctx, 1063, stopB, piFlags);
                       rv.setOnClickPendingIntent(R.id.w6_btn_stop, stopPi);
                       mgr.updateAppWidget(id, rv);
+                  }
+              }
+
+              @Override
+              public void onReceive(Context ctx, Intent intent) {
+                  super.onReceive(ctx, intent);
+                  if (intent != null && ACTION_WIDGET_STOP.equals(intent.getAction())) {
+                      try {
+                          ctx.stopService(new Intent(ctx, TgdMediaService.class));
+                      } catch (Exception ignored) {}
+                      try {
+                          MainActivity.sendMediaCommandToWeb("stop");
+                      } catch (Exception ignored) {}
+                      try {
+                          SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                          sp.edit().putString("radio_station", "56 Radyo & 44 Canl\\u0131 TV").apply();
+                      } catch (Exception ignored) {}
+                      refreshAll(ctx);
                   }
               }
 
@@ -483,22 +517,21 @@ jobs:
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
           import android.content.Context;
-          import android.content.SharedPreferences;
           import android.widget.RemoteViews;
 
           public class TgdWidgetLifeHub extends AppWidgetProvider {
               public static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
                   TgdMath.TgdDate t = TgdMath.today();
-                  SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
-                  String city = sp.getString("city", "Ankara");
-                  String temp = sp.getString("temp", "--\u00b0C");
-                  String header = TgdMath.pad2(t.d) + "." + TgdMath.pad2(t.m) + "." + t.y + "  \u2022  " + city + " " + temp;
+                  String wTxt = TgdMath.getCachedWeather(ctx);
+                  String header = TgdMath.fmtNumeric(t) + "  \\u2022  " + wTxt;
                   for (int id : ids) {
                       RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_lifehub);
                       rv.setTextViewText(R.id.w7_hdr, header);
+                      rv.setOnClickPendingIntent(R.id.w7_hdr, TgdMath.openShortcutIntent(ctx, 1070, "#life"));
                       rv.setOnClickPendingIntent(R.id.w7_btn_cal, TgdMath.openShortcutIntent(ctx, 1071, "#cal"));
                       rv.setOnClickPendingIntent(R.id.w7_btn_diy, TgdMath.openShortcutIntent(ctx, 1072, "#diyanet"));
                       rv.setOnClickPendingIntent(R.id.w7_btn_rad, TgdMath.openShortcutIntent(ctx, 1073, "#radio"));
+                      rv.setOnClickPendingIntent(R.id.w7_btn_tv,  TgdMath.openShortcutIntent(ctx, 1076, "#tv"));
                       rv.setOnClickPendingIntent(R.id.w7_btn_not, TgdMath.openShortcutIntent(ctx, 1074, "#notes"));
                       rv.setOnClickPendingIntent(R.id.w7_btn_gam, TgdMath.openShortcutIntent(ctx, 1075, "#game"));
                       mgr.updateAppWidget(id, rv);
@@ -658,6 +691,9 @@ jobs:
                   <TextView android:id="@+id/w7_btn_rad" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                       android:layout_marginStart="4dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
                       android:text="📻" android:textColor="#FFFFFF" android:textSize="14sp"/>
+                  <TextView android:id="@+id/w7_btn_tv" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:layout_marginStart="4dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="📺" android:textColor="#FFFFFF" android:textSize="14sp"/>
                   <TextView android:id="@+id/w7_btn_not" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                       android:layout_marginStart="4dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
                       android:text="📓" android:textColor="#FFFFFF" android:textSize="14sp"/>
@@ -721,7 +757,10 @@ jobs:
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_info" />
                   </receiver>
                   <receiver android:name=".TgdWidgetMedia" android:exported="true" android:label="Türk Gündizimi • Radyo &amp; Canlı TV">
-                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                          <action android:name="com.iptes.turkgundizimi.WIDGET_MEDIA_STOP" />
+                      </intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_media_info" />
                   </receiver>
                   <receiver android:name=".TgdWidgetLifeHub" android:exported="true" android:label="Türk Gündizimi • Yaşam &amp; Hızlı Kısayollar">
@@ -810,6 +849,7 @@ jobs:
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.SharedPreferences;
           import android.content.pm.ServiceInfo;
           import android.graphics.Bitmap;
           import android.graphics.BitmapFactory;
@@ -1202,6 +1242,12 @@ jobs:
                           NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                           if (nm != null) nm.notify(NOTIF_ID, notif);
                       }
+                      try {
+                          SharedPreferences wsp = getApplicationContext().getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                          String wLbl = (curPlaying ? "\\ud83d\\udd0a " : "\\u23f8 ") + (curTitle != null ? curTitle : "Canl\\u0131 Yay\\u0131n");
+                          wsp.edit().putString("radio_station", wLbl).apply();
+                          TgdWidgetMedia.refreshAll(getApplicationContext());
+                      } catch (Exception ignored) {}
                   } catch (Exception ignored) {}
               }
 
@@ -1220,6 +1266,9 @@ jobs:
                       }
                       NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                       if (nm != null) nm.cancel(NOTIF_ID);
+                      SharedPreferences wsp = getApplicationContext().getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                      wsp.edit().putString("radio_station", "56 Radyo & 44 Canl\\u0131 TV").apply();
+                      TgdWidgetMedia.refreshAll(getApplicationContext());
                   } catch (Exception ignored) {}
                   stopSelf();
               }
@@ -2219,9 +2268,9 @@ jobs:
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.21";
+                      return pi.versionName != null ? pi.versionName : "27.22";
                   } catch (Exception e) {
-                      return "27.21";
+                      return "27.22";
                   }
               }
           }
@@ -3091,7 +3140,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.21'))" 2>/dev/null || echo "27.21")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.22'))" 2>/dev/null || echo "27.22")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
