@@ -1,4 +1,4 @@
-name: Reklamsiz Android APK Uret (Medya Ust Bildirim + 4 Dinamik Widget + Ses + Kisayol)
+name: Reklamsiz Android APK Uret (Android 8-18+ • 5 Dinamik Widget • Kapali-Ekran Ezan/Alarm • Ortak Paylasim)
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Android Ana Ekran Widgetlarini Ekle (4 Dinamik Widget)
+      - name: Android Ana Ekran Widgetlarini Ekle (5 Dinamik Widget)
         run: |
           python3 - << 'EOF_WIDGETS'
           import os
@@ -364,6 +364,77 @@ jobs:
           with open(os.path.join(PKG_DIR, "TgdWidgetAllInOne.java"), "w", encoding="utf-8") as f:
               f.write(WIDGET_ALLINONE_JAVA)
 
+          WIDGET_PRAYER_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.widget.RemoteViews;
+          import java.util.Calendar;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class TgdWidgetPrayer extends AppWidgetProvider {
+              private static String computeLiveCountdown(Context ctx) {
+                  SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                  String rawJson = sp.getString("prayer_times_json", "");
+                  if (rawJson != null && !rawJson.trim().isEmpty()) {
+                      try {
+                          JSONArray arr = new JSONArray(rawJson);
+                          Calendar now = Calendar.getInstance();
+                          int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+                          String nextName = null;
+                          int bestDiff = Integer.MAX_VALUE;
+                          String nextClock = "";
+                          for (int i = 0; i < arr.length(); i++) {
+                              JSONObject o = arr.getJSONObject(i);
+                              String nm = o.optString("name", "");
+                              String hm = o.optString("time", "");
+                              String[] parts = hm.split(":");
+                              if (parts.length < 2) continue;
+                              int tMin = Integer.parseInt(parts[0].trim()) * 60 + Integer.parseInt(parts[1].trim());
+                              int diff = tMin - nowMin;
+                              if (diff <= 0) diff += 1440;
+                              if (diff < bestDiff) {
+                                  bestDiff = diff;
+                                  nextName = nm;
+                                  nextClock = hm;
+                              }
+                          }
+                          if (nextName != null && bestDiff < 2000) {
+                              int hh = bestDiff / 60;
+                              int mm = bestDiff % 60;
+                              return nextName + " Vaktine " + TgdMath.pad2(hh) + ":" + TgdMath.pad2(mm) + " kald\u0131 (" + nextClock + ")";
+                          }
+                      } catch (Exception ignored) {}
+                  }
+                  String fallback = sp.getString("next_prayer", "");
+                  if (fallback != null && !fallback.trim().isEmpty()) return fallback.trim();
+                  return "Vakitler i\u00e7in uygulamay\u0131 a\u00e7\u0131n";
+              }
+
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  TgdMath.TgdDate t = TgdMath.today();
+                  SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                  String city = sp.getString("city_name", "Ankara");
+                  String countdown = computeLiveCountdown(ctx);
+                  for (int id : ids) {
+                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_prayer);
+                      rv.setTextViewText(R.id.w5_countdown, "\ud83d\udd4c " + countdown);
+                      rv.setTextViewText(R.id.w5_tgd, TgdMath.fmtNumeric(t) + " • " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1]);
+                      rv.setTextViewText(R.id.w5_sub, city + " • " + TgdMath.WD_NAME[t.wdIdx] + " • " + TgdMath.AN_NAME[t.animIdx] + " Y\u0131l\u0131");
+                      rv.setOnClickPendingIntent(R.id.w5_root, TgdMath.openAppIntent(ctx, 105));
+                      mgr.updateAppWidget(id, rv);
+                  }
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdWidgetPrayer.java"), "w", encoding="utf-8") as f:
+              f.write(WIDGET_PRAYER_JAVA)
+
+
           BG_XML = """<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient android:startColor="#0B192C" android:endColor="#102944" android:angle="135"/>
@@ -392,7 +463,7 @@ jobs:
               android:background="@drawable/tg_widget_bg">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                   <TextView android:id="@+id/w1_tgd" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:text="27.10.2254" android:textColor="#7FE4FF" android:textSize="19sp" android:textStyle="bold"/>
+                      android:text="27.11.2254" android:textColor="#7FE4FF" android:textSize="19sp" android:textStyle="bold"/>
                   <TextView android:id="@+id/w1_cycle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                       android:gravity="end" android:text="188. Döngü" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
               </LinearLayout>
@@ -408,7 +479,7 @@ jobs:
               android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp"
               android:background="@drawable/tg_widget_bg">
               <TextView android:id="@+id/w2_tgd" android:layout_width="match_parent" android:layout_height="wrap_content"
-                  android:text="27.10.2254 • 188. Döngü" android:textColor="#7FE4FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1"/>
+                  android:text="27.11.2254 • 188. Döngü" android:textColor="#7FE4FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1"/>
               <TextView android:id="@+id/w2_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
                   android:layout_marginTop="4dp" android:text="Yir | Keliş" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
               <TextView android:id="@+id/w2_animal" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -431,6 +502,19 @@ jobs:
                   android:layout_marginTop="5dp" android:text="Bugün" android:textColor="#7FE4FF" android:textSize="11sp" android:textStyle="bold" android:maxLines="1"/>
           </LinearLayout>
           """,
+          "widget_prayer.xml": """<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w5_root" android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp"
+              android:background="@drawable/tg_widget_bg">
+              <TextView android:id="@+id/w5_countdown" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:text="Akşam Vaktine --:-- kaldı" android:textColor="#F1C40F" android:textSize="15.5sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w5_tgd" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp" android:text="01.06.2254 • Toruk" android:textColor="#7FE4FF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+              <TextView android:id="@+id/w5_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp" android:text="Ankara • Tavuk Yılı" android:textColor="#CBD5E1" android:textSize="11sp" android:maxLines="1"/>
+          </LinearLayout>
+          """,
           "widget_allinone.xml": """<?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/w4_root" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -438,7 +522,7 @@ jobs:
               android:background="@drawable/tg_widget_bg">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                   <TextView android:id="@+id/w4_tgd" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:text="27.10.2254" android:textColor="#7FE4FF" android:textSize="20sp" android:textStyle="bold"/>
+                      android:text="27.11.2254" android:textColor="#7FE4FF" android:textSize="20sp" android:textStyle="bold"/>
                   <TextView android:id="@+id/w4_cycle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                       android:gravity="end" android:text="188. Döngü" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
               </LinearLayout>
@@ -462,6 +546,7 @@ jobs:
               "widget_weather_info.xml": ("widget_weather", "250dp", "110dp"),
               "widget_calendar_info.xml": ("widget_calendar", "250dp", "180dp"),
               "widget_allinone_info.xml": ("widget_allinone", "250dp", "150dp"),
+              "widget_prayer_info.xml": ("widget_prayer", "250dp", "70dp"),
           }
           for fname, (lay, mw, mh) in INFOS.items():
               xml_txt = f"""<?xml version="1.0" encoding="utf-8"?>
@@ -496,12 +581,16 @@ jobs:
                       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_allinone_info" />
                   </receiver>
+                  <receiver android:name=".TgdWidgetPrayer" android:exported="true" android:label="Türk Gündizimi • Canlı Vakit Geri Sayımı">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_info" />
+                  </receiver>
           """
           if "TgdWidgetCompact" not in mf:
               mf = mf.replace("</application>", RECEIVERS + "\n    </application>", 1)
               with open(MANIFEST, "w", encoding="utf-8") as f:
                   f.write(mf)
-          print("4 Dynamic Android Home Screen Widgets injected successfully!")
+          print("5 Dynamic Android Home Screen Widgets injected successfully!")
           EOF_WIDGETS
 
       - name: Android Medya Ust Bildirim Servisi, Ses, Kisayollar ve Izinleri Ekle
@@ -1025,7 +1114,22 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import android.app.AlarmManager;
           import android.app.Notification;
+          import android.content.ContentResolver;
+          import android.content.ContentValues;
+          import android.location.LocationListener;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.os.Looper;
+          import android.provider.MediaStore;
+          import android.util.Base64;
+          import androidx.core.content.FileProvider;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+          import java.util.Calendar;
+          import org.json.JSONArray;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
           import android.app.PendingIntent;
@@ -1037,6 +1141,11 @@ jobs:
           import android.content.pm.PackageInfo;
           import android.content.pm.PackageManager;
           import android.location.Location;
+          import android.hardware.GeomagneticField;
+          import android.hardware.Sensor;
+          import android.hardware.SensorEvent;
+          import android.hardware.SensorEventListener;
+          import android.hardware.SensorManager;
           import android.location.LocationManager;
           import android.media.AudioManager;
           import android.os.Build;
@@ -1055,6 +1164,19 @@ jobs:
           public class TgdNativeBridge {
               private final Activity activity;
               private boolean askedNotifOnce = false;
+              private SensorManager sensorManager;
+              private SensorEventListener compassListener;
+              private boolean compassRunning = false;
+              private float compassDeclination = 0f;
+              private float[] lastAccel = null;
+              private float[] lastMag = null;
+              private double smoothCamSin = 0.0, smoothCamCos = 1.0;
+              private double smoothFlatSin = 0.0, smoothFlatCos = 1.0;
+              private boolean smoothInit = false;
+              private long lastCompassEmitMs = 0L;
+              private int lastCompassAcc = 2;
+              private volatile Location freshBestLoc = null;
+              private LocationListener freshLocListener = null;
 
               public TgdNativeBridge(Activity activity) {
                   this.activity = activity;
@@ -1160,11 +1282,22 @@ jobs:
                       if (lm == null) return "";
                       Location best = null;
                       String[] providers = new String[] { LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER };
+                      if (freshBestLoc != null && (System.currentTimeMillis() - freshBestLoc.getTime()) < 180000L) {
+                          best = freshBestLoc;
+                      }
                       for (String p : providers) {
                           try {
                               Location loc = lm.getLastKnownLocation(p);
                               if (loc != null) {
-                                  if (best == null || loc.getTime() > best.getTime()) best = loc;
+                                  if (best == null) {
+                                      best = loc;
+                                  } else {
+                                      long ageBest = Math.abs(System.currentTimeMillis() - best.getTime());
+                                      long ageLoc = Math.abs(System.currentTimeMillis() - loc.getTime());
+                                      boolean locFresher = ageLoc < 180000L && ageBest > 180000L;
+                                      boolean bothFreshBetterAcc = ageLoc < 300000L && loc.getAccuracy() + 15f < best.getAccuracy();
+                                      if (locFresher || bothFreshBetterAcc) best = loc;
+                                  }
                               }
                           } catch (Exception ignored) {}
                       }
@@ -1173,6 +1306,7 @@ jobs:
                       jo.put("lat", best.getLatitude());
                       jo.put("lon", best.getLongitude());
                       jo.put("acc", Math.round(best.getAccuracy()));
+                      jo.put("provider", best.getProvider() != null ? best.getProvider() : "Android GPS");
                       return jo.toString();
                   } catch (Exception e) {
                       return "";
@@ -1414,7 +1548,8 @@ jobs:
                           TgdWidgetCompact.class,
                           TgdWidgetWeather.class,
                           TgdWidgetCalendar.class,
-                          TgdWidgetAllInOne.class
+                          TgdWidgetAllInOne.class,
+                          TgdWidgetPrayer.class
                       };
                       AppWidgetManager mgr = AppWidgetManager.getInstance(activity);
                       for (Class<?> cls : widgets) {
@@ -1515,6 +1650,123 @@ jobs:
               }
 
               @JavascriptInterface
+              public void startNativeCompass(final double lat, final double lon) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              stopNativeCompassInternal();
+                              GeomagneticField gmf = new GeomagneticField((float) lat, (float) lon, 500f, System.currentTimeMillis());
+                              compassDeclination = gmf.getDeclination();
+                              sensorManager = (SensorManager) activity.getSystemService(Context.SENSOR_SERVICE);
+                              if (sensorManager == null) return;
+                              smoothInit = false;
+                              lastAccel = null;
+                              lastMag = null;
+                              lastCompassEmitMs = 0L;
+
+                              final Sensor rotSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+                              final Sensor accSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+                              final Sensor magSensor = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+
+                              compassListener = new SensorEventListener() {
+                                  private final float[] R = new float[9];
+
+                                  @Override
+                                  public void onAccuracyChanged(Sensor sensor, int accuracy) {
+                                      if (sensor != null && (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD || sensor.getType() == Sensor.TYPE_ROTATION_VECTOR)) {
+                                          lastCompassAcc = accuracy;
+                                      }
+                                  }
+
+                                  @Override
+                                  public void onSensorChanged(SensorEvent event) {
+                                      if (event == null || event.sensor == null) return;
+                                      boolean hasR = false;
+                                      if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+                                          SensorManager.getRotationMatrixFromVector(R, event.values);
+                                          hasR = true;
+                                      } else if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+                                          lastAccel = event.values.clone();
+                                          if (lastMag != null) hasR = SensorManager.getRotationMatrix(R, null, lastAccel, lastMag);
+                                      } else if (event.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
+                                          lastMag = event.values.clone();
+                                          lastCompassAcc = event.accuracy;
+                                          if (lastAccel != null) hasR = SensorManager.getRotationMatrix(R, null, lastAccel, lastMag);
+                                      }
+                                      if (!hasR) return;
+
+                                      long now = System.currentTimeMillis();
+                                      if (now - lastCompassEmitMs < 55) return;
+                                      lastCompassEmitMs = now;
+
+                                      // Flat compass heading (device +Y axis projected to World East/North)
+                                      double flatEast = R[1];
+                                      double flatNorth = R[4];
+                                      double flatDeg = (Math.toDegrees(Math.atan2(flatEast, flatNorth)) + compassDeclination + 360.0) % 360.0;
+
+                                      // Upright AR Back-Camera heading (device -Z axis projected to World East/North)
+                                      double camEast = -R[2];
+                                      double camNorth = -R[5];
+                                      if (Math.hypot(camEast, camNorth) < 0.25) {
+                                          camEast = flatEast;
+                                          camNorth = flatNorth;
+                                      }
+                                      double camDeg = (Math.toDegrees(Math.atan2(camEast, camNorth)) + compassDeclination + 360.0) % 360.0;
+
+                                      // Circular exponential smoothing (eliminates jitter & 359->0 wrap jumps!)
+                                      double cRad = Math.toRadians(camDeg);
+                                      double fRad = Math.toRadians(flatDeg);
+                                      if (!smoothInit) {
+                                          smoothCamSin = Math.sin(cRad); smoothCamCos = Math.cos(cRad);
+                                          smoothFlatSin = Math.sin(fRad); smoothFlatCos = Math.cos(fRad);
+                                          smoothInit = true;
+                                      } else {
+                                          double alpha = 0.24;
+                                          smoothCamSin = smoothCamSin * (1.0 - alpha) + Math.sin(cRad) * alpha;
+                                          smoothCamCos = smoothCamCos * (1.0 - alpha) + Math.cos(cRad) * alpha;
+                                          smoothFlatSin = smoothFlatSin * (1.0 - alpha) + Math.sin(fRad) * alpha;
+                                          smoothFlatCos = smoothFlatCos * (1.0 - alpha) + Math.cos(fRad) * alpha;
+                                      }
+                                      double smCam = (Math.toDegrees(Math.atan2(smoothCamSin, smoothCamCos)) + 360.0) % 360.0;
+                                      double smFlat = (Math.toDegrees(Math.atan2(smoothFlatSin, smoothFlatCos)) + 360.0) % 360.0;
+                                      MainActivity.sendNativeCompassToWeb(smCam, smFlat, lastCompassAcc);
+                                  }
+                              };
+
+                              if (rotSensor != null) {
+                                  sensorManager.registerListener(compassListener, rotSensor, SensorManager.SENSOR_DELAY_UI);
+                                  if (magSensor != null) sensorManager.registerListener(compassListener, magSensor, SensorManager.SENSOR_DELAY_NORMAL);
+                                  compassRunning = true;
+                              } else if (accSensor != null && magSensor != null) {
+                                  sensorManager.registerListener(compassListener, accSensor, SensorManager.SENSOR_DELAY_UI);
+                                  sensorManager.registerListener(compassListener, magSensor, SensorManager.SENSOR_DELAY_UI);
+                                  compassRunning = true;
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              private void stopNativeCompassInternal() {
+                  if (compassRunning && sensorManager != null && compassListener != null) {
+                      try { sensorManager.unregisterListener(compassListener); } catch (Exception ignored) {}
+                  }
+                  compassRunning = false;
+                  compassListener = null;
+              }
+
+              @JavascriptInterface
+              public void stopNativeCompass() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          stopNativeCompassInternal();
+                      }
+                  });
+              }
+
+              @JavascriptInterface
               public boolean isCameraPermissionGranted() {
                   try {
                       return ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
@@ -1598,12 +1850,233 @@ jobs:
               }
 
               @JavascriptInterface
+              public void requestFreshNativeLocation() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              boolean fine = ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                              boolean coarse = ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                              if (!fine && !coarse) return;
+                              final LocationManager lm = (LocationManager) activity.getSystemService(Context.LOCATION_SERVICE);
+                              if (lm == null) return;
+                              if (freshLocListener != null) {
+                                  try { lm.removeUpdates(freshLocListener); } catch (Exception ignored) {}
+                              }
+                              freshLocListener = new LocationListener() {
+                                  @Override
+                                  public void onLocationChanged(Location loc) {
+                                      if (loc == null) return;
+                                      if (freshBestLoc == null || loc.getAccuracy() <= freshBestLoc.getAccuracy() || (System.currentTimeMillis() - freshBestLoc.getTime()) > 30000L) {
+                                          freshBestLoc = loc;
+                                      }
+                                      if (loc.getAccuracy() <= 18f) {
+                                          try { lm.removeUpdates(this); } catch (Exception ignored) {}
+                                      }
+                                  }
+                                  @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+                                  @Override public void onProviderEnabled(String provider) {}
+                                  @Override public void onProviderDisabled(String provider) {}
+                              };
+                              if (fine && lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                                  lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 600L, 0f, freshLocListener, Looper.getMainLooper());
+                              }
+                              if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                                  lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 800L, 0f, freshLocListener, Looper.getMainLooper());
+                              }
+                              activity.getWindow().getDecorView().postDelayed(new Runnable() {
+                                  @Override
+                                  public void run() {
+                                      try { if (freshLocListener != null) lm.removeUpdates(freshLocListener); } catch (Exception ignored) {}
+                                  }
+                              }, 5500L);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public String getFreshNativeLocation() {
+                  return getNativeLocation();
+              }
+
+              @JavascriptInterface
+              public void openMapsApp() {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent launch = activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");
+                              if (launch != null) {
+                                  launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                  activity.startActivity(launch);
+                                  return;
+                              }
+                          } catch (Exception ignored) {}
+                          try {
+                              Intent geo = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0"));
+                              geo.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(geo);
+                              return;
+                          } catch (Exception ignored) {}
+                          try {
+                              Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/"));
+                              web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(web);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void shareText(final String title, final String text) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent send = new Intent(Intent.ACTION_SEND);
+                              send.setType("text/plain");
+                              send.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "T\u00fcrk G\u00fcndizimi");
+                              send.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
+                              Intent chooser = Intent.createChooser(send, title != null ? title : "Payla\u015f");
+                              chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(chooser);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void shareImageBase64(final String base64Png, final String fileName, final String title, final String text) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              byte[] bytes = Base64.decode(base64Png != null ? base64Png : "", Base64.DEFAULT);
+                              File dir = new File(activity.getCacheDir(), "tgd_share");
+                              if (!dir.exists()) dir.mkdirs();
+                              String safeName = (fileName != null && !fileName.trim().isEmpty()) ? fileName.replaceAll("[^a-zA-Z0-9._-]", "_") : "Turk_Gundizimi.png";
+                              File outFile = new File(dir, safeName);
+                              FileOutputStream fos = new FileOutputStream(outFile);
+                              fos.write(bytes);
+                              fos.flush();
+                              fos.close();
+                              Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", outFile);
+                              Intent send = new Intent(Intent.ACTION_SEND);
+                              send.setType("image/png");
+                              send.putExtra(Intent.EXTRA_STREAM, uri);
+                              if (title != null && !title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
+                              if (text != null && !text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
+                              send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                              Intent chooser = Intent.createChooser(send, title != null ? title : "Foto\u011fraf Payla\u015f");
+                              chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(chooser);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public void shareFileText(final String content, final String fileName, final String mimeType, final String title) {
+                  activity.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              File dir = new File(activity.getCacheDir(), "tgd_share");
+                              if (!dir.exists()) dir.mkdirs();
+                              String safeName = (fileName != null && !fileName.trim().isEmpty()) ? fileName.replaceAll("[^a-zA-Z0-9._-]", "_") : "Turk_Gundizimi_Yedek.json";
+                              File outFile = new File(dir, safeName);
+                              FileOutputStream fos = new FileOutputStream(outFile);
+                              fos.write((content != null ? content : "{}").getBytes("UTF-8"));
+                              fos.flush();
+                              fos.close();
+                              Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", outFile);
+                              Intent send = new Intent(Intent.ACTION_SEND);
+                              send.setType((mimeType != null && !mimeType.isEmpty()) ? mimeType : "application/json");
+                              send.putExtra(Intent.EXTRA_STREAM, uri);
+                              send.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "T\u00fcrk G\u00fcndizimi");
+                              send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                              Intent chooser = Intent.createChooser(send, title != null ? title : "Dosya Payla\u015f");
+                              chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              activity.startActivity(chooser);
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              @JavascriptInterface
+              public boolean saveImageToGallery(final String base64Png, final String fileName) {
+                  try {
+                      byte[] bytes = Base64.decode(base64Png != null ? base64Png : "", Base64.DEFAULT);
+                      String safeName = (fileName != null && !fileName.trim().isEmpty()) ? fileName.replaceAll("[^a-zA-Z0-9._-]", "_") : ("Turk_Gundizimi_" + System.currentTimeMillis() + ".png");
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          ContentResolver cr = activity.getContentResolver();
+                          ContentValues cv = new ContentValues();
+                          cv.put(MediaStore.Images.Media.DISPLAY_NAME, safeName);
+                          cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                          cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/TurkGundizimi");
+                          Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                          if (uri == null) return false;
+                          OutputStream os = cr.openOutputStream(uri);
+                          if (os == null) return false;
+                          os.write(bytes);
+                          os.flush();
+                          os.close();
+                          return true;
+                      } else {
+                          File picDir = new File(activity.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "TurkGundizimi");
+                          if (!picDir.exists()) picDir.mkdirs();
+                          File f = new File(picDir, safeName);
+                          FileOutputStream fos = new FileOutputStream(f);
+                          fos.write(bytes);
+                          fos.flush();
+                          fos.close();
+                          return true;
+                      }
+                  } catch (Exception e) {
+                      return false;
+                  }
+              }
+
+              @JavascriptInterface
+              public void schedulePrayerAlarms(final String jsonList) {
+                  try {
+                      SharedPreferences sp = activity.getApplicationContext().getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                      sp.edit().putString("prayer_times_json", jsonList != null ? jsonList : "[]").apply();
+                      TgdAlarmReceiver.rescheduleAll(activity.getApplicationContext());
+                      // Also refresh 5th widget immediately
+                      AppWidgetManager mgr = AppWidgetManager.getInstance(activity);
+                      int[] ids = mgr.getAppWidgetIds(new ComponentName(activity, TgdWidgetPrayer.class));
+                      if (ids != null && ids.length > 0) {
+                          Intent upd = new Intent(activity, TgdWidgetPrayer.class);
+                          upd.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                          upd.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+                          activity.sendBroadcast(upd);
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              @JavascriptInterface
+              public void scheduleMorningWord(final boolean enabled, final String hhmm, final String title, final String body) {
+                  try {
+                      SharedPreferences sp = activity.getApplicationContext().getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                      sp.edit()
+                        .putBoolean("mw_enabled", enabled)
+                        .putString("mw_time", hhmm != null ? hhmm : "09:00")
+                        .putString("mw_title", title != null ? title : "T\u00fcrk G\u00fcndizimi")
+                        .putString("mw_body", body != null ? body : "Esenlikler!")
+                        .apply();
+                      TgdAlarmReceiver.rescheduleAll(activity.getApplicationContext());
+                  } catch (Exception ignored) {}
+              }
+
+              @JavascriptInterface
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.10";
+                      return pi.versionName != null ? pi.versionName : "27.13";
                   } catch (Exception e) {
-                      return "27.10";
+                      return "27.13";
                   }
               }
           }
@@ -1658,6 +2131,221 @@ jobs:
           """
           with open(os.path.join(PKG_DIR, "TgdNotificationListener.java"), "w", encoding="utf-8") as f:
               f.write(TGD_NOTIF_LISTENER_JAVA)
+
+          # 4B) Closed-Screen Native Prayer & Morning Word Alarm Receiver (Android 8-18+ • Snooze 5m • Dismiss • Boot Restore)
+          TGD_ALARM_RECEIVER_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.media.AudioAttributes;
+          import android.media.Ringtone;
+          import android.media.RingtoneManager;
+          import android.net.Uri;
+          import android.os.Build;
+          import java.util.Calendar;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class TgdAlarmReceiver extends BroadcastReceiver {
+              public static final String ACTION_FIRE_PRAYER   = "com.iptes.turkgundizimi.ALARM_FIRE_PRAYER";
+              public static final String ACTION_FIRE_MORNING  = "com.iptes.turkgundizimi.ALARM_FIRE_MORNING";
+              public static final String ACTION_SNOOZE_5M     = "com.iptes.turkgundizimi.ALARM_SNOOZE_5M";
+              public static final String ACTION_DISMISS_ALARM = "com.iptes.turkgundizimi.ALARM_DISMISS";
+              private static Ringtone activeRingtone = null;
+
+              private static void stopRingtone() {
+                  try {
+                      if (activeRingtone != null) {
+                          if (activeRingtone.isPlaying()) activeRingtone.stop();
+                          activeRingtone = null;
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private static void playNativeSound(Context ctx, boolean isPrayer) {
+                  stopRingtone();
+                  try {
+                      Uri uri = RingtoneManager.getDefaultUri(isPrayer ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION);
+                      if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                      if (uri == null) return;
+                      activeRingtone = RingtoneManager.getRingtone(ctx.getApplicationContext(), uri);
+                      if (activeRingtone != null) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                              activeRingtone.setAudioAttributes(new AudioAttributes.Builder()
+                                  .setUsage(isPrayer ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                  .build());
+                          }
+                          activeRingtone.play();
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private static void scheduleOne(Context ctx, int reqCode, long triggerMs, String action, String title, String body, boolean silent) {
+                  try {
+                      AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+                      if (am == null) return;
+                      Intent i = new Intent(ctx, TgdAlarmReceiver.class);
+                      i.setAction(action);
+                      i.putExtra("reqCode", reqCode);
+                      i.putExtra("title", title);
+                      i.putExtra("body", body);
+                      i.putExtra("silent", silent);
+                      int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+                      PendingIntent pi = PendingIntent.getBroadcast(ctx, reqCode, i, flags);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                          if (am.canScheduleExactAlarms()) {
+                              am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pi);
+                          } else {
+                              am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pi);
+                          }
+                      } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pi);
+                      } else {
+                          am.setExact(AlarmManager.RTC_WAKEUP, triggerMs, pi);
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              public static void rescheduleAll(Context ctx) {
+                  if (ctx == null) return;
+                  try {
+                      SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                      long nowMs = System.currentTimeMillis();
+
+                      // 1) Schedule 6 Prayer Time Alarms
+                      String rawJson = sp.getString("prayer_times_json", "[]");
+                      JSONArray arr = new JSONArray(rawJson);
+                      for (int idx = 0; idx < arr.length() && idx < 6; idx++) {
+                          JSONObject o = arr.getJSONObject(idx);
+                          boolean on = o.optBoolean("enabled", true);
+                          String hm = o.optString("time", "");
+                          String name = o.optString("name", "Vakit");
+                          String soundLbl = o.optString("sound", "Ezan Makam\u0131");
+                          boolean silent = o.optBoolean("silent", false);
+                          int reqCode = 28100 + idx;
+                          if (!on || !hm.contains(":")) continue;
+                          String[] p = hm.split(":");
+                          Calendar c = Calendar.getInstance();
+                          c.set(Calendar.HOUR_OF_DAY, Integer.parseInt(p[0].trim()));
+                          c.set(Calendar.MINUTE, Integer.parseInt(p[1].trim()));
+                          c.set(Calendar.SECOND, 0);
+                          c.set(Calendar.MILLISECOND, 0);
+                          if (c.getTimeInMillis() <= nowMs + 15000L) c.add(Calendar.DAY_OF_YEAR, 1);
+                          scheduleOne(ctx, reqCode, c.getTimeInMillis(), ACTION_FIRE_PRAYER,
+                              "\ud83d\udd4c " + name + " Vakti (" + hm + ")",
+                              soundLbl + " • T\u00fcrk G\u00fcndizimi", silent);
+                      }
+
+                      // 2) Schedule Morning Turkic Word Notification
+                      if (sp.getBoolean("mw_enabled", false)) {
+                          String mTime = sp.getString("mw_time", "09:00");
+                          if (mTime != null && mTime.contains(":")) {
+                              String[] p = mTime.split(":");
+                              Calendar mc = Calendar.getInstance();
+                              mc.set(Calendar.HOUR_OF_DAY, Integer.parseInt(p[0].trim()));
+                              mc.set(Calendar.MINUTE, Integer.parseInt(p[1].trim()));
+                              mc.set(Calendar.SECOND, 0);
+                              mc.set(Calendar.MILLISECOND, 0);
+                              if (mc.getTimeInMillis() <= nowMs + 15000L) mc.add(Calendar.DAY_OF_YEAR, 1);
+                              scheduleOne(ctx, 28200, mc.getTimeInMillis(), ACTION_FIRE_MORNING,
+                                  sp.getString("mw_title", "\ud83c\udf05 T\u00fcrk G\u00fcndizimi"),
+                                  sp.getString("mw_body", "Esenlikler!"), false);
+                          }
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              @Override
+              public void onReceive(Context ctx, Intent intent) {
+                  if (ctx == null || intent == null) return;
+                  String act = intent.getAction();
+                  if (Intent.ACTION_BOOT_COMPLETED.equals(act)) {
+                      rescheduleAll(ctx);
+                      return;
+                  }
+                  int notifId = intent.getIntExtra("reqCode", 28100);
+                  NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+
+                  if (ACTION_DISMISS_ALARM.equals(act)) {
+                      stopRingtone();
+                      if (nm != null) nm.cancel(notifId);
+                      return;
+                  }
+                  if (ACTION_SNOOZE_5M.equals(act)) {
+                      stopRingtone();
+                      if (nm != null) nm.cancel(notifId);
+                      String t = intent.getStringExtra("title");
+                      String b = intent.getStringExtra("body");
+                      scheduleOne(ctx, notifId, System.currentTimeMillis() + 5L * 60L * 1000L,
+                          ACTION_FIRE_PRAYER, (t != null ? t : "Hat\u0131rlatma") + " (Ertelendi)", b != null ? b : "", false);
+                      return;
+                  }
+                  if (ACTION_FIRE_PRAYER.equals(act) || ACTION_FIRE_MORNING.equals(act)) {
+                      boolean isPrayer = ACTION_FIRE_PRAYER.equals(act);
+                      boolean silent = intent.getBooleanExtra("silent", false);
+                      String title = intent.getStringExtra("title");
+                      String body = intent.getStringExtra("body");
+                      if (!silent) playNativeSound(ctx, isPrayer);
+
+                      if (nm != null) {
+                          String chId = isPrayer ? (silent ? "tgd_prayer_silent_channel" : "tgd_prayer_alarms_channel") : "tgd_updates_channel";
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(chId) == null) {
+                              NotificationChannel nc = new NotificationChannel(chId, "T\u00fcrk G\u00fcndizimi Alarmlar",
+                                  silent ? NotificationManager.IMPORTANCE_LOW : NotificationManager.IMPORTANCE_HIGH);
+                              nm.createNotificationChannel(nc);
+                          }
+                          int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+
+                          Intent openI = new Intent(ctx, MainActivity.class);
+                          openI.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                          PendingIntent openPI = PendingIntent.getActivity(ctx, notifId + 1000, openI, piFlags);
+
+                          Intent disI = new Intent(ctx, TgdAlarmReceiver.class);
+                          disI.setAction(ACTION_DISMISS_ALARM);
+                          disI.putExtra("reqCode", notifId);
+                          PendingIntent disPI = PendingIntent.getBroadcast(ctx, notifId + 2000, disI, piFlags);
+
+                          Intent snzI = new Intent(ctx, TgdAlarmReceiver.class);
+                          snzI.setAction(ACTION_SNOOZE_5M);
+                          snzI.putExtra("reqCode", notifId);
+                          snzI.putExtra("title", title != null ? title : "");
+                          snzI.putExtra("body", body != null ? body : "");
+                          PendingIntent snzPI = PendingIntent.getBroadcast(ctx, notifId + 3000, snzI, piFlags);
+
+                          Notification.Builder nb = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                              ? new Notification.Builder(ctx, chId)
+                              : new Notification.Builder(ctx);
+                          nb.setSmallIcon(R.mipmap.ic_launcher)
+                            .setContentTitle(title != null ? title : "T\u00fcrk G\u00fcndizimi")
+                            .setContentText(body != null ? body : "")
+                            .setAutoCancel(true)
+                            .setContentIntent(openPI)
+                            .setDeleteIntent(disPI);
+                          if (isPrayer) {
+                              nb.addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_silent_mode, "Sustur", disPI).build());
+                              nb.addAction(new Notification.Action.Builder(android.R.drawable.ic_popup_reminder, "5 dk Ertele", snzPI).build());
+                          }
+                          nm.notify(notifId, nb.build());
+                      }
+                      // Re-schedule next day's cycle
+                      rescheduleAll(ctx);
+                  }
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdAlarmReceiver.java"), "w", encoding="utf-8") as f:
+              f.write(TGD_ALARM_RECEIVER_JAVA)
+
 
           # 5) MainActivity: Native Radio Events + Media Cmds + Voice + ACTION_SEND + Shortcuts
           MAIN_ACTIVITY_JAVA = """package com.iptes.turkgundizimi;
@@ -1910,6 +2598,26 @@ jobs:
                   });
               }
 
+              public static void sendNativeCompassToWeb(final double camDeg, final double flatDeg, final int acc) {
+                  final MainActivity act = activeRef.get();
+                  if (act == null || act.isFinishing()) return;
+                  final double cR = Math.round(camDeg * 10.0) / 10.0;
+                  final double fR = Math.round(flatDeg * 10.0) / 10.0;
+                  act.runOnUiThread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              if (act.getBridge() != null && act.getBridge().getWebView() != null) {
+                                  act.getBridge().getWebView().evaluateJavascript(
+                                      "if(typeof window.y27OnNativeCompass==='function'){window.y27OnNativeCompass(" + cR + "," + fR + "," + acc + ");}",
+                                      null
+                                  );
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
               public static void sendVoiceErrorToWeb() {
                   final MainActivity act = activeRef.get();
                   if (act == null || act.isFinishing()) return;
@@ -2049,6 +2757,17 @@ jobs:
                       android:name=".TgdMediaService"
                       android:exported="false"
                       android:foregroundServiceType="mediaPlayback" />
+                  <receiver
+                      android:name=".TgdAlarmReceiver"
+                      android:exported="false">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                          <action android:name="com.iptes.turkgundizimi.ALARM_FIRE_PRAYER" />
+                          <action android:name="com.iptes.turkgundizimi.ALARM_FIRE_MORNING" />
+                          <action android:name="com.iptes.turkgundizimi.ALARM_SNOOZE_5M" />
+                          <action android:name="com.iptes.turkgundizimi.ALARM_DISMISS" />
+                      </intent-filter>
+                  </receiver>
                   <service
                       android:name=".TgdNotificationListener"
                       android:label="Türk Gündizimi Bildirim Yakalayıcı"
@@ -2063,6 +2782,23 @@ jobs:
 
           with open(MANIFEST, "w", encoding="utf-8") as f:
               f.write(mf)
+
+          # Ensure FileProvider allows sharing PNG/JSON from cache/tgd_share on Android 7-18+
+          fp_path = os.path.join(RES_DIR, "xml/file_paths.xml")
+          if os.path.exists(fp_path):
+              fp_txt = open(fp_path, "r", encoding="utf-8").read()
+              if 'tgd_share' not in fp_txt:
+                  fp_txt = fp_txt.replace("</paths>", '    <cache-path name="tgd_share" path="tgd_share/" />\n</paths>', 1)
+                  open(fp_path, "w", encoding="utf-8").write(fp_txt)
+          else:
+              open(fp_path, "w", encoding="utf-8").write('<?xml version="1.0" encoding="utf-8"?>\n<paths>\n    <cache-path name="tgd_share" path="tgd_share/" />\n    <external-path name="ext_files" path="." />\n</paths>\n')
+
+          # Ensure Android 7/8+ (minSdk 24) wide compatibility across Android 8..18+
+          vg_path = "android/variables.gradle"
+          if os.path.exists(vg_path):
+              vg = open(vg_path, "r", encoding="utf-8").read()
+              vg = _re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", vg)
+              open(vg_path, "w", encoding="utf-8").write(vg)
 
           print("Native MediaPlayer Radio, 6 Notification Channels, DND Silent Mode, Shortcuts & Permissions injected!")
           EOF_NATIVE
@@ -2130,6 +2866,7 @@ jobs:
 
           # 2) Multi-language Android App Name (automatically matches phone system language!)
           APP_NAMES = {
+              # 2-letter ISO 639-1 Android locales (values-xx)
               "tr": "Türk Gündizimi",
               "az": "Türk Gündizimi",
               "kk": "Түркі Күнтізбесі",
@@ -2138,10 +2875,37 @@ jobs:
               "tk": "Türk Gündizimi",
               "tt": "Төрки Көнтезмәсе",
               "ba": "Төрки Көнтиҙмәһе",
+              "cv": "Тӗрӗк Кунйӗрки",
+              "ug": "Türk Kündizimi",
               "ru": "Тюркский ряд дней",
               "en": "Turkic Day Sequence",
               "de": "Türkischer Tageskalender",
+              "fr": "Calendrier Turcique",
               "ar": "التقويم التركي",
+              "fa": "گاهشمار ترکی",
+              "uk": "Тюркський календар",
+              "bg": "Тюркски календар",
+              "hu": "Török Naprend",
+              "mn": "Түрэг Хуанли",
+              "ro": "Calendar Turcic",
+              "zh": "突厥日历",
+              # 3-letter ISO 639-2/3 Turkic locales (Android BCP-47 values-b+xxx, API 21+)
+              "b+sah": "Түүр Күн тиһигэ",
+              "b+tyv": "Түрк Хүн чуруму",
+              "b+crh": "Türk Kündizimi",
+              "b+gag": "Türk Gündizimi",
+              "b+krc": "Тюрк Кюндизими",
+              "b+kum": "Тюрк Гюндизими",
+              "b+nog": "Туьрк Куьндизими",
+              "b+kaa": "Túrkiy Kúndizimi",
+              "b+alt": "Тӱрк Кӱндизими",
+              "b+kjh": "Тӱрк Кӱндизими",
+              "b+cjs": "Тӱрк Кӱндизими",
+              "b+dlg": "Түүр Күн тиһигэ",
+              "b+sty": "Төрки Көнтезмәсе",
+              "b+slr": "Türk Kündizimi",
+              "b+qxq": "Türk Gündizimi",
+              "b+azb": "Türk Gündizimi",
           }
           for lang, label in APP_NAMES.items():
               vdir = os.path.join(RES_DIR, "values-" + lang)
@@ -2158,7 +2922,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.10'))" 2>/dev/null || echo "27.10")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.13'))" 2>/dev/null || echo "27.13")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
