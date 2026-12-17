@@ -148,9 +148,16 @@ jobs:
               }
 
               public static PendingIntent openAppIntent(Context ctx, int reqCode) {
+                  return openShortcutIntent(ctx, reqCode, null);
+              }
+
+              public static PendingIntent openShortcutIntent(Context ctx, int reqCode, String shortcutHash) {
                   Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
                   if (launch == null) launch = new Intent(Intent.ACTION_MAIN);
-                  launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  if (shortcutHash != null && !shortcutHash.isEmpty()) {
+                      launch.putExtra("tgd_shortcut", shortcutHash);
+                  }
+                  launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                   return PendingIntent.getActivity(ctx, reqCode, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
               }
 
@@ -434,6 +441,82 @@ jobs:
           with open(os.path.join(PKG_DIR, "TgdWidgetPrayer.java"), "w", encoding="utf-8") as f:
               f.write(WIDGET_PRAYER_JAVA)
 
+          WIDGET_MEDIA_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.widget.RemoteViews;
+
+          public class TgdWidgetMedia extends AppWidgetProvider {
+              public static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                  String stName = sp.getString("radio_station", "56 Radyo & 44 Canl\u0131 TV");
+                  for (int id : ids) {
+                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_media);
+                      rv.setTextViewText(R.id.w6_station, stName);
+                      rv.setOnClickPendingIntent(R.id.w6_root, TgdMath.openShortcutIntent(ctx, 106, "#radio"));
+                      rv.setOnClickPendingIntent(R.id.w6_btn_radio, TgdMath.openShortcutIntent(ctx, 1061, "#radio"));
+                      rv.setOnClickPendingIntent(R.id.w6_btn_tv, TgdMath.openShortcutIntent(ctx, 1062, "#radio"));
+                      Intent stopI = new Intent(ctx, TgdNativeRadioService.class);
+                      stopI.setAction(TgdNativeRadioService.ACTION_STOP);
+                      PendingIntent stopPi = PendingIntent.getService(ctx, 1063, stopI, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                      rv.setOnClickPendingIntent(R.id.w6_btn_stop, stopPi);
+                      mgr.updateAppWidget(id, rv);
+                  }
+              }
+
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  render(ctx, mgr, ids);
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdWidgetMedia.java"), "w", encoding="utf-8") as f:
+              f.write(WIDGET_MEDIA_JAVA)
+
+          WIDGET_LIFEHUB_JAVA = """package com.iptes.turkgundizimi;
+
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.widget.RemoteViews;
+
+          public class TgdWidgetLifeHub extends AppWidgetProvider {
+              public static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  TgdMath.TgdDate t = TgdMath.today();
+                  SharedPreferences sp = ctx.getSharedPreferences("tgd_widget_cache", Context.MODE_PRIVATE);
+                  String city = sp.getString("city", "Ankara");
+                  String temp = sp.getString("temp", "--\u00b0C");
+                  String header = TgdMath.pad2(t.d) + "." + TgdMath.pad2(t.m) + "." + t.y + "  \u2022  " + city + " " + temp;
+                  for (int id : ids) {
+                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_lifehub);
+                      rv.setTextViewText(R.id.w7_hdr, header);
+                      rv.setOnClickPendingIntent(R.id.w7_btn_cal, TgdMath.openShortcutIntent(ctx, 1071, "#cal"));
+                      rv.setOnClickPendingIntent(R.id.w7_btn_diy, TgdMath.openShortcutIntent(ctx, 1072, "#diyanet"));
+                      rv.setOnClickPendingIntent(R.id.w7_btn_rad, TgdMath.openShortcutIntent(ctx, 1073, "#radio"));
+                      rv.setOnClickPendingIntent(R.id.w7_btn_not, TgdMath.openShortcutIntent(ctx, 1074, "#notes"));
+                      rv.setOnClickPendingIntent(R.id.w7_btn_gam, TgdMath.openShortcutIntent(ctx, 1075, "#game"));
+                      mgr.updateAppWidget(id, rv);
+                  }
+              }
+
+              @Override
+              public void onUpdate(final Context ctx, final AppWidgetManager mgr, final int[] ids) {
+                  render(ctx, mgr, ids);
+                  TgdMath.fetchWeatherAsync(ctx, new Runnable() {
+                      @Override public void run() { render(ctx, mgr, ids); }
+                  });
+              }
+          }
+          """
+          with open(os.path.join(PKG_DIR, "TgdWidgetLifeHub.java"), "w", encoding="utf-8") as f:
+              f.write(WIDGET_LIFEHUB_JAVA)
+
 
           BG_XML = """<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -535,6 +618,54 @@ jobs:
                   android:layout_marginTop="6dp" android:padding="6dp" android:background="@drawable/tg_widget_pill"
                   android:fontFamily="monospace" android:text="Hafta" android:textColor="#E2E8F0" android:textSize="10sp" android:maxLines="2"/>
           </LinearLayout>
+          """,
+              "widget_media.xml": """<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w6_root"
+              android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:padding="10dp"
+              android:background="@drawable/tg_widget_bg" android:gravity="center_vertical">
+              <TextView android:id="@+id/w6_station" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:text="56 Radyo &amp; 44 Canlı TV" android:textColor="#7FE4FF" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1"/>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+                  <TextView android:id="@+id/w6_btn_radio" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="📻 Radyo" android:textColor="#F1C40F" android:textSize="11sp" android:textStyle="bold" android:maxLines="1"/>
+                  <TextView android:id="@+id/w6_btn_tv" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:layout_marginStart="5dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="📺 TV" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:maxLines="1"/>
+                  <TextView android:id="@+id/w6_btn_stop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:layout_marginStart="5dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="⏹ Dur" android:textColor="#FCA5A5" android:textSize="11sp" android:textStyle="bold" android:maxLines="1"/>
+              </LinearLayout>
+          </LinearLayout>
+          """,
+              "widget_lifehub.xml": """<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w7_root"
+              android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:padding="10dp"
+              android:background="@drawable/tg_widget_bg" android:gravity="center_vertical">
+              <TextView android:id="@+id/w7_hdr" android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:text="Türk Gündizimi • Ankara" android:textColor="#F1C40F" android:textSize="12sp" android:textStyle="bold" android:maxLines="1"/>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+                  <TextView android:id="@+id/w7_btn_cal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="📅" android:textColor="#FFFFFF" android:textSize="14sp"/>
+                  <TextView android:id="@+id/w7_btn_diy" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:layout_marginStart="4dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="🕌" android:textColor="#FFFFFF" android:textSize="14sp"/>
+                  <TextView android:id="@+id/w7_btn_rad" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:layout_marginStart="4dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="📻" android:textColor="#FFFFFF" android:textSize="14sp"/>
+                  <TextView android:id="@+id/w7_btn_not" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:layout_marginStart="4dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="📓" android:textColor="#FFFFFF" android:textSize="14sp"/>
+                  <TextView android:id="@+id/w7_btn_gam" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:layout_marginStart="4dp" android:padding="6dp" android:gravity="center" android:background="@drawable/tg_widget_pill"
+                      android:text="🎮" android:textColor="#FFFFFF" android:textSize="14sp"/>
+              </LinearLayout>
+          </LinearLayout>
           """
           }
           for name, content in LAYOUTS.items():
@@ -542,11 +673,13 @@ jobs:
                   f.write(content)
 
           INFOS = {
-              "widget_compact_info.xml": ("widget_compact", "250dp", "60dp"),
-              "widget_weather_info.xml": ("widget_weather", "250dp", "110dp"),
-              "widget_calendar_info.xml": ("widget_calendar", "250dp", "180dp"),
-              "widget_allinone_info.xml": ("widget_allinone", "250dp", "150dp"),
-              "widget_prayer_info.xml": ("widget_prayer", "250dp", "70dp"),
+              "widget_compact_info.xml": ("widget_compact", "180dp", "50dp"),
+              "widget_weather_info.xml": ("widget_weather", "180dp", "90dp"),
+              "widget_calendar_info.xml": ("widget_calendar", "220dp", "150dp"),
+              "widget_allinone_info.xml": ("widget_allinone", "220dp", "130dp"),
+              "widget_prayer_info.xml": ("widget_prayer", "180dp", "60dp"),
+              "widget_media_info.xml": ("widget_media", "180dp", "65dp"),
+              "widget_lifehub_info.xml": ("widget_lifehub", "220dp", "65dp"),
           }
           for fname, (lay, mw, mh) in INFOS.items():
               xml_txt = f"""<?xml version="1.0" encoding="utf-8"?>
@@ -554,6 +687,8 @@ jobs:
               android:initialLayout="@layout/{lay}"
               android:minWidth="{mw}"
               android:minHeight="{mh}"
+              android:minResizeWidth="40dp"
+              android:minResizeHeight="40dp"
               android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="1800000"
               android:widgetCategory="home_screen" />
@@ -581,16 +716,24 @@ jobs:
                       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_allinone_info" />
                   </receiver>
-                  <receiver android:name=".TgdWidgetPrayer" android:exported="true" android:label="Türk Gündizimi • Canlı Vakit Geri Sayımı">
+                  <receiver android:name=".TgdWidgetPrayer" android:exported="true" android:label="Türk Gündizimi • Diyanet Canlı Vakit">
                       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_info" />
+                  </receiver>
+                  <receiver android:name=".TgdWidgetMedia" android:exported="true" android:label="Türk Gündizimi • Radyo &amp; Canlı TV">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_media_info" />
+                  </receiver>
+                  <receiver android:name=".TgdWidgetLifeHub" android:exported="true" android:label="Türk Gündizimi • Yaşam &amp; Hızlı Kısayollar">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lifehub_info" />
                   </receiver>
           """
           if "TgdWidgetCompact" not in mf:
               mf = mf.replace("</application>", RECEIVERS + "\n    </application>", 1)
               with open(MANIFEST, "w", encoding="utf-8") as f:
                   f.write(mf)
-          print("5 Dynamic Android Home Screen Widgets injected successfully!")
+          print("7 Resizable Android Home Screen Widgets injected successfully!")
           EOF_WIDGETS
 
       - name: Android Medya Ust Bildirim Servisi, Ses, Kisayollar ve Izinleri Ekle
@@ -1549,7 +1692,9 @@ jobs:
                           TgdWidgetWeather.class,
                           TgdWidgetCalendar.class,
                           TgdWidgetAllInOne.class,
-                          TgdWidgetPrayer.class
+                          TgdWidgetPrayer.class,
+                          TgdWidgetMedia.class,
+                          TgdWidgetLifeHub.class
                       };
                       AppWidgetManager mgr = AppWidgetManager.getInstance(activity);
                       for (Class<?> cls : widgets) {
@@ -2074,9 +2219,9 @@ jobs:
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.20";
+                      return pi.versionName != null ? pi.versionName : "27.21";
                   } catch (Exception e) {
-                      return "27.20";
+                      return "27.21";
                   }
               }
           }
@@ -2946,7 +3091,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.20'))" 2>/dev/null || echo "27.20")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.21'))" 2>/dev/null || echo "27.21")
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"${APP_VER}\"/g" android/app/build.gradle
 
