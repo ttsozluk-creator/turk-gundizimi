@@ -853,40 +853,43 @@ jobs:
           import android.content.pm.ServiceInfo;
           import android.graphics.Bitmap;
           import android.graphics.BitmapFactory;
-          import android.media.AudioAttributes;
-          import android.media.AudioManager;
           import android.media.MediaMetadata;
-          import android.media.MediaPlayer;
-          import android.net.Uri;
-          import java.util.HashMap;
           import android.media.session.MediaSession;
           import android.media.session.PlaybackState;
           import android.os.Build;
           import android.os.Bundle;
           import android.os.IBinder;
-          import android.os.PowerManager;
+          import androidx.media3.common.AudioAttributes;
+          import androidx.media3.common.C;
+          import androidx.media3.common.MediaItem;
+          import androidx.media3.common.PlaybackException;
+          import androidx.media3.common.Player;
+          import androidx.media3.datasource.DefaultHttpDataSource;
+          import androidx.media3.exoplayer.ExoPlayer;
+          import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 
           public class TgdMediaService extends Service {
               public static final String CHANNEL_ID = "tgd_media_playback_channel";
               public static final int NOTIF_ID = 27031;
 
-              public static final String ACTION_PLAY_URL       = "com.iptes.turkgundizimi.MEDIA_PLAY_URL";
-              public static final String ACTION_SET_VOLUME     = "com.iptes.turkgundizimi.MEDIA_SET_VOLUME";
-              public static final String ACTION_UPDATE         = "com.iptes.turkgundizimi.MEDIA_UPDATE";
-              public static final String ACTION_TOGGLE         = "com.iptes.turkgundizimi.MEDIA_TOGGLE";
-              public static final String ACTION_PREV           = "com.iptes.turkgundizimi.MEDIA_PREV";
-              public static final String ACTION_NEXT           = "com.iptes.turkgundizimi.MEDIA_NEXT";
-              public static final String ACTION_STOP           = "com.iptes.turkgundizimi.MEDIA_STOP";
-              public static final String ACTION_DISMISS_SILENT = "com.iptes.turkgundizimi.MEDIA_DISMISS_SILENT";
+              public static final String ACTION_PLAY_URL        = "com.iptes.turkgundizimi.MEDIA_PLAY_URL";
+              public static final String ACTION_SET_VOLUME      = "com.iptes.turkgundizimi.MEDIA_SET_VOLUME";
+              public static final String ACTION_UPDATE          = "com.iptes.turkgundizimi.MEDIA_UPDATE";
+              public static final String ACTION_TOGGLE          = "com.iptes.turkgundizimi.MEDIA_TOGGLE";
+              public static final String ACTION_PREV            = "com.iptes.turkgundizimi.MEDIA_PREV";
+              public static final String ACTION_NEXT            = "com.iptes.turkgundizimi.MEDIA_NEXT";
+              public static final String ACTION_STOP            = "com.iptes.turkgundizimi.MEDIA_STOP";
+              public static final String ACTION_DISMISS_SILENT  = "com.iptes.turkgundizimi.MEDIA_DISMISS_SILENT";
               public static final String ACTION_STOP_AUDIO_ONLY = "com.iptes.turkgundizimi.MEDIA_STOP_AUDIO_ONLY";
-              public static final String CUSTOM_CLOSE          = "com.iptes.turkgundizimi.CUSTOM_CLOSE";
+              public static final String CUSTOM_CLOSE           = "com.iptes.turkgundizimi.CUSTOM_CLOSE";
 
               private MediaSession mediaSession;
-              private MediaPlayer mediaPlayer;
-              private boolean playerPrepared = false;
+              private ExoPlayer exoPlayer;
               private boolean usingNativePlayer = false;
+              private boolean emittedPlaying = false;
               private String curTitle = "T\\u00fcrk G\\u00fcndizimi";
               private String curSub = "Canl\\u0131 Radyo & TV";
+              private String curUrl = "";
               private boolean curPlaying = false;
               private float curVol = 0.85f;
               private int playSeq = 0;
@@ -916,100 +919,132 @@ jobs:
               }
 
               private void releaseNativePlayer() {
-                  playerPrepared = false;
                   usingNativePlayer = false;
-                  if (mediaPlayer != null) {
-                      try { mediaPlayer.stop(); } catch (Exception ignored) {}
-                      try { mediaPlayer.reset(); } catch (Exception ignored) {}
-                      try { mediaPlayer.release(); } catch (Exception ignored) {}
-                      mediaPlayer = null;
+                  emittedPlaying = false;
+                  if (exoPlayer != null) {
+                      try { exoPlayer.stop(); } catch (Exception ignored) {}
+                      try { exoPlayer.clearMediaItems(); } catch (Exception ignored) {}
+                      try { exoPlayer.release(); } catch (Exception ignored) {}
+                      exoPlayer = null;
                   }
               }
 
               private void startNativeUrl(final String url, final String title, final String subtitle, float vol) {
                   releaseNativePlayer();
                   final int mySeq = ++playSeq;
+                  curUrl = url;
                   curTitle = (title != null && !title.trim().isEmpty()) ? title.trim() : "T\\u00fcrk G\\u00fcndizimi";
                   curSub = (subtitle != null && !subtitle.trim().isEmpty()) ? subtitle.trim() : "Canl\\u0131 Radyo";
                   curVol = Math.max(0f, Math.min(1f, vol));
                   usingNativePlayer = true;
+                  emittedPlaying = false;
                   curPlaying = true;
                   showNotification();
 
                   try {
-                      mediaPlayer = new MediaPlayer();
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                          AudioAttributes attrs = new AudioAttributes.Builder()
-                              .setUsage(AudioAttributes.USAGE_MEDIA)
-                              .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                              .build();
-                          mediaPlayer.setAudioAttributes(attrs);
-                      } else {
-                          mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
-                      }
-                      try {
-                          mediaPlayer.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
-                      } catch (Exception ignored) {}
+                      DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
+                          .setUserAgent("Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
+                          .setAllowCrossProtocolRedirects(true)
+                          .setConnectTimeoutMs(9000)
+                          .setReadTimeoutMs(11000);
+                      DefaultMediaSourceFactory msFactory = new DefaultMediaSourceFactory(getApplicationContext())
+                          .setDataSourceFactory(httpFactory);
 
-                      mediaPlayer.setVolume(curVol, curVol);
-                      HashMap<String, String> hdrs = new HashMap<>();
-                      hdrs.put("User-Agent", "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36");
-                      hdrs.put("Accept", "*/*");
-                      hdrs.put("Icy-MetaData", "0");
-                      mediaPlayer.setDataSource(getApplicationContext(), Uri.parse(url), hdrs);
-                      mediaPlayer.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                      exoPlayer = new ExoPlayer.Builder(getApplicationContext())
+                          .setMediaSourceFactory(msFactory)
+                          .build();
+
+                      AudioAttributes attrs = new AudioAttributes.Builder()
+                          .setUsage(C.USAGE_MEDIA)
+                          .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                          .build();
+                      exoPlayer.setAudioAttributes(attrs, true);
+                      exoPlayer.setHandleAudioBecomingNoisy(true);
+                      exoPlayer.setWakeMode(C.WAKE_MODE_NETWORK);
+                      exoPlayer.setVolume(curVol);
+
+                      exoPlayer.addListener(new Player.Listener() {
+                          private int liveRecoverTries = 0;
+
                           @Override
-                          public void onPrepared(MediaPlayer mp) {
+                          public void onIsPlayingChanged(boolean isNowPlaying) {
                               if (mySeq != playSeq) return;
-                              try {
-                                  playerPrepared = true;
-                                  mp.setVolume(curVol, curVol);
-                                  mp.start();
+                              if (isNowPlaying) {
+                                  liveRecoverTries = 0;
                                   curPlaying = true;
                                   showNotification();
-                                  MainActivity.sendNativeRadioEventToWeb("playing", url);
-                              } catch (Exception e) {
-                                  MainActivity.sendNativeRadioEventToWeb("error", "start_failed");
+                                  if (!emittedPlaying) {
+                                      emittedPlaying = true;
+                                      MainActivity.sendNativeRadioEventToWeb("playing", url);
+                                  }
                               }
                           }
-                      });
-                      mediaPlayer.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+
                           @Override
-                          public boolean onError(MediaPlayer mp, int what, int extra) {
-                              if (mySeq != playSeq) return true;
+                          public void onPlaybackStateChanged(int playbackState) {
+                              if (mySeq != playSeq) return;
+                              if (playbackState == Player.STATE_READY && exoPlayer != null && exoPlayer.getPlayWhenReady()) {
+                                  if (!emittedPlaying) {
+                                      emittedPlaying = true;
+                                      curPlaying = true;
+                                      showNotification();
+                                      MainActivity.sendNativeRadioEventToWeb("playing", url);
+                                  }
+                              } else if (playbackState == Player.STATE_ENDED) {
+                                  // Canli radyo yayini 1 segment sonunda bitmeye calisirsa otomatik devam et!
+                                  if (exoPlayer != null && liveRecoverTries < 3) {
+                                      liveRecoverTries++;
+                                      try {
+                                          exoPlayer.seekToDefaultPosition();
+                                          exoPlayer.prepare();
+                                          exoPlayer.play();
+                                          return;
+                                      } catch (Exception ignored) {}
+                                  }
+                                  curPlaying = false;
+                                  showNotification();
+                                  MainActivity.sendNativeRadioEventToWeb("error", "stream_ended");
+                              }
+                          }
+
+                          @Override
+                          public void onPlayerError(PlaybackException error) {
+                              if (mySeq != playSeq) return;
+                              if (error != null && error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW && exoPlayer != null && liveRecoverTries < 4) {
+                                  liveRecoverTries++;
+                                  try {
+                                      exoPlayer.seekToDefaultPosition();
+                                      exoPlayer.prepare();
+                                      exoPlayer.play();
+                                      return;
+                                  } catch (Exception ignored) {}
+                              }
                               releaseNativePlayer();
                               curPlaying = false;
-                              MainActivity.sendNativeRadioEventToWeb("error", "mp_" + what + "_" + extra);
-                              return true;
+                              MainActivity.sendNativeRadioEventToWeb("error", "exo_" + (error != null ? error.errorCode : -1));
                           }
                       });
-                      mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                          @Override
-                          public void onCompletion(MediaPlayer mp) {
-                              if (mySeq != playSeq) return;
-                              curPlaying = false;
-                              showNotification();
-                              MainActivity.sendNativeRadioEventToWeb("paused", "ended");
-                          }
-                      });
-                      mediaPlayer.prepareAsync();
+
+                      exoPlayer.setMediaItem(MediaItem.fromUri(url));
+                      exoPlayer.prepare();
+                      exoPlayer.setPlayWhenReady(true);
                   } catch (Exception e) {
                       releaseNativePlayer();
                       curPlaying = false;
-                      MainActivity.sendNativeRadioEventToWeb("error", "datasource_failed");
+                      MainActivity.sendNativeRadioEventToWeb("error", "exo_init_failed");
                   }
               }
 
               private void handleToggleInternal(boolean notifyWeb) {
-                  if (usingNativePlayer && mediaPlayer != null && playerPrepared) {
+                  if (usingNativePlayer && exoPlayer != null) {
                       try {
-                          if (mediaPlayer.isPlaying()) {
-                              mediaPlayer.pause();
+                          if (exoPlayer.isPlaying() || exoPlayer.getPlayWhenReady()) {
+                              exoPlayer.pause();
                               curPlaying = false;
                               showNotification();
                               if (notifyWeb) MainActivity.sendNativeRadioEventToWeb("paused", "user");
                           } else {
-                              mediaPlayer.start();
+                              exoPlayer.play();
                               curPlaying = true;
                               showNotification();
                               if (notifyWeb) MainActivity.sendNativeRadioEventToWeb("playing", "user");
@@ -1028,9 +1063,9 @@ jobs:
                       mediaSession.setCallback(new MediaSession.Callback() {
                           @Override
                           public void onPlay() {
-                              if (usingNativePlayer && mediaPlayer != null && playerPrepared) {
+                              if (usingNativePlayer && exoPlayer != null) {
                                   try {
-                                      mediaPlayer.start();
+                                      exoPlayer.play();
                                       curPlaying = true;
                                       showNotification();
                                       MainActivity.sendNativeRadioEventToWeb("playing", "session");
@@ -1041,9 +1076,9 @@ jobs:
                           }
                           @Override
                           public void onPause() {
-                              if (usingNativePlayer && mediaPlayer != null && playerPrepared) {
+                              if (usingNativePlayer && exoPlayer != null) {
                                   try {
-                                      mediaPlayer.pause();
+                                      exoPlayer.pause();
                                       curPlaying = false;
                                       showNotification();
                                       MainActivity.sendNativeRadioEventToWeb("paused", "session");
@@ -1108,8 +1143,8 @@ jobs:
                   }
                   if (ACTION_SET_VOLUME.equals(act)) {
                       curVol = Math.max(0f, Math.min(1f, intent.getFloatExtra("volume", curVol)));
-                      if (mediaPlayer != null) {
-                          try { mediaPlayer.setVolume(curVol, curVol); } catch (Exception ignored) {}
+                      if (exoPlayer != null) {
+                          try { exoPlayer.setVolume(curVol); } catch (Exception ignored) {}
                       }
                       return START_NOT_STICKY;
                   }
@@ -1131,10 +1166,10 @@ jobs:
                       curTitle = (t != null && !t.trim().isEmpty()) ? t.trim() : "T\\u00fcrk G\\u00fcndizimi";
                       curSub = (s != null && !s.trim().isEmpty()) ? s.trim() : "Canl\\u0131 Yay\\u0131n";
                       boolean wantPlay = intent.getBooleanExtra("playing", true);
-                      if (usingNativePlayer && mediaPlayer != null && playerPrepared) {
+                      if (usingNativePlayer && exoPlayer != null) {
                           try {
-                              if (wantPlay && !mediaPlayer.isPlaying()) mediaPlayer.start();
-                              else if (!wantPlay && mediaPlayer.isPlaying()) mediaPlayer.pause();
+                              if (wantPlay) exoPlayer.play();
+                              else exoPlayer.pause();
                           } catch (Exception ignored) {}
                       }
                       curPlaying = wantPlay;
@@ -1287,6 +1322,7 @@ jobs:
 
               @Override
               public void onDestroy() {
+                  playSeq++;
                   releaseNativePlayer();
                   try {
                       if (mediaSession != null) {
@@ -1379,7 +1415,7 @@ jobs:
               private boolean smoothInit = false;
               private long lastCompassEmitMs = 0L;
               private int lastCompassAcc = 2;
-              private String compassMode = "rot";
+              private String compassMode = "geo";
               private double lastMagUt = 46.0;
               private double smoothPitch = 0.0, smoothRoll = 0.0;
               private volatile Location freshBestLoc = null;
@@ -1872,7 +1908,8 @@ jobs:
 
               @JavascriptInterface
               public void setNativeCompassMode(final String mode) {
-                  compassMode = ("rot".equals(mode)) ? "rot" : "mag";
+                  if ("rot".equals(mode) || "mag".equals(mode) || "geo".equals(mode)) compassMode = mode;
+                  else compassMode = "geo";
               }
 
               @JavascriptInterface
@@ -1898,10 +1935,12 @@ jobs:
                               smoothRoll = 0.0;
                               lastCompassEmitMs = 0L;
 
+                              final Sensor geoSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
                               final Sensor rotSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
                               final Sensor accSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
                               final Sensor magSensor = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
-                              final boolean usePureMag = (!"rot".equals(compassMode)) && (accSensor != null && magSensor != null);
+                              final boolean usePureMag = "mag".equals(compassMode) && (accSensor != null && magSensor != null);
+                              final boolean useGeo = "geo".equals(compassMode) && (geoSensor != null);
 
                               compassListener = new SensorEventListener() {
                                   private final float[] R = new float[9];
@@ -1911,7 +1950,7 @@ jobs:
 
                                   @Override
                                   public void onAccuracyChanged(Sensor sensor, int accuracy) {
-                                      if (sensor != null && (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD || sensor.getType() == Sensor.TYPE_ROTATION_VECTOR)) {
+                                      if (sensor != null && (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD || sensor.getType() == Sensor.TYPE_ROTATION_VECTOR || sensor.getType() == Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)) {
                                           lastCompassAcc = accuracy;
                                       }
                                   }
@@ -1937,7 +1976,7 @@ jobs:
                                               if (lastAccel != null) hasR = SensorManager.getRotationMatrix(R, null, lastAccel, lastMag);
                                           }
                                       } else {
-                                          if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+                                          if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR || event.sensor.getType() == Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR) {
                                               if (event.values.length > 4) {
                                                   System.arraycopy(event.values, 0, rot4, 0, 4);
                                                   SensorManager.getRotationMatrixFromVector(R, rot4);
@@ -2015,6 +2054,10 @@ jobs:
                               if (usePureMag) {
                                   sensorManager.registerListener(compassListener, accSensor, SensorManager.SENSOR_DELAY_UI);
                                   sensorManager.registerListener(compassListener, magSensor, SensorManager.SENSOR_DELAY_UI);
+                                  compassRunning = true;
+                              } else if (useGeo) {
+                                  sensorManager.registerListener(compassListener, geoSensor, SensorManager.SENSOR_DELAY_UI);
+                                  if (magSensor != null) sensorManager.registerListener(compassListener, magSensor, SensorManager.SENSOR_DELAY_NORMAL);
                                   compassRunning = true;
                               } else if (rotSensor != null) {
                                   sensorManager.registerListener(compassListener, rotSensor, SensorManager.SENSOR_DELAY_UI);
@@ -2436,7 +2479,7 @@ jobs:
                       conn.setReadTimeout(6500);
                       conn.setInstanceFollowRedirects(true);
                       conn.setRequestMethod("GET");
-                      conn.setRequestProperty("User-Agent", "TurkGundizimi/27.26 (Android)");
+                      conn.setRequestProperty("User-Agent", "TurkGundizimi/27.27 (Android)");
                       conn.setRequestProperty("Accept", "application/json, text/plain, */*");
                       int code = conn.getResponseCode();
                       if (code < 200 || code >= 300) return "";
@@ -2461,9 +2504,9 @@ jobs:
               public String getApkVersion() {
                   try {
                       PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-                      return pi.versionName != null ? pi.versionName : "27.26";
+                      return pi.versionName != null ? pi.versionName : "27.27";
                   } catch (Exception e) {
-                      return "27.26";
+                      return "27.27";
                   }
               }
           }
@@ -3221,6 +3264,21 @@ jobs:
           else:
               open(fp_path, "w", encoding="utf-8").write('<?xml version="1.0" encoding="utf-8"?>\n<paths>\n    <cache-path name="tgd_share" path="tgd_share/" />\n    <external-path name="ext_files" path="." />\n</paths>\n')
 
+          # Inject Google AndroidX Media3 ExoPlayer + HLS into android/app/build.gradle (rock-solid live HLS/MP3/AAC radio!)
+          ag_path = "android/app/build.gradle"
+          if os.path.exists(ag_path):
+              ag = open(ag_path, "r", encoding="utf-8").read()
+              if "media3-exoplayer" not in ag:
+                  m3_deps = (
+                      'dependencies {\n'
+                      '    implementation "androidx.media3:media3-exoplayer:1.4.1"\n'
+                      '    implementation "androidx.media3:media3-exoplayer-hls:1.4.1"\n'
+                      '    implementation "androidx.media3:media3-datasource:1.4.1"\n'
+                  )
+                  ag = ag.replace("dependencies {", m3_deps, 1)
+                  open(ag_path, "w", encoding="utf-8").write(ag)
+                  print("AndroidX Media3 ExoPlayer 1.4.1 + HLS injected into android/app/build.gradle!")
+
           # Ensure Android 7/8+ (minSdk 24) wide compatibility across Android 8..18+
           vg_path = "android/variables.gradle"
           if os.path.exists(vg_path):
@@ -3374,7 +3432,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.26'))" 2>/dev/null || echo "27.26")
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('version','27.27'))" 2>/dev/null || echo "27.27")
           VER_CODE=$(python3 -c "v='${APP_VER}'.split('.'); maj=int(v[0]) if v and v[0].isdigit() else 27; mn=int(v[1]) if len(v)>1 and v[1].isdigit() else 23; print(maj*100000 + mn*1000 + int('${{ github.run_number }}'))" 2>/dev/null || echo "2723001")
           echo "=== APK versionName=${APP_VER} | versionCode=${VER_CODE} ==="
           sed -i -E "s/versionCode [0-9]+/versionCode ${VER_CODE}/g" android/app/build.gradle
