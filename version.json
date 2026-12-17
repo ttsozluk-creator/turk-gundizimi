@@ -1,8 +1,8 @@
 {
-  "version": "27.19",
+  "version": "27.20",
   "tgdVersion": "v2254.06.01",
-  "releasedAt": "2026-12-17T19:28:00+03:00",
-  "notes": "🌐 45 Dil + 𐱅𐰇𐰼𐰚 Damga Kesin Onarımı • 🗺️ Dinamik Google Haritalar Dili + 5m/15m/50m & Basılı-Tut Kaydır • ⚖️ Su Terazisi & 📐 Ekran Cetveli • 🔍 Dil & Damga Denetçisi.",
+  "releasedAt": "2026-12-17T20:30:00+03:00",
+  "notes": "⚡ Hafifletme (-145 KB) & Arka Plan Pil Koruması • 🌐 45 Dil 94/94 Eşitleme & 0 Damga Kaçağı • 🔌 Evrensel Modül Kapısı • 🧳 Tek Dosya Cihaz Taşıma • 🔄 sw.js v27.20 & share_url.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "introUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/tanitim-45-dil.html",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
