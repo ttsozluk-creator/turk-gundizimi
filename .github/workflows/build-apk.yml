@@ -2445,7 +2445,7 @@ jobs:
                       String line;
                       int total = 0;
                       while ((line = br.readLine()) != null && total < 250000) {
-                          sb.append(line).append('\n');
+                          sb.append(line).append((char) 10);
                           total += line.length();
                       }
                       br.close();
