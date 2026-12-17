@@ -405,13 +405,13 @@ jobs:
                           if (nextName != null && bestDiff < 2000) {
                               int hh = bestDiff / 60;
                               int mm = bestDiff % 60;
-                              return nextName + " Vaktine " + TgdMath.pad2(hh) + ":" + TgdMath.pad2(mm) + " kald\u0131 (" + nextClock + ")";
+                              return nextName + " Vaktine " + TgdMath.pad2(hh) + ":" + TgdMath.pad2(mm) + " kald\\u0131 (" + nextClock + ")";
                           }
                       } catch (Exception ignored) {}
                   }
                   String fallback = sp.getString("next_prayer", "");
                   if (fallback != null && !fallback.trim().isEmpty()) return fallback.trim();
-                  return "Vakitler i\u00e7in uygulamay\u0131 a\u00e7\u0131n";
+                  return "Vakitler i\\u00e7in uygulamay\\u0131 a\\u00e7\\u0131n";
               }
 
               @Override
@@ -422,9 +422,9 @@ jobs:
                   String countdown = computeLiveCountdown(ctx);
                   for (int id : ids) {
                       RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_prayer);
-                      rv.setTextViewText(R.id.w5_countdown, "\ud83d\udd4c " + countdown);
+                      rv.setTextViewText(R.id.w5_countdown, "\\ud83d\\udd4c " + countdown);
                       rv.setTextViewText(R.id.w5_tgd, TgdMath.fmtNumeric(t) + " • " + TgdMath.MO_NAME[t.m - 1] + " " + TgdMath.MO_GOK[t.m - 1]);
-                      rv.setTextViewText(R.id.w5_sub, city + " • " + TgdMath.WD_NAME[t.wdIdx] + " • " + TgdMath.AN_NAME[t.animIdx] + " Y\u0131l\u0131");
+                      rv.setTextViewText(R.id.w5_sub, city + " • " + TgdMath.WD_NAME[t.wdIdx] + " • " + TgdMath.AN_NAME[t.animIdx] + " Y\\u0131l\\u0131");
                       rv.setOnClickPendingIntent(R.id.w5_root, TgdMath.openAppIntent(ctx, 105));
                       mgr.updateAppWidget(id, rv);
                   }
@@ -1936,9 +1936,9 @@ jobs:
                           try {
                               Intent send = new Intent(Intent.ACTION_SEND);
                               send.setType("text/plain");
-                              send.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "T\u00fcrk G\u00fcndizimi");
+                              send.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "T\\u00fcrk G\\u00fcndizimi");
                               send.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
-                              Intent chooser = Intent.createChooser(send, title != null ? title : "Payla\u015f");
+                              Intent chooser = Intent.createChooser(send, title != null ? title : "Payla\\u015f");
                               chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                               activity.startActivity(chooser);
                           } catch (Exception ignored) {}
@@ -1968,7 +1968,7 @@ jobs:
                               if (title != null && !title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
                               if (text != null && !text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
                               send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                              Intent chooser = Intent.createChooser(send, title != null ? title : "Foto\u011fraf Payla\u015f");
+                              Intent chooser = Intent.createChooser(send, title != null ? title : "Foto\\u011fraf Payla\\u015f");
                               chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                               activity.startActivity(chooser);
                           } catch (Exception ignored) {}
@@ -1994,9 +1994,9 @@ jobs:
                               Intent send = new Intent(Intent.ACTION_SEND);
                               send.setType((mimeType != null && !mimeType.isEmpty()) ? mimeType : "application/json");
                               send.putExtra(Intent.EXTRA_STREAM, uri);
-                              send.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "T\u00fcrk G\u00fcndizimi");
+                              send.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "T\\u00fcrk G\\u00fcndizimi");
                               send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                              Intent chooser = Intent.createChooser(send, title != null ? title : "Dosya Payla\u015f");
+                              Intent chooser = Intent.createChooser(send, title != null ? title : "Dosya Payla\\u015f");
                               chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                               activity.startActivity(chooser);
                           } catch (Exception ignored) {}
@@ -2063,7 +2063,7 @@ jobs:
                       sp.edit()
                         .putBoolean("mw_enabled", enabled)
                         .putString("mw_time", hhmm != null ? hhmm : "09:00")
-                        .putString("mw_title", title != null ? title : "T\u00fcrk G\u00fcndizimi")
+                        .putString("mw_title", title != null ? title : "T\\u00fcrk G\\u00fcndizimi")
                         .putString("mw_body", body != null ? body : "Esenlikler!")
                         .apply();
                       TgdAlarmReceiver.rescheduleAll(activity.getApplicationContext());
@@ -2229,7 +2229,7 @@ jobs:
                           boolean on = o.optBoolean("enabled", true);
                           String hm = o.optString("time", "");
                           String name = o.optString("name", "Vakit");
-                          String soundLbl = o.optString("sound", "Ezan Makam\u0131");
+                          String soundLbl = o.optString("sound", "Ezan Makam\\u0131");
                           boolean silent = o.optBoolean("silent", false);
                           int reqCode = 28100 + idx;
                           if (!on || !hm.contains(":")) continue;
@@ -2241,8 +2241,8 @@ jobs:
                           c.set(Calendar.MILLISECOND, 0);
                           if (c.getTimeInMillis() <= nowMs + 15000L) c.add(Calendar.DAY_OF_YEAR, 1);
                           scheduleOne(ctx, reqCode, c.getTimeInMillis(), ACTION_FIRE_PRAYER,
-                              "\ud83d\udd4c " + name + " Vakti (" + hm + ")",
-                              soundLbl + " • T\u00fcrk G\u00fcndizimi", silent);
+                              "\\ud83d\\udd4c " + name + " Vakti (" + hm + ")",
+                              soundLbl + " • T\\u00fcrk G\\u00fcndizimi", silent);
                       }
 
                       // 2) Schedule Morning Turkic Word Notification
@@ -2257,7 +2257,7 @@ jobs:
                               mc.set(Calendar.MILLISECOND, 0);
                               if (mc.getTimeInMillis() <= nowMs + 15000L) mc.add(Calendar.DAY_OF_YEAR, 1);
                               scheduleOne(ctx, 28200, mc.getTimeInMillis(), ACTION_FIRE_MORNING,
-                                  sp.getString("mw_title", "\ud83c\udf05 T\u00fcrk G\u00fcndizimi"),
+                                  sp.getString("mw_title", "\\ud83c\\udf05 T\\u00fcrk G\\u00fcndizimi"),
                                   sp.getString("mw_body", "Esenlikler!"), false);
                           }
                       }
@@ -2286,7 +2286,7 @@ jobs:
                       String t = intent.getStringExtra("title");
                       String b = intent.getStringExtra("body");
                       scheduleOne(ctx, notifId, System.currentTimeMillis() + 5L * 60L * 1000L,
-                          ACTION_FIRE_PRAYER, (t != null ? t : "Hat\u0131rlatma") + " (Ertelendi)", b != null ? b : "", false);
+                          ACTION_FIRE_PRAYER, (t != null ? t : "Hat\\u0131rlatma") + " (Ertelendi)", b != null ? b : "", false);
                       return;
                   }
                   if (ACTION_FIRE_PRAYER.equals(act) || ACTION_FIRE_MORNING.equals(act)) {
@@ -2299,7 +2299,7 @@ jobs:
                       if (nm != null) {
                           String chId = isPrayer ? (silent ? "tgd_prayer_silent_channel" : "tgd_prayer_alarms_channel") : "tgd_updates_channel";
                           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(chId) == null) {
-                              NotificationChannel nc = new NotificationChannel(chId, "T\u00fcrk G\u00fcndizimi Alarmlar",
+                              NotificationChannel nc = new NotificationChannel(chId, "T\\u00fcrk G\\u00fcndizimi Alarmlar",
                                   silent ? NotificationManager.IMPORTANCE_LOW : NotificationManager.IMPORTANCE_HIGH);
                               nm.createNotificationChannel(nc);
                           }
@@ -2326,7 +2326,7 @@ jobs:
                               ? new Notification.Builder(ctx, chId)
                               : new Notification.Builder(ctx);
                           nb.setSmallIcon(R.mipmap.ic_launcher)
-                            .setContentTitle(title != null ? title : "T\u00fcrk G\u00fcndizimi")
+                            .setContentTitle(title != null ? title : "T\\u00fcrk G\\u00fcndizimi")
                             .setContentText(body != null ? body : "")
                             .setAutoCancel(true)
                             .setContentIntent(openPI)
