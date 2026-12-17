@@ -2864,6 +2864,30 @@ jobs:
               if os.path.exists(p):
                   os.remove(p)
 
+          # 1B) ANDROID 10 (API 29 / Samsung S9+) KESIN TEMIZLIK:
+          # Capacitor'un varsayilan eski splash.png / >< damgasini tum drawable-* klasorlerinden sil
+          # ve AppTheme.NoActionBarLaunch ekranini temiz koyu lacivert (#091322) yap!
+          removed_splashes = 0
+          for rd, _, fns in os.walk(RES_DIR):
+              for fn in fns:
+                  if fn.lower() in ("splash.png", "splash.webp", "splash.jpg", "splash.xml"):
+                      try:
+                          os.remove(os.path.join(rd, fn))
+                          removed_splashes += 1
+                      except Exception:
+                          pass
+          os.makedirs(os.path.join(RES_DIR, "drawable"), exist_ok=True)
+          clean_splash_xml = '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n    <solid android:color="#091322"/>\n</shape>\n'
+          with open(os.path.join(RES_DIR, "drawable/splash.xml"), "w", encoding="utf-8") as f:
+              f.write(clean_splash_xml)
+          styles_p = os.path.join(RES_DIR, "values/styles.xml")
+          if os.path.exists(styles_p):
+              st_txt = open(styles_p, "r", encoding="utf-8").read()
+              if "@drawable/splash" in st_txt:
+                  st_txt = st_txt.replace("@drawable/splash", "#091322")
+                  open(styles_p, "w", encoding="utf-8").write(st_txt)
+          print(f"Removed {removed_splashes} legacy Capacitor splash images & locked Android 10 launch bg to #091322!")
+
           # 2) Multi-language Android App Name (automatically matches phone system language!)
           APP_NAMES = {
               # 2-letter ISO 639-1 Android locales (values-xx)
