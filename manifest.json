@@ -1,58 +1,10 @@
 {
-  "name": "Türk Gündizimi — 13 Dünya Takvimi & Yaşam Merkezi",
-  "short_name": "Türk Gündizimi",
-  "description": "45 Türk Dili, 13 Dünya Takvimi, Diyanet & AR Kıble, Kilitli Hibrit Harita, 56 Radyo & 44 TV, Evrensel Ortak Paylaşım & 0 KB İnternetsiz QR (Yama 27.27)",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#091322",
-  "theme_color": "#0082B3",
+  "name": "Türk Gündizimi ve KKS - Göçebe",
+  "short_name": "KKS Göçebe",
   "lang": "tr",
-  "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "share_target": {
-    "action": "./index.html",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "share_title",
-      "text": "share_text",
-      "url": "share_url"
-    }
-  },
-  "shortcuts": [
-    {
-      "name": "Bugün & Takvim",
-      "short_name": "Takvim",
-      "url": "./index.html#cal"
-    },
-    {
-      "name": "Diyanet & Kıble",
-      "short_name": "Diyanet",
-      "url": "./index.html#diyanet"
-    },
-    {
-      "name": "Radyo & Canlı TV",
-      "short_name": "Radyo",
-      "url": "./index.html#radio"
-    },
-    {
-      "name": "Eğlence & Puan",
-      "short_name": "Eğlence",
-      "url": "./index.html#game"
-    }
-  ]
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#16202a",
+  "orientation": "any"
 }

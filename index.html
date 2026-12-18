@@ -1,565 +1,250 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Türk Gündizimi — Yama 27.28 Otomatik Paketleyici</title>
-<style>
-  :root {
-    --bg: #081220; --card: #102036; --turq: #00B4E5; --gold: #F1C40F;
-    --text: #F0F6FC; --muted: #93A8C1; --border: #1E3654; --ok: #2ECC71;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  .hero {
-    background: linear-gradient(135deg, #0077A3, #0B2545);
-    border: 1px solid var(--gold); border-radius: 14px; padding: 20px; margin-bottom: 16px;
-  }
-  .hero h1 { font-size: 1.35rem; margin-bottom: 6px; }
-  .hero p { font-size: .9rem; color: #D9ECF7; }
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 18px; margin-bottom: 14px;
-  }
-  .card h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 10px; }
-  ul { padding-left: 18px; color: var(--muted); font-size: .92rem; }
-  li { margin-bottom: 6px; }
-  .drop {
-    border: 2px dashed var(--turq); border-radius: 12px; padding: 24px;
-    text-align: center; background: rgba(0,180,229,.06); cursor: pointer;
-    transition: .2s;
-  }
-  .drop:hover { background: rgba(0,180,229,.12); }
-  input[type=file] { display: none; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 13px 16px; margin-top: 12px; border: 0; border-radius: 10px;
-    font-size: 1rem; font-weight: 700; cursor: pointer;
-    background: var(--turq); color: #051320;
-  }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-ok { background: var(--ok); color: #041A0D; }
-  .status {
-    margin-top: 12px; padding: 12px; border-radius: 10px; font-size: .9rem;
-    background: #0B192C; border: 1px solid var(--border); display: none;
-  }
-  .status.show { display: block; }
-</style>
-<!-- TG_YAMA_2728_START -->
-<style id="tg-yama-2728-css">
-/* === TÜRK GÜNDİZİMİ — YAMA 27.28 MOBİL DÜZEN VE TAŞMA KİLİDİ === */
-html, body {
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: clip !important;
-  overscroll-behavior-x: none !important;
-  touch-action: pan-y;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-header, main, section, article, footer, nav,
-.wrap, .container, .card, .panel, .sheet, .modal-box, .modal-content, .tab-panel {
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-
-/* 2 sütunlu tüm kart, radyo ve kanal ızgaralarını ekrana kilitle (Yönetim & Yaşam Merkezi standardı) */
-.radio-grid, .station-grid, .channels-grid, .channel-grid, .tv-grid,
-.grid-2, .dual-grid, .cards-2 {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-.radio-grid > *, .station-grid > *, .channels-grid > *, .channel-grid > *, .tv-grid > *,
-.grid-2 > *, .dual-grid > *, .cards-2 > * {
-  min-width: 0 !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  overflow-wrap: anywhere !important;
-  word-break: break-word !important;
-}
-
-/* Ana ekran ve Program düğme satırlarında düzenli hizalama */
-.row, .row-between, .btn-row, .chip-row, .filter-bar, .month-nav, .card-actions {
-  display: flex;
-  flex-wrap: wrap !important;
-  align-items: center;
-  gap: 6px !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-
-.btn, .btn-g, .btn-o, .btn-d, .btn-ok, .tbtn, button {
-  max-width: 100% !important;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.month-nav > button, .card-actions > button {
-  flex: 1 1 auto;
-  min-height: 34px;
-  justify-content: center;
-  text-align: center;
-  line-height: 1.25;
-}
-
-/* Takvim 7 sütunlu ızgara sağ kenardan taşmasın */
-.calendar-grid, .cal-grid, .days-grid, .month-grid {
-  display: grid !important;
-  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  gap: 3px !important;
-}
-
-.calendar-grid > *, .cal-grid > *, .days-grid > *, .month-grid > * {
-  min-width: 0 !important;
-  max-width: 100% !important;
-  overflow: hidden;
-}
-
-/* Seçim kutuları ve arama çubukları ekranı itmesin */
-select, input, textarea, .lang-select {
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-
-/* Alt mini oynatıcı ve alt gezinme çubuğu tam genişlikte kilitli */
-.mini-player, #miniPlayer, .radio-bar, .player-bar, .bottom-nav, #bottomNav {
-  left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  max-width: 100vw !important;
-  overflow: hidden !important;
-}
-
-.mini-player *, #miniPlayer *, .radio-bar *, .player-bar * {
-  min-width: 0;
-}
-
-body.tg-has-bottom-bar main,
-body.tg-has-bottom-bar .app-content,
-body.tg-has-bottom-bar #app {
-  padding-bottom: var(--tg-bottom-clearance, 148px) !important;
-}
-
-@media (max-width: 640px) {
-  header { padding-left: 10px !important; padding-right: 10px !important; }
-  main { padding-left: 8px !important; padding-right: 8px !important; }
-  .card { padding: 11px !important; }
-  .top-grid { grid-template-columns: minmax(0, 1fr) !important; }
-}
-
-</style>
-<!-- TG_YAMA_2728_END -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TÜRK GÜNDİZİMİ • KKS – GÖÇEBE</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="./css/ortak.css" />
+  <link rel="stylesheet" href="./css/medya.css" />
+  <link rel="stylesheet" href="./css/gocebe.css" />
 </head>
 <body>
-<div class="wrap">
-  <div class="hero">
-    <h1>Türk Gündizimi — Yama 27.28 Otomatik Uygulayıcı</h1>
-    <p>Kod kopyalama veya yapıştırma yok. Mevcut <b>Yama 27.28 index.html</b> dosyanı seç; tüm düzeltmeler tek tıkla içine işlenip yeni <b>index.html</b> olarak insin.</p>
-  </div>
+<div id="kabuk">
+  <!-- ÜST ÇUBUK -->
+  <header id="ust-cubuk">
+    <div class="baslik-kutu">
+      <div class="baslik-ana" id="ust-baslik">TÜRK GÜNDİZİMİ</div>
+      <div class="baslik-alt" id="ust-alt-baslik">YEREL VE ÜCRETSİZ ÇOKLU YAPI • KKS – GÖÇEBE</div>
+    </div>
+    <div class="satir">
+      <button id="btn-ana-ekrana-don" class="birincil" style="display:none;" onclick="ekranAc('ana')">ANA EKRANA DÖN</button>
+      <span class="etiket" id="baglanti-durum">ÇEVRİMİÇİ</span>
+    </div>
+  </header>
 
-  <div class="card">
-    <h2>Bu Araç Neleri Otomatik Düzeltir?</h2>
-    <ul>
-      <li><b>Yatay Taşma (Sağa-Sola Kayma) Kilidi:</b> Radyo, Ana Ekran, Takvim ve Dil listesinde sağ kenardan kesilmeyi kapatır; tüm 2 sütunlu kartları Yönetim &amp; Yaşam Merkezi düzenine kilitler.</li>
-      <li><b>Alt Mini Oynatıcı Çakışması:</b> Mini oynatıcı açıkken sayfa altına otomatik boşluk bırakır; alttaki kartları ve alt menüyü ezmez.</li>
-      <li><b>Radyo Kesilme &amp; Donma Bekçisi:</b> Kopan veya duraksayan canlı yayınlarda otomatik yeniden bağlanır, birden fazla oynatıcının çakışmasını engeller.</li>
-      <li><b>Göktürk (Orhun) Damga Eşitlemesi:</b> Damga kipindeyken altta kalan anlık bildirim metinlerini de damgaya çevirir.</li>
-    </ul>
-  </div>
+  <!-- İÇERİK ALANI -->
+  <main id="icerik-alani">
 
-  <div class="card">
-    <h2>1. Adım — Mevcut index.html Dosyanı Seç</h2>
-    <label class="drop" id="dropZone" for="fileInput">
-      <div style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">Dosya Seçmek İçin Tıkla (veya Sürükle Bırak)</div>
-      <div id="fileName" style="color:var(--muted);font-size:.88rem;">GitHub depondaki güncel Yama 27.28 index.html dosyası</div>
-      <input type="file" id="fileInput" accept=".html,.htm">
-    </label>
+    <!-- 1. ANA EKRAN (TÜRK GÜNDİZİMİ) -->
+    <section id="ekran-ana" class="ekran etkin">
+      <div class="durum-serit">
+        <span id="ana-saat-tarih">YÜKLENİYOR...</span>
+        <span id="ana-ortam-bilgi">YEREL VERİ TABANI HAZIR</span>
+      </div>
+      <div class="ana-izgara">
+        <div class="ana-kart">
+          <h2>KKS – GÖÇEBE</h2>
+          <p>Küresel Konum Sistemi harita ve yön bulma: Google Haritalar ve yerel çevrim dışı bölge indirme, 7 araç türü, yüzde ve derece eğim hesabı, 3B arazi, rota videosu ve özel yer adları.</p>
+          <button class="birincil" onclick="ekranAc('gocebe')">KKS – GÖÇEBE'Yİ AÇ</button>
+        </div>
 
-    <button class="btn" id="applyBtn" disabled>Yama 27.28'i Otomatik İşle ve index.html İndir</button>
-    <div class="status" id="statusBox"></div>
-  </div>
+        <div class="ana-kart">
+          <h2>CANLI TV</h2>
+          <p>Yalnızca televizyon kanallarını getiren ayrık arama, %100 sistem sesi, Küçük Pencere dönüşünde doğrudan ana ekrana geçiş, kayıt yeri seçimi ve sınırsız kaydırılabilir zamanlayıcı.</p>
+          <button class="yesil" onclick="ekranAc('tv')">CANLI TV'Yİ AÇ</button>
+        </div>
+
+        <div class="ana-kart">
+          <h2>RADYO</h2>
+          <p>Doğrudan yatay liste görünümüyle açılan, sistem sesiyle uyumlu, ortam kaydı ve sınırsız kaydırılabilir zamanlayıcı destekli yerel radyo oynatıcı.</p>
+          <button class="sari" onclick="ekranAc('radyo')">RADYOYU AÇ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CANLI TV EKRANI -->
+    <section id="ekran-tv" class="ekran">
+      <div class="medya-ust-serit">
+        <button class="birincil" onclick="ekranAc('ana')">ANA EKRANA DÖN (TÜRK GÜNDİZİMİ)</button>
+        <input id="tv-arama" class="medya-arama" type="text" placeholder="YALNIZCA TELEVİZYON KANALI ARA..." oninput="MedyaModulu.tvListele()" />
+        <button onclick="MedyaModulu.kucukPencereAc()">KÜÇÜK PENCERE</button>
+      </div>
+
+      <div class="oynatici-cerceve">
+        <video id="tv-video" controls playsinline></video>
+        <div class="oynatici-denetimler">
+          <button class="yesil" onclick="MedyaModulu.oynat('tv')">BAŞLAT</button>
+          <button class="kirmizi" onclick="MedyaModulu.durdur('tv')">DURDUR</button>
+          <button onclick="MedyaModulu.susturSureli()">GEÇİCİ SUSTUR (60 SN)</button>
+          <span class="ses-bilgi" id="tv-ses-durum">SES: %100 (SİSTEM SESİ İLE EŞİTLİ)</span>
+        </div>
+        <div id="tv-secili-bilgi" style="font-size:12px;color:#9fb2c5;">SEÇİLİ KANAL: YOK</div>
+      </div>
+
+      <div class="tv-izgara" id="tv-liste"></div>
+
+      <!-- Ortam Kaydı ve Kaydırılabilir Zamanlayıcı (TV) -->
+      <div class="kayit-paneli">
+        <h3>ORTAM KAYDI VE SINIRSIZ ZAMANLAYICI (CANLI TV)</h3>
+        <div class="kayit-yol-kutu">
+          KAYIT YERİ: <strong id="tv-kayit-yolu">BELİRLENMEDİ (VARSAYILAN İNDİRİLENLER)</strong>
+        </div>
+        <div class="satir">
+          <button onclick="MedyaModulu.kayitYeriSec()">KAYIT YERİ SEÇ</button>
+          <button class="kirmizi" id="btn-tv-kayit" onclick="MedyaModulu.ortamKayitDegistir('tv')">KAYDI BAŞLAT</button>
+          <span class="etiket" id="tv-kayit-durum">HAZIR</span>
+        </div>
+        <div id="tv-teker-alani"></div>
+        <div class="satir">
+          <button class="birincil" onclick="MedyaModulu.zamanlayiciKur('tv')">ZAMANLAYICIYI BAŞLAT</button>
+          <button onclick="MedyaModulu.zamanlayiciIptal('tv')">ZAMANLAYICIYI DURDUR</button>
+          <span class="etiket" id="tv-zamanlayici-kalan">KAPALI</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RADYO EKRANI (AÇILIŞTA DOĞRUDAN YATAY LİSTE) -->
+    <section id="ekran-radyo" class="ekran">
+      <div class="medya-ust-serit">
+        <button class="birincil" onclick="ekranAc('ana')">ANA EKRANA DÖN</button>
+        <input id="radyo-arama" class="medya-arama" type="text" placeholder="YALNIZCA RADYO KANALI ARA..." oninput="MedyaModulu.radyoListele()" />
+        <button id="btn-radyo-duzen" onclick="MedyaModulu.radyoDuzenDegistir()">GÖRÜNÜM: YATAY LİSTE</button>
+      </div>
+
+      <div class="oynatici-cerceve">
+        <audio id="radyo-ses" controls style="width:100%;"></audio>
+        <div class="oynatici-denetimler">
+          <button class="yesil" onclick="MedyaModulu.oynat('radyo')">BAŞLAT</button>
+          <button class="kirmizi" onclick="MedyaModulu.durdur('radyo')">DURDUR</button>
+          <span class="ses-bilgi" id="radyo-ses-durum">SES: %100 (SİSTEM SESİ İLE EŞİTLİ)</span>
+        </div>
+        <div id="radyo-secili-bilgi" style="font-size:12px;color:#9fb2c5;">SEÇİLİ RADYO: YOK</div>
+      </div>
+
+      <div class="radyo-liste-kapsayici">
+        <div style="font-size:12px;font-weight:700;color:#9fb2c5;">RADYO KANALLARI (SAĞA-SOLA KAYDIRILABİLİR YATAY LİSTE)</div>
+        <div class="radyo-liste yatay" id="radyo-liste"></div>
+      </div>
+
+      <div class="kayit-paneli">
+        <h3>ORTAM KAYDI VE SINIRSIZ ZAMANLAYICI (RADYO)</h3>
+        <div class="kayit-yol-kutu">
+          KAYIT YERİ: <strong id="radyo-kayit-yolu">BELİRLENMEDİ (VARSAYILAN İNDİRİLENLER)</strong>
+        </div>
+        <div class="satir">
+          <button onclick="MedyaModulu.kayitYeriSec()">KAYIT YERİ SEÇ</button>
+          <button class="kirmizi" id="btn-radyo-kayit" onclick="MedyaModulu.ortamKayitDegistir('radyo')">KAYDI BAŞLAT</button>
+          <span class="etiket" id="radyo-kayit-durum">HAZIR</span>
+        </div>
+        <div id="radyo-teker-alani"></div>
+        <div class="satir">
+          <button class="birincil" onclick="MedyaModulu.zamanlayiciKur('radyo')">ZAMANLAYICIYI BAŞLAT</button>
+          <button onclick="MedyaModulu.zamanlayiciIptal('radyo')">ZAMANLAYICIYI DURDUR</button>
+          <span class="etiket" id="radyo-zamanlayici-kalan">KAPALI</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. KKS – GÖÇEBE EKRANI -->
+    <section id="ekran-gocebe" class="ekran">
+      <!-- Üst Arama ve Temel Eylemler -->
+      <div class="gocebe-ust-arac">
+        <div class="gocebe-arama-kutu">
+          <input id="gocebe-arama" type="text" placeholder="GİDECEĞİN NOKTA, ŞEHİR, DAĞ VEYA ADRES ARA..." />
+          <button class="birincil" onclick="Gocebe.ara()">ARA</button>
+          <div id="arama-sonuclari"></div>
+        </div>
+        <button class="yesil" id="btn-izleme" onclick="Gocebe.izlemeDegistir()">KAYDET</button>
+        <button onclick="Gocebe.cekmeceAc('rota')">ROTA / ARAÇ</button>
+        <button onclick="Gocebe.cekmeceAc('katman')">KATMANLAR</button>
+        <button onclick="Gocebe.cekmeceAc('cevrimdisi')">ÇEVRİM DIŞI</button>
+        <button onclick="Gocebe.cekmeceAc('ucboyut')">3B / VİDEO</button>
+        <button onclick="Gocebe.cekmeceAc('yerler')">YERLER / AYAR</button>
+      </div>
+
+      <!-- Harita Gövdesi -->
+      <div class="gocebe-govde">
+        <div id="harita-tuval-alan">
+          <div id="harita"></div>
+          <div id="merkez-arti">+</div>
+
+          <div class="harita-ust-bilgi">
+            <div class="gosterge-hap" id="gosterge-konum">MERKEZ: 39.9334, 32.8597</div>
+            <div class="gosterge-hap" id="gosterge-hiz">HIZ: 0 KM/S • RAKIM: 0 M</div>
+            <div class="gosterge-hap" id="gosterge-egim">ANLIK EĞİM: %0,0 / 0,0°</div>
+            <div class="gosterge-hap" id="gosterge-arac">ARAÇ: BİNEK ARAÇ</div>
+          </div>
+
+          <div id="pusula-kutu" onclick="Gocebe.kuzeyeHizala()" title="KUZEYE HİZALA">
+            <div id="pusula-ibresi">▲</div>
+            <div id="pusula-derece">K 0°</div>
+          </div>
+
+          <div class="sag-dugmeler">
+            <button onclick="Gocebe.konumumaGit()">KONUMUM</button>
+            <button onclick="Gocebe.ozelYerEkleMerkez()">YER KAYDET</button>
+            <button onclick="Gocebe.karaNoktaEkleMerkez()">KARA NOKTA</button>
+            <button onclick="Gocebe.fotografTetikle()">FOTOĞRAF</button>
+            <button onclick="Gocebe.gorselRaporIndir()">RAPOR PNG</button>
+          </div>
+
+          <div id="olcek-cubugu">ÖLÇEK: 1 KM</div>
+        </div>
+
+        <!-- Sağ Çekmece (Tüm Gelişmiş KKS - Göçebe Araçları) -->
+        <aside id="gocebe-cekmece">
+          <div class="cekmece-ust">
+            <strong id="cekmece-baslik">KKS – GÖÇEBE ARAÇLARI</strong>
+            <button class="kirmizi" onclick="Gocebe.cekmeceKapat()">KAPAT</button>
+          </div>
+          <div class="cekmece-sekmeler">
+            <button data-sekme="rota" onclick="Gocebe.cekmeceAc('rota')">ROTA & ARAÇ</button>
+            <button data-sekme="katman" onclick="Gocebe.cekmeceAc('katman')">HARİTA & KATMAN</button>
+            <button data-sekme="cevrimdisi" onclick="Gocebe.cekmeceAc('cevrimdisi')">ÇEVRİM DIŞI</button>
+            <button data-sekme="ucboyut" onclick="Gocebe.cekmeceAc('ucboyut')">3B & VİDEO</button>
+            <button data-sekme="yerler" onclick="Gocebe.cekmeceAc('yerler')">YER & SİSTEM</button>
+          </div>
+          <div class="cekmece-icerik" id="cekmece-icerik"></div>
+        </aside>
+      </div>
+
+      <!-- Alt Eğim ve Yükseklik Profili -->
+      <div class="egim-alt-serit" id="egim-alt-serit">
+        <div class="egim-ozet">
+          <span>MESAFE: <strong id="ozet-mesafe">0,00 KM</strong></span>
+          <span>TIRMANIŞ: <strong id="ozet-tirmanis">+0 M</strong></span>
+          <span>İNİŞ: <strong id="ozet-inis">-0 M</strong></span>
+          <span>SEÇİLİ NOKTA: <strong id="ozet-nokta">GRAFİK ÜZERİNDE GEZİN</strong></span>
+          <button style="margin-left:auto;padding:4px 8px;font-size:10px;" onclick="Gocebe.profilGizleGoster()">GRAFİĞİ GİZLE / GÖSTER</button>
+        </div>
+        <canvas id="egim-grafik-tuval"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ALT GEZİNME -->
+  <nav id="alt-gezinme">
+    <button class="sekme-dugme etkin" data-ekran="ana" onclick="ekranAc('ana')">
+      <span class="sekme-simge">⌂</span><span>ANA EKRAN</span>
+    </button>
+    <button class="sekme-dugme" data-ekran="tv" onclick="ekranAc('tv')">
+      <span class="sekme-simge">▣</span><span>CANLI TV</span>
+    </button>
+    <button class="sekme-dugme" data-ekran="radyo" onclick="ekranAc('radyo')">
+      <span class="sekme-simge">◉</span><span>RADYO</span>
+    </button>
+    <button class="sekme-dugme" data-ekran="gocebe" onclick="ekranAc('gocebe')">
+      <span class="sekme-simge">◈</span><span>KKS GÖÇEBE</span>
+    </button>
+  </nav>
 </div>
 
-<script>
-const PATCH_CSS = "/* === T\u00dcRK G\u00dcND\u0130Z\u0130M\u0130 \u2014 YAMA 27.28 MOB\u0130L D\u00dcZEN VE TA\u015eMA K\u0130L\u0130D\u0130 === */\nhtml, body {\n  width: 100% !important;\n  max-width: 100% !important;\n  overflow-x: clip !important;\n  overscroll-behavior-x: none !important;\n  touch-action: pan-y;\n}\n\n*, *::before, *::after {\n  box-sizing: border-box;\n}\n\nheader, main, section, article, footer, nav,\n.wrap, .container, .card, .panel, .sheet, .modal-box, .modal-content, .tab-panel {\n  max-width: 100% !important;\n  min-width: 0 !important;\n}\n\n/* 2 s\u00fctunlu t\u00fcm kart, radyo ve kanal \u0131zgaralar\u0131n\u0131 ekrana kilitle (Y\u00f6netim & Ya\u015fam Merkezi standard\u0131) */\n.radio-grid, .station-grid, .channels-grid, .channel-grid, .tv-grid,\n.grid-2, .dual-grid, .cards-2 {\n  display: grid !important;\n  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;\n  gap: 8px !important;\n  width: 100% !important;\n  max-width: 100% !important;\n}\n\n.radio-grid > *, .station-grid > *, .channels-grid > *, .channel-grid > *, .tv-grid > *,\n.grid-2 > *, .dual-grid > *, .cards-2 > * {\n  min-width: 0 !important;\n  max-width: 100% !important;\n  overflow: hidden !important;\n  overflow-wrap: anywhere !important;\n  word-break: break-word !important;\n}\n\n/* Ana ekran ve Program d\u00fc\u011fme sat\u0131rlar\u0131nda d\u00fczenli hizalama */\n.row, .row-between, .btn-row, .chip-row, .filter-bar, .month-nav, .card-actions {\n  display: flex;\n  flex-wrap: wrap !important;\n  align-items: center;\n  gap: 6px !important;\n  max-width: 100% !important;\n  min-width: 0 !important;\n}\n\n.btn, .btn-g, .btn-o, .btn-d, .btn-ok, .tbtn, button {\n  max-width: 100% !important;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.month-nav > button, .card-actions > button {\n  flex: 1 1 auto;\n  min-height: 34px;\n  justify-content: center;\n  text-align: center;\n  line-height: 1.25;\n}\n\n/* Takvim 7 s\u00fctunlu \u0131zgara sa\u011f kenardan ta\u015fmas\u0131n */\n.calendar-grid, .cal-grid, .days-grid, .month-grid {\n  display: grid !important;\n  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;\n  width: 100% !important;\n  max-width: 100% !important;\n  gap: 3px !important;\n}\n\n.calendar-grid > *, .cal-grid > *, .days-grid > *, .month-grid > * {\n  min-width: 0 !important;\n  max-width: 100% !important;\n  overflow: hidden;\n}\n\n/* Se\u00e7im kutular\u0131 ve arama \u00e7ubuklar\u0131 ekran\u0131 itmesin */\nselect, input, textarea, .lang-select {\n  max-width: 100% !important;\n  min-width: 0 !important;\n}\n\n/* Alt mini oynat\u0131c\u0131 ve alt gezinme \u00e7ubu\u011fu tam geni\u015flikte kilitli */\n.mini-player, #miniPlayer, .radio-bar, .player-bar, .bottom-nav, #bottomNav {\n  left: 0 !important;\n  right: 0 !important;\n  width: 100% !important;\n  max-width: 100vw !important;\n  overflow: hidden !important;\n}\n\n.mini-player *, #miniPlayer *, .radio-bar *, .player-bar * {\n  min-width: 0;\n}\n\nbody.tg-has-bottom-bar main,\nbody.tg-has-bottom-bar .app-content,\nbody.tg-has-bottom-bar #app {\n  padding-bottom: var(--tg-bottom-clearance, 148px) !important;\n}\n\n@media (max-width: 640px) {\n  header { padding-left: 10px !important; padding-right: 10px !important; }\n  main { padding-left: 8px !important; padding-right: 8px !important; }\n  .card { padding: 11px !important; }\n  .top-grid { grid-template-columns: minmax(0, 1fr) !important; }\n}\n";
-const PATCH_JS = "/* === T\u00dcRK G\u00dcND\u0130Z\u0130M\u0130 \u2014 YAMA 27.28 \u00c7EK\u0130RDEK ONARIM MOTORU === */\n(function () {\n  if (window.__TG_YAMA_2728_LOADED__) return;\n  window.__TG_YAMA_2728_LOADED__ = true;\n\n  /* -----------------------------------------------------------\n   * 1) YATAY TA\u015eMA VE ALT \u00c7UBUK \u00c7AKI\u015eMA KORUYUCUSU (DOM GUARD)\n   * ----------------------------------------------------------- */\n  let layoutRaf = null;\n\n  function enforceMobileLayout() {\n    const vw = document.documentElement.clientWidth || window.innerWidth;\n    if (!vw) return;\n\n    // 1a. Sabit alt \u00e7ubuklar\u0131n toplam y\u00fcksekli\u011fini \u00f6l\u00e7 ve i\u00e7erik alt\u0131na bo\u015fluk ver\n    let bottomHeight = 0;\n    const allFixed = document.querySelectorAll(\"div, nav, section, footer, aside\");\n    for (let i = 0; i < allFixed.length; i++) {\n      const el = allFixed[i];\n      if (!el || el.offsetParent === null) continue;\n      const cs = window.getComputedStyle(el);\n      if (cs.position === \"fixed\" && cs.display !== \"none\" && cs.visibility !== \"hidden\") {\n        const rect = el.getBoundingClientRect();\n        // Ekran\u0131n alt yar\u0131s\u0131nda oturan sabit \u00e7ubuklar (mini oynat\u0131c\u0131, alt men\u00fc)\n        if (rect.height > 24 && rect.height < 220 && rect.bottom >= window.innerHeight - 12) {\n          el.style.left = \"0px\";\n          el.style.right = \"0px\";\n          el.style.maxWidth = \"100vw\";\n          el.style.boxSizing = \"border-box\";\n          const occ = window.innerHeight - rect.top;\n          if (occ > bottomHeight) bottomHeight = occ;\n        }\n      }\n    }\n\n    if (bottomHeight > 0) {\n      document.documentElement.style.setProperty(\"--tg-bottom-clearance\", Math.ceil(bottomHeight + 22) + \"px\");\n      document.body.classList.add(\"tg-has-bottom-bar\");\n    }\n\n    // 1b. Ekran sa\u011f kenar\u0131n\u0131 a\u015fan kapsay\u0131c\u0131 ve \u0131zgaralar\u0131 d\u00fczelt\n    if (document.documentElement.scrollWidth > vw + 1) {\n      const candidates = document.querySelectorAll(\"div, section, ul, table, nav, header, main, article\");\n      for (let i = 0; i < candidates.length; i++) {\n        const el = candidates[i];\n        const cs = window.getComputedStyle(el);\n        if (cs.display === \"none\") continue;\n\n        // Kas\u0131tl\u0131 yatay kayd\u0131rmal\u0131 \u015feritlere dokunma (ama ta\u015fmas\u0131n\u0131 kendi i\u00e7inde tut)\n        if (cs.overflowX === \"auto\" || cs.overflowX === \"scroll\") {\n          el.style.maxWidth = \"100%\";\n          continue;\n        }\n\n        const rect = el.getBoundingClientRect();\n        if (rect.right > vw + 2) {\n          el.style.maxWidth = \"100%\";\n          el.style.minWidth = \"0\";\n          el.style.boxSizing = \"border-box\";\n\n          if (cs.display === \"grid\") {\n            const cols = cs.gridTemplateColumns.trim().split(/\\s+/).length;\n            if (cols === 2) {\n              el.style.gridTemplateColumns = \"repeat(2, minmax(0, 1fr))\";\n            } else if (cols === 7) {\n              el.style.gridTemplateColumns = \"repeat(7, minmax(0, 1fr))\";\n            }\n          } else if (cs.display === \"flex\" && cs.flexWrap === \"nowrap\" && rect.height < 140) {\n            el.style.flexWrap = \"wrap\";\n          } else if (el.tagName === \"TABLE\") {\n            el.style.tableLayout = \"fixed\";\n            el.style.width = \"100%\";\n          }\n        }\n      }\n    }\n  }\n\n  function scheduleLayoutFix() {\n    if (layoutRaf) cancelAnimationFrame(layoutRaf);\n    layoutRaf = requestAnimationFrame(enforceMobileLayout);\n  }\n\n  /* -----------------------------------------------------------\n   * 2) RADYO & CANLI YAYIN KARARLILIK BEK\u00c7\u0130S\u0130 (AUTO-RECONNECT)\n   * ----------------------------------------------------------- */\n  const managedAudios = new WeakSet();\n  const activeAudios = new Set();\n\n  function attachAudioGuard(audio) {\n    if (!audio || managedAudios.has(audio)) return;\n    managedAudios.add(audio);\n    activeAudios.add(audio);\n\n    let userPaused = false;\n    let retryCount = 0;\n    let stallTimer = null;\n    let retryTimer = null;\n    let lastSrc = \"\";\n    const MAX_RETRIES = 4;\n\n    const origPause = audio.pause.bind(audio);\n    const origPlay = audio.play.bind(audio);\n\n    audio.pause = function () {\n      userPaused = true;\n      clearTimers();\n      return origPause();\n    };\n\n    audio.play = function () {\n      userPaused = false;\n      clearTimers();\n      // Ba\u015fka bir oynat\u0131c\u0131 \u00e7al\u0131yorsa \u00e7ak\u0131\u015fmay\u0131 \u00f6nlemek i\u00e7in durdur\n      activeAudios.forEach((other) => {\n        if (other !== audio && !other.paused) {\n          try { other.pause(); } catch (_) {}\n        }\n      });\n      if (audio.currentSrc || audio.src) {\n        lastSrc = audio.currentSrc || audio.src;\n      }\n      const p = origPlay();\n      if (p && typeof p.catch === \"function\") {\n        p.catch(() => {\n          if (!userPaused) scheduleReconnect(\"play_reject\");\n        });\n      }\n      return p;\n    };\n\n    function clearTimers() {\n      if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }\n      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }\n    }\n\n    function isLiveStream() {\n      return !isFinite(audio.duration) || isNaN(audio.duration) || audio.duration === 0;\n    }\n\n    function scheduleReconnect(reason) {\n      if (userPaused) return;\n      const targetSrc = audio.currentSrc || audio.src || lastSrc;\n      if (!targetSrc || targetSrc.startsWith(\"data:\") || targetSrc.startsWith(\"blob:\")) return;\n      if (retryCount >= MAX_RETRIES) return;\n\n      clearTimers();\n      retryCount++;\n      const delay = Math.min(1200 * retryCount, 5000);\n\n      retryTimer = setTimeout(() => {\n        if (userPaused) return;\n        try {\n          origPause();\n          audio.removeAttribute(\"src\");\n          audio.load();\n          audio.src = targetSrc;\n          audio.load();\n          const p = origPlay();\n          if (p && typeof p.catch === \"function\") {\n            p.catch(() => scheduleReconnect(\"retry_fail\"));\n          }\n        } catch (_) {\n          scheduleReconnect(\"retry_exception\");\n        }\n      }, delay);\n    }\n\n    audio.addEventListener(\"playing\", () => {\n      retryCount = 0;\n      clearTimers();\n      if (audio.currentSrc || audio.src) lastSrc = audio.currentSrc || audio.src;\n      scheduleLayoutFix();\n    });\n\n    audio.addEventListener(\"waiting\", () => {\n      if (userPaused || !isLiveStream()) return;\n      clearTimers();\n      stallTimer = setTimeout(() => {\n        if (!userPaused && (audio.paused || audio.readyState < 3)) {\n          scheduleReconnect(\"waiting_timeout\");\n        }\n      }, 8500);\n    });\n\n    audio.addEventListener(\"stalled\", () => {\n      if (!userPaused && isLiveStream()) {\n        clearTimers();\n        stallTimer = setTimeout(() => scheduleReconnect(\"stalled\"), 4000);\n      }\n    });\n\n    audio.addEventListener(\"error\", () => {\n      if (!userPaused) scheduleReconnect(\"error\");\n    });\n\n    audio.addEventListener(\"ended\", () => {\n      if (!userPaused && isLiveStream()) scheduleReconnect(\"live_ended\");\n    });\n  }\n\n  // new Audio() \u00e7a\u011fr\u0131lar\u0131n\u0131 yakala\n  const NativeAudio = window.Audio;\n  if (typeof NativeAudio === \"function\") {\n    window.Audio = function (src) {\n      const inst = src !== undefined ? new NativeAudio(src) : new NativeAudio();\n      attachAudioGuard(inst);\n      return inst;\n    };\n    window.Audio.prototype = NativeAudio.prototype;\n  }\n\n  // Sayfadaki mevcut ve sonradan eklenen <audio> etiketlerini ba\u011fla\n  function scanAudioElements() {\n    document.querySelectorAll(\"audio\").forEach(attachAudioGuard);\n  }\n\n  /* -----------------------------------------------------------\n   * 3) D\u0130L / ESK\u0130 G\u00d6KT\u00dcRK (ORHUN) DAMGA ANLIK MET\u0130N E\u015e\u0130TLEMES\u0130\n   * ----------------------------------------------------------- */\n  const OLD_TURKIC_RE = /[\\u{10C00}-\\u{10C4F}]/u;\n\n  function isAppInOrhunMode() {\n    const h1 = document.querySelector(\"header h1, .brand h1, #appTitle\");\n    if (h1 && OLD_TURKIC_RE.test(h1.textContent || \"\")) return true;\n    const sel = document.querySelector(\"select.lang-select, #langSelect\");\n    if (sel && /gok|orhun|damga|turkic/i.test(sel.value || \"\")) return true;\n    return false;\n  }\n\n  function convertToOrhunSafe(text) {\n    if (!text || OLD_TURKIC_RE.test(text)) return text;\n    if (typeof window.toOrhun === \"function\") return window.toOrhun(text);\n    if (typeof window.toGokturk === \"function\") return window.toGokturk(text);\n    if (typeof window.latinToOrhun === \"function\") return window.latinToOrhun(text);\n    return text;\n  }\n\n  function syncDynamicNotifications() {\n    if (!isAppInOrhunMode()) return;\n    const targets = document.querySelectorAll(\n      \"#toast, .toast, [role='status'], [role='alert'], .snackbar, .status-msg\"\n    );\n    targets.forEach((el) => {\n      if (!el || el.children.length > 0) return;\n      const txt = (el.textContent || \"\").trim();\n      if (txt && !OLD_TURKIC_RE.test(txt)) {\n        const converted = convertToOrhunSafe(txt);\n        if (converted && converted !== txt) {\n          el.textContent = converted;\n          el.classList.add(\"gok\");\n        }\n      }\n    });\n  }\n\n  /* -----------------------------------------------------------\n   * 4) BA\u015eLATMA VE G\u00d6ZLEMC\u0130LER\n   * ----------------------------------------------------------- */\n  function initYama2728() {\n    scanAudioElements();\n    enforceMobileLayout();\n    syncDynamicNotifications();\n\n    const obs = new MutationObserver(() => {\n      scanAudioElements();\n      scheduleLayoutFix();\n      syncDynamicNotifications();\n    });\n    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: [\"class\", \"style\"] });\n\n    window.addEventListener(\"resize\", scheduleLayoutFix, { passive: true });\n    window.addEventListener(\"orientationchange\", scheduleLayoutFix, { passive: true });\n    document.addEventListener(\"click\", () => setTimeout(scheduleLayoutFix, 180), { passive: true });\n  }\n\n  if (document.readyState === \"loading\") {\n    document.addEventListener(\"DOMContentLoaded\", initYama2728);\n  } else {\n    initYama2728();\n  }\n})();\n";
-const MARKER_START = "<!-- TG_YAMA_2728_START -->";
-const MARKER_END = "<!-- TG_YAMA_2728_END -->";
+<input type="file" id="gizli-foto-giris" accept="image/*" style="display:none;" />
+<input type="file" id="gizli-dosya-ac" accept=".gpx,.kml,.geojson,.json" style="display:none;" />
+<div id="bildirim-kutu"></div>
 
-let loadedText = "";
-let loadedName = "index.html";
-
-const fileInput = document.getElementById("fileInput");
-const fileNameEl = document.getElementById("fileName");
-const applyBtn = document.getElementById("applyBtn");
-const statusBox = document.getElementById("statusBox");
-const dropZone = document.getElementById("dropZone");
-
-function showStatus(msg, ok) {
-  statusBox.innerHTML = msg;
-  statusBox.style.borderColor = ok ? "#2ECC71" : "#F05465";
-  statusBox.classList.add("show");
-}
-
-function handleFile(file) {
-  if (!file) return;
-  loadedName = file.name || "index.html";
-  const reader = new FileReader();
-  reader.onload = () => {
-    loadedText = String(reader.result || "");
-    fileNameEl.textContent = "Seçilen dosya: " + loadedName + " (" + Math.round(loadedText.length / 1024) + " KB)";
-    applyBtn.disabled = false;
-    showStatus("Dosya okundu. Aşağıdaki düğmeye bastığında Yama 27.28 içine işlenip hazır <b>index.html</b> indirilecek.", true);
-  };
-  reader.readAsText(file, "UTF-8");
-}
-
-fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
-dropZone.addEventListener("dragover", (e) => { e.preventDefault(); });
-dropZone.addEventListener("drop", (e) => {
-  e.preventDefault();
-  if (e.dataTransfer && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-});
-
-applyBtn.addEventListener("click", () => {
-  if (!loadedText) return;
-  let out = loadedText;
-
-  // Varsa önceki 27.28 bloğunu temizle
-  const oldRe = new RegExp(MARKER_START + "[\s\S]*?" + MARKER_END, "g");
-  out = out.replace(oldRe, "");
-
-  // Sürüm etiketini 27.27 -> 27.28 güncelle
-  out = out.replace(/Yama\s*27\.27/g, "Yama 27.28");
-
-  const cssBlock = MARKER_START + "\n<style id=\"tg-yama-2728-css\">\n" + PATCH_CSS + "\n</style>\n" + MARKER_END;
-  const jsBlock = MARKER_START + "\n<script id=\"tg-yama-2728-js\">\n" + PATCH_JS + "\n<\/script>\n" + MARKER_END;
-
-  if (/<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, cssBlock + "\n</head>");
-  } else {
-    out = cssBlock + "\n" + out;
-  }
-
-  if (/<\/body>/i.test(out)) {
-    out = out.replace(/<\/body>/i, jsBlock + "\n<!-- TG_YAMA_2728_START -->
-<script id="tg-yama-2728-js">
-/* === TÜRK GÜNDİZİMİ — YAMA 27.28 ÇEKİRDEK ONARIM MOTORU === */
-(function () {
-  if (window.__TG_YAMA_2728_LOADED__) return;
-  window.__TG_YAMA_2728_LOADED__ = true;
-
-  /* -----------------------------------------------------------
-   * 1) YATAY TAŞMA VE ALT ÇUBUK ÇAKIŞMA KORUYUCUSU (DOM GUARD)
-   * ----------------------------------------------------------- */
-  let layoutRaf = null;
-
-  function enforceMobileLayout() {
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    if (!vw) return;
-
-    // 1a. Sabit alt çubukların toplam yüksekliğini ölç ve içerik altına boşluk ver
-    let bottomHeight = 0;
-    const allFixed = document.querySelectorAll("div, nav, section, footer, aside");
-    for (let i = 0; i < allFixed.length; i++) {
-      const el = allFixed[i];
-      if (!el || el.offsetParent === null) continue;
-      const cs = window.getComputedStyle(el);
-      if (cs.position === "fixed" && cs.display !== "none" && cs.visibility !== "hidden") {
-        const rect = el.getBoundingClientRect();
-        // Ekranın alt yarısında oturan sabit çubuklar (mini oynatıcı, alt menü)
-        if (rect.height > 24 && rect.height < 220 && rect.bottom >= window.innerHeight - 12) {
-          el.style.left = "0px";
-          el.style.right = "0px";
-          el.style.maxWidth = "100vw";
-          el.style.boxSizing = "border-box";
-          const occ = window.innerHeight - rect.top;
-          if (occ > bottomHeight) bottomHeight = occ;
-        }
-      }
-    }
-
-    if (bottomHeight > 0) {
-      document.documentElement.style.setProperty("--tg-bottom-clearance", Math.ceil(bottomHeight + 22) + "px");
-      document.body.classList.add("tg-has-bottom-bar");
-    }
-
-    // 1b. Ekran sağ kenarını aşan kapsayıcı ve ızgaraları düzelt
-    if (document.documentElement.scrollWidth > vw + 1) {
-      const candidates = document.querySelectorAll("div, section, ul, table, nav, header, main, article");
-      for (let i = 0; i < candidates.length; i++) {
-        const el = candidates[i];
-        const cs = window.getComputedStyle(el);
-        if (cs.display === "none") continue;
-
-        // Kasıtlı yatay kaydırmalı şeritlere dokunma (ama taşmasını kendi içinde tut)
-        if (cs.overflowX === "auto" || cs.overflowX === "scroll") {
-          el.style.maxWidth = "100%";
-          continue;
-        }
-
-        const rect = el.getBoundingClientRect();
-        if (rect.right > vw + 2) {
-          el.style.maxWidth = "100%";
-          el.style.minWidth = "0";
-          el.style.boxSizing = "border-box";
-
-          if (cs.display === "grid") {
-            const cols = cs.gridTemplateColumns.trim().split(/\s+/).length;
-            if (cols === 2) {
-              el.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
-            } else if (cols === 7) {
-              el.style.gridTemplateColumns = "repeat(7, minmax(0, 1fr))";
-            }
-          } else if (cs.display === "flex" && cs.flexWrap === "nowrap" && rect.height < 140) {
-            el.style.flexWrap = "wrap";
-          } else if (el.tagName === "TABLE") {
-            el.style.tableLayout = "fixed";
-            el.style.width = "100%";
-          }
-        }
-      }
-    }
-  }
-
-  function scheduleLayoutFix() {
-    if (layoutRaf) cancelAnimationFrame(layoutRaf);
-    layoutRaf = requestAnimationFrame(enforceMobileLayout);
-  }
-
-  /* -----------------------------------------------------------
-   * 2) RADYO & CANLI YAYIN KARARLILIK BEKÇİSİ (AUTO-RECONNECT)
-   * ----------------------------------------------------------- */
-  const managedAudios = new WeakSet();
-  const activeAudios = new Set();
-
-  function attachAudioGuard(audio) {
-    if (!audio || managedAudios.has(audio)) return;
-    managedAudios.add(audio);
-    activeAudios.add(audio);
-
-    let userPaused = false;
-    let retryCount = 0;
-    let stallTimer = null;
-    let retryTimer = null;
-    let lastSrc = "";
-    const MAX_RETRIES = 4;
-
-    const origPause = audio.pause.bind(audio);
-    const origPlay = audio.play.bind(audio);
-
-    audio.pause = function () {
-      userPaused = true;
-      clearTimers();
-      return origPause();
-    };
-
-    audio.play = function () {
-      userPaused = false;
-      clearTimers();
-      // Başka bir oynatıcı çalıyorsa çakışmayı önlemek için durdur
-      activeAudios.forEach((other) => {
-        if (other !== audio && !other.paused) {
-          try { other.pause(); } catch (_) {}
-        }
-      });
-      if (audio.currentSrc || audio.src) {
-        lastSrc = audio.currentSrc || audio.src;
-      }
-      const p = origPlay();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          if (!userPaused) scheduleReconnect("play_reject");
-        });
-      }
-      return p;
-    };
-
-    function clearTimers() {
-      if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
-      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
-    }
-
-    function isLiveStream() {
-      return !isFinite(audio.duration) || isNaN(audio.duration) || audio.duration === 0;
-    }
-
-    function scheduleReconnect(reason) {
-      if (userPaused) return;
-      const targetSrc = audio.currentSrc || audio.src || lastSrc;
-      if (!targetSrc || targetSrc.startsWith("data:") || targetSrc.startsWith("blob:")) return;
-      if (retryCount >= MAX_RETRIES) return;
-
-      clearTimers();
-      retryCount++;
-      const delay = Math.min(1200 * retryCount, 5000);
-
-      retryTimer = setTimeout(() => {
-        if (userPaused) return;
-        try {
-          origPause();
-          audio.removeAttribute("src");
-          audio.load();
-          audio.src = targetSrc;
-          audio.load();
-          const p = origPlay();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => scheduleReconnect("retry_fail"));
-          }
-        } catch (_) {
-          scheduleReconnect("retry_exception");
-        }
-      }, delay);
-    }
-
-    audio.addEventListener("playing", () => {
-      retryCount = 0;
-      clearTimers();
-      if (audio.currentSrc || audio.src) lastSrc = audio.currentSrc || audio.src;
-      scheduleLayoutFix();
-    });
-
-    audio.addEventListener("waiting", () => {
-      if (userPaused || !isLiveStream()) return;
-      clearTimers();
-      stallTimer = setTimeout(() => {
-        if (!userPaused && (audio.paused || audio.readyState < 3)) {
-          scheduleReconnect("waiting_timeout");
-        }
-      }, 8500);
-    });
-
-    audio.addEventListener("stalled", () => {
-      if (!userPaused && isLiveStream()) {
-        clearTimers();
-        stallTimer = setTimeout(() => scheduleReconnect("stalled"), 4000);
-      }
-    });
-
-    audio.addEventListener("error", () => {
-      if (!userPaused) scheduleReconnect("error");
-    });
-
-    audio.addEventListener("ended", () => {
-      if (!userPaused && isLiveStream()) scheduleReconnect("live_ended");
-    });
-  }
-
-  // new Audio() çağrılarını yakala
-  const NativeAudio = window.Audio;
-  if (typeof NativeAudio === "function") {
-    window.Audio = function (src) {
-      const inst = src !== undefined ? new NativeAudio(src) : new NativeAudio();
-      attachAudioGuard(inst);
-      return inst;
-    };
-    window.Audio.prototype = NativeAudio.prototype;
-  }
-
-  // Sayfadaki mevcut ve sonradan eklenen <audio> etiketlerini bağla
-  function scanAudioElements() {
-    document.querySelectorAll("audio").forEach(attachAudioGuard);
-  }
-
-  /* -----------------------------------------------------------
-   * 3) DİL / ESKİ GÖKTÜRK (ORHUN) DAMGA ANLIK METİN EŞİTLEMESİ
-   * ----------------------------------------------------------- */
-  const OLD_TURKIC_RE = /[\u{10C00}-\u{10C4F}]/u;
-
-  function isAppInOrhunMode() {
-    const h1 = document.querySelector("header h1, .brand h1, #appTitle");
-    if (h1 && OLD_TURKIC_RE.test(h1.textContent || "")) return true;
-    const sel = document.querySelector("select.lang-select, #langSelect");
-    if (sel && /gok|orhun|damga|turkic/i.test(sel.value || "")) return true;
-    return false;
-  }
-
-  function convertToOrhunSafe(text) {
-    if (!text || OLD_TURKIC_RE.test(text)) return text;
-    if (typeof window.toOrhun === "function") return window.toOrhun(text);
-    if (typeof window.toGokturk === "function") return window.toGokturk(text);
-    if (typeof window.latinToOrhun === "function") return window.latinToOrhun(text);
-    return text;
-  }
-
-  function syncDynamicNotifications() {
-    if (!isAppInOrhunMode()) return;
-    const targets = document.querySelectorAll(
-      "#toast, .toast, [role='status'], [role='alert'], .snackbar, .status-msg"
-    );
-    targets.forEach((el) => {
-      if (!el || el.children.length > 0) return;
-      const txt = (el.textContent || "").trim();
-      if (txt && !OLD_TURKIC_RE.test(txt)) {
-        const converted = convertToOrhunSafe(txt);
-        if (converted && converted !== txt) {
-          el.textContent = converted;
-          el.classList.add("gok");
-        }
-      }
-    });
-  }
-
-  /* -----------------------------------------------------------
-   * 4) BAŞLATMA VE GÖZLEMCİLER
-   * ----------------------------------------------------------- */
-  function initYama2728() {
-    scanAudioElements();
-    enforceMobileLayout();
-    syncDynamicNotifications();
-
-    const obs = new MutationObserver(() => {
-      scanAudioElements();
-      scheduleLayoutFix();
-      syncDynamicNotifications();
-    });
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
-
-    window.addEventListener("resize", scheduleLayoutFix, { passive: true });
-    window.addEventListener("orientationchange", scheduleLayoutFix, { passive: true });
-    document.addEventListener("click", () => setTimeout(scheduleLayoutFix, 180), { passive: true });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initYama2728);
-  } else {
-    initYama2728();
-  }
-})();
-
-</script>
-<!-- TG_YAMA_2728_END -->
-</body>");
-  } else {
-    out = out + "\n" + jsBlock;
-  }
-
-  const blob = new Blob([out], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "index.html";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-
-  applyBtn.classList.add("btn-ok");
-  showStatus("Hazır! <b>index.html (Yama 27.28)</b> indirildi. Şimdi bu dosyayı ve paket içindeki <b>.github/workflows/build-apk.yml</b> dosyasını GitHub depona yüklediğinde hem Web hem yeni APK otomatik oluşur.", true);
-});
-</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./js/kopru.js"></script>
+<script src="./js/depolama.js"></script>
+<script src="./js/teker_zamanlayici.js"></script>
+<script src="./js/medya.js"></script>
+<script src="./js/egim_ve_arac.js"></script>
+<script src="./js/cevrimdisi_harita.js"></script>
+<script src="./js/ucboyut_ve_video.js"></script>
+<script src="./js/disa_aktar.js"></script>
+<script src="./js/gocebe.js"></script>
 </body>
 </html>

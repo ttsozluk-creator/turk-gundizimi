@@ -1,59 +1,40 @@
-// Türk Gündizimi — Yama 27.27 Çevrimdışı PWA & Paylaşım Hizmet Çalışanı (Service Worker)
-const CACHE_NAME = 'turk-gundizimi-v27.27';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './tanitim-45-dil.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+const ONBELLEK_ADI = "turk-gundizimi-gocebe-v1";
+const TEMEL_DOSYALAR = [
+  "./index.html",
+  "./manifest.json",
+  "./css/ortak.css",
+  "./css/medya.css",
+  "./css/gocebe.css",
+  "./js/kopru.js",
+  "./js/depolama.js",
+  "./js/teker_zamanlayici.js",
+  "./js/medya.js",
+  "./js/egim_ve_arac.js",
+  "./js/cevrimdisi_harita.js",
+  "./js/ucboyut_ve_video.js",
+  "./js/disa_aktar.js",
+  "./js/gocebe.js"
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u))))
-      .then(() => self.skipWaiting())
+self.addEventListener("install", (olay) => {
+  olay.waitUntil(
+    caches.open(ONBELLEK_ADI).then((depo) => depo.addAll(TEMEL_DOSYALAR)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+self.addEventListener("activate", (olay) => {
+  olay.waitUntil(
+    caches.keys().then((adlar) =>
+      Promise.all(adlar.filter((ad) => ad !== ONBELLEK_ADI).map((ad) => caches.delete(ad)))
+    )
   );
+  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  if (/version\.json/i.test(req.url)) return;
-  const url = new URL(req.url);
-
-  // Canlı API, radyo/TV akışı ve dış servisleri önbelleğe alma
-  if (url.origin !== self.location.origin) {
-    // Yalnızca Göktürk yazı tipi (Google Fonts) çevrimdışı için önbelleğe alınır
-    if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(url.hostname)) {
-      event.respondWith(
-        caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
-          return res;
-        }).catch(() => cached))
-      );
-    }
-    return;
-  }
-
-  // index.html ve yerel dosyalar: Önce güncel ağı dene (yeni sürüm anında gelsin), internet yoksa önbellekten aç!
-  event.respondWith(
-    fetch(req).then((res) => {
-      if (res && res.status === 200) {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
-      }
-      return res;
-    }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+self.addEventListener("fetch", (olay) => {
+  if (olay.request.method !== "GET") return;
+  olay.respondWith(
+    caches.match(olay.request).then((yanit) => yanit || fetch(olay.request).catch(() => yanit))
   );
 });
