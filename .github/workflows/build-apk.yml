@@ -1,21 +1,24 @@
-name: Turk Gundizimi APK Derle (Yama 27.28)
+name: APK Derle (Türk Gündizimi - KKS Göçebe)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  derle:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Depoyu indir
+      - name: Depo dosyalarını al
         uses: actions/checkout@v4
 
-      - name: Node.js kur
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+      - name: Web dosyalarını APK assets/www içine aktar
+        run: |
+          rm -rf app/src/main/assets/www
+          mkdir -p app/src/main/assets/www
+          cp index.html manifest.json sw.js app/src/main/assets/www/
+          cp -r css js veri app/src/main/assets/www/
 
       - name: Java 17 kur
         uses: actions/setup-java@v4
@@ -23,61 +26,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Web dosyalarını hazırla
-        run: |
-          mkdir -p www
-          cp index.html www/index.html
-          if [ -d "assets" ]; then cp -r assets www/; fi
-          if [ -f "manifest.json" ]; then cp manifest.json www/; fi
+      - name: Gradle 8.7 kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-      - name: Capacitor 6 proje iskeletini kur
-        run: |
-          if [ ! -f "package.json" ]; then npm init -y; fi
-          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0
-          if [ ! -f "capacitor.config.json" ]; then
-            npx cap init "Türk Gündizimi" "com.turkgundizimi.app" --web-dir www
-          fi
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          npx cap sync android
+      - name: Debug APK derle
+        run: gradle assembleDebug --no-daemon
 
-      - name: AndroidManifest radyo akış ve arka plan izinlerini işle
-        run: |
-          python3 - << 'PYEOF'
-          from pathlib import Path
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          txt = manifest.read_text(encoding="utf-8")
-
-          # HTTP/yönlendirmeli radyo akışlarına izin ver
-          if 'android:usesCleartextTraffic="true"' not in txt:
-              txt = txt.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
-
-          perms = [
-              'android.permission.INTERNET',
-              'android.permission.ACCESS_NETWORK_STATE',
-              'android.permission.WAKE_LOCK',
-              'android.permission.FOREGROUND_SERVICE',
-              'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
-              'android.permission.POST_NOTIFICATIONS'
-          ]
-          for p in perms:
-              tag = f'    <uses-permission android:name="{p}" />'
-              if p not in txt:
-                  txt = txt.replace('<application', tag + '\n    <application', 1)
-
-          manifest.write_text(txt, encoding="utf-8")
-          print("AndroidManifest.xml Yama 27.28 için güncellendi.")
-          PYEOF
-
-      - name: Android APK derle
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: APK çıktısını yükle
+      - name: APK dosyasını Artifacts olarak yükle
         uses: actions/upload-artifact@v4
         with:
-          name: Turk_Gundizimi_Yama_27.28_APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: TurkGundizimi-KKS-Gocebe-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
