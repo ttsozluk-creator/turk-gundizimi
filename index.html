@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Türk Gündizimi — Yama 27.28 (KKS – Göçebe • Canlı TV/Radyo • Üst Araç Gizle/Aç Kilit Kesin Onarımı • 🔄 Yenile (F5) • Tek Renk Widget • 50× Hız • 45/45 Dil)</title>
+<title>Türk Gündizimi — Yama 27.29 (Ana Merkez • Canlı Diyanet Vakit • Radyo/TV • KKS – Göçebe • Üst Araç Gizle/Aç Kilit Kesin Onarımı • 🔄 Yenile (F5) • Tek Renk Widget • 50× Hız • 45/45 Dil)</title>
 <meta name="theme-color" content="#0082B3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -49220,200 +49220,404 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
 </script>
 
 
-<style id="CSS_YAMA_27_28_GOCEBE_MEDYA">
-/* ==================== YAMA 27.28: KKS – GÖÇEBE + CANLI TV / RADYO GÜNCELLEMELERİ ==================== */
-#y28-gocebe-quick-btn {
-  background: linear-gradient(135deg, #0082B3, #19A974) !important;
-  color: #fff !important;
-  border: 1.5px solid #F1C40F !important;
-  font-weight: 800 !important;
+<style id="CSS_YAMA_27_29_HUB_DIYANET_MEDYA_GOCEBE">
+/* ==================== YAMA 27.29: ANA AÇILIŞ MERKEZİ + DİYANET CANLI VAKİT + RADYO/TV + KKS – GÖÇEBE ==================== */
+
+/* 1. ANA AÇILIŞ MERKEZİ (YUVARLAK / MODERN KARTLI TEMİZ GİRİŞ) */
+#y29-launch-hub {
+  position: fixed; inset: 0; z-index: 10170;
+  background: radial-gradient(circle at top, #123156 0%, #091322 62%, #050B14 100%);
+  color: #F0F6FC;
+  display: none; flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top, 10px)) 14px max(14px, env(safe-area-inset-bottom, 12px)) 14px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
-.y28-med-home-btn {
-  background: #1F8EF1 !important;
-  color: #fff !important;
-  border: 1.5px solid #F1C40F !important;
-  font-weight: 800 !important;
+[data-theme="light"] #y29-launch-hub {
+  background: radial-gradient(circle at top, #E4F4FC 0%, #F3F8FB 65%, #E7F0F7 100%);
+  color: #102033;
+}
+#y29-launch-hub.open { display: flex; }
+
+.y29-hub-inner {
+  width: 100%; max-width: 780px; margin: auto;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.y29-hub-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(11, 25, 44, .78); border: 1.5px solid rgba(212, 175, 55, .65);
+  border-radius: 16px; padding: 12px 14px;
+}
+[data-theme="light"] .y29-hub-top {
+  background: #FFFFFF; border-color: #D4AF37; box-shadow: 0 6px 20px rgba(11, 25, 44, .08);
+}
+.y29-hub-brand { display: flex; align-items: center; gap: 10px; }
+.y29-hub-title { font-size: 1.08rem; font-weight: 900; letter-spacing: .5px; color: #7FE4FF; }
+[data-theme="light"] .y29-hub-title { color: #0077A3; }
+.y29-hub-clock { font-size: 1.38rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #F1C40F; text-align: right; line-height: 1.1; }
+[data-theme="light"] .y29-hub-clock { color: #8A6D0B; }
+
+.y29-hub-live-bar {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+@media (max-width: 560px) {
+  .y29-hub-live-bar { grid-template-columns: 1fr; gap: 6px; }
+}
+.y29-hub-pill {
+  background: rgba(16, 32, 54, .88); border: 1px solid #1E3654;
+  border-left: 4px solid #00B4E5; border-radius: 12px; padding: 8px 11px;
+  display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+}
+[data-theme="light"] .y29-hub-pill {
+  background: #FFFFFF; border-color: #D5E4EE; border-left-color: #0099CC;
+}
+.y29-hub-pill.gold { border-left-color: #F1C40F; }
+.y29-hub-pill.ok { border-left-color: #2ECC71; }
+.y29-hub-pill small { font-size: .68rem; color: #93A8C1; font-weight: 700; text-transform: uppercase; }
+[data-theme="light"] .y29-hub-pill small { color: #5A6E85; }
+.y29-hub-pill strong { font-size: .88rem; font-weight: 800; }
+
+/* Yuvarlak Ana Modül Simgeleri (Dikey + Yatay Uyumlu) */
+.y29-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+  padding: 6px 2px;
+}
+@media (max-width: 480px) {
+  .y29-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .y29-hub-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+}
+.y29-orb-btn {
+  background: transparent; border: 0; color: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 6px 4px; border-radius: 16px; transition: transform .15s;
+}
+.y29-orb-btn:active { transform: scale(.95); }
+.y29-orb-circle {
+  width: 82px; height: 82px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.15rem; position: relative;
+  border: 2.5px solid rgba(241, 196, 15, .85);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .38), inset 0 1px 6px rgba(255, 255, 255, .22);
+}
+.y29-orb-cal    { background: linear-gradient(145deg, #0082B3, #0B2545); }
+.y29-orb-diy    { background: linear-gradient(145deg, #16804A, #0A3622); }
+.y29-orb-radio  { background: linear-gradient(145deg, #B45309, #451A03); }
+.y29-orb-tv     { background: linear-gradient(145deg, #BE123C, #4C0519); }
+.y29-orb-gocebe { background: linear-gradient(145deg, #0284C7, #15803D); }
+.y29-orb-life   { background: linear-gradient(145deg, #6D28D9, #2E1065); }
+.y29-orb-title  { font-size: .84rem; font-weight: 900; text-align: center; letter-spacing: .3px; }
+.y29-orb-sub    { font-size: .69rem; color: #93A8C1; text-align: center; line-height: 1.2; max-width: 150px; }
+[data-theme="light"] .y29-orb-sub { color: #5A6E85; }
+
+.y29-hub-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(16, 32, 54, .75); border: 1px solid #1E3654;
+  border-radius: 14px; padding: 9px 12px;
+}
+[data-theme="light"] .y29-hub-foot {
+  background: #FFFFFF; border-color: #D5E4EE;
+}
+.y29-hub-mini-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.y29-hub-mini-btn {
+  background: #142842; color: #F0F6FC; border: 1px solid #2A4A6F;
+  border-radius: 99px; padding: 6px 12px; font-size: .74rem; font-weight: 800; cursor: pointer;
+}
+[data-theme="light"] .y29-hub-mini-btn {
+  background: #EDF5FA; color: #102033; border-color: #B8D4E6;
+}
+.y29-hub-mini-btn.gold { background: #F1C40F; color: #0B192C; border-color: #F1C40F; }
+
+/* Üst çubukta her zaman görünür Ana Merkez & Göçebe düğmeleri */
+#y29-top-hub-btn {
+  background: linear-gradient(135deg, #F1C40F, #D4AF37) !important;
+  color: #0B192C !important; border: 1.5px solid #fff !important; font-weight: 900 !important;
+}
+#y29-top-gocebe-btn {
+  background: linear-gradient(135deg, #0082B3, #19A974) !important;
+  color: #fff !important; border: 1.5px solid #F1C40F !important; font-weight: 900 !important;
+}
+.y29-med-home-btn {
+  background: #F1C40F !important; color: #0B192C !important;
+  border: 1.5px solid #fff !important; font-weight: 900 !important;
   text-transform: uppercase;
 }
-.y28-rec-panel {
-  background: rgba(11, 25, 44, .82);
-  border: 1px solid rgba(212, 175, 55, .55);
-  border-radius: 10px;
-  padding: 8px 10px;
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: .78rem;
-  color: #EDF3F8;
+
+/* 2. RADYO/TV KAYIT YERİ & SINIRSIZ KAYDIRILABİLİR SAAT:DAKİKA TEKERİ */
+.y29-rec-panel {
+  background: rgba(11, 25, 44, .86); border: 1px solid rgba(212, 175, 55, .6);
+  border-radius: 10px; padding: 8px 10px; margin-top: 8px;
+  display: flex; flex-direction: column; gap: 7px; font-size: .77rem; color: #EDF3F8;
 }
-.y28-rec-path {
-  background: rgba(6, 14, 26, .85);
-  border: 1px dashed rgba(127, 228, 255, .45);
-  border-radius: 7px;
-  padding: 5px 8px;
-  font-size: .73rem;
-  word-break: break-all;
-  color: #9FB2C5;
+.y29-rec-path {
+  background: rgba(6, 14, 26, .9); border: 1px dashed rgba(127, 228, 255, .45);
+  border-radius: 7px; padding: 5px 8px; font-size: .72rem; word-break: break-all; color: #9FB2C5;
 }
-.y28-rec-path strong { color: #7FE4FF; }
-.y28-wheel-wrap {
+.y29-rec-path strong { color: #7FE4FF; }
+.y29-wheel-wrap {
   display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(6, 14, 26, .9); border: 1px solid rgba(212, 175, 55, .55);
+  background: rgba(6, 14, 26, .92); border: 1px solid rgba(212, 175, 55, .6);
   border-radius: 10px; padding: 6px 10px;
 }
-.y28-wheel-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.y28-wheel-lbl { font-size: .64rem; font-weight: 800; color: #9FB2C5; letter-spacing: .4px; }
-.y28-wheel-list {
+.y29-wheel-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.y29-wheel-lbl { font-size: .63rem; font-weight: 800; color: #9FB2C5; letter-spacing: .4px; }
+.y29-wheel-list {
   width: 58px; height: 90px; overflow-y: auto; scroll-snap-type: y mandatory;
   border: 1px solid #2A3C4D; border-radius: 7px; background: #102036;
-  text-align: center; scrollbar-width: none;
+  text-align: center; scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
-.y28-wheel-list::-webkit-scrollbar { display: none; }
-.y28-wheel-item {
+.y29-wheel-list::-webkit-scrollbar { display: none; }
+.y29-wheel-item {
   height: 30px; line-height: 30px; scroll-snap-align: center;
   font-size: .92rem; font-weight: 800; color: #93A8C1; cursor: pointer; user-select: none;
 }
-.y28-wheel-item.active { color: #fff; background: rgba(31, 142, 241, .38); }
-.y28-wheel-sep { font-size: 1.2rem; font-weight: 900; color: #F1C40F; margin-top: 12px; }
+.y29-wheel-item.active { color: #fff; background: rgba(31, 142, 241, .42); }
+.y29-wheel-sep { font-size: 1.2rem; font-weight: 900; color: #F1C40F; margin-top: 12px; }
 
-/* ==================== KKS – GÖÇEBE TAM EKRAN MODÜLÜ ==================== */
-#y28-gocebe-modal {
-  position: fixed; inset: 0; z-index: 10195; background: #0C1218; color: #EDF3F8;
+/* 3. UYGULAMA İÇİ ÖZEL DİYALOG (APK WebView'da prompt/alert yerine %100 çalışır) */
+#y29-dialog-ov {
+  position: fixed; inset: 0; z-index: 10290; background: rgba(4, 10, 18, .78);
+  display: none; align-items: center; justify-content: center; padding: 14px;
+}
+#y29-dialog-ov.open { display: flex; }
+.y29-dialog-card {
+  width: min(410px, 95vw); background: #141E27; color: #EDF3F8;
+  border: 2px solid #F1C40F; border-radius: 14px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 40px rgba(0, 0, 0, .65);
+}
+.y29-dialog-card input {
+  width: 100%; background: #0B1219; color: #fff; border: 1.5px solid #2A3C4D;
+  border-radius: 8px; padding: 8px 10px; font-size: 14px;
+}
+
+/* 4. KKS – GÖÇEBE TAM EKRAN YEREL HARİTA & NAVİGASYON (SIFIR HARİCİ KÜTÜPHANE BAĞIMLILIĞI) */
+#y29-gocebe-modal {
+  position: fixed; inset: 0; z-index: 10210; background: #0C1218; color: #EDF3F8;
   display: none; flex-direction: column; width: 100%; height: 100vh; height: 100dvh;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-#y28-gocebe-modal.open { display: flex; }
-#y28-gocebe-modal button {
+#y29-gocebe-modal.open { display: flex; }
+#y29-gocebe-modal button {
   cursor: pointer; border: 1px solid #2A3C4D; background: #1C2936; color: #EDF3F8;
   border-radius: 8px; padding: 6px 10px; font-weight: 800; font-size: 11px;
-  letter-spacing: .35px; text-transform: uppercase;
+  letter-spacing: .35px; text-transform: uppercase; touch-action: manipulation;
 }
-#y28-gocebe-modal button.birincil { background: #1F8EF1; border-color: #1F8EF1; color: #fff; }
-#y28-gocebe-modal button.yesil { background: #19A974; border-color: #19A974; color: #fff; }
-#y28-gocebe-modal button.kirmizi { background: #E04F5F; border-color: #E04F5F; color: #fff; }
-#y28-gocebe-modal button.sari { background: #E6A700; border-color: #E6A700; color: #111; }
-#y28-gocebe-modal input[type="text"],
-#y28-gocebe-modal input[type="number"],
-#y28-gocebe-modal select {
+#y29-gocebe-modal button.birincil { background: #1F8EF1; border-color: #1F8EF1; color: #fff; }
+#y29-gocebe-modal button.yesil { background: #19A974; border-color: #19A974; color: #fff; }
+#y29-gocebe-modal button.kirmizi { background: #E04F5F; border-color: #E04F5F; color: #fff; }
+#y29-gocebe-modal button.sari { background: #F1C40F; border-color: #F1C40F; color: #0B192C; }
+#y29-gocebe-modal input[type="text"],
+#y29-gocebe-modal input[type="number"],
+#y29-gocebe-modal select {
   background: #0E161D; color: #EDF3F8; border: 1px solid #2A3C4D;
   border-radius: 8px; padding: 6px 9px; font-size: 12px;
 }
-.y28-g-hdr {
+.y29-g-hdr {
   background: linear-gradient(135deg, #0B2545, #0077A3); border-bottom: 2px solid #F1C40F;
-  padding: 7px 10px; display: flex; flex-wrap: wrap; align-items: center;
+  padding: 6px 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 6px; flex-shrink: 0;
 }
-.y28-g-tools {
+.y29-g-tools {
   background: #141E27; border-bottom: 1px solid #2A3C4D; padding: 6px 8px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex-shrink: 0; z-index: 30;
 }
-.y28-g-search { display: flex; flex: 1; min-width: 190px; gap: 5px; position: relative; }
-.y28-g-search input { flex: 1; }
-#y28-g-search-res {
+.y29-g-search { display: flex; flex: 1; min-width: 180px; gap: 5px; position: relative; }
+.y29-g-search input { flex: 1; min-width: 0; }
+#y29-g-search-res {
   position: absolute; top: 100%; left: 0; right: 0; background: #141E27;
-  border: 1.5px solid #1F8EF1; border-radius: 8px; max-height: 220px;
-  overflow-y: auto; z-index: 3000; display: none;
+  border: 1.5px solid #1F8EF1; border-radius: 8px; max-height: 230px;
+  overflow-y: auto; z-index: 3000; display: none; box-shadow: 0 10px 26px rgba(0,0,0,.6);
 }
-.y28-g-srow { padding: 7px 9px; border-bottom: 1px solid #2A3C4D; cursor: pointer; font-size: 12px; }
-.y28-g-srow:hover { background: #1C2936; }
-.y28-g-body { flex: 1; position: relative; display: flex; min-height: 0; overflow: hidden; }
-#y28-g-map-wrap { flex: 1; position: relative; background: #0D1924; overflow: hidden; }
-#y28-g-map { width: 100%; height: 100%; z-index: 1; }
-#y28-g-cross {
+.y29-g-srow { padding: 8px 10px; border-bottom: 1px solid #2A3C4D; cursor: pointer; font-size: 12px; }
+.y29-g-srow:hover { background: #1C2936; }
+
+.y29-g-body { flex: 1; position: relative; display: flex; min-height: 0; overflow: hidden; }
+#y29-g-map-wrap {
+  flex: 1; position: relative; background: #0B1622; overflow: hidden;
+  touch-action: none; user-select: none; cursor: grab;
+}
+#y29-g-map-wrap:active { cursor: grabbing; }
+#y29-g-tiles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+#y29-g-tiles img {
+  position: absolute; width: 256px; height: 256px; user-select: none;
+  pointer-events: none; image-rendering: auto;
+}
+#y29-g-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+#y29-g-pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.y29-g-pin {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+  background: #141E27; color: #fff; border: 2px solid #19A974; border-radius: 12px;
+  padding: 2px 7px; font-size: 10px; font-weight: 900; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .55);
+}
+.y29-g-pin.kara { border-color: #E04F5F; background: #1B090D; }
+.y29-g-pin.foto { border-color: #1F8EF1; background: #0D1F33; }
+.y29-g-pin.ara  { border-color: #F1C40F; background: #2B2105; color: #F1C40F; }
+.y29-g-pin.gps  {
+  transform: translate(-50%, -50%); width: 16px; height: 16px; padding: 0; border-radius: 50%;
+  background: #1F8EF1; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(31, 142, 241, .35);
+}
+#y29-g-popup {
+  position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%); z-index: 600;
+  background: rgba(14, 22, 29, .96); border: 2px solid #F1C40F; border-radius: 12px;
+  padding: 10px 12px; width: min(330px, 92vw); display: none; flex-direction: column; gap: 6px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.7); font-size: 12px;
+}
+#y29-g-popup.open { display: flex; }
+
+#y29-g-cross {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  z-index: 450; pointer-events: none; color: rgba(255,255,255,.78);
-  font-size: 20px; text-shadow: 0 0 4px #000;
+  z-index: 450; pointer-events: none; color: rgba(255, 255, 255, .82);
+  font-size: 22px; font-weight: 300; text-shadow: 0 0 5px #000;
 }
-.y28-g-hud {
+.y29-g-hud {
   position: absolute; top: 7px; left: 7px; right: 58px; z-index: 500;
   display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none;
 }
-.y28-g-pill {
-  pointer-events: auto; background: rgba(12, 18, 24, .88);
+.y29-g-pill {
+  pointer-events: auto; background: rgba(12, 18, 24, .9);
   border: 1px solid #2A3C4D; border-radius: 7px; padding: 4px 8px;
-  font-size: 11px; font-weight: 800;
+  font-size: 10.5px; font-weight: 800;
 }
-#y28-g-compass {
+#y29-g-compass {
   position: absolute; top: 7px; right: 7px; width: 46px; height: 46px;
   border-radius: 50%; background: rgba(12, 18, 24, .92); border: 2px solid #F1C40F;
   z-index: 500; display: flex; flex-direction: column; align-items: center;
   justify-content: center; cursor: pointer; font-size: 9px; font-weight: 900;
 }
-#y28-g-needle { font-size: 14px; color: #E04F5F; line-height: 1; transition: transform .2s; }
-.y28-g-rbtns { position: absolute; top: 62px; right: 7px; z-index: 500; display: flex; flex-direction: column; gap: 5px; }
-.y28-g-rbtns button { padding: 6px 8px; font-size: 10px; background: rgba(20, 30, 39, .92); }
-#y28-g-scale {
+#y29-g-needle { font-size: 14px; color: #E04F5F; line-height: 1; transition: transform .2s; }
+.y29-g-rbtns { position: absolute; top: 60px; right: 7px; z-index: 500; display: flex; flex-direction: column; gap: 5px; }
+.y29-g-rbtns button { padding: 6px 8px; font-size: 10px; background: rgba(20, 30, 39, .92); }
+.y29-g-zbtns { position: absolute; bottom: 36px; left: 8px; z-index: 500; display: flex; flex-direction: column; gap: 4px; }
+.y29-g-zbtns button { width: 34px; height: 34px; padding: 0; font-size: 17px; background: rgba(20, 30, 39, .92); }
+#y29-g-scale {
   position: absolute; bottom: 8px; left: 8px; z-index: 500;
-  background: rgba(12, 18, 24, .88); border: 1px solid #2A3C4D;
-  border-bottom: 3px solid #fff; padding: 2px 7px; font-size: 10px; font-weight: 800; border-radius: 4px;
+  background: rgba(12, 18, 24, .9); border: 1px solid #2A3C4D;
+  border-bottom: 3px solid #fff; padding: 2px 8px; font-size: 10px; font-weight: 800; border-radius: 4px;
 }
-#y28-g-drawer {
+
+#y29-g-drawer {
   position: absolute; top: 0; right: 0; bottom: 0; width: min(410px, 94vw);
   background: #141E27; border-left: 2px solid #F1C40F; z-index: 1200;
   display: none; flex-direction: column; box-shadow: -8px 0 28px rgba(0, 0, 0, .65);
 }
-#y28-g-drawer.open { display: flex; }
-.y28-g-dhdr { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; border-bottom: 1px solid #2A3C4D; background: #1C2936; }
-.y28-g-dtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px; border-bottom: 1px solid #2A3C4D; background: #101820; }
-.y28-g-dtabs button { font-size: 10px; padding: 5px 7px; }
-.y28-g-dtabs button.active { background: #1F8EF1; border-color: #1F8EF1; }
-#y28-g-dbody { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
-.y28-g-box { background: #0E161D; border: 1px solid #2A3C4D; border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
-.y28-g-box h4 { font-size: 11px; color: #7FE4FF; letter-spacing: .5px; text-transform: uppercase; }
-.y28-g-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.y28-g-two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.y28-g-card { background: #141E27; border: 1px solid #2A3C4D; border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
-.y28-g-elev { background: #141E27; border-top: 1px solid #2A3C4D; padding: 5px 9px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
-.y28-g-esum { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; align-items: center; }
-#y28-g-ecanvas { width: 100%; height: 68px; background: #0A1016; border: 1px solid #2A3C4D; border-radius: 7px; cursor: crosshair; }
-#y28-g-3d { width: 100%; height: 225px; background: #070D12; border: 1px solid #2A3C4D; border-radius: 8px; cursor: grab; }
-.y28-g-renk-bar { height: 7px; border-radius: 4px; background: linear-gradient(90deg, #19A974, #E6A700, #E04F5F); }
+#y29-g-drawer.open { display: flex; }
+.y29-g-dhdr { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; border-bottom: 1px solid #2A3C4D; background: #1C2936; }
+.y29-g-dtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px; border-bottom: 1px solid #2A3C4D; background: #101820; }
+.y29-g-dtabs button { font-size: 10px; padding: 5px 7px; }
+.y29-g-dtabs button.active { background: #1F8EF1; border-color: #1F8EF1; }
+#y29-g-dbody { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+.y29-g-box { background: #0E161D; border: 1px solid #2A3C4D; border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.y29-g-box h4 { font-size: 11px; color: #7FE4FF; letter-spacing: .5px; text-transform: uppercase; }
+.y29-g-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.y29-g-two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.y29-g-card { background: #141E27; border: 1px solid #2A3C4D; border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
+.y29-g-elev { background: #141E27; border-top: 1px solid #2A3C4D; padding: 5px 9px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.y29-g-esum { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; align-items: center; }
+#y29-g-ecanvas { width: 100%; height: 66px; background: #0A1016; border: 1px solid #2A3C4D; border-radius: 7px; cursor: crosshair; }
+#y29-g-3d { width: 100%; height: 220px; background: #070D12; border: 1px solid #2A3C4D; border-radius: 8px; cursor: grab; touch-action: none; }
+.y29-g-renk-bar { height: 7px; border-radius: 4px; background: linear-gradient(90deg, #19A974, #E6A700, #E04F5F); }
 @media (orientation: landscape) and (max-height: 540px) {
-  .y28-g-hdr { padding: 4px 8px; }
-  .y28-g-tools { padding: 4px 6px; }
-  #y28-g-ecanvas { height: 46px; }
-  .y28-g-rbtns { top: 56px; gap: 3px; }
-  .y28-g-rbtns button { padding: 4px 6px; font-size: 9px; }
+  .y29-g-hdr { padding: 4px 8px; }
+  .y29-g-tools { padding: 4px 6px; }
+  #y29-g-ecanvas { height: 42px; }
+  .y29-g-rbtns { top: 54px; gap: 3px; }
+  .y29-g-rbtns button { padding: 4px 6px; font-size: 9px; }
 }
 </style>
-<script id="JS_YAMA_27_28_GOCEBE_MEDYA">
+<script id="JS_YAMA_27_29_HUB_DIYANET_MEDYA_GOCEBE">
 (function () {
   'use strict';
-  if (window.__YAMA_27_28_LOADED__) return;
-  window.__YAMA_27_28_LOADED__ = true;
+  if (window.__YAMA_27_29_LOADED__) return;
+  window.__YAMA_27_29_LOADED__ = true;
 
-  function bildir28(msg) {
+  function bildir29(msg) {
     if (typeof window.toast === 'function') window.toast(msg);
   }
-
-  function hasNative28() {
+  function hasNative29() {
     return !!(window.TgdNative && typeof window.TgdNative === 'object');
   }
+  function esc29(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-  /* ==================== ORTAK: SINIRSIZ KAYDIRILABİLİR SAAT : DAKİKA TEKERİ ==================== */
-  function TekerOlustur(kapsayici, basSaat, basDk, onChange) {
+  /* ==================== ORTAK 0: APK & HTML %100 UYUMLU ÖZEL DİYALOG (prompt/alert YOK!) ==================== */
+  function ensureDialog29() {
+    let ov = document.getElementById('y29-dialog-ov');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'y29-dialog-ov';
+    ov.innerHTML =
+      '<div class="y29-dialog-card">' +
+        '<strong id="y29-dlg-title" style="color:#7FE4FF;font-size:14px">BİLGİ</strong>' +
+        '<div id="y29-dlg-msg" style="font-size:12.5px;line-height:1.45;color:#CBD5E1"></div>' +
+        '<input id="y29-dlg-inp" type="text" style="display:none" />' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">' +
+          '<button type="button" id="y29-dlg-cancel" style="background:#1C2936;color:#fff;border:1px solid #2A3C4D;border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer">VAZGEÇ</button>' +
+          '<button type="button" id="y29-dlg-ok" style="background:#19A974;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer">TAMAM</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  function sor29(baslik, aciklama, varsayilan) {
+    return new Promise((resolve) => {
+      const ov = ensureDialog29();
+      const inp = document.getElementById('y29-dlg-inp');
+      const cBtn = document.getElementById('y29-dlg-cancel');
+      const oBtn = document.getElementById('y29-dlg-ok');
+      document.getElementById('y29-dlg-title').textContent = baslik;
+      document.getElementById('y29-dlg-msg').textContent = aciklama || '';
+      inp.style.display = 'block';
+      inp.value = varsayilan || '';
+      cBtn.style.display = 'inline-block';
+      ov.classList.add('open');
+      setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 40);
+      const bitir = (val) => { ov.classList.remove('open'); resolve(val); };
+      cBtn.onclick = () => bitir(null);
+      oBtn.onclick = () => bitir(inp.value.trim());
+      inp.onkeydown = (e) => { if (e.key === 'Enter') bitir(inp.value.trim()); if (e.key === 'Escape') bitir(null); };
+    });
+  }
+
+  function bilgiKutusu29(baslik, aciklama) {
+    return new Promise((resolve) => {
+      const ov = ensureDialog29();
+      document.getElementById('y29-dlg-title').textContent = baslik;
+      document.getElementById('y29-dlg-msg').textContent = aciklama || '';
+      document.getElementById('y29-dlg-inp').style.display = 'none';
+      document.getElementById('y29-dlg-cancel').style.display = 'none';
+      ov.classList.add('open');
+      document.getElementById('y29-dlg-ok').onclick = () => { ov.classList.remove('open'); resolve(true); };
+    });
+  }
+
+  /* ==================== ORTAK 1: SINIRSIZ KAYDIRILABİLİR SAAT : DAKİKA TEKERİ ==================== */
+  function TekerOlustur29(kapsayici, basSaat, basDk, onChange) {
     if (!kapsayici) return null;
     const durum = { saat: basSaat || 0, dakika: basDk || 0 };
     const saatHtml = [];
     for (let s = 0; s <= 99; s++) {
-      saatHtml.push('<div class="y28-wheel-item' + (s === durum.saat ? ' active' : '') + '" data-v="' + s + '">' + String(s).padStart(2, '0') + '</div>');
+      saatHtml.push('<div class="y29-wheel-item' + (s === durum.saat ? ' active' : '') + '" data-v="' + s + '">' + String(s).padStart(2, '0') + '</div>');
     }
     const dkHtml = [];
     for (let d = 0; d <= 59; d++) {
-      dkHtml.push('<div class="y28-wheel-item' + (d === durum.dakika ? ' active' : '') + '" data-v="' + d + '">' + String(d).padStart(2, '0') + '</div>');
+      dkHtml.push('<div class="y29-wheel-item' + (d === durum.dakika ? ' active' : '') + '" data-v="' + d + '">' + String(d).padStart(2, '0') + '</div>');
     }
     kapsayici.innerHTML =
-      '<div class="y28-wheel-wrap">' +
-        '<div class="y28-wheel-col">' +
-          '<div class="y28-wheel-lbl">SAAT</div>' +
-          '<div class="y28-wheel-list" data-k="saat"><div class="y28-wheel-item" style="visibility:hidden">00</div>' + saatHtml.join('') + '<div class="y28-wheel-item" style="visibility:hidden">00</div></div>' +
+      '<div class="y29-wheel-wrap">' +
+        '<div class="y29-wheel-col">' +
+          '<div class="y29-wheel-lbl">SAAT</div>' +
+          '<div class="y29-wheel-list" data-k="saat"><div class="y29-wheel-item" style="visibility:hidden">00</div>' + saatHtml.join('') + '<div class="y29-wheel-item" style="visibility:hidden">00</div></div>' +
         '</div>' +
-        '<div class="y28-wheel-sep">:</div>' +
-        '<div class="y28-wheel-col">' +
-          '<div class="y28-wheel-lbl">DAKİKA</div>' +
-          '<div class="y28-wheel-list" data-k="dakika"><div class="y28-wheel-item" style="visibility:hidden">00</div>' + dkHtml.join('') + '<div class="y28-wheel-item" style="visibility:hidden">00</div></div>' +
+        '<div class="y29-wheel-sep">:</div>' +
+        '<div class="y29-wheel-col">' +
+          '<div class="y29-wheel-lbl">DAKİKA</div>' +
+          '<div class="y29-wheel-list" data-k="dakika"><div class="y29-wheel-item" style="visibility:hidden">00</div>' + dkHtml.join('') + '<div class="y29-wheel-item" style="visibility:hidden">00</div></div>' +
         '</div>' +
       '</div>';
 
@@ -49423,11 +49627,11 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
       el.addEventListener('scroll', () => {
         const v = Math.max(0, Math.min(maxV, Math.round(el.scrollTop / 30)));
         durum[alan] = v;
-        el.querySelectorAll('.y28-wheel-item[data-v]').forEach(n => n.classList.toggle('active', Number(n.dataset.v) === v));
+        el.querySelectorAll('.y29-wheel-item[data-v]').forEach(n => n.classList.toggle('active', Number(n.dataset.v) === v));
         if (onChange) onChange(durum.saat * 60 + durum.dakika, durum);
       }, { passive: true });
       el.addEventListener('click', (e) => {
-        const it = e.target.closest('.y28-wheel-item[data-v]');
+        const it = e.target.closest('.y29-wheel-item[data-v]');
         if (!it) return;
         const v = Number(it.dataset.v);
         durum[alan] = v;
@@ -49445,8 +49649,315 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
     };
   }
 
-  /* ==================== BÖLÜM 1: CANLI TV VE RADYO PLAYER GÜNCELLEMELERİ ==================== */
-  window.y28ReturnToMainHome = function () {
+  /* ==================== BÖLÜM 1: DİYANET CANLI VAKİT TAKİBİ KESİN ONARIMI ("İMSAK" TAKILMASINA SON!) ==================== */
+  const Y29_PRAYERS = [
+    { k: 'imsak',  api: 'Fajr',    ico: '🌙', nm: 'İmsak' },
+    { k: 'gunes',  api: 'Sunrise', ico: '🌅', nm: 'Güneş' },
+    { k: 'ogle',   api: 'Dhuhr',   ico: '☀️', nm: 'Öğle' },
+    { k: 'ikindi', api: 'Asr',     ico: '🌤️', nm: 'İkindi' },
+    { k: 'aksam',  api: 'Maghrib', ico: '🌇', nm: 'Akşam' },
+    { k: 'yatsi',  api: 'Isha',    ico: '🌃', nm: 'Yatsı' }
+  ];
+  let _y29LiveTimes = null;
+  let _y29LiveCity = '';
+  let _y29FetchedDate = '';
+
+  function y29ParseHM(str) {
+    const m = String(str || '').match(/(\d{1,2}):(\d{2})/);
+    if (!m) return null;
+    return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60;
+  }
+
+  function y29ReadActiveCity() {
+    try {
+      const raw = localStorage.getItem('tg_y27_ediyanet_v2');
+      if (raw) {
+        const cfg = JSON.parse(raw);
+        if (cfg && Array.isArray(cfg.locations) && cfg.locations.length) {
+          const loc = cfg.locations.find(x => x.id === cfg.viewLocId) || cfg.locations.find(x => x.primary) || cfg.locations[0];
+          if (loc) return loc;
+        }
+      }
+    } catch (e) {}
+    return { name: 'Ankara', lat: 39.9334, lon: 32.8597 };
+  }
+
+  function y29ReadTimesFromDomOrCache() {
+    if (_y29LiveTimes) return _y29LiveTimes;
+    try {
+      const grid = document.getElementById('p4-prayer-grid');
+      if (grid) {
+        const boxes = grid.querySelectorAll('.p4-pbox');
+        if (boxes.length >= 6) {
+          const obj = {};
+          let ok = 0;
+          Y29_PRAYERS.forEach((p, i) => {
+            const tm = (boxes[i]?.querySelector('.p4-ptime')?.textContent || '').trim();
+            if (/^\d{1,2}:\d{2}/.test(tm)) { obj[p.k] = tm.slice(0, 5); ok++; }
+          });
+          if (ok >= 5) return obj;
+        }
+      }
+    } catch (e) {}
+    try {
+      const cached = JSON.parse(localStorage.getItem('tg_y29_prayer_today') || 'null');
+      const now = new Date();
+      const dk = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+      if (cached && cached.dateKey === dk && cached.times) return cached.times;
+    } catch (e) {}
+    return { imsak: '06:22', gunes: '07:54', ogle: '12:52', ikindi: '15:18', aksam: '17:37', yatsi: '19:04' };
+  }
+
+  function y29CalcPrayerStatus() {
+    const times = y29ReadTimesFromDomOrCache();
+    const now = new Date();
+    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    let cur = Y29_PRAYERS[5]; // Yatsı (gece yarısından imsaka kadar)
+    let nxt = Y29_PRAYERS[0];
+    let nxtTime = times.imsak || '06:22';
+    let diffSec = 0;
+
+    let foundNext = false;
+    for (let i = 0; i < Y29_PRAYERS.length; i++) {
+      const p = Y29_PRAYERS[i];
+      const sec = y29ParseHM(times[p.k]);
+      if (sec === null) continue;
+      if (sec > nowSec) {
+        nxt = p;
+        nxtTime = times[p.k];
+        cur = i > 0 ? Y29_PRAYERS[i - 1] : Y29_PRAYERS[5];
+        diffSec = sec - nowSec;
+        foundNext = true;
+        break;
+      }
+    }
+    if (!foundNext) {
+      cur = Y29_PRAYERS[5];
+      nxt = Y29_PRAYERS[0];
+      nxtTime = times.imsak || '06:22';
+      const s0 = y29ParseHM(nxtTime) || 21600;
+      diffSec = (s0 + 86400) - nowSec;
+    }
+    const hh = Math.floor(diffSec / 3600);
+    const mm = Math.floor((diffSec % 3600) / 60);
+    const ss = diffSec % 60;
+    const p2 = v => (v < 10 ? '0' : '') + v;
+    return {
+      times,
+      cur,
+      curTime: times[cur.k] || '',
+      nxt,
+      nxtTime,
+      cdShort: (hh > 0 ? (hh + 's ') : '') + mm + 'dk',
+      cdFull: p2(hh) + ':' + p2(mm) + ':' + p2(ss)
+    };
+  }
+
+  async function y29FetchLiveDiyanetOnce() {
+    const loc = y29ReadActiveCity();
+    _y29LiveCity = loc.name || 'Ankara';
+    const now = new Date();
+    const dk = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    if (_y29FetchedDate === dk + '_' + _y29LiveCity && _y29LiveTimes) return;
+    try {
+      const url = 'https://api.aladhan.com/v1/timings/' +
+        String(now.getDate()).padStart(2, '0') + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + now.getFullYear() +
+        '?latitude=' + loc.lat + '&longitude=' + loc.lon + '&method=13';
+      let js = null;
+      if (hasNative29() && typeof window.TgdNative.httpGet === 'function') {
+        try { const raw = window.TgdNative.httpGet(url); if (raw && raw.trim().startsWith('{')) js = JSON.parse(raw); } catch (e) {}
+      }
+      if (!js && navigator.onLine) {
+        const resp = await fetch(url);
+        if (resp.ok) js = await resp.json();
+      }
+      const t = js && js.data && js.data.timings;
+      if (t) {
+        const cl = v => String(v || '').slice(0, 5);
+        _y29LiveTimes = {
+          imsak: cl(t.Fajr), gunes: cl(t.Sunrise), ogle: cl(t.Dhuhr),
+          ikindi: cl(t.Asr), aksam: cl(t.Maghrib), yatsi: cl(t.Isha)
+        };
+        _y29FetchedDate = dk + '_' + _y29LiveCity;
+        try { localStorage.setItem('tg_y29_prayer_today', JSON.stringify({ dateKey: dk, city: _y29LiveCity, times: _y29LiveTimes })); } catch (e) {}
+      }
+    } catch (e) {}
+    y29SyncAllPrayerBadges();
+  }
+
+  function y29SyncAllPrayerBadges() {
+    const st = y29CalcPrayerStatus();
+    // 1) #p4-prayer-grid içinde .next sınıfını GERÇEK sıradaki vakte koy (eski "İmsak" hatasını kökten bitirir!)
+    const grid = document.getElementById('p4-prayer-grid');
+    if (grid) {
+      let boxes = grid.querySelectorAll('.p4-pbox');
+      if (boxes.length < 6) {
+        grid.innerHTML = Y29_PRAYERS.map(p =>
+          '<div class="p4-pbox" data-k="' + p.k + '"><strong>' + p.nm + '</strong><div class="p4-ptime">' + (st.times[p.k] || '--:--') + '</div></div>'
+        ).join('');
+        boxes = grid.querySelectorAll('.p4-pbox');
+      }
+      boxes.forEach((b, i) => {
+        const p = Y29_PRAYERS[i];
+        if (!p) return;
+        const tmEl = b.querySelector('.p4-ptime');
+        if (tmEl && st.times[p.k]) tmEl.textContent = st.times[p.k];
+        b.classList.toggle('next', p.k === st.nxt.k);
+      });
+    }
+
+    // 2) Sol üst / özet şeridi / küçük ve orta kartlardaki tüm Diyanet vakit haplarını canlı güncelle
+    const livePillText = '🕌 ' + st.cur.nm + ' • Sıradaki: ' + st.nxt.nm + ' ' + st.nxtTime + ' (' + st.cdShort + ')';
+    document.querySelectorAll('#y27-today-strip .y27-ts-pill, #y27-cb-mid .y27-live-pill, #y27-med-left-extra .y27-live-pill').forEach(el => {
+      const oc = el.getAttribute('onclick') || '';
+      if (oc.indexOf('p-diyanet') !== -1) {
+        el.textContent = livePillText;
+        el.title = 'Şu an: ' + st.cur.nm + ' (' + st.curTime + ') | Sıradaki: ' + st.nxt.nm + ' (' + st.nxtTime + ' - ' + st.cdFull + ' kaldı)';
+      }
+    });
+
+    // 3) Ana Açılış Merkezi'ndeki canlı Diyanet kartı + saat + tarih + hava
+    const hubPray = document.getElementById('y29-hub-prayer-val');
+    const hubPraySub = document.getElementById('y29-hub-prayer-sub');
+    if (hubPray) hubPray.textContent = st.cur.ico + ' Şu an: ' + st.cur.nm + ' → ' + st.nxt.nm + ' ' + st.nxtTime;
+    if (hubPraySub) hubPraySub.textContent = (_y29LiveCity || 'Diyanet') + ' • ' + st.cdFull + ' kaldı';
+
+    const hubDiySub = document.getElementById('y29-orb-diy-sub');
+    if (hubDiySub) hubDiySub.textContent = st.cur.nm + ' • ' + st.nxt.nm + ' ' + st.nxtTime;
+
+    const now = new Date();
+    const clk = document.getElementById('y29-hub-clock');
+    if (clk) clk.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+
+    const dateVal = document.getElementById('y29-hub-date-val');
+    const dateSub = document.getElementById('y29-hub-date-sub');
+    if (dateVal && typeof convertAll13 === 'function' && typeof todayJdn === 'function') {
+      try {
+        const d13 = convertAll13(todayJdn());
+        dateVal.textContent = String(d13.tgd.d).padStart(2, '0') + '.' + String(d13.tgd.m).padStart(2, '0') + '.' + d13.tgd.y + ' TG';
+        if (dateSub) dateSub.textContent = String(d13.greg.d).padStart(2, '0') + '.' + String(d13.greg.m).padStart(2, '0') + '.' + d13.greg.y + ' Miladi';
+      } catch (e) {}
+    }
+    const wVal = document.getElementById('y29-hub-w-val');
+    const wSub = document.getElementById('y29-hub-w-sub');
+    if (wVal) {
+      const wt = (document.getElementById('w-temp')?.textContent || '--°C').trim();
+      const wl = (document.getElementById('w-loc')?.textContent || 'Ankara').split('(')[0].trim();
+      const wd = (document.getElementById('w-desc')?.textContent || 'Hava durumu').trim();
+      wVal.textContent = '🌤️ ' + wl + ' • ' + wt;
+      if (wSub) wSub.textContent = wd;
+    }
+  }
+
+  /* ==================== BÖLÜM 2: YUVARLAK KARTLI ANA AÇILIŞ MERKEZİ ==================== */
+  const LS_HUB_START = 'tg_y29_start_hub';
+  function isHubStartupEnabled() {
+    try { return localStorage.getItem(LS_HUB_START) !== '0'; } catch (e) { return true; }
+  }
+
+  function ensureLaunchHub() {
+    let hub = document.getElementById('y29-launch-hub');
+    if (hub) return hub;
+    hub = document.createElement('div');
+    hub.id = 'y29-launch-hub';
+    hub.innerHTML =
+      '<div class="y29-hub-inner">' +
+        '<div class="y29-hub-top">' +
+          '<div class="y29-hub-brand">' +
+            '<svg width="44" height="44" viewBox="0 0 100 100"><polygon points="50,4 61,24 84,16 76,39 96,50 76,61 84,84 61,76 50,96 39,76 16,84 24,61 4,50 24,39 16,16 39,24" fill="#0095C8" stroke="#FFFFFF" stroke-width="3.6"/><circle cx="50" cy="50" r="24" fill="#0B2545" stroke="#F1C40F" stroke-width="2.4"/><circle cx="46" cy="50" r="13.8" fill="#FFFFFF"/><circle cx="50.8" cy="50" r="11" fill="#0B2545"/><polygon points="60,50 63.2,51.1 64.4,54.4 65.6,51.1 68.8,50 65.6,48.9 64.4,45.6 63.2,48.9" fill="#FFFFFF" transform="rotate(18 64.4 50)"/></svg>' +
+            '<div>' +
+              '<div class="y29-hub-title">TÜRK GÜNDİZİMİ</div>' +
+              '<div style="font-size:.72rem;opacity:.82">ANA MERKEZ • YAMA 27.29</div>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="y29-hub-clock" id="y29-hub-clock">--:--:--</div>' +
+            '<div style="font-size:.69rem;text-align:right;opacity:.8">CANLI ZAMAN</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="y29-hub-live-bar">' +
+          '<div class="y29-hub-pill" onclick="window.y29EnterModule(\'cal\')">' +
+            '<small id="y29-hub-date-sub">TÜRK GÜNDİZİMİ</small>' +
+            '<strong id="y29-hub-date-val">--.--.----</strong>' +
+          '</div>' +
+          '<div class="y29-hub-pill ok" onclick="window.y29EnterModule(\'diyanet\')">' +
+            '<small id="y29-hub-prayer-sub">DİYANET CANLI VAKİT</small>' +
+            '<strong id="y29-hub-prayer-val">🕌 Yükleniyor...</strong>' +
+          '</div>' +
+          '<div class="y29-hub-pill gold" onclick="window.y29EnterModule(\'cal\')">' +
+            '<small id="y29-hub-w-sub">HAVA DURUMU</small>' +
+            '<strong id="y29-hub-w-val">🌤️ --°C</strong>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="y29-hub-grid">' +
+          '<button type="button" class="y29-orb-btn" onclick="window.y29EnterModule(\'cal\')">' +
+            '<div class="y29-orb-circle y29-orb-cal">🗓️</div>' +
+            '<div class="y29-orb-title">TAKVİM</div>' +
+            '<div class="y29-orb-sub">13 Takvim • Notlar • Doğum Günü</div>' +
+          '</button>' +
+          '<button type="button" class="y29-orb-btn" onclick="window.y29EnterModule(\'diyanet\')">' +
+            '<div class="y29-orb-circle y29-orb-diy">🕌</div>' +
+            '<div class="y29-orb-title">DİYANET</div>' +
+            '<div class="y29-orb-sub" id="y29-orb-diy-sub">Canlı Vakit • Kıble • AR</div>' +
+          '</button>' +
+          '<button type="button" class="y29-orb-btn" onclick="window.y29EnterModule(\'radio\')">' +
+            '<div class="y29-orb-circle y29-orb-radio">📻</div>' +
+            '<div class="y29-orb-title">RADYOLAR</div>' +
+            '<div class="y29-orb-sub">Yatay Liste • Kayıt • Zamanlayıcı</div>' +
+          '</button>' +
+          '<button type="button" class="y29-orb-btn" onclick="window.y29EnterModule(\'tv\')">' +
+            '<div class="y29-orb-circle y29-orb-tv">📺</div>' +
+            '<div class="y29-orb-title">CANLI TV</div>' +
+            '<div class="y29-orb-sub">44 Kanal • PiP • Sadece TV Ara</div>' +
+          '</button>' +
+          '<button type="button" class="y29-orb-btn" onclick="window.y29EnterModule(\'gocebe\')">' +
+            '<div class="y29-orb-circle y29-orb-gocebe">🗺️</div>' +
+            '<div class="y29-orb-title">KKS – GÖÇEBE</div>' +
+            '<div class="y29-orb-sub">Google Harita • Eğim • 3B • Çevrim Dışı</div>' +
+          '</button>' +
+          '<button type="button" class="y29-orb-btn" onclick="window.y29EnterModule(\'life\')">' +
+            '<div class="y29-orb-circle y29-orb-life">🧭</div>' +
+            '<div class="y29-orb-title">YAŞAM & PORTAL</div>' +
+            '<div class="y29-orb-sub">45 Dil Sözlük • Sağlık • Hesap • Oyun</div>' +
+          '</button>' +
+        '</div>' +
+
+        '<div class="y29-hub-foot">' +
+          '<div class="y29-hub-mini-row">' +
+            '<button type="button" class="y29-hub-mini-btn gold" onclick="window.y29EnterModule(\'mgmt\')">🧰 YÖNETİM & AYARLAR</button>' +
+            '<button type="button" class="y29-hub-mini-btn" onclick="window.y29EnterModule(\'notes\')">📓 NOTLAR</button>' +
+            '<button type="button" class="y29-hub-mini-btn" onclick="window.y29EnterModule(\'conv\')">🔄 13 ÇEVİRİCİ</button>' +
+            '<button type="button" class="y29-hub-mini-btn" onclick="if(typeof toggleTheme===\'function\') toggleTheme()">🌓 TEMA</button>' +
+          '</div>' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:700;cursor:pointer">' +
+            '<input type="checkbox" id="y29-hub-start-chk" ' + (isHubStartupEnabled() ? 'checked' : '') + ' onchange="window.y29ToggleHubStartup(this.checked)" style="width:auto;margin:0" />' +
+            'AÇILIŞTA ANA MERKEZİ GÖSTER' +
+          '</label>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(hub);
+    return hub;
+  }
+
+  window.y29ToggleHubStartup = function (on) {
+    try { localStorage.setItem(LS_HUB_START, on ? '1' : '0'); } catch (e) {}
+    bildir29(on ? '🏠 AÇILIŞTA ANA MERKEZ GÖSTERİLECEK' : '🗓️ AÇILIŞTA DOĞRUDAN TAKVİM AÇILACAK');
+  };
+
+  window.y29OpenLaunchHub = function () {
+    const hub = ensureLaunchHub();
+    y29SyncAllPrayerBadges();
+    hub.classList.add('open');
+  };
+
+  window.y29CloseLaunchHub = function () {
+    const hub = document.getElementById('y29-launch-hub');
+    if (hub) hub.classList.remove('open');
+  };
+
+  window.y29ReturnToMainHome = function () {
     try { if (typeof window.y27CloseFloatTv === 'function') window.y27CloseFloatTv(false); } catch (e) {}
     try {
       const m = document.getElementById('y26-media-modal');
@@ -49454,14 +49965,43 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
       const mini = document.getElementById('y26-med-mini');
       if (mini) mini.classList.remove('show');
     } catch (e) {}
-    if (typeof window.openTab === 'function') {
-      window.openTab('p-cal', document.getElementById('t-cal'));
+    try { if (window.KKSGocebe) window.KKSGocebe.kapat(); } catch (e) {}
+    if (isHubStartupEnabled()) {
+      window.y29OpenLaunchHub();
+    } else {
+      if (typeof window.openTab === 'function') window.openTab('p-cal', document.getElementById('t-cal'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    bildir28('🏠 TÜRK GÜNDİZİMİ ANA EKRANINA DÖNÜLDÜ');
+    bildir29('🏠 TÜRK GÜNDİZİMİ ANA EKRANINA DÖNÜLDÜ');
   };
 
-  function lockFullSystemVolume() {
+  window.y29EnterModule = function (mod) {
+    window.y29CloseLaunchHub();
+    if (mod === 'cal') {
+      if (typeof window.openTab === 'function') window.openTab('p-cal', document.getElementById('t-cal'));
+    } else if (mod === 'diyanet') {
+      if (typeof window.openTab === 'function') window.openTab('p-diyanet', document.getElementById('t-diyanet'));
+    } else if (mod === 'radio') {
+      if (typeof window.openY26MediaModal === 'function') window.openY26MediaModal('radio');
+    } else if (mod === 'tv') {
+      if (typeof window.openY26MediaModal === 'function') window.openY26MediaModal('tv');
+    } else if (mod === 'gocebe') {
+      window.openKKSGocebe();
+    } else if (mod === 'life') {
+      if (typeof window.openY26LifeHubModal === 'function') window.openY26LifeHubModal();
+    } else if (mod === 'mgmt') {
+      if (typeof window.y2721OpenManageModal === 'function') window.y2721OpenManageModal();
+      else if (typeof window.openTab === 'function') window.openTab('p-upd', document.getElementById('t-upd'));
+    } else if (mod === 'notes') {
+      if (typeof window.openTab === 'function') window.openTab('p-notes', document.getElementById('t-notes'));
+    } else if (mod === 'conv') {
+      if (typeof window.openTab === 'function') window.openTab('p-conv', document.getElementById('t-conv'));
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /* ==================== BÖLÜM 3: CANLI TV VE RADYO OYNATICI GÜNCELLEMELERİ ==================== */
+  function lockFullSystemVolume29() {
     try {
       if (typeof window.y26SetMediaVol === 'function') window.y26SetMediaVol(1.0);
       const vid = document.getElementById('y26-med-video');
@@ -49469,50 +50009,52 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
       document.querySelectorAll('audio').forEach(a => { try { a.volume = 1.0; } catch (e) {} });
       const rng = document.querySelector('#y26-media-modal input[type="range"]');
       if (rng) rng.value = '1';
-      if (hasNative28() && typeof window.TgdNative.setNativeRadioVolume === 'function') {
+      const sp = document.getElementById('y29-vol-sys-lbl');
+      if (sp) sp.textContent = '%100 (SİSTEM SESİ)';
+      if (hasNative29() && typeof window.TgdNative.setNativeRadioVolume === 'function') {
         try { window.TgdNative.setNativeRadioVolume(1.0); } catch (e) {}
       }
     } catch (e) {}
   }
 
-  const LS_REC_DIR = 'tg_y28_rec_path';
-  window._y28RecDirHandle = null;
-  window.y28GetRecPath = function () {
-    try { return localStorage.getItem(LS_REC_DIR) || 'İNDİRİLENLER / TurkGundizimi_Kayitlar'; }
+  const LS_REC_DIR29 = 'tg_y29_rec_path';
+  window._y29RecDirHandle = null;
+  window.y29GetRecPath = function () {
+    try { return localStorage.getItem(LS_REC_DIR29) || 'İNDİRİLENLER / TurkGundizimi_Kayitlar'; }
     catch (e) { return 'İNDİRİLENLER / TurkGundizimi_Kayitlar'; }
   };
-  window.y28ChooseRecFolder = async function () {
+  window.y29ChooseRecFolder = async function () {
     if (typeof window.showDirectoryPicker === 'function') {
       try {
         const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-        window._y28RecDirHandle = handle;
+        window._y29RecDirHandle = handle;
         const p = 'SEÇİLİ KLASÖR / ' + handle.name;
-        localStorage.setItem(LS_REC_DIR, p);
-        const lbl = document.getElementById('y28-rec-path-lbl');
+        localStorage.setItem(LS_REC_DIR29, p);
+        const lbl = document.getElementById('y29-rec-path-lbl');
         if (lbl) lbl.textContent = p;
-        bildir28('📁 KAYIT YERİ BELİRLENDİ: ' + p);
+        bildir29('📁 KAYIT YERİ BELİRLENDİ: ' + p);
         return;
       } catch (e) {
-        bildir28('KLASÖR SEÇİMİ İPTAL EDİLDİ');
+        bildir29('KLASÖR SEÇİMİ İPTAL EDİLDİ');
         return;
       }
     }
-    const ozel = prompt('KAYIT KLASÖRÜ ADINI BELİRLEYİN:', window.y28GetRecPath());
-    if (ozel && ozel.trim()) {
-      localStorage.setItem(LS_REC_DIR, ozel.trim());
-      const lbl = document.getElementById('y28-rec-path-lbl');
-      if (lbl) lbl.textContent = ozel.trim();
-      bildir28('📁 KAYIT YERİ KAYDEDİLDİ: ' + ozel.trim());
+    const ozel = await sor29('KAYIT YERİ BELİRLE', 'Ses ve yayın kayıtları için klasör / konum adını yazın:', window.y29GetRecPath());
+    if (ozel) {
+      localStorage.setItem(LS_REC_DIR29, ozel);
+      const lbl = document.getElementById('y29-rec-path-lbl');
+      if (lbl) lbl.textContent = ozel;
+      bildir29('📁 KAYIT YERİ KAYDEDİLDİ: ' + ozel);
     }
   };
 
-  function isTvTabActive() {
+  function isTvTabActive29() {
     const tvTab = document.getElementById('y26-mt-tv');
     return !!(tvTab && tvTab.classList.contains('active'));
   }
 
-  function updateTvSearchModeUI() {
-    const isTv = isTvTabActive();
+  function updateTvSearchModeUI29() {
+    const isTv = isTvTabActive29();
     const inp1 = document.getElementById('y27-rb-q');
     if (inp1) {
       inp1.placeholder = isTv
@@ -49527,139 +50069,25 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
     }
   }
 
-  function ensureRadioHorizontalOnOpen() {
-    if (isTvTabActive()) return;
+  function forceRadioHorizontalStrip29() {
+    if (isTvTabActive29()) return;
     const strip = document.getElementById('y26-med-strip');
-    if (strip && strip.classList.contains('grid-mode') && typeof window.y26ToggleMediaStripGrid === 'function') {
-      window.y26ToggleMediaStripGrid();
-    }
-  }
-
-  function upgradeMediaModalUI() {
-    const modal = document.getElementById('y26-media-modal');
-    if (!modal) return;
-
-    const hdr = modal.querySelector('.y26-med-hdr');
-    if (hdr && !document.getElementById('y28-med-home-btn')) {
-      const closeBtn = document.getElementById('y26-med-hclose');
-      const wrap = document.createElement('div');
-      wrap.className = 'row';
-      wrap.style.gap = '6px';
-      const hb = document.createElement('button');
-      hb.type = 'button';
-      hb.id = 'y28-med-home-btn';
-      hb.className = 'btn btn-sm y28-med-home-btn';
-      hb.textContent = '🏠 ANA EKRANA DÖN';
-      hb.onclick = window.y28ReturnToMainHome;
-      wrap.appendChild(hb);
-      if (closeBtn && closeBtn.parentNode === hdr) {
-        hdr.insertBefore(wrap, closeBtn);
-        wrap.appendChild(closeBtn);
+    const gBtn = document.getElementById('y26-strip-grid-btn');
+    if (strip && (strip.classList.contains('grid-mode') || (gBtn && gBtn.classList.contains('active')))) {
+      if (typeof window.y26ToggleMediaStripGrid === 'function') {
+        window.y26ToggleMediaStripGrid();
       } else {
-        hdr.appendChild(wrap);
+        strip.classList.remove('grid-mode');
       }
     }
-
-    const rng = modal.querySelector('input[type="range"]');
-    if (rng && !rng.dataset.y28VolLocked) {
-      rng.dataset.y28VolLocked = '1';
-      rng.value = '1';
-      const pill = rng.closest('.y26-med-pill');
-      if (pill && !document.getElementById('y28-vol-sys-lbl')) {
-        const sp = document.createElement('span');
-        sp.id = 'y28-vol-sys-lbl';
-        sp.style.cssText = 'font-size:.69rem;color:#2ECC71;font-weight:800;margin-left:4px';
-        sp.textContent = '%100 (SİSTEM SESİ)';
-        pill.appendChild(sp);
-      }
-      rng.addEventListener('input', () => {
-        const sp = document.getElementById('y28-vol-sys-lbl');
-        if (sp) sp.textContent = '%' + Math.round(parseFloat(rng.value || 1) * 100);
-      });
+    if (strip) {
+      strip.classList.remove('grid-mode');
+      strip.style.flexWrap = 'nowrap';
+      strip.style.overflowX = 'auto';
     }
-    lockFullSystemVolume();
-
-    const recBtn = document.getElementById('y26-med-rec-btn');
-    const micBtn = document.getElementById('y26-med-mic-btn');
-    if (recBtn && !recBtn.dataset.y28Clarified) {
-      recBtn.dataset.y28Clarified = '1';
-      recBtn.title = 'Çalan radyo veya TV yayınını doğrudan kaydeder';
-      recBtn.textContent = '⏺️ YAYINI KAYDET';
-    }
-    if (micBtn && !micBtn.dataset.y28Clarified) {
-      micBtn.dataset.y28Clarified = '1';
-      micBtn.title = 'Cihaz mikrofonundan ortam sesini kaydeder';
-      micBtn.textContent = '🎙️ ORTAM (MİKROFON) KAYDI';
-    }
-    const nowBox = modal.querySelector('.y26-med-now');
-    if (nowBox && !document.getElementById('y28-rec-panel')) {
-      const rp = document.createElement('div');
-      rp.id = 'y28-rec-panel';
-      rp.className = 'y28-rec-panel';
-      rp.innerHTML =
-        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">' +
-          '<strong>📁 ORTAM & YAYIN KAYIT YERİ</strong>' +
-          '<button type="button" class="btn btn-sm" onclick="window.y28ChooseRecFolder()">📁 KAYIT YERİ SEÇ</button>' +
-        '</div>' +
-        '<div class="y28-rec-path">KAYIT KONUMU: <strong id="y28-rec-path-lbl">' + window.y28GetRecPath() + '</strong></div>' +
-        '<div style="font-size:.7rem;color:#9FB2C5">• <strong>YAYINI KAYDET:</strong> Çalan akışı kaydeder &nbsp;|&nbsp; • <strong>ORTAM KAYDI:</strong> Mikrofondan çevreyi kaydeder.</div>';
-      nowBox.appendChild(rp);
-    }
-
-    const slpSel = document.getElementById('y26-med-sleep-sel');
-    if (slpSel && !document.getElementById('y28-med-sleep-wheel-box')) {
-      slpSel.style.display = 'none';
-      const idlSel = document.getElementById('y26-med-idle-sel');
-      if (idlSel) idlSel.style.display = 'none';
-      const oldPill = slpSel.closest('.y26-med-ctrl-row');
-      if (oldPill) {
-        const box = document.createElement('div');
-        box.id = 'y28-med-sleep-wheel-box';
-        box.className = 'y28-rec-panel';
-        box.innerHTML =
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">' +
-            '<strong>⏳ ESNEK KAYDIRILABİLİR ZAMANLAYICI (SINIRSIZ SAAT : DAKİKA)</strong>' +
-            '<strong id="y28-med-wheel-status" style="color:#F1C40F">KAPALI</strong>' +
-          '</div>' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">' +
-            '<div id="y28-med-wheel-mount"></div>' +
-            '<div style="display:flex;flex-direction:column;gap:6px">' +
-              '<button type="button" class="btn-ok btn-sm" id="y28-mw-start-sleep">⏳ UYKU ZAMANLAYICISINI BAŞLAT</button>' +
-              '<button type="button" class="btn btn-sm" id="y28-mw-start-idle">💤 DOKUNULMAZSA DURDUR</button>' +
-              '<button type="button" class="btn-d btn-sm" id="y28-mw-stop">⏹ ZAMANLAYICIYI İPTAL ET</button>' +
-            '</div>' +
-          '</div>';
-        oldPill.parentNode.insertBefore(box, oldPill.nextSibling);
-        const teker = TekerOlustur(document.getElementById('y28-med-wheel-mount'), 0, 30);
-        document.getElementById('y28-mw-start-sleep').onclick = () => {
-          const dk = teker ? teker.toplamDakika() : 0;
-          if (dk <= 0) { bildir28('KAYDIRARAK EN AZ 1 DAKİKA SEÇİN'); return; }
-          if (typeof window.y26SetSleepTimer === 'function') window.y26SetSleepTimer(dk);
-          const st = document.getElementById('y28-med-wheel-status');
-          if (st) st.textContent = 'UYKU AÇIK (' + dk + ' DK)';
-          bildir28('⏳ UYKU ZAMANLAYICISI KURULDU: ' + Math.floor(dk / 60) + ' SA ' + (dk % 60) + ' DK');
-        };
-        document.getElementById('y28-mw-start-idle').onclick = () => {
-          const dk = teker ? teker.toplamDakika() : 0;
-          if (dk <= 0) { bildir28('KAYDIRARAK EN AZ 1 DAKİKA SEÇİN'); return; }
-          if (typeof window.y26SetIdleTimer === 'function') window.y26SetIdleTimer(dk);
-          const st = document.getElementById('y28-med-wheel-status');
-          if (st) st.textContent = 'HAREKETSİZLİK AÇIK (' + dk + ' DK)';
-          bildir28('💤 HAREKETSİZLİK ZAMANLAYICISI KURULDU: ' + dk + ' DK');
-        };
-        document.getElementById('y28-mw-stop').onclick = () => {
-          if (typeof window.y26SetSleepTimer === 'function') window.y26SetSleepTimer(0);
-          if (typeof window.y26SetIdleTimer === 'function') window.y26SetIdleTimer(0);
-          const st = document.getElementById('y28-med-wheel-status');
-          if (st) st.textContent = 'KAPALI';
-          bildir28('⏹ ZAMANLAYICI İPTAL EDİLDİ');
-        };
-      }
-    }
-    updateTvSearchModeUI();
   }
 
-  function tvKanallariniSuz(sorgu) {
+  function tvKanallariniSuz29(sorgu) {
     const norm = (s) => String(s || '').toLowerCase()
       .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/İ/g, 'i')
       .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
@@ -49670,120 +50098,249 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
         window.y26GetAllChannels().forEach(c => {
           if (c.type !== 'tv') return;
           const hay = norm((c.name || '') + ' ' + (c.sub || '') + ' ' + (c.country || '') + ' ' + (c.langs || ''));
-          if (hay.indexOf(nq) !== -1) hits.push(c);
+          if (!nq || hay.indexOf(nq) !== -1) hits.push(c);
         });
       }
     } catch (e) {}
     return hits;
   }
 
-  function hookMediaFunctions() {
-    if (typeof window.openY26MediaModal === 'function' && !window.openY26MediaModal.__y28Wrapped) {
+  function upgradeMediaModalUI29() {
+    const modal = document.getElementById('y26-media-modal');
+    if (!modal) return;
+
+    const hdr = modal.querySelector('.y26-med-hdr');
+    if (hdr && !document.getElementById('y29-med-home-btn')) {
+      const closeBtn = document.getElementById('y26-med-hclose');
+      const wrap = document.createElement('div');
+      wrap.className = 'row';
+      wrap.style.gap = '6px';
+      const hb = document.createElement('button');
+      hb.type = 'button';
+      hb.id = 'y29-med-home-btn';
+      hb.className = 'btn btn-sm y29-med-home-btn';
+      hb.textContent = '🏠 ANA EKRANA DÖN';
+      hb.onclick = window.y29ReturnToMainHome;
+      wrap.appendChild(hb);
+      if (closeBtn && closeBtn.parentNode === hdr) {
+        hdr.insertBefore(wrap, closeBtn);
+        wrap.appendChild(closeBtn);
+      } else {
+        hdr.appendChild(wrap);
+      }
+    }
+
+    const rng = modal.querySelector('input[type="range"]');
+    if (rng && !rng.dataset.y29VolLocked) {
+      rng.dataset.y29VolLocked = '1';
+      rng.value = '1';
+      const pill = rng.closest('.y26-med-pill');
+      if (pill && !document.getElementById('y29-vol-sys-lbl')) {
+        const sp = document.createElement('span');
+        sp.id = 'y29-vol-sys-lbl';
+        sp.style.cssText = 'font-size:.69rem;color:#2ECC71;font-weight:800;margin-left:4px';
+        sp.textContent = '%100 (SİSTEM SESİ)';
+        pill.appendChild(sp);
+      }
+      rng.addEventListener('input', () => {
+        const sp = document.getElementById('y29-vol-sys-lbl');
+        if (sp) sp.textContent = '%' + Math.round(parseFloat(rng.value || 1) * 100);
+      });
+    }
+    lockFullSystemVolume29();
+
+    const recBtn = document.getElementById('y26-med-rec-btn');
+    const micBtn = document.getElementById('y26-med-mic-btn');
+    if (recBtn && !recBtn.dataset.y29Clarified) {
+      recBtn.dataset.y29Clarified = '1';
+      recBtn.title = 'Çalan radyo veya TV yayınını doğrudan kaydeder';
+      recBtn.textContent = '⏺️ YAYINI KAYDET';
+    }
+    if (micBtn && !micBtn.dataset.y29Clarified) {
+      micBtn.dataset.y29Clarified = '1';
+      micBtn.title = 'Cihaz mikrofonundan ortam sesini kaydeder';
+      micBtn.textContent = '🎙️ ORTAM (MİKROFON) KAYDI';
+    }
+
+    const nowBox = modal.querySelector('.y26-med-now');
+    if (nowBox && !document.getElementById('y29-rec-panel')) {
+      const rp = document.createElement('div');
+      rp.id = 'y29-rec-panel';
+      rp.className = 'y29-rec-panel';
+      rp.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">' +
+          '<strong>📁 ORTAM & YAYIN KAYIT YERİ</strong>' +
+          '<button type="button" class="btn btn-sm" onclick="window.y29ChooseRecFolder()">📁 KAYIT YERİ SEÇ</button>' +
+        '</div>' +
+        '<div class="y29-rec-path">KAYIT KONUMU: <strong id="y29-rec-path-lbl">' + esc29(window.y29GetRecPath()) + '</strong></div>' +
+        '<div style="font-size:.7rem;color:#9FB2C5">• <strong>YAYINI KAYDET:</strong> Çalan radyo/TV akışını kaydeder &nbsp;|&nbsp; • <strong>ORTAM KAYDI:</strong> Mikrofondan çevreyi kaydeder.</div>';
+      nowBox.appendChild(rp);
+    }
+
+    const slpSel = document.getElementById('y26-med-sleep-sel');
+    if (slpSel && !document.getElementById('y29-med-sleep-wheel-box')) {
+      const slpPill = slpSel.closest('.y26-med-pill');
+      if (slpPill) slpPill.style.display = 'none';
+      const idlSel = document.getElementById('y26-med-idle-sel');
+      const idlPill = idlSel && idlSel.closest('.y26-med-pill');
+      if (idlPill) idlPill.style.display = 'none';
+      const oldRow = slpSel.closest('.y26-med-ctrl-row');
+      if (oldRow) {
+        const box = document.createElement('div');
+        box.id = 'y29-med-sleep-wheel-box';
+        box.className = 'y29-rec-panel';
+        box.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">' +
+            '<strong>⏳ ESNEK KAYDIRILABİLİR ZAMANLAYICI (SINIRSIZ SAAT : DAKİKA)</strong>' +
+            '<strong id="y29-med-wheel-status" style="color:#F1C40F">KAPALI</strong>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">' +
+            '<div id="y29-med-wheel-mount"></div>' +
+            '<div style="display:flex;flex-direction:column;gap:6px">' +
+              '<button type="button" class="btn-ok btn-sm" id="y29-mw-start-sleep">⏳ UYKU ZAMANLAYICISINI BAŞLAT</button>' +
+              '<button type="button" class="btn btn-sm" id="y29-mw-start-idle">💤 DOKUNULMAZSA DURDUR</button>' +
+              '<button type="button" class="btn-d btn-sm" id="y29-mw-stop">⏹ ZAMANLAYICIYI İPTAL ET</button>' +
+            '</div>' +
+          '</div>';
+        oldRow.parentNode.insertBefore(box, oldRow.nextSibling);
+        const teker = TekerOlustur29(document.getElementById('y29-med-wheel-mount'), 0, 30);
+        document.getElementById('y29-mw-start-sleep').onclick = () => {
+          const dk = teker ? teker.toplamDakika() : 0;
+          if (dk <= 0) { bildir29('KAYDIRARAK EN AZ 1 DAKİKA SEÇİN'); return; }
+          if (typeof window.y26SetSleepTimer === 'function') window.y26SetSleepTimer(dk);
+          const st = document.getElementById('y29-med-wheel-status');
+          if (st) st.textContent = 'UYKU AÇIK (' + Math.floor(dk / 60) + ' SA ' + (dk % 60) + ' DK)';
+          bildir29('⏳ UYKU ZAMANLAYICISI KURULDU: ' + Math.floor(dk / 60) + ' SA ' + (dk % 60) + ' DK');
+        };
+        document.getElementById('y29-mw-start-idle').onclick = () => {
+          const dk = teker ? teker.toplamDakika() : 0;
+          if (dk <= 0) { bildir29('KAYDIRARAK EN AZ 1 DAKİKA SEÇİN'); return; }
+          if (typeof window.y26SetIdleTimer === 'function') window.y26SetIdleTimer(dk);
+          const st = document.getElementById('y29-med-wheel-status');
+          if (st) st.textContent = 'HAREKETSİZLİK AÇIK (' + dk + ' DK)';
+          bildir29('💤 DOKUNULMAZSA DURDURMA KURULDU: ' + dk + ' DK');
+        };
+        document.getElementById('y29-mw-stop').onclick = () => {
+          if (typeof window.y26SetSleepTimer === 'function') window.y26SetSleepTimer(0);
+          if (typeof window.y26SetIdleTimer === 'function') window.y26SetIdleTimer(0);
+          const st = document.getElementById('y29-med-wheel-status');
+          if (st) st.textContent = 'KAPALI';
+          bildir29('⏹ ZAMANLAYICI İPTAL EDİLDİ');
+        };
+      }
+    }
+    updateTvSearchModeUI29();
+  }
+
+  function hookMediaFunctions29() {
+    if (typeof window.openY26MediaModal === 'function' && !window.openY26MediaModal.__y29Wrapped) {
       const origOpen = window.openY26MediaModal;
       const wrapped = function (startTab) {
         const res = origOpen.apply(this, arguments);
         setTimeout(() => {
-          upgradeMediaModalUI();
-          lockFullSystemVolume();
-          if (!startTab || startTab === 'radio') ensureRadioHorizontalOnOpen();
-          updateTvSearchModeUI();
-        }, 30);
+          upgradeMediaModalUI29();
+          lockFullSystemVolume29();
+          if (!startTab || startTab === 'radio') forceRadioHorizontalStrip29();
+          updateTvSearchModeUI29();
+        }, 35);
         return res;
       };
-      wrapped.__y28Wrapped = true;
+      wrapped.__y29Wrapped = true;
       window.openY26MediaModal = wrapped;
     }
 
-    if (typeof window.y26SetMediaMode === 'function' && !window.y26SetMediaMode.__y28Wrapped) {
+    if (typeof window.y26SetMediaMode === 'function' && !window.y26SetMediaMode.__y29Wrapped) {
       const origMode = window.y26SetMediaMode;
       const wrappedM = function (mode) {
         const res = origMode.apply(this, arguments);
         setTimeout(() => {
-          if (mode === 'radio') ensureRadioHorizontalOnOpen();
-          updateTvSearchModeUI();
-        }, 20);
+          if (mode === 'radio') forceRadioHorizontalStrip29();
+          updateTvSearchModeUI29();
+        }, 25);
         return res;
       };
-      wrappedM.__y28Wrapped = true;
+      wrappedM.__y29Wrapped = true;
       window.y26SetMediaMode = wrappedM;
     }
 
-    /* Canlı TV Arama Optimizasyonu (Üst Arama Kutusu): YALNIZCA TV kanalları gelir */
-    if (typeof window.y27SearchLiveRadioDir === 'function' && !window.y27SearchLiveRadioDir.__y28Wrapped) {
-      const origSearch = window.y27SearchLiveRadioDir;
+    if (typeof window.y26PlayChannel === 'function' && !window.y26PlayChannel.__y29Wrapped) {
+      const origPlay = window.y26PlayChannel;
+      const wrappedP = function () {
+        const res = origPlay.apply(this, arguments);
+        setTimeout(lockFullSystemVolume29, 80);
+        return res;
+      };
+      wrappedP.__y29Wrapped = true;
+      window.y26PlayChannel = wrappedP;
+    }
+
+    /* Canlı TV arama kutuları: TV sekmesindeyken YALNIZCA TV kanalları */
+    if (typeof window.y27SearchLiveRadioDir === 'function' && !window.y27SearchLiveRadioDir.__y29Wrapped) {
+      const origS = window.y27SearchLiveRadioDir;
       const wrappedS = async function () {
-        if (!isTvTabActive()) return origSearch.apply(this, arguments);
+        if (!isTvTabActive29()) return origS.apply(this, arguments);
         const inp = document.getElementById('y27-rb-q');
         const out = document.getElementById('y27-rb-hits');
         if (!inp || !out) return;
         const q = inp.value.trim();
-        if (!q) {
-          out.innerHTML = '<div class="muted" style="font-size:.74rem">YALNIZCA TELEVİZYON KANALLARI ARANIR (ÖRN: TRT AVAZ, TRT 1, BELGESEL)...</div>';
-          return;
-        }
-        const tvHits = tvKanallariniSuz(q);
+        const tvHits = tvKanallariniSuz29(q);
         if (!tvHits.length) {
           out.innerHTML = '<div class="muted" style="font-size:.75rem">❌ EŞLEŞEN TELEVİZYON KANALI BULUNAMADI.</div>';
           return;
         }
-        out.innerHTML = tvHits.slice(0, 20).map(c => {
-          const nm = String(c.name || '').replace(/</g, '&lt;');
-          const sub = String((c.country || '') + (c.sub ? (' • ' + c.sub) : '')).replace(/</g, '&lt;');
-          return '<div class="y27-rb-hit">' +
-            '<div><strong>📺 ' + nm + '</strong><div class="muted" style="font-size:.69rem">' + sub + '</div></div>' +
-            '<div class="row" style="gap:4px">' +
-              '<button type="button" class="btn-ok btn-sm" onclick="window.y26PlayChannel(\'' + c.id + '\')">▶ İZLE</button>' +
-            '</div></div>';
-        }).join('');
+        out.innerHTML = tvHits.slice(0, 24).map(c =>
+          '<div class="y27-rb-hit">' +
+            '<div><strong>📺 ' + esc29(c.name) + '</strong><div class="muted" style="font-size:.69rem">' + esc29((c.country || '') + (c.sub ? (' • ' + c.sub) : '')) + '</div></div>' +
+            '<button type="button" class="btn-ok btn-sm" onclick="window.y26PlayChannel(\'' + c.id + '\')">▶ İZLE</button>' +
+          '</div>'
+        ).join('');
       };
-      wrappedS.__y28Wrapped = true;
+      wrappedS.__y29Wrapped = true;
       window.y27SearchLiveRadioDir = wrappedS;
     }
 
-    /* Alt Arama Kutusu için de TV modundayken yalnızca TV kanalları */
-    if (typeof window.y26SearchOnlineRadios === 'function' && !window.y26SearchOnlineRadios.__y28Wrapped) {
-      const origSearch2 = window.y26SearchOnlineRadios;
+    if (typeof window.y26SearchOnlineRadios === 'function' && !window.y26SearchOnlineRadios.__y29Wrapped) {
+      const origS2 = window.y26SearchOnlineRadios;
       const wrappedS2 = async function () {
-        if (!isTvTabActive()) return origSearch2.apply(this, arguments);
+        if (!isTvTabActive29()) return origS2.apply(this, arguments);
         const q = (document.getElementById('y26-med-rb-q')?.value || '').trim();
         const box = document.getElementById('y26-med-rb-res');
-        if (!q || !box) return;
-        const tvHits = tvKanallariniSuz(q);
+        if (!box) return;
+        const tvHits = tvKanallariniSuz29(q);
         box.innerHTML = tvHits.length
-          ? tvHits.slice(0, 15).map(c => '<div class="y26-med-note-row"><div><strong>📺 ' + String(c.name || '').replace(/</g, '&lt;') + '</strong></div><button type="button" class="btn btn-sm" onclick="window.y26PlayChannel(\'' + c.id + '\')">▶ İZLE</button></div>').join('')
+          ? tvHits.slice(0, 18).map(c => '<div class="y26-med-note-row"><div><strong>📺 ' + esc29(c.name) + '</strong></div><button type="button" class="btn btn-sm" onclick="window.y26PlayChannel(\'' + c.id + '\')">▶ İZLE</button></div>').join('')
           : '<div class="muted">❌ EŞLEŞEN TELEVİZYON KANALI BULUNAMADI.</div>';
       };
-      wrappedS2.__y28Wrapped = true;
+      wrappedS2.__y29Wrapped = true;
       window.y26SearchOnlineRadios = wrappedS2;
     }
 
-    /* Yüzen Küçük TV ve PiP dönüşünde doğrudan Ana Ekrana geçiş */
-    if (typeof window.y27OpenFloatTv === 'function' && !window.y27OpenFloatTv.__y28Wrapped) {
+    /* Yüzen Küçük TV & Android PiP -> Doğrudan Ana Ekrana Dön */
+    if (typeof window.y27OpenFloatTv === 'function' && !window.y27OpenFloatTv.__y29Wrapped) {
       const origFtv = window.y27OpenFloatTv;
       const wrappedFtv = function () {
         const r = origFtv.apply(this, arguments);
         setTimeout(() => {
           const ctrls = document.querySelector('#y27-float-tv .y27-ftv-ctrls .row:last-child');
-          if (ctrls && !document.getElementById('y28-ftv-home-btn')) {
+          if (ctrls && !document.getElementById('y29-ftv-home-btn')) {
             const hb = document.createElement('button');
             hb.type = 'button';
-            hb.id = 'y28-ftv-home-btn';
+            hb.id = 'y29-ftv-home-btn';
             hb.className = 'y27-ftv-btn';
-            hb.style.cssText = 'background:#1F8EF1;color:#fff;border-color:#F1C40F';
+            hb.style.cssText = 'background:#F1C40F;color:#0B192C;border-color:#fff;font-weight:900';
             hb.textContent = '🏠 Ana Ekran';
-            hb.title = 'Doğrudan Türk Gündizimi Ana Ekranına Dön';
-            hb.onclick = window.y28ReturnToMainHome;
+            hb.onclick = window.y29ReturnToMainHome;
             ctrls.appendChild(hb);
           }
-          lockFullSystemVolume();
+          lockFullSystemVolume29();
         }, 30);
         return r;
       };
-      wrappedFtv.__y28Wrapped = true;
+      wrappedFtv.__y29Wrapped = true;
       window.y27OpenFloatTv = wrappedFtv;
     }
 
-    if (typeof window.y27OnAndroidPipChanged === 'function' && !window.y27OnAndroidPipChanged.__y28Wrapped) {
+    if (typeof window.y27OnAndroidPipChanged === 'function' && !window.y27OnAndroidPipChanged.__y29Wrapped) {
       const origPip = window.y27OnAndroidPipChanged;
       let wasInPip = false;
       const wrappedPip = function (isInPip) {
@@ -49794,29 +50351,30 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
           wasInPip = false;
           setTimeout(() => {
             const box = document.getElementById('y27-float-tv');
-            if (box && !box.classList.contains('open')) window.y28ReturnToMainHome();
+            if (!box || !box.classList.contains('open')) window.y29ReturnToMainHome();
           }, 120);
         }
         return res;
       };
-      wrappedPip.__y28Wrapped = true;
+      wrappedPip.__y29Wrapped = true;
       window.y27OnAndroidPipChanged = wrappedPip;
     }
 
-    if (typeof window.y27CloseFloatTv === 'function' && !window.y27CloseFloatTv.__y28Wrapped) {
+    if (typeof window.y27CloseFloatTv === 'function' && !window.y27CloseFloatTv.__y29Wrapped) {
       const origCloseF = window.y27CloseFloatTv;
       const wrappedCloseF = function (keepPlaying) {
         const res = origCloseF.apply(this, arguments);
-        if (typeof window.openTab === 'function') window.openTab('p-cal', document.getElementById('t-cal'));
+        if (isHubStartupEnabled()) window.y29OpenLaunchHub();
+        else if (typeof window.openTab === 'function') window.openTab('p-cal', document.getElementById('t-cal'));
         return res;
       };
-      wrappedCloseF.__y28Wrapped = true;
+      wrappedCloseF.__y29Wrapped = true;
       window.y27CloseFloatTv = wrappedCloseF;
     }
   }
 
-  /* ==================== BÖLÜM 2: KÜRESEL KONUM SİSTEMİ (KKS) – GÖÇEBE ==================== */
-  const GocebeDB = {
+  /* ==================== BÖLÜM 4: KKS – GÖÇEBE (SIFIR HARİCİ KÜTÜPHANE, APK + HTML %100 ÇALIŞAN GOOGLE HARİTA MOTORU) ==================== */
+  const GocebeDB29 = {
     db: null,
     ac() {
       if (this.db) return Promise.resolve(this.db);
@@ -49840,36 +50398,44 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
     async ayarYaz(k, d) { return this.koy('ayarlar', { id: k, deger: d, t: Date.now() }); }
   };
 
-  const ARACLAR = {
-    yuruyus:    { ad: 'YÜRÜYÜŞ',         osrm: 'foot',    hiz: 5,  boyut: false, maksEgim: 35 },
-    bisiklet:   { ad: 'BİSİKLET',        osrm: 'bike',    hiz: 18, boyut: false, maksEgim: 18 },
-    motosiklet: { ad: 'MOTOSİKLET',      osrm: 'driving', hiz: 75, boyut: false, maksEgim: 22 },
-    binek:      { ad: 'BİNEK ARAÇ',      osrm: 'driving', hiz: 85, boyut: false, maksEgim: 20 },
-    otobus:     { ad: 'OTOBÜS',          osrm: 'driving', hiz: 70, boyut: true,  maksEgim: 12 },
-    kamyon:     { ad: 'KAMYON',          osrm: 'driving', hiz: 65, boyut: true,  maksEgim: 10 },
-    tir:        { ad: 'TIR (AĞIR ARAÇ)', osrm: 'driving', hiz: 60, boyut: true,  maksEgim: 8 }
+  const ARACLAR29 = {
+    yuruyus:    { ad: 'YÜRÜYÜŞ',         osrm: 'foot',    hiz: 5,  maksEgim: 35 },
+    bisiklet:   { ad: 'BİSİKLET',        osrm: 'bike',    hiz: 18, maksEgim: 18 },
+    motosiklet: { ad: 'MOTOSİKLET',      osrm: 'driving', hiz: 75, maksEgim: 22 },
+    binek:      { ad: 'BİNEK ARAÇ',      osrm: 'driving', hiz: 85, maksEgim: 20 },
+    otobus:     { ad: 'OTOBÜS',          osrm: 'driving', hiz: 70, maksEgim: 12 },
+    kamyon:     { ad: 'KAMYON',          osrm: 'driving', hiz: 65, maksEgim: 10 },
+    tir:        { ad: 'TIR (AĞIR ARAÇ)', osrm: 'driving', hiz: 60, maksEgim: 8 }
   };
 
-  const BOLGELER = [
-    { id: 'tr_ankara', ulke: 'TÜRKİYE', ad: 'ANKARA İLİ', tip: 'BÖLGE', sinir: [39.40, 32.10, 40.35, 33.40], mb: 28 },
-    { id: 'tr_izmir', ulke: 'TÜRKİYE', ad: 'İZMİR İLİ', tip: 'BÖLGE', sinir: [38.05, 26.55, 38.85, 27.60], mb: 24 },
-    { id: 'tr_istanbul', ulke: 'TÜRKİYE', ad: 'İSTANBUL İLİ', tip: 'BÖLGE', sinir: [40.80, 28.45, 41.35, 29.55], mb: 35 },
-    { id: 'tr_koridor', ulke: 'TÜRKİYE', ad: 'ANKARA – İZMİR GEÇİŞ YOLU', tip: 'KORİDOR', sinir: [38.20, 26.90, 40.10, 33.10], mb: 64 },
-    { id: 'az_tam', ulke: 'AZERBAYCAN', ad: 'AZERBAYCAN (TEK PARÇA)', tip: 'ÜLKE', sinir: [38.39, 44.76, 41.91, 50.62], mb: 52 },
-    { id: 'kz_bati', ulke: 'KAZAKİSTAN', ad: 'KAZAKİSTAN – BATI BÖLGESİ', tip: 'BÖLGE', sinir: [45.00, 46.50, 51.80, 58.00], mb: 48 },
-    { id: 'kz_dogu', ulke: 'KAZAKİSTAN', ad: 'KAZAKİSTAN – ALMATI VE DOĞU', tip: 'BÖLGE', sinir: [42.00, 74.00, 50.50, 87.30], mb: 56 },
-    { id: 'ru_tatar', ulke: 'RUSYA', ad: 'RUSYA – TATARİSTAN BÖLGESİ', tip: 'BÖLGE', sinir: [54.00, 47.20, 56.70, 54.30], mb: 44 },
-    { id: 'ru_baskurt', ulke: 'RUSYA', ad: 'RUSYA – BAŞKURDİSTAN BÖLGESİ', tip: 'BÖLGE', sinir: [51.60, 53.20, 56.50, 60.00], mb: 49 },
-    { id: 'ru_altay', ulke: 'RUSYA', ad: 'RUSYA – ALTAY BÖLGESİ', tip: 'BÖLGE', sinir: [49.10, 84.00, 53.80, 89.90], mb: 41 }
+  const BOLGELER29 = [
+    { id: 'tr_ankara',   ulke: 'TÜRKİYE',     ad: 'ANKARA İLİ',                 tip: 'BÖLGE',   sinir: [39.40, 32.10, 40.35, 33.40], mb: 28 },
+    { id: 'tr_izmir',    ulke: 'TÜRKİYE',     ad: 'İZMİR İLİ',                  tip: 'BÖLGE',   sinir: [38.05, 26.55, 38.85, 27.60], mb: 24 },
+    { id: 'tr_istanbul', ulke: 'TÜRKİYE',     ad: 'İSTANBUL İLİ',               tip: 'BÖLGE',   sinir: [40.80, 28.45, 41.35, 29.55], mb: 35 },
+    { id: 'tr_koridor',  ulke: 'TÜRKİYE',     ad: 'ANKARA – İZMİR GEÇİŞ YOLU',  tip: 'KORİDOR', sinir: [38.20, 26.90, 40.10, 33.10], mb: 64 },
+    { id: 'az_tam',      ulke: 'AZERBAYCAN',  ad: 'AZERBAYCAN (TEK PARÇA)',     tip: 'ÜLKE',    sinir: [38.39, 44.76, 41.91, 50.62], mb: 52 },
+    { id: 'kktc_tam',    ulke: 'KKTC',        ad: 'KUZEY KIBRIS (TEK PARÇA)',   tip: 'ÜLKE',    sinir: [34.95, 32.70, 35.72, 34.62], mb: 16 },
+    { id: 'kz_bati',     ulke: 'KAZAKİSTAN',  ad: 'KAZAKİSTAN – BATI BÖLGESİ',  tip: 'BÖLGE',   sinir: [45.00, 46.50, 51.80, 58.00], mb: 48 },
+    { id: 'kz_dogu',     ulke: 'KAZAKİSTAN',  ad: 'KAZAKİSTAN – ALMATI VE DOĞU',tip: 'BÖLGE',   sinir: [42.00, 74.00, 50.50, 87.30], mb: 56 },
+    { id: 'ru_tatar',    ulke: 'RUSYA',       ad: 'RUSYA – TATARİSTAN BÖLGESİ', tip: 'BÖLGE',   sinir: [54.00, 47.20, 56.70, 54.30], mb: 44 },
+    { id: 'ru_baskurt',  ulke: 'RUSYA',       ad: 'RUSYA – BAŞKURDİSTAN BÖLGESİ',tip:'BÖLGE',   sinir: [51.60, 53.20, 56.50, 60.00], mb: 49 },
+    { id: 'ru_altay',    ulke: 'RUSYA',       ad: 'RUSYA – ALTAY BÖLGESİ',      tip: 'BÖLGE',   sinir: [49.10, 84.00, 53.80, 89.90], mb: 41 }
   ];
 
-  function haversineM(a, b) {
+  const GOOGLE_LYRS = {
+    google_hibrit: { ad: 'GOOGLE HİBRİT',          lyrs: 'y' },
+    google_uydu:   { ad: 'GOOGLE UYDU',            lyrs: 's' },
+    google_rolyef: { ad: 'YER ŞEKİLLERİ (RÖLYEF)', lyrs: 'p' },
+    google_yol:    { ad: 'GOOGLE YOL',             lyrs: 'm' }
+  };
+
+  function haversine29(a, b) {
     const R = 6371000, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
     const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
     return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
   }
 
-  function rotaCozumle(noktalar) {
+  function rotaCozumle29(noktalar) {
     if (!noktalar || !noktalar.length) return { mesafeM: 0, tirmanisM: 0, inisM: 0, maksEgim: 0, profiller: [] };
     let mesafeM = 0, tirmanisM = 0, inisM = 0, maksEgim = 0;
     const profiller = [];
@@ -49877,7 +50443,7 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
       const n = noktalar[i];
       let ey = 0, ed = 0;
       if (i > 0) {
-        const o = noktalar[i - 1], d = haversineM(o, n);
+        const o = noktalar[i - 1], d = haversine29(o, n);
         mesafeM += d;
         const dh = (n.ele || 0) - (o.ele || 0);
         if (dh > 0) tirmanisM += dh; else inisM += Math.abs(dh);
@@ -49892,79 +50458,73 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
     return { mesafeM, tirmanisM, inisM, maksEgim, profiller };
   }
 
-  function renkOlcegi(val, mn, mx) {
+  function renkOlcegi29(val, mn, mx) {
     const o = mx === mn ? 0.5 : Math.max(0, Math.min(1, (val - mn) / (mx - mn)));
     if (o < 0.5) { const t = o * 2; return 'rgb(' + Math.round(25 + 205 * t) + ',' + Math.round(169 - 2 * t) + ',' + Math.round(116 - 116 * t) + ')'; }
     const t = (o - 0.5) * 2; return 'rgb(' + Math.round(230 - 6 * t) + ',' + Math.round(167 - 88 * t) + ',' + Math.round(95 * t) + ')';
   }
 
-  function metinDosyasiKaydet(metin, ad, mime) {
-    if (hasNative28() && typeof window.TgdNative.shareFileText === 'function') {
-      try {
-        window.TgdNative.shareFileText(metin, ad, mime || 'application/octet-stream', 'KKS – Göçebe');
-        return;
-      } catch (e) {}
+  function metinKaydet29(metin, ad, mime) {
+    if (hasNative29() && typeof window.TgdNative.shareFileText === 'function') {
+      try { window.TgdNative.shareFileText(metin, ad, mime || 'application/octet-stream', 'KKS – Göçebe'); return; } catch (e) {}
     }
     const blob = new Blob([metin], { type: mime || 'application/octet-stream' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = ad;
-    a.click();
+    a.href = URL.createObjectURL(blob); a.download = ad; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
-  function dosyaIndir(blob, ad) {
+  function blobIndir29(blob, ad) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = ad;
-    a.click();
+    a.href = URL.createObjectURL(blob); a.download = ad; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
-  function leafletYukle() {
-    if (typeof window.L !== 'undefined') return Promise.resolve(true);
-    return new Promise((resolve) => {
-      if (!document.getElementById('y28-leaflet-css')) {
-        const l = document.createElement('link');
-        l.id = 'y28-leaflet-css'; l.rel = 'stylesheet';
-        l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        document.head.appendChild(l);
-      }
-      const s = document.createElement('script');
-      s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      s.onload = () => resolve(true);
-      s.onerror = () => resolve(false);
-      document.head.appendChild(s);
-    });
+  /* Web Mercator piksel dönüşümleri (Sıfır dış kütüphane!) */
+  function latLngToWorldPx(lat, lng, zoom) {
+    const scale = 256 * Math.pow(2, zoom);
+    const x = ((lng + 180) / 360) * scale;
+    const sinLat = Math.sin(Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180);
+    const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+    return { x, y };
+  }
+  function worldPxToLatLng(x, y, zoom) {
+    const scale = 256 * Math.pow(2, zoom);
+    const lng = (x / scale) * 360 - 180;
+    const n = Math.PI - (2 * Math.PI * y) / scale;
+    const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { lat, lng };
   }
 
   const KKS = {
-    kuruldu: false, harita: null, katmanlar: {}, aktifKatman: 'google_hibrit',
-    gruplar: {}, gorunur: { arama: true, yerler: true, kara: true, foto: true },
-    rota: [], araNoktalar: [], rotaKatman: null, seciliIsaretci: null,
+    kuruldu: false,
+    centerLat: 39.9334, centerLng: 32.8597, zoom: 12,
+    aktifKatman: 'google_hibrit',
+    gorunur: { arama: true, yerler: true, kara: true, foto: true },
+    aramaNoktalari: [], yerlerCache: [], karaCache: [], fotoCache: [],
+    rota: [], araNoktalar: [], gpsNokta: null, seciliNokta: null,
     izlemeAcik: false, watchId: null, wakeLock: null,
     aracModu: 'binek', aracBoyut: { uz: 4.6, gen: 1.8, yuk: 1.5, ag: 1.6 },
-    kalinlik: 5, renkModu: 'egim', metinRengi: '#19A974', sadeceWifi: true,
+    kalinlik: 5, renkModu: 'egim', metinRengi: '#7FE4FF', sadeceWifi: true,
     araNoktaModu: false, izlemeZamanlayici: null, filtre: '', sirala: 'yeni',
     aciY: 0.65, aciX: 0.55, yak3b: 1.0, mesafe3b: true, yukseklik3b: true, kiyasRota: null, videoAktif: false,
+    _tileUrls: {},
 
     async ac() {
       this.modalKur();
-      document.getElementById('y28-gocebe-modal').classList.add('open');
+      document.getElementById('y29-gocebe-modal').classList.add('open');
       if (!this.kuruldu) {
         this.kuruldu = true;
-        await GocebeDB.ac();
-        this.aracModu = await GocebeDB.ayarAl('arac_modu', 'binek');
-        this.aracBoyut = await GocebeDB.ayarAl('arac_boyut', this.aracBoyut);
-        this.kalinlik = await GocebeDB.ayarAl('kalinlik', 5);
-        this.renkModu = await GocebeDB.ayarAl('renk_modu', 'egim');
-        this.metinRengi = await GocebeDB.ayarAl('metin_rengi', '#19A974');
-        this.sadeceWifi = await GocebeDB.ayarAl('wifi_only', true);
-        const ok = await leafletYukle();
-        if (ok) this.haritayiBaslat();
-        else document.getElementById('y28-g-map').innerHTML = '<div style="padding:20px;color:#9FB2C5">HARİTA KÜTÜPHANESİ İNTERNET BAĞLANTISI BEKLİYOR.</div>';
+        await GocebeDB29.ac();
+        this.aracModu = await GocebeDB29.ayarAl('arac_modu', 'binek');
+        this.aracBoyut = await GocebeDB29.ayarAl('arac_boyut', this.aracBoyut);
+        this.kalinlik = await GocebeDB29.ayarAl('kalinlik', 5);
+        this.renkModu = await GocebeDB29.ayarAl('renk_modu', 'egim');
+        this.metinRengi = await GocebeDB29.ayarAl('metin_rengi', '#7FE4FF');
+        this.sadeceWifi = await GocebeDB29.ayarAl('wifi_only', true);
+        this.haritaEtkilesimBagla();
         this.olaylariBagla();
-        await this.katmanlariCiz();
+        await this.verileriYukle();
         if (!this.rota.length) {
           this.rota = [
             { lat: 39.9850, lng: 32.8615, ele: 915, hiz: 18, zaman: Date.now() - 1200000 },
@@ -49973,144 +50533,374 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
             { lat: 39.9208, lng: 32.8541, ele: 905, hiz: 21, zaman: Date.now() - 300000 },
             { lat: 39.8985, lng: 32.8612, ele: 1018, hiz: 14, zaman: Date.now() }
           ];
-          this.rotayiCiz();
         }
         this.aracEtiketGuncelle();
       }
-      setTimeout(() => { if (this.harita) this.harita.invalidateSize(); this.egimGrafigiCiz(); }, 120);
+      setTimeout(() => { this.haritaCiz(); this.egimGrafigiCiz(); }, 60);
     },
 
     kapat() {
-      const m = document.getElementById('y28-gocebe-modal');
+      const m = document.getElementById('y29-gocebe-modal');
       if (m) m.classList.remove('open');
     },
 
     modalKur() {
-      if (document.getElementById('y28-gocebe-modal')) return;
+      if (document.getElementById('y29-gocebe-modal')) return;
       const el = document.createElement('div');
-      el.id = 'y28-gocebe-modal';
+      el.id = 'y29-gocebe-modal';
       el.innerHTML =
-        '<div class="y28-g-hdr">' +
-          '<div><strong style="font-size:14px;letter-spacing:.6px">🗺️ KKS – GÖÇEBE</strong> <span style="font-size:10px;opacity:.85">• TÜRK GÜNDİZİMİ YEREL HARİTA VE YÖN BULMA</span></div>' +
-          '<div class="y28-g-row">' +
-            '<button type="button" class="birincil" onclick="window.KKSGocebe.kapat()">🏠 ANA EKRANA DÖN</button>' +
+        '<div class="y29-g-hdr">' +
+          '<div><strong style="font-size:13.5px;letter-spacing:.5px">🗺️ KKS – GÖÇEBE</strong> <span style="font-size:10px;opacity:.88">• GOOGLE HARİTALAR • ÇEVRİM DIŞI • 3B</span></div>' +
+          '<div class="y29-g-row">' +
+            '<button type="button" class="sari" onclick="window.y29ReturnToMainHome()">🏠 ANA MERKEZ</button>' +
           '</div>' +
         '</div>' +
-        '<div class="y28-g-tools">' +
-          '<div class="y28-g-search">' +
-            '<input id="y28-g-q" type="text" placeholder="GİDECEĞİN NOKTA, ŞEHİR, DAĞ VEYA ADRES ARA..." />' +
+        '<div class="y29-g-tools">' +
+          '<div class="y29-g-search">' +
+            '<input id="y29-g-q" type="text" placeholder="ŞEHİR, KASABA, DAĞ VEYA ADRES ARA..." />' +
             '<button type="button" class="birincil" onclick="window.KKSGocebe.ara()">ARA</button>' +
-            '<div id="y28-g-search-res"></div>' +
+            '<div id="y29-g-search-res"></div>' +
           '</div>' +
-          '<button type="button" class="yesil" id="y28-g-recbtn" onclick="window.KKSGocebe.izlemeDegistir()">KAYDET</button>' +
+          '<button type="button" class="yesil" id="y29-g-recbtn" onclick="window.KKSGocebe.izlemeDegistir()">KAYDET</button>' +
           '<button type="button" onclick="window.KKSGocebe.cekmeceAc(\'rota\')">ROTA / ARAÇ</button>' +
           '<button type="button" onclick="window.KKSGocebe.cekmeceAc(\'katman\')">KATMANLAR</button>' +
           '<button type="button" onclick="window.KKSGocebe.cekmeceAc(\'cevrimdisi\')">ÇEVRİM DIŞI</button>' +
           '<button type="button" onclick="window.KKSGocebe.cekmeceAc(\'ucboyut\')">3B / VİDEO</button>' +
           '<button type="button" onclick="window.KKSGocebe.cekmeceAc(\'yerler\')">YERLER / SİSTEM</button>' +
         '</div>' +
-        '<div class="y28-g-body">' +
-          '<div id="y28-g-map-wrap">' +
-            '<div id="y28-g-map"></div>' +
-            '<div id="y28-g-cross">+</div>' +
-            '<div class="y28-g-hud">' +
-              '<div class="y28-g-pill" id="y28-g-coord">MERKEZ: 39.93340, 32.85970</div>' +
-              '<div class="y28-g-pill" id="y28-g-spd">HIZ: 0 KM/S • RAKIM: 0 M</div>' +
-              '<div class="y28-g-pill" id="y28-g-slp">ANLIK EĞİM: %0,0 / 0,0°</div>' +
-              '<div class="y28-g-pill" id="y28-g-veh">ARAÇ: BİNEK ARAÇ</div>' +
+        '<div class="y29-g-body">' +
+          '<div id="y29-g-map-wrap">' +
+            '<div id="y29-g-tiles"></div>' +
+            '<canvas id="y29-g-overlay"></canvas>' +
+            '<div id="y29-g-pins"></div>' +
+            '<div id="y29-g-cross">+</div>' +
+            '<div class="y29-g-hud">' +
+              '<div class="y29-g-pill" id="y29-g-coord">MERKEZ: 39.93340, 32.85970</div>' +
+              '<div class="y29-g-pill" id="y29-g-spd">HIZ: 0 KM/S • RAKIM: 0 M</div>' +
+              '<div class="y29-g-pill" id="y29-g-slp">ANLIK EĞİM: %0,0 / 0,0°</div>' +
+              '<div class="y29-g-pill" id="y29-g-veh">ARAÇ: BİNEK ARAÇ</div>' +
             '</div>' +
-            '<div id="y28-g-compass" onclick="window.KKSGocebe.kuzeyeHizala()" title="KUZEYE HİZALA"><div id="y28-g-needle">▲</div><div id="y28-g-deg">K 0°</div></div>' +
-            '<div class="y28-g-rbtns">' +
+            '<div id="y29-g-compass" onclick="window.KKSGocebe.kuzeyeHizala()" title="KUZEYE HİZALA"><div id="y29-g-needle">▲</div><div id="y29-g-deg">K 0°</div></div>' +
+            '<div class="y29-g-rbtns">' +
               '<button type="button" onclick="window.KKSGocebe.konumumaGit()">KONUMUM</button>' +
               '<button type="button" onclick="window.KKSGocebe.ozelYerEkle()">YER KAYDET</button>' +
               '<button type="button" onclick="window.KKSGocebe.karaNoktaEkle()">KARA NOKTA</button>' +
-              '<button type="button" onclick="document.getElementById(\'y28-g-foto-in\').click()">FOTOĞRAF</button>' +
+              '<button type="button" onclick="document.getElementById(\'y29-g-foto-in\').click()">FOTOĞRAF</button>' +
               '<button type="button" onclick="window.KKSGocebe.raporPng(false)">RAPOR PNG</button>' +
             '</div>' +
-            '<div id="y28-g-scale">ÖLÇEK: 1 KM</div>' +
+            '<div class="y29-g-zbtns">' +
+              '<button type="button" onclick="window.KKSGocebe.zoomDegistir(1)" title="YAKINLAŞTIR">+</button>' +
+              '<button type="button" onclick="window.KKSGocebe.zoomDegistir(-1)" title="UZAKLAŞTIR">−</button>' +
+            '</div>' +
+            '<div id="y29-g-scale">ÖLÇEK: 1 KM</div>' +
+            '<div id="y29-g-popup"></div>' +
           '</div>' +
-          '<aside id="y28-g-drawer">' +
-            '<div class="y28-g-dhdr"><strong>KKS – GÖÇEBE ARAÇLARI</strong><button type="button" class="kirmizi" onclick="window.KKSGocebe.cekmeceKapat()">KAPAT</button></div>' +
-            '<div class="y28-g-dtabs">' +
+          '<aside id="y29-g-drawer">' +
+            '<div class="y29-g-dhdr"><strong>KKS – GÖÇEBE ARAÇLARI</strong><button type="button" class="kirmizi" onclick="window.KKSGocebe.cekmeceKapat()">KAPAT</button></div>' +
+            '<div class="y29-g-dtabs">' +
               '<button type="button" data-s="rota" onclick="window.KKSGocebe.cekmeceAc(\'rota\')">ROTA & ARAÇ</button>' +
               '<button type="button" data-s="katman" onclick="window.KKSGocebe.cekmeceAc(\'katman\')">HARİTA & KATMAN</button>' +
               '<button type="button" data-s="cevrimdisi" onclick="window.KKSGocebe.cekmeceAc(\'cevrimdisi\')">ÇEVRİM DIŞI</button>' +
               '<button type="button" data-s="ucboyut" onclick="window.KKSGocebe.cekmeceAc(\'ucboyut\')">3B & VİDEO</button>' +
               '<button type="button" data-s="yerler" onclick="window.KKSGocebe.cekmeceAc(\'yerler\')">YER & SİSTEM</button>' +
             '</div>' +
-            '<div id="y28-g-dbody"></div>' +
+            '<div id="y29-g-dbody"></div>' +
           '</aside>' +
         '</div>' +
-        '<div class="y28-g-elev">' +
-          '<div class="y28-g-esum">' +
-            '<span>MESAFE: <strong id="y28-g-dist">0,00 KM</strong></span>' +
-            '<span>TIRMANIŞ: <strong id="y28-g-up">+0 M</strong></span>' +
-            '<span>İNİŞ: <strong id="y28-g-dn">-0 M</strong></span>' +
-            '<span>SEÇİLİ NOKTA: <strong id="y28-g-pt">GRAFİK ÜZERİNDE GEZİN</strong></span>' +
+        '<div class="y29-g-elev">' +
+          '<div class="y29-g-esum">' +
+            '<span>MESAFE: <strong id="y29-g-dist">0,00 KM</strong></span>' +
+            '<span>TIRMANIŞ: <strong id="y29-g-up">+0 M</strong></span>' +
+            '<span>İNİŞ: <strong id="y29-g-dn">-0 M</strong></span>' +
+            '<span>SEÇİLİ: <strong id="y29-g-pt">GRAFİK ÜZERİNDE GEZİN</strong></span>' +
             '<button type="button" style="margin-left:auto;padding:3px 7px;font-size:10px" onclick="window.KKSGocebe.grafikGizleGoster()">GRAFİK GİZLE / GÖSTER</button>' +
           '</div>' +
-          '<canvas id="y28-g-ecanvas"></canvas>' +
+          '<canvas id="y29-g-ecanvas"></canvas>' +
         '</div>' +
-        '<input type="file" id="y28-g-foto-in" accept="image/*" style="display:none" />' +
-        '<input type="file" id="y28-g-file-in" accept=".gpx,.kml,.geojson,.json" style="display:none" />';
+        '<input type="file" id="y29-g-foto-in" accept="image/*" style="display:none" />' +
+        '<input type="file" id="y29-g-file-in" accept=".gpx,.kml,.geojson,.json" style="display:none" />';
       document.body.appendChild(el);
     },
 
-    haritayiBaslat() {
-      const YerelKaro = L.TileLayer.extend({
-        createTile: function (coords, done) {
-          const img = document.createElement('img'); img.alt = '';
-          GocebeDB.al('harita_karolari', 'yerel_' + coords.z + '_' + coords.x + '_' + coords.y).then(k => {
-            if (k && k.blob) { img.src = URL.createObjectURL(k.blob); done(null, img); }
-            else { img.onload = () => done(null, img); img.onerror = (e) => done(e, img); img.src = this.getTileUrl(coords); }
-          }).catch(() => { img.onload = () => done(null, img); img.src = this.getTileUrl(coords); });
-          return img;
+    /* Sürükle, dokun, yakınlaştır, ara nokta ekle */
+    haritaEtkilesimBagla() {
+      const wrap = document.getElementById('y29-g-map-wrap');
+      if (!wrap || wrap._y29Bound) return;
+      wrap._y29Bound = true;
+      let dragging = false, moved = false, lx = 0, ly = 0, pinchDist = 0;
+
+      const panBy = (dx, dy) => {
+        const cPx = latLngToWorldPx(this.centerLat, this.centerLng, this.zoom);
+        const nll = worldPxToLatLng(cPx.x - dx, cPx.y - dy, this.zoom);
+        this.centerLat = Math.max(-84, Math.min(84, nll.lat));
+        this.centerLng = ((nll.lng + 540) % 360) - 180;
+        this.haritaCiz();
+      };
+
+      wrap.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button, #y29-g-compass, #y29-g-popup, .y29-g-pin')) return;
+        dragging = true; moved = false; lx = e.clientX; ly = e.clientY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+        lx = e.clientX; ly = e.clientY;
+        panBy(dx, dy);
+      });
+      window.addEventListener('mouseup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved && this.araNoktaModu) {
+          const r = wrap.getBoundingClientRect();
+          const cPx = latLngToWorldPx(this.centerLat, this.centerLng, this.zoom);
+          const ll = worldPxToLatLng(cPx.x + (e.clientX - r.left - r.width / 2), cPx.y + (e.clientY - r.top - r.height / 2), this.zoom);
+          this.araNoktaEkle(ll.lat, ll.lng);
         }
       });
-      this.katmanlar = {
-        google_hibrit: new YerelKaro('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: 'KKS – GÖÇEBE • GOOGLE HİBRİT' }),
-        google_uydu:   new YerelKaro('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: 'KKS – GÖÇEBE • GOOGLE UYDU' }),
-        google_rolyef: new YerelKaro('https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', { maxZoom: 18, attribution: 'KKS – GÖÇEBE • YER ŞEKİLLERİ (RÖLYEF)' }),
-        google_yol:    new YerelKaro('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: 'KKS – GÖÇEBE • GOOGLE YOL' }),
-        yerel_topo:    new YerelKaro('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'KKS – GÖÇEBE • ÇEVRİM DIŞI YEREL' })
+
+      wrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        this.zoomDegistir(e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+
+      wrap.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button, #y29-g-compass, #y29-g-popup, .y29-g-pin')) return;
+        if (e.touches.length === 1) {
+          dragging = true; moved = false; lx = e.touches[0].clientX; ly = e.touches[0].clientY; pinchDist = 0;
+        } else if (e.touches.length === 2) {
+          dragging = false;
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+
+      wrap.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && dragging) {
+          const dx = e.touches[0].clientX - lx, dy = e.touches[0].clientY - ly;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+          lx = e.touches[0].clientX; ly = e.touches[0].clientY;
+          panBy(dx, dy);
+        } else if (e.touches.length === 2 && pinchDist > 0) {
+          const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (nd > pinchDist * 1.28) { pinchDist = nd; this.zoomDegistir(1); }
+          else if (nd < pinchDist * 0.78) { pinchDist = nd; this.zoomDegistir(-1); }
+        }
+      }, { passive: true });
+
+      wrap.addEventListener('touchend', (e) => {
+        if (dragging && !moved && this.araNoktaModu && e.changedTouches[0]) {
+          const r = wrap.getBoundingClientRect();
+          const cPx = latLngToWorldPx(this.centerLat, this.centerLng, this.zoom);
+          const ll = worldPxToLatLng(cPx.x + (e.changedTouches[0].clientX - r.left - r.width / 2), cPx.y + (e.changedTouches[0].clientY - r.top - r.height / 2), this.zoom);
+          this.araNoktaEkle(ll.lat, ll.lng);
+        }
+        dragging = false; pinchDist = 0;
+      });
+
+      window.addEventListener('resize', () => {
+        const m = document.getElementById('y29-gocebe-modal');
+        if (m && m.classList.contains('open')) { this.haritaCiz(); this.egimGrafigiCiz(); }
+      });
+    },
+
+    zoomDegistir(d) {
+      this.zoom = Math.max(3, Math.min(19, this.zoom + d));
+      this.haritaCiz();
+    },
+
+    setView(lat, lng, z) {
+      this.centerLat = lat; this.centerLng = lng;
+      if (typeof z === 'number') this.zoom = Math.max(3, Math.min(19, z));
+      this.haritaCiz();
+    },
+
+    fitPoints(pts) {
+      if (!pts || pts.length < 2) return;
+      const mnLt = Math.min(...pts.map(p => p.lat)), mxLt = Math.max(...pts.map(p => p.lat));
+      const mnLn = Math.min(...pts.map(p => p.lng)), mxLn = Math.max(...pts.map(p => p.lng));
+      this.centerLat = (mnLt + mxLt) / 2;
+      this.centerLng = (mnLn + mxLn) / 2;
+      const span = Math.max(mxLt - mnLt, mxLn - mnLn, 0.005);
+      this.zoom = Math.max(5, Math.min(16, Math.floor(Math.log2(180 / span))));
+      this.haritaCiz();
+    },
+
+    haritaCiz() {
+      const wrap = document.getElementById('y29-g-map-wrap');
+      const tilesBox = document.getElementById('y29-g-tiles');
+      const canvas = document.getElementById('y29-g-overlay');
+      const pinsBox = document.getElementById('y29-g-pins');
+      if (!wrap || !tilesBox || !canvas || !pinsBox) return;
+
+      const w = wrap.clientWidth || window.innerWidth || 360;
+      const h = wrap.clientHeight || 400;
+      const z = this.zoom;
+      const lyrs = (GOOGLE_LYRS[this.aktifKatman] || GOOGLE_LYRS.google_hibrit).lyrs;
+      const cPx = latLngToWorldPx(this.centerLat, this.centerLng, z);
+      const topLeftX = cPx.x - w / 2;
+      const topLeftY = cPx.y - h / 2;
+      const maxT = Math.pow(2, z);
+
+      const minTx = Math.floor(topLeftX / 256);
+      const maxTx = Math.floor((topLeftX + w) / 256);
+      const minTy = Math.max(0, Math.floor(topLeftY / 256));
+      const maxTy = Math.min(maxT - 1, Math.floor((topLeftY + h) / 256));
+
+      const needed = new Set();
+      for (let tx = minTx; tx <= maxTx; tx++) {
+        const wx = ((tx % maxT) + maxT) % maxT;
+        for (let ty = minTy; ty <= maxTy; ty++) {
+          const key = lyrs + '_' + z + '_' + tx + '_' + ty;
+          needed.add(key);
+          let img = tilesBox.querySelector('img[data-k="' + key + '"]');
+          if (!img) {
+            img = document.createElement('img');
+            img.dataset.k = key;
+            img.alt = '';
+            const dbKey = 'g_' + lyrs + '_' + z + '_' + wx + '_' + ty;
+            const onlineUrl = 'https://mt' + ((wx + ty) & 3) + '.google.com/vt/lyrs=' + lyrs + '&x=' + wx + '&y=' + ty + '&z=' + z;
+            if (this._tileUrls[dbKey]) {
+              img.src = this._tileUrls[dbKey];
+            } else {
+              img.src = onlineUrl;
+              GocebeDB29.al('harita_karolari', dbKey).then(rec => {
+                if (rec && rec.blob) {
+                  const u = URL.createObjectURL(rec.blob);
+                  this._tileUrls[dbKey] = u;
+                  img.src = u;
+                }
+              }).catch(() => {});
+            }
+            tilesBox.appendChild(img);
+          }
+          img.style.left = Math.round(tx * 256 - topLeftX) + 'px';
+          img.style.top = Math.round(ty * 256 - topLeftY) + 'px';
+        }
+      }
+      tilesBox.querySelectorAll('img').forEach(img => { if (!needed.has(img.dataset.k)) img.remove(); });
+
+      /* Vektör Rota Katmanı */
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const oz = rotaCozumle29(this.rota);
+      const prof = oz.profiller;
+      const toScreen = (lt, ln) => {
+        const p = latLngToWorldPx(lt, ln, z);
+        return { sx: p.x - topLeftX, sy: p.y - topLeftY };
       };
-      this.harita = L.map('y28-g-map', { center: [39.9334, 32.8597], zoom: 12, zoomControl: false, layers: [this.katmanlar[this.aktifKatman]] });
-      this.gruplar = {
-        arama: L.layerGroup().addTo(this.harita),
-        yerler: L.layerGroup().addTo(this.harita),
-        kara: L.layerGroup().addTo(this.harita),
-        foto: L.layerGroup().addTo(this.harita),
-        ara: L.layerGroup().addTo(this.harita)
+      if (prof.length >= 2) {
+        const minE = Math.min(...prof.map(p => p.ele)), maxE = Math.max(...prof.map(p => p.ele));
+        const maxH = Math.max(10, ...prof.map(p => p.hiz));
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (let i = 1; i < prof.length; i++) {
+          const p0 = prof[i - 1], p1 = prof[i];
+          const s0 = toScreen(p0.lat, p0.lng), s1 = toScreen(p1.lat, p1.lng);
+          let renk = '#1F8EF1';
+          if (this.renkModu === 'egim') renk = renkOlcegi29(Math.abs(p1.egimYuzde), 0, 15);
+          else if (this.renkModu === 'yukseklik') renk = renkOlcegi29(p1.ele, minE, maxE);
+          else if (this.renkModu === 'hiz') renk = renkOlcegi29(p1.hiz, 0, maxH);
+          ctx.beginPath(); ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy);
+          ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = (Number(this.kalinlik) || 5) + 2; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy);
+          ctx.strokeStyle = renk; ctx.lineWidth = Number(this.kalinlik) || 5; ctx.stroke();
+        }
+      }
+      if (this.seciliNokta) {
+        const sp = toScreen(this.seciliNokta.lat, this.seciliNokta.lng);
+        ctx.beginPath(); ctx.arc(sp.sx, sp.sy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#F1C40F'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+      }
+
+      /* İşaretçiler (Yerler, Kara Noktalar, Fotoğraflar, Arama, Ara Noktalar, GPS) */
+      pinsBox.innerHTML = '';
+      const pinEkle = (lt, ln, cls, text, onClick) => {
+        const s = toScreen(lt, ln);
+        if (s.sx < -40 || s.sx > w + 40 || s.sy < -40 || s.sy > h + 40) return;
+        const d = document.createElement('div');
+        d.className = 'y29-g-pin ' + cls;
+        d.style.left = Math.round(s.sx) + 'px';
+        d.style.top = Math.round(s.sy) + 'px';
+        d.textContent = text;
+        if (onClick) d.onclick = (e) => { e.stopPropagation(); onClick(); };
+        pinsBox.appendChild(d);
       };
-      this.rotaKatman = L.layerGroup().addTo(this.harita);
-      this.harita.on('move zoom', () => this.merkezOlcekGuncelle());
-      this.harita.on('click', (e) => { if (this.araNoktaModu) this.araNoktaEkle(e.latlng.lat, e.latlng.lng); });
-      this.merkezOlcekGuncelle();
+
+      if (this.gpsNokta) pinEkle(this.gpsNokta.lat, this.gpsNokta.lng, 'gps', '');
+      this.araNoktalar.forEach((a, i) => pinEkle(a.lat, a.lng, 'ara', 'ARA #' + (i + 1)));
+      if (this.gorunur.arama) {
+        this.aramaNoktalari.forEach(a => pinEkle(a.lat, a.lng, '', '🔍 ' + a.ad.slice(0, 18), () => this.popupAc(a.ad, a.lat, a.lng)));
+      }
+      if (this.gorunur.yerler) {
+        this.yerlerCache.forEach(y => pinEkle(y.lat, y.lng, '', '📍 ' + y.ad.slice(0, 18), () => this.popupAc(y.ad, y.lat, y.lng)));
+      }
+      if (this.gorunur.kara) {
+        this.karaCache.forEach(k => pinEkle(k.lat, k.lng, 'kara', '⚫ ' + k.ad.slice(0, 18), () => this.popupAc('KARA NOKTA: ' + k.ad, k.lat, k.lng)));
+      }
+      if (this.gorunur.foto) {
+        this.fotoCache.forEach(f => pinEkle(f.lat, f.lng, 'foto', '📷 ' + f.ad.slice(0, 16), () => this.popupAc(f.ad, f.lat, f.lng, f.url)));
+      }
+
+      /* HUD, Koordinat, Ölçek, Özet */
+      const cEl = document.getElementById('y29-g-coord');
+      if (cEl) { cEl.style.color = this.metinRengi; cEl.textContent = 'MERKEZ: ' + this.centerLat.toFixed(5) + ', ' + this.centerLng.toFixed(5); }
+      const mPx = 156543.03392 * Math.cos(this.centerLat * Math.PI / 180) / Math.pow(2, z);
+      const m = Math.round(mPx * 100);
+      const sc = document.getElementById('y29-g-scale');
+      if (sc) sc.textContent = m >= 1000 ? 'ÖLÇEK: ' + (m / 1000).toFixed(1) + ' KM' : 'ÖLÇEK: ' + m + ' M';
+
+      document.getElementById('y29-g-dist').textContent = (oz.mesafeM / 1000).toFixed(2) + ' KM';
+      document.getElementById('y29-g-up').textContent = '+' + Math.round(oz.tirmanisM) + ' M';
+      document.getElementById('y29-g-dn').textContent = '-' + Math.round(oz.inisM) + ' M';
+      const son = prof[prof.length - 1];
+      if (son) document.getElementById('y29-g-slp').textContent = 'ANLIK EĞİM: %' + son.egimYuzde + ' / ' + son.egimDerece + '°';
+    },
+
+    popupAc(baslik, lt, ln, imgUrl) {
+      const box = document.getElementById('y29-g-popup');
+      if (!box) return;
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+          '<strong style="color:#7FE4FF">' + esc29(baslik) + '</strong>' +
+          '<button type="button" class="kirmizi" style="padding:3px 7px" onclick="document.getElementById(\'y29-g-popup\').classList.remove(\'open\')">✕</button>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#9FB2C5">' + lt.toFixed(5) + ', ' + ln.toFixed(5) + '</div>' +
+        (imgUrl ? '<img src="' + imgUrl + '" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid #2A3C4D" />' : '') +
+        '<div class="y29-g-row">' +
+          '<button type="button" class="yesil" onclick="document.getElementById(\'y29-g-popup\').classList.remove(\'open\');window.KKSGocebe.gideceginNokta(' + lt + ',' + ln + ')">GİDECEĞİN NOKTA YAP</button>' +
+          '<button type="button" class="birincil" onclick="window.KKSGocebe.googleYonlendir(' + lt + ',' + ln + ')">GOOGLE HARİTALAR ↗</button>' +
+        '</div>';
+      box.classList.add('open');
     },
 
     olaylariBagla() {
       window.addEventListener('deviceorientation', (e) => {
         if (typeof e.alpha === 'number') {
           const y = Math.round((360 - e.alpha) % 360);
-          const n = document.getElementById('y28-g-needle'), d = document.getElementById('y28-g-deg');
+          const n = document.getElementById('y29-g-needle'), d = document.getElementById('y29-g-deg');
           if (n) n.style.transform = 'rotate(' + y + 'deg)';
           if (d) d.textContent = 'K ' + y + '°';
         }
       });
-      document.getElementById('y28-g-q')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.ara(); });
-      document.getElementById('y28-g-foto-in')?.addEventListener('change', (e) => {
+      document.getElementById('y29-g-q')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.ara(); });
+      document.getElementById('y29-g-foto-in')?.addEventListener('change', (e) => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = async () => {
-          const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
-          const ad = prompt('FOTOĞRAF İÇİN ÖZEL AD:', 'KONUM FOTOĞRAFI') || 'KONUM FOTOĞRAFI';
-          await GocebeDB.koy('fotograflar', { id: 'f_' + Date.now(), ad: ad.toLocaleUpperCase('tr'), lat: m.lat, lng: m.lng, url: r.result, tarih: new Date().toLocaleString('tr-TR') });
-          await this.katmanlariCiz();
-          bildir28('📷 FOTOĞRAF KONUMA EKLENDİ');
+          const ad = (await sor29('KONUM FOTOĞRAFI', 'Bu fotoğraf için özel ad yazın:', 'KONUM FOTOĞRAFI')) || 'KONUM FOTOĞRAFI';
+          await GocebeDB29.koy('fotograflar', { id: 'f_' + Date.now(), ad: ad.toLocaleUpperCase('tr'), lat: this.centerLat, lng: this.centerLng, url: r.result, tarih: new Date().toLocaleString('tr-TR') });
+          await this.verileriYukle();
+          this.haritaCiz();
+          bildir29('📷 FOTOĞRAF KONUMA EKLENDİ');
         };
         r.readAsDataURL(f); e.target.value = '';
       });
-      document.getElementById('y28-g-file-in')?.addEventListener('change', (e) => {
+      document.getElementById('y29-g-file-in')?.addEventListener('change', (e) => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = async () => {
@@ -50136,76 +50926,76 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
               const j = JSON.parse(ic);
               if (j.kksGocebeYedek) {
                 for (const t of ['rotalar', 'ozel_yerler', 'kara_noktalar', 'fotograflar', 'ayarlar']) {
-                  if (Array.isArray(j[t])) for (const x of j[t]) if (x && x.id) await GocebeDB.koy(t, x);
+                  if (Array.isArray(j[t])) for (const x of j[t]) if (x && x.id) await GocebeDB29.koy(t, x);
                 }
-                await this.katmanlariCiz();
-                bildir28('✅ KKS GÖÇEBE YEDEĞİ GERİ YÜKLENDİ');
+                await this.verileriYukle(); this.haritaCiz();
+                bildir29('✅ KKS – GÖÇEBE YEDEĞİ GERİ YÜKLENDİ');
                 return;
               }
               const g = j.features ? j.features[0]?.geometry : j.geometry;
               if (g && Array.isArray(g.coordinates)) g.coordinates.forEach(([ln, lt, el]) => pts.push({ lat: lt, lng: ln, ele: el || 0, hiz: 0, zaman: Date.now() }));
             }
             if (pts.length >= 2) {
-              this.rota = pts; this.rotayiCiz();
-              if (this.harita) this.harita.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lng])), { padding: [30, 30] });
-              bildir28('📂 DOSYA AÇILDI (' + pts.length + ' NOKTA)');
-            } else bildir28('GEÇERLİ ROTA NOKTASI BULUNAMADI');
-          } catch (err) { bildir28('DOSYA OKUNAMADI'); }
+              this.rota = pts; this.fitPoints(pts); this.egimGrafigiCiz();
+              bildir29('📂 DOSYA AÇILDI (' + pts.length + ' NOKTA)');
+            } else bildir29('GEÇERLİ ROTA NOKTASI BULUNAMADI');
+          } catch (err) { bildir29('DOSYA OKUNAMADI'); }
         };
         r.readAsText(f); e.target.value = '';
       });
     },
 
-    merkezOlcekGuncelle() {
-      if (!this.harita) return;
-      const c = this.harita.getCenter();
-      const el = document.getElementById('y28-g-coord');
-      if (el) { el.style.color = this.metinRengi; el.textContent = 'MERKEZ: ' + c.lat.toFixed(5) + ', ' + c.lng.toFixed(5); }
-      const mPx = 156543.03392 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, this.harita.getZoom());
-      const m = Math.round(mPx * 100);
-      const sc = document.getElementById('y28-g-scale');
-      if (sc) sc.textContent = m >= 1000 ? 'ÖLÇEK: ' + (m / 1000).toFixed(1) + ' KM' : 'ÖLÇEK: ' + m + ' M';
+    async verileriYukle() {
+      this.yerlerCache = await GocebeDB29.hepsi('ozel_yerler');
+      this.karaCache = await GocebeDB29.hepsi('kara_noktalar');
+      this.fotoCache = await GocebeDB29.hepsi('fotograflar');
     },
 
     kuzeyeHizala() {
-      const n = document.getElementById('y28-g-needle'), d = document.getElementById('y28-g-deg');
+      const n = document.getElementById('y29-g-needle'), d = document.getElementById('y29-g-deg');
       if (n) n.style.transform = 'rotate(0deg)'; if (d) d.textContent = 'K 0°';
-      bildir28('🧭 KUZEYE HİZALANDI');
+      bildir29('🧭 KUZEYE HİZALANDI');
     },
 
     konumumaGit() {
-      if (hasNative28() && typeof window.TgdNative.getFreshNativeLocation === 'function') {
+      if (hasNative29() && typeof window.TgdNative.getFreshNativeLocation === 'function') {
         try {
           const raw = window.TgdNative.getFreshNativeLocation();
           if (raw) {
             const o = JSON.parse(raw);
             if (o && typeof o.lat === 'number' && typeof o.lon === 'number') {
-              if (this.harita) this.harita.setView([o.lat, o.lon], 16);
+              this.gpsNokta = { lat: o.lat, lng: o.lon };
+              this.setView(o.lat, o.lon, 16);
               this.canliNokta({ lat: o.lat, lng: o.lon, ele: o.alt || 0, hiz: o.speed ? o.speed * 3.6 : 0, zaman: Date.now() }, false);
+              bildir29('📍 KONUMUNUZ BULUNDU');
               return;
             }
           }
           if (typeof window.TgdNative.requestFreshNativeLocation === 'function') window.TgdNative.requestFreshNativeLocation();
         } catch (e) {}
       }
-      if (!navigator.geolocation) { bildir28('KONUM ALGILAYICI DESTEKLENMİYOR'); return; }
+      if (!navigator.geolocation) { bildir29('KONUM ALGILAYICI DESTEKLENMİYOR'); return; }
       navigator.geolocation.getCurrentPosition(p => {
-        if (this.harita) this.harita.setView([p.coords.latitude, p.coords.longitude], 16);
+        this.gpsNokta = { lat: p.coords.latitude, lng: p.coords.longitude };
+        this.setView(p.coords.latitude, p.coords.longitude, 16);
         this.canliNokta({ lat: p.coords.latitude, lng: p.coords.longitude, ele: p.coords.altitude || 0, hiz: p.coords.speed ? p.coords.speed * 3.6 : 0, zaman: Date.now() }, false);
-      }, () => bildir28('KONUM ALINAMADI; GPS İZNİNİ DENETLEYİN'), { enableHighAccuracy: true, timeout: 10000 });
+        bildir29('📍 KONUMUNUZ BULUNDU');
+      }, () => bildir29('KONUM ALINAMADI — GPS İZNİNİ DENETLEYİN'), { enableHighAccuracy: true, timeout: 10000 });
     },
 
     canliNokta(n, kaydaEkle = true) {
-      const h = document.getElementById('y28-g-spd');
+      this.gpsNokta = { lat: n.lat, lng: n.lng };
+      const h = document.getElementById('y29-g-spd');
       if (h) { h.style.color = this.metinRengi; h.textContent = 'HIZ: ' + Math.round(n.hiz || 0) + ' KM/S • RAKIM: ' + Math.round(n.ele || 0) + ' M'; }
       if (this.izlemeAcik && kaydaEkle) {
-        this.rota.push(n); this.rotayiCiz();
-        if (this.harita) this.harita.panTo([n.lat, n.lng]);
+        this.rota.push(n);
+        this.centerLat = n.lat; this.centerLng = n.lng;
+        this.haritaCiz(); this.egimGrafigiCiz();
       }
     },
 
-    izlemeDegistir() {
-      const btn = document.getElementById('y28-g-recbtn');
+    async izlemeDegistir() {
+      const btn = document.getElementById('y29-g-recbtn');
       if (!this.izlemeAcik) {
         this.izlemeAcik = true; this.rota = [];
         if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(w => { this.wakeLock = w; }).catch(() => {});
@@ -50216,133 +51006,117 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
             () => {}, { enableHighAccuracy: true, maximumAge: 2000 }
           );
         }
-        bildir28('🟢 ARKA PLAN KONUM KAYDI BAŞLADI');
+        bildir29('🟢 ARKA PLAN KONUM KAYDI BAŞLADI');
       } else {
         this.izlemeAcik = false;
         if (this.wakeLock) { this.wakeLock.release().catch(() => {}); this.wakeLock = null; }
         if (this.watchId !== null) { navigator.geolocation.clearWatch(this.watchId); this.watchId = null; }
         if (btn) { btn.textContent = 'KAYDET'; btn.className = 'yesil'; }
-        if (this.rota.length >= 2) this.rotayiKaydet(); else bildir28('⏹ KAYIT DURDURULDU');
+        if (this.rota.length >= 2) await this.rotayiKaydet();
+        else bildir29('⏹ KAYIT DURDURULDU');
       }
     },
 
     async rotayiKaydet() {
-      const ad = prompt('ROTA İÇİN ÖZEL AD YAZIN (ÖR: EV - İŞ YOLU):', 'YENİ ROTA');
+      const ad = await sor29('ROTAYI KAYDET', 'Bu rota için özel bir ad yazın (Örn: EV - İŞ YOLU):', 'YENİ ROTA');
       if (!ad) return;
-      await GocebeDB.koy('rotalar', { id: 'r_' + Date.now(), ad: ad.trim().toLocaleUpperCase('tr'), arac: this.aracModu, tarih: new Date().toLocaleString('tr-TR'), zaman: Date.now(), noktalar: this.rota });
-      bildir28('💾 ROTA KAYDEDİLDİ: ' + ad.toLocaleUpperCase('tr'));
+      await GocebeDB29.koy('rotalar', { id: 'r_' + Date.now(), ad: ad.toLocaleUpperCase('tr'), arac: this.aracModu, tarih: new Date().toLocaleString('tr-TR'), zaman: Date.now(), noktalar: this.rota });
+      bildir29('💾 ROTA KAYDEDİLDİ: ' + ad.toLocaleUpperCase('tr'));
     },
 
     katmanSec(k) {
-      if (!this.harita || !this.katmanlar[k]) return;
-      Object.values(this.katmanlar).forEach(l => { if (this.harita.hasLayer(l)) this.harita.removeLayer(l); });
-      this.katmanlar[k].addTo(this.harita);
+      if (!GOOGLE_LYRS[k]) return;
       this.aktifKatman = k;
-      bildir28('🗺️ HARİTA GÖRÜNÜMÜ GÜNCELLENDİ');
+      this.haritaCiz();
+      bildir29('🗺️ ' + GOOGLE_LYRS[k].ad);
     },
 
     async ara() {
-      const q = (document.getElementById('y28-g-q')?.value || '').trim();
-      const box = document.getElementById('y28-g-search-res');
+      const q = (document.getElementById('y29-g-q')?.value || '').trim();
+      const box = document.getElementById('y29-g-search-res');
       if (!q || !box) return;
       box.style.display = 'block';
-      box.innerHTML = '<div class="y28-g-srow">ARANIYOR...</div>';
+      box.innerHTML = '<div class="y29-g-srow">ARANIYOR...</div>';
       try {
         const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=8&accept-language=tr&q=' + encodeURIComponent(q);
         let arr = [];
-        if (hasNative28() && typeof window.TgdNative.httpGet === 'function') {
+        if (hasNative29() && typeof window.TgdNative.httpGet === 'function') {
           try { const raw = window.TgdNative.httpGet(url); if (raw && raw.trim().startsWith('[')) arr = JSON.parse(raw); } catch (e) {}
         }
-        if (!arr.length) arr = await (await fetch(url)).json();
+        if (!arr.length && navigator.onLine) arr = await (await fetch(url)).json();
         box.innerHTML = (arr.length ? arr.map(s =>
-          '<div class="y28-g-srow" onclick="window.KKSGocebe.aramaSec(' + s.lat + ',' + s.lon + ',\'' + String(s.display_name || '').replace(/'/g, '') + '\')">' +
-            '<strong>' + String(s.name || q).toLocaleUpperCase('tr') + '</strong><br/><span style="color:#9FB2C5">' + s.display_name + '</span>' +
+          '<div class="y29-g-srow" onclick="window.KKSGocebe.aramaSec(' + s.lat + ',' + s.lon + ',\'' + esc29(String(s.display_name || q).replace(/'/g, '')) + '\')">' +
+            '<strong>' + esc29(String(s.name || q).toLocaleUpperCase('tr')) + '</strong><br/><span style="color:#9FB2C5">' + esc29(s.display_name) + '</span>' +
           '</div>'
-        ).join('') : '<div class="y28-g-srow">SONUÇ BULUNAMADI.</div>') +
-        '<div class="y28-g-srow" style="background:#17324D" onclick="window.open(\'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '\',\'_blank\')">GOOGLE HARİTALAR\'DA DOĞRUDAN AÇ ↗</div>';
+        ).join('') : '<div class="y29-g-srow">SONUÇ BULUNAMADI.</div>') +
+        '<div class="y29-g-srow" style="background:#17324D;font-weight:800" onclick="window.open(\'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '\',\'_blank\')">GOOGLE HARİTALAR\'DA DOĞRUDAN ARA ↗</div>';
       } catch (e) {
-        box.innerHTML = '<div class="y28-g-srow">ÇEVRİM DIŞI: KAYITLI YERLERİ KULLANIN.</div>';
+        box.innerHTML = '<div class="y29-g-srow">ÇEVRİM DIŞI: KAYITLI YERLERİ KULLANIN.</div>';
       }
     },
 
     aramaSec(lt, ln, ad) {
-      const box = document.getElementById('y28-g-search-res'); if (box) box.style.display = 'none';
-      if (this.harita) {
-        this.harita.setView([lt, ln], 14);
-        L.marker([lt, ln]).bindPopup('<strong>' + ad + '</strong><br/><button onclick="window.KKSGocebe.gideceginNokta(' + lt + ',' + ln + ')">GİDECEĞİN NOKTA YAP</button> <button onclick="window.KKSGocebe.googleYonlendir(' + lt + ',' + ln + ')">GOOGLE HARİTALAR</button>').addTo(this.gruplar.arama).openPopup();
-      }
+      const box = document.getElementById('y29-g-search-res'); if (box) box.style.display = 'none';
+      this.aramaNoktalari.push({ lat: Number(lt), lng: Number(ln), ad: String(ad || 'HEDEF') });
+      this.setView(Number(lt), Number(ln), 14);
+      this.popupAc(ad, Number(lt), Number(ln));
     },
 
     googleYonlendir(lt, ln) {
-      if (hasNative28() && typeof window.TgdNative.openMapsNavigation === 'function') {
+      if (hasNative29() && typeof window.TgdNative.openMapsNavigation === 'function') {
         try { window.TgdNative.openMapsNavigation(lt, ln, 'KKS – Göçebe Hedef'); return; } catch (e) {}
       }
       window.open('https://www.google.com/maps/dir/?api=1&destination=' + lt + ',' + ln, '_blank');
     },
 
     async gideceginNokta(hLat, hLng) {
-      const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
-      const koord = [[m.lng, m.lat], ...this.araNoktalar.map(a => [a.lng, a.lat]), [hLng, hLat]];
-      const prof = (ARACLAR[this.aracModu] || ARACLAR.binek).osrm;
-      bildir28('🧭 ROTA VE EĞİM HESAPLANIYOR...');
+      const koord = [[this.centerLng, this.centerLat], ...this.araNoktalar.map(a => [a.lng, a.lat]), [hLng, hLat]];
+      const prof = (ARACLAR29[this.aracModu] || ARACLAR29.binek).osrm;
+      bildir29('🧭 ROTA VE EĞİM HESAPLANIYOR...');
       try {
-        const v = await (await fetch('https://router.project-osrm.org/route/v1/' + prof + '/' + koord.map(([x, y]) => x + ',' + y).join(';') + '?overview=full&geometries=geojson')).json();
+        const url = 'https://router.project-osrm.org/route/v1/' + prof + '/' + koord.map(([x, y]) => x + ',' + y).join(';') + '?overview=full&geometries=geojson';
+        let v = null;
+        if (hasNative29() && typeof window.TgdNative.httpGet === 'function') {
+          try { const raw = window.TgdNative.httpGet(url); if (raw && raw.trim().startsWith('{')) v = JSON.parse(raw); } catch (e) {}
+        }
+        if (!v) v = await (await fetch(url)).json();
         const ham = v.routes?.[0]?.geometry?.coordinates || [];
         if (ham.length < 2) throw new Error();
         const adim = Math.max(1, Math.floor(ham.length / 60));
         const sec = ham.filter((_, i) => i % adim === 0 || i === ham.length - 1);
         let rakim = sec.map(() => 850);
         try {
-          const ev = await (await fetch('https://api.open-meteo.com/v1/elevation?latitude=' + sec.map(c => c[1].toFixed(5)).join(',') + '&longitude=' + sec.map(c => c[0].toFixed(5)).join(','))).json();
+          const eUrl = 'https://api.open-meteo.com/v1/elevation?latitude=' + sec.map(c => c[1].toFixed(5)).join(',') + '&longitude=' + sec.map(c => c[0].toFixed(5)).join(',');
+          let ev = null;
+          if (hasNative29() && typeof window.TgdNative.httpGet === 'function') {
+            try { const raw = window.TgdNative.httpGet(eUrl); if (raw && raw.trim().startsWith('{')) ev = JSON.parse(raw); } catch (e) {}
+          }
+          if (!ev) ev = await (await fetch(eUrl)).json();
           if (Array.isArray(ev.elevation)) rakim = ev.elevation;
         } catch (e) {}
-        this.rota = sec.map((c, idx) => ({ lat: c[1], lng: c[0], ele: rakim[idx] || 0, hiz: (ARACLAR[this.aracModu] || ARACLAR.binek).hiz, zaman: Date.now() }));
-        this.rotayiCiz();
-        if (this.harita) this.harita.fitBounds(L.latLngBounds(this.rota.map(n => [n.lat, n.lng])), { padding: [30, 30] });
-        const oz = rotaCozumle(this.rota), mod = ARACLAR[this.aracModu] || ARACLAR.binek;
-        if (oz.maksEgim > mod.maksEgim) bildir28('⚠️ DİKKAT: %' + oz.maksEgim + ' EĞİM (' + mod.ad + ' SINIRI %' + mod.maksEgim + ')');
-        else bildir28('✅ ROTA HAZIR: ' + (oz.mesafeM / 1000).toFixed(2) + ' KM • EN DİK EĞİM %' + oz.maksEgim);
+        this.rota = sec.map((c, idx) => ({ lat: c[1], lng: c[0], ele: rakim[idx] || 0, hiz: (ARACLAR29[this.aracModu] || ARACLAR29.binek).hiz, zaman: Date.now() }));
+        this.fitPoints(this.rota); this.egimGrafigiCiz();
+        const oz = rotaCozumle29(this.rota), mod = ARACLAR29[this.aracModu] || ARACLAR29.binek;
+        if (oz.maksEgim > mod.maksEgim) bildir29('⚠️ DİKKAT: %' + oz.maksEgim + ' EĞİM (' + mod.ad + ' SINIRI %' + mod.maksEgim + ')');
+        else bildir29('✅ ROTA HAZIR: ' + (oz.mesafeM / 1000).toFixed(2) + ' KM • EN DİK EĞİM %' + oz.maksEgim);
       } catch (e) {
         this.rota = koord.map(([ln, lt]) => ({ lat: lt, lng: ln, ele: 900, hiz: 20, zaman: Date.now() }));
-        this.rotayiCiz();
-        bildir28('ÇEVRİM DIŞI DOĞRUDAN ROTA ÇİZİLDİ');
+        this.fitPoints(this.rota); this.egimGrafigiCiz();
+        bildir29('ÇEVRİM DIŞI DOĞRUDAN ROTA ÇİZİLDİ');
       }
     },
 
     araNoktaEkle(lt, ln) {
       this.araNoktalar.push({ lat: lt, lng: ln });
-      if (this.harita) L.circleMarker([lt, ln], { radius: 6, color: '#E6A700', fillOpacity: .9 }).bindPopup('ARA NOKTA #' + this.araNoktalar.length).addTo(this.gruplar.ara);
-      bildir28('📍 ARA NOKTA EKLENDİ (#' + this.araNoktalar.length + ')');
-    },
-
-    rotayiCiz() {
-      if (this.rotaKatman) this.rotaKatman.clearLayers();
-      const oz = rotaCozumle(this.rota);
-      if (this.harita && oz.profiller.length >= 2) {
-        const minE = Math.min(...oz.profiller.map(p => p.ele)), maxE = Math.max(...oz.profiller.map(p => p.ele));
-        const maxH = Math.max(10, ...oz.profiller.map(p => p.hiz));
-        for (let i = 1; i < oz.profiller.length; i++) {
-          const p0 = oz.profiller[i - 1], p1 = oz.profiller[i];
-          let renk = '#1F8EF1';
-          if (this.renkModu === 'egim') renk = renkOlcegi(Math.abs(p1.egimYuzde), 0, 15);
-          else if (this.renkModu === 'yukseklik') renk = renkOlcegi(p1.ele, minE, maxE);
-          else if (this.renkModu === 'hiz') renk = renkOlcegi(p1.hiz, 0, maxH);
-          L.polyline([[p0.lat, p0.lng], [p1.lat, p1.lng]], { color: renk, weight: Number(this.kalinlik) || 5, opacity: .95 }).addTo(this.rotaKatman);
-        }
-      }
-      document.getElementById('y28-g-dist').textContent = (oz.mesafeM / 1000).toFixed(2) + ' KM';
-      document.getElementById('y28-g-up').textContent = '+' + Math.round(oz.tirmanisM) + ' M';
-      document.getElementById('y28-g-dn').textContent = '-' + Math.round(oz.inisM) + ' M';
-      const son = oz.profiller[oz.profiller.length - 1];
-      if (son) document.getElementById('y28-g-slp').textContent = 'ANLIK EĞİM: %' + son.egimYuzde + ' / ' + son.egimDerece + '°';
-      this.egimGrafigiCiz();
+      this.haritaCiz();
+      bildir29('📍 ARA NOKTA EKLENDİ (#' + this.araNoktalar.length + ')');
     },
 
     egimGrafigiCiz(secili = null) {
-      const tuval = document.getElementById('y28-g-ecanvas');
+      const tuval = document.getElementById('y29-g-ecanvas');
       if (!tuval) return;
-      const oz = rotaCozumle(this.rota), prof = oz.profiller;
-      const dpr = window.devicePixelRatio || 1, gen = tuval.clientWidth || 320, yuk = tuval.clientHeight || 68;
+      const oz = rotaCozumle29(this.rota), prof = oz.profiller;
+      const dpr = window.devicePixelRatio || 1, gen = tuval.clientWidth || 320, yuk = tuval.clientHeight || 66;
       tuval.width = gen * dpr; tuval.height = yuk * dpr;
       const ctx = tuval.getContext('2d');
       ctx.scale(dpr, dpr); ctx.clearRect(0, 0, gen, yuk);
@@ -50361,26 +51135,24 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
         ctx.beginPath();
         ctx.moveTo(px + (p0.kumulatifM / topM) * (gen - px * 2), yuk - py - ((p0.ele - minE) / ar) * (yuk - py * 2));
         ctx.lineTo(px + (p1.kumulatifM / topM) * (gen - px * 2), yuk - py - ((p1.ele - minE) / ar) * (yuk - py * 2));
-        ctx.lineWidth = 2.4; ctx.strokeStyle = renkOlcegi(Math.abs(p1.egimYuzde), 0, 15); ctx.stroke();
+        ctx.lineWidth = 2.4; ctx.strokeStyle = renkOlcegi29(Math.abs(p1.egimYuzde), 0, 15); ctx.stroke();
       }
       if (typeof secili === 'number' && prof[secili]) {
         const p = prof[secili], x = px + (p.kumulatifM / topM) * (gen - px * 2), y = yuk - py - ((p.ele - minE) / ar) * (yuk - py * 2);
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, yuk); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#E6A700'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#F1C40F'; ctx.fill();
       }
-      if (!tuval._y28Bound) {
-        tuval._y28Bound = true;
+      if (!tuval._y29Bound) {
+        tuval._y29Bound = true;
         const sec = (cx) => {
-          const pArr = rotaCozumle(this.rota).profiller;
+          const pArr = rotaCozumle29(this.rota).profiller;
           if (pArr.length < 2) return;
           const r = tuval.getBoundingClientRect(), o = Math.max(0, Math.min(1, (cx - r.left - px) / (r.width - px * 2)));
           const idx = Math.round(o * (pArr.length - 1)), p = pArr[idx];
-          document.getElementById('y28-g-pt').textContent = (p.kumulatifM / 1000).toFixed(2) + ' KM • ' + p.ele + ' M • EĞİM: %' + p.egimYuzde + ' / ' + p.egimDerece + '°';
-          document.getElementById('y28-g-slp').textContent = 'SEÇİLİ EĞİM: %' + p.egimYuzde + ' / ' + p.egimDerece + '°';
-          if (this.harita) {
-            if (this.seciliIsaretci) this.harita.removeLayer(this.seciliIsaretci);
-            this.seciliIsaretci = L.circleMarker([p.lat, p.lng], { radius: 7, color: '#fff', fillColor: '#E6A700', fillOpacity: 1 }).addTo(this.harita);
-          }
+          document.getElementById('y29-g-pt').textContent = (p.kumulatifM / 1000).toFixed(2) + ' KM • ' + p.ele + ' M • EĞİM: %' + p.egimYuzde + ' / ' + p.egimDerece + '°';
+          document.getElementById('y29-g-slp').textContent = 'SEÇİLİ EĞİM: %' + p.egimYuzde + ' / ' + p.egimDerece + '°';
+          this.seciliNokta = { lat: p.lat, lng: p.lng };
+          this.haritaCiz();
           this.egimGrafigiCiz(idx);
         };
         tuval.addEventListener('mousemove', e => sec(e.clientX));
@@ -50390,81 +51162,60 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
     },
 
     grafikGizleGoster() {
-      const t = document.getElementById('y28-g-ecanvas');
+      const t = document.getElementById('y29-g-ecanvas');
       if (t) t.style.display = t.style.display === 'none' ? 'block' : 'none';
     },
 
     async ozelYerEkle() {
-      const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
-      const ad = prompt('ÖZEL YER ADI (ÖR: EV, İŞ, YAYLA):', 'EV');
+      const ad = await sor29('ÖZEL YER KAYDET', 'Harita merkezindeki konum için özel ad yazın (Örn: EV, İŞ, YAYLA):', 'EV');
       if (!ad) return;
-      await GocebeDB.koy('ozel_yerler', { id: 'y_' + Date.now(), ad: ad.trim().toLocaleUpperCase('tr'), lat: m.lat, lng: m.lng, tarih: new Date().toLocaleString('tr-TR'), zaman: Date.now() });
-      await this.katmanlariCiz();
-      bildir28('📍 ÖZEL YER KAYDEDİLDİ: ' + ad.toLocaleUpperCase('tr'));
+      await GocebeDB29.koy('ozel_yerler', { id: 'y_' + Date.now(), ad: ad.toLocaleUpperCase('tr'), lat: this.centerLat, lng: this.centerLng, tarih: new Date().toLocaleString('tr-TR'), zaman: Date.now() });
+      await this.verileriYukle(); this.haritaCiz();
+      bildir29('📍 ÖZEL YER KAYDEDİLDİ: ' + ad.toLocaleUpperCase('tr'));
     },
 
     async karaNoktaEkle() {
-      const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
-      const ad = prompt('KARA NOKTA AÇIKLAMASI:', 'DİK YOKUŞ / DİKKAT');
+      const ad = await sor29('KARA NOKTA İŞARETLE', 'Dikkat / tehlike açıklaması yazın:', 'DİK YOKUŞ / DİKKAT');
       if (!ad) return;
-      await GocebeDB.koy('kara_noktalar', { id: 'k_' + Date.now(), ad: ad.trim().toLocaleUpperCase('tr'), lat: m.lat, lng: m.lng, tarih: new Date().toLocaleString('tr-TR') });
-      await this.katmanlariCiz();
-      bildir28('⚫ KARA NOKTA İŞARETLENDİ');
-    },
-
-    async katmanlariCiz() {
-      if (!this.harita) return;
-      this.gruplar.yerler.clearLayers(); this.gruplar.kara.clearLayers(); this.gruplar.foto.clearLayers();
-      (await GocebeDB.hepsi('ozel_yerler')).forEach(y => {
-        L.circleMarker([y.lat, y.lng], { radius: 8, color: '#19A974', fillColor: '#19A974', fillOpacity: .85 })
-          .bindPopup('<strong>' + y.ad + '</strong><br/>' + y.lat.toFixed(5) + ', ' + y.lng.toFixed(5) + '<br/><button onclick="window.KKSGocebe.gideceginNokta(' + y.lat + ',' + y.lng + ')">GİDECEĞİN NOKTA YAP</button>')
-          .addTo(this.gruplar.yerler);
-      });
-      (await GocebeDB.hepsi('kara_noktalar')).forEach(k => {
-        L.circleMarker([k.lat, k.lng], { radius: 8, color: '#E04F5F', fillColor: '#000', fillOpacity: .95, weight: 3 })
-          .bindPopup('<strong>KARA NOKTA: ' + k.ad + '</strong><br/>' + k.tarih).addTo(this.gruplar.kara);
-      });
-      (await GocebeDB.hepsi('fotograflar')).forEach(f => {
-        L.circleMarker([f.lat, f.lng], { radius: 7, color: '#1F8EF1', fillColor: '#fff', fillOpacity: .9 })
-          .bindPopup('<strong>' + f.ad + '</strong><br/><img src="' + f.url + '" style="width:160px;border-radius:6px;margin-top:4px"/>').addTo(this.gruplar.foto);
-      });
+      await GocebeDB29.koy('kara_noktalar', { id: 'k_' + Date.now(), ad: ad.toLocaleUpperCase('tr'), lat: this.centerLat, lng: this.centerLng, tarih: new Date().toLocaleString('tr-TR') });
+      await this.verileriYukle(); this.haritaCiz();
+      bildir29('⚫ KARA NOKTA İŞARETLENDİ');
     },
 
     katmanDurum(ad, acik) {
       this.gorunur[ad] = acik;
-      if (!this.harita || !this.gruplar[ad]) return;
-      if (acik) this.gruplar[ad].addTo(this.harita); else this.harita.removeLayer(this.gruplar[ad]);
+      this.haritaCiz();
     },
 
     aracEtiketGuncelle() {
-      const el = document.getElementById('y28-g-veh');
-      if (el) el.textContent = 'ARAÇ: ' + (ARACLAR[this.aracModu] || ARACLAR.binek).ad;
+      const el = document.getElementById('y29-g-veh');
+      if (el) el.textContent = 'ARAÇ: ' + (ARACLAR29[this.aracModu] || ARACLAR29.binek).ad;
     },
 
-    cekmeceKapat() { document.getElementById('y28-g-drawer')?.classList.remove('open'); },
+    cekmeceKapat() { document.getElementById('y29-g-drawer')?.classList.remove('open'); },
 
     async cekmeceAc(sekme) {
-      const dr = document.getElementById('y28-g-drawer'), bd = document.getElementById('y28-g-dbody');
+      const dr = document.getElementById('y29-g-drawer'), bd = document.getElementById('y29-g-dbody');
       if (!dr || !bd) return;
       dr.classList.add('open');
-      dr.querySelectorAll('.y28-g-dtabs button').forEach(b => b.classList.toggle('active', b.dataset.s === sekme));
+      dr.querySelectorAll('.y29-g-dtabs button').forEach(b => b.classList.toggle('active', b.dataset.s === sekme));
 
       if (sekme === 'rota') {
         bd.innerHTML =
-          '<div class="y28-g-box"><h4>ARAÇ VE ETKİNLİK MODU (7 TÜR)</h4>' +
-            '<select onchange="window.KKSGocebe.aracSec(this.value)">' + Object.entries(ARACLAR).map(([k, v]) => '<option value="' + k + '"' + (this.aracModu === k ? ' selected' : '') + '>' + v.ad + '</option>').join('') + '</select>' +
-            '<div class="y28-g-two">' +
-              '<label>UZUNLUK (M)<input type="number" step="0.1" id="y28-uz" value="' + this.aracBoyut.uz + '" /></label>' +
-              '<label>GENİŞLİK (M)<input type="number" step="0.1" id="y28-gen" value="' + this.aracBoyut.gen + '" /></label>' +
-              '<label>YÜKSEKLİK (M)<input type="number" step="0.1" id="y28-yuk" value="' + this.aracBoyut.yuk + '" /></label>' +
-              '<label>AĞIRLIK (TON)<input type="number" step="0.5" id="y28-ag" value="' + this.aracBoyut.ag + '" /></label>' +
+          '<div class="y29-g-box"><h4>ARAÇ VE ETKİNLİK MODU (7 TÜR)</h4>' +
+            '<select onchange="window.KKSGocebe.aracSec(this.value)">' + Object.entries(ARACLAR29).map(([k, v]) => '<option value="' + k + '"' + (this.aracModu === k ? ' selected' : '') + '>' + v.ad + '</option>').join('') + '</select>' +
+            '<div class="y29-g-two">' +
+              '<label>UZUNLUK (M)<input type="number" step="0.1" id="y29-uz" value="' + this.aracBoyut.uz + '" /></label>' +
+              '<label>GENİŞLİK (M)<input type="number" step="0.1" id="y29-gen" value="' + this.aracBoyut.gen + '" /></label>' +
+              '<label>YÜKSEKLİK (M)<input type="number" step="0.1" id="y29-yuk" value="' + this.aracBoyut.yuk + '" /></label>' +
+              '<label>AĞIRLIK (TON)<input type="number" step="0.5" id="y29-ag" value="' + this.aracBoyut.ag + '" /></label>' +
             '</div>' +
             '<button type="button" class="birincil" onclick="window.KKSGocebe.boyutKaydet()">ARAÇ KISITLARINI KAYDET</button>' +
           '</div>' +
-          '<div class="y28-g-box"><h4>ARA NOKTALAR & ROTA GÖRÜNÜMÜ</h4>' +
-            '<div class="y28-g-row">' +
+          '<div class="y29-g-box"><h4>ARA NOKTALAR & ROTA GÖRÜNÜMÜ</h4>' +
+            '<div class="y29-g-row">' +
               '<button type="button" onclick="window.KKSGocebe.araNoktaModu=!window.KKSGocebe.araNoktaModu;window.KKSGocebe.cekmeceAc(\'rota\')">' + (this.araNoktaModu ? 'ARA NOKTA EKLEME: AÇIK' : 'HARİTADAN ARA NOKTA EKLE') + '</button>' +
-              '<button type="button" class="kirmizi" onclick="window.KKSGocebe.araNoktalar=[];window.KKSGocebe.gruplar.ara&&window.KKSGocebe.gruplar.ara.clearLayers();window.KKSGocebe.cekmeceAc(\'rota\')">TEMİZLE (' + this.araNoktalar.length + ')</button>' +
+              '<button type="button" class="kirmizi" onclick="window.KKSGocebe.araNoktalar=[];window.KKSGocebe.haritaCiz();window.KKSGocebe.cekmeceAc(\'rota\')">TEMİZLE (' + this.araNoktalar.length + ')</button>' +
             '</div>' +
             '<label>RENKLENDİRME<select onchange="window.KKSGocebe.renkSec(this.value)">' +
               '<option value="egim"' + (this.renkModu === 'egim' ? ' selected' : '') + '>EĞİME GÖRE (OTOMATİK)</option>' +
@@ -50472,31 +51223,29 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
               '<option value="hiz"' + (this.renkModu === 'hiz' ? ' selected' : '') + '>HIZA GÖRE</option>' +
               '<option value="sabit"' + (this.renkModu === 'sabit' ? ' selected' : '') + '>SABİT MAVİ</option>' +
             '</select></label>' +
-            '<div class="y28-g-renk-bar"></div>' +
+            '<div class="y29-g-renk-bar"></div>' +
             '<label>ÇİZGİ KALINLIĞI (' + this.kalinlik + ' PX)<input type="range" min="1" max="12" value="' + this.kalinlik + '" oninput="window.KKSGocebe.kalinlikSec(this.value)" style="width:100%" /></label>' +
             '<label>KKS / KMS METİN RENGİ <input type="color" value="' + this.metinRengi + '" onchange="window.KKSGocebe.metinRenkSec(this.value)" /></label>' +
           '</div>' +
-          '<div class="y28-g-box"><h4>SINIRSIZ İZLEME ZAMANLAYICISI</h4>' +
-            '<div id="y28-g-wheel"></div>' +
-            '<div class="y28-g-row">' +
+          '<div class="y29-g-box"><h4>SINIRSIZ İZLEME ZAMANLAYICISI</h4>' +
+            '<div id="y29-g-wheel"></div>' +
+            '<div class="y29-g-row">' +
               '<button type="button" class="yesil" onclick="window.KKSGocebe.zamanlayiciBaslat()">ZAMANLI KAYDI BAŞLAT</button>' +
               '<button type="button" class="kirmizi" onclick="clearTimeout(window.KKSGocebe.izlemeZamanlayici);if(typeof toast===\'function\')toast(\'ZAMANLAYICI İPTAL EDİLDİ\')">DURDUR</button>' +
             '</div>' +
           '</div>';
-        this._teker = TekerOlustur(document.getElementById('y28-g-wheel'), 1, 0);
+        this._teker = TekerOlustur29(document.getElementById('y29-g-wheel'), 1, 0);
       } else if (sekme === 'katman') {
         bd.innerHTML =
-          '<div class="y28-g-box"><h4>GOOGLE HARİTALAR & YEREL GÖRÜNÜM</h4>' +
-            '<div class="y28-g-row">' +
-              '<button type="button" class="' + (this.aktifKatman === 'google_hibrit' ? 'birincil' : '') + '" onclick="window.KKSGocebe.katmanSec(\'google_hibrit\');window.KKSGocebe.cekmeceAc(\'katman\')">GOOGLE HİBRİT</button>' +
-              '<button type="button" class="' + (this.aktifKatman === 'google_uydu' ? 'birincil' : '') + '" onclick="window.KKSGocebe.katmanSec(\'google_uydu\');window.KKSGocebe.cekmeceAc(\'katman\')">GOOGLE UYDU</button>' +
-              '<button type="button" class="' + (this.aktifKatman === 'google_rolyef' ? 'birincil' : '') + '" onclick="window.KKSGocebe.katmanSec(\'google_rolyef\');window.KKSGocebe.cekmeceAc(\'katman\')">YER ŞEKİLLERİ (RÖLYEF)</button>' +
-              '<button type="button" class="' + (this.aktifKatman === 'google_yol' ? 'birincil' : '') + '" onclick="window.KKSGocebe.katmanSec(\'google_yol\');window.KKSGocebe.cekmeceAc(\'katman\')">GOOGLE YOL</button>' +
-              '<button type="button" class="' + (this.aktifKatman === 'yerel_topo' ? 'birincil' : '') + '" onclick="window.KKSGocebe.katmanSec(\'yerel_topo\');window.KKSGocebe.cekmeceAc(\'katman\')">ÇEVRİM DIŞI YEREL</button>' +
+          '<div class="y29-g-box"><h4>GOOGLE HARİTALAR GÖRÜNÜMLERİ</h4>' +
+            '<div class="y29-g-row">' +
+              Object.entries(GOOGLE_LYRS).map(([k, v]) =>
+                '<button type="button" class="' + (this.aktifKatman === k ? 'birincil' : '') + '" onclick="window.KKSGocebe.katmanSec(\'' + k + '\');window.KKSGocebe.cekmeceAc(\'katman\')">' + v.ad + '</button>'
+              ).join('') +
             '</div>' +
           '</div>' +
-          '<div class="y28-g-box"><h4>HARİTA KATMAN SEÇENEKLERİ</h4>' +
-            '<div class="y28-g-row">' +
+          '<div class="y29-g-box"><h4>HARİTA KATMAN SEÇENEKLERİ</h4>' +
+            '<div class="y29-g-row">' +
               '<button type="button" class="yesil" onclick="[\'arama\',\'yerler\',\'kara\',\'foto\'].forEach(k=>window.KKSGocebe.katmanDurum(k,true));window.KKSGocebe.cekmeceAc(\'katman\')">TÜMÜNÜ GÖSTER</button>' +
               '<button type="button" class="kirmizi" onclick="[\'arama\',\'yerler\',\'kara\',\'foto\'].forEach(k=>window.KKSGocebe.katmanDurum(k,false));window.KKSGocebe.cekmeceAc(\'katman\')">TÜMÜNÜ GİZLE</button>' +
             '</div>' +
@@ -50506,42 +51255,42 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
             '<label><input type="checkbox"' + (this.gorunur.foto ? ' checked' : '') + ' onchange="window.KKSGocebe.katmanDurum(\'foto\',this.checked)" /> KONUM FOTOĞRAFLARI</label>' +
           '</div>';
       } else if (sekme === 'cevrimdisi') {
-        const ind = Object.fromEntries((await GocebeDB.hepsi('cevrimdisi_bolgeler')).map(x => [x.id, x]));
+        const ind = Object.fromEntries((await GocebeDB29.hepsi('cevrimdisi_bolgeler')).map(x => [x.id, x]));
         bd.innerHTML =
-          '<div class="y28-g-box"><h4>ÇEVRİM DIŞI HARİTA & WI-FI GÜNCELLEME</h4>' +
+          '<div class="y29-g-box"><h4>ÇEVRİM DIŞI HARİTA & WI-FI GÜNCELLEME</h4>' +
             '<label><input type="checkbox"' + (this.sadeceWifi ? ' checked' : '') + ' onchange="window.KKSGocebe.wifiDegistir(this.checked)" /> YALNIZCA WI-FI İLE İNDİR / GÜNCELLE</label>' +
-            '<div class="y28-g-row">' +
+            '<div class="y29-g-row">' +
               '<button type="button" class="yesil" onclick="window.KKSGocebe.gorunenAlaniIndir()">GÖRÜNEN EKRANI İNDİR</button>' +
               '<button type="button" class="kirmizi" onclick="window.KKSGocebe.tumBolgeleriSil()">TÜMÜNÜ TOPLU SİL</button>' +
             '</div>' +
-            '<div id="y28-g-prog" style="color:#19A974;font-weight:700"></div>' +
+            '<div id="y29-g-prog" style="color:#19A974;font-weight:700"></div>' +
           '</div>' +
-          '<div class="y28-g-box"><h4>ÜLKE VE BÖLGE HARİTALARI</h4>' +
-            BOLGELER.map(b => {
+          '<div class="y29-g-box"><h4>ÜLKE VE BÖLGE HARİTALARI</h4>' +
+            BOLGELER29.map(b => {
               const k = ind[b.id];
-              return '<div class="y28-g-card">' +
+              return '<div class="y29-g-card">' +
                 '<div><strong>' + b.ad + '</strong> <span style="opacity:.7">(' + b.tip + ')</span></div>' +
                 '<div style="color:#9FB2C5">' + b.ulke + ' • ' + (k ? ('İNDİRİLDİ: ' + k.mb + ' MB • ' + k.guncelleme) : ('~' + b.mb + ' MB')) + '</div>' +
-                '<div class="y28-g-row">' + (k
+                '<div class="y29-g-row">' + (k
                   ? '<button type="button" class="birincil" onclick="window.KKSGocebe.bolgeIndir(\'' + b.id + '\',true)">SİLMEDEN GÜNCELLE</button><button type="button" class="kirmizi" onclick="window.KKSGocebe.bolgeSil(\'' + b.id + '\')">SİL</button>'
                   : '<button type="button" class="yesil" onclick="window.KKSGocebe.bolgeIndir(\'' + b.id + '\',false)">İNDİR</button>') +
                 '</div></div>';
             }).join('') +
           '</div>';
       } else if (sekme === 'ucboyut') {
-        const rotalar = await GocebeDB.hepsi('rotalar');
+        const rotalar = await GocebeDB29.hepsi('rotalar');
         bd.innerHTML =
-          '<div class="y28-g-box"><h4>3B ARAZİ, DÜZENLEME, KIYASLAMA & ROTA VİDEOSU</h4>' +
-            '<canvas id="y28-g-3d"></canvas>' +
+          '<div class="y29-g-box"><h4>3B ARAZİ, DÜZENLEME, KIYASLAMA & ROTA VİDEOSU</h4>' +
+            '<canvas id="y29-g-3d"></canvas>' +
             '<div style="font-size:10px;color:#9FB2C5">PARMAKLA SÜRÜKLEYEREK 3B DÖNDÜRÜN / EĞİN</div>' +
-            '<div class="y28-g-row">' +
+            '<div class="y29-g-row">' +
               '<label><input type="checkbox"' + (this.mesafe3b ? ' checked' : '') + ' onchange="window.KKSGocebe.mesafe3b=this.checked;window.KKSGocebe.ciz3B()" /> MESAFE</label>' +
               '<label><input type="checkbox"' + (this.yukseklik3b ? ' checked' : '') + ' onchange="window.KKSGocebe.yukseklik3b=this.checked;window.KKSGocebe.ciz3B()" /> YÜKSEKLİK</label>' +
             '</div>' +
             '<label>KIYASLANACAK ROTA<select onchange="window.KKSGocebe.kiyasSec(this.value)"><option value="">KIYASLAMA YOK</option>' +
-              rotalar.map(r => '<option value="' + r.id + '">' + r.ad + '</option>').join('') +
+              rotalar.map(r => '<option value="' + r.id + '">' + esc29(r.ad) + '</option>').join('') +
             '</select></label>' +
-            '<div class="y28-g-row">' +
+            '<div class="y29-g-row">' +
               '<button type="button" class="birincil" onclick="window.KKSGocebe.videoUret()">ROTA VİDEOSU OLUŞTUR (.WEBM)</button>' +
               '<button type="button" class="yesil" onclick="window.KKSGocebe.rotayiKaydet()">ROTAYI KAYDET</button>' +
               '<button type="button" class="kirmizi" onclick="window.KKSGocebe.sonNoktaSil()">SON NOKTAYI SİL</button>' +
@@ -50550,70 +51299,70 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
         this.bagla3B();
         this.ciz3B();
       } else if (sekme === 'yerler') {
-        let yerler = await GocebeDB.hepsi('ozel_yerler');
-        let rotalar = await GocebeDB.hepsi('rotalar');
+        let yerler = await GocebeDB29.hepsi('ozel_yerler');
+        let rotalar = await GocebeDB29.hepsi('rotalar');
         const f = this.filtre.toLocaleUpperCase('tr');
         if (f) { yerler = yerler.filter(y => y.ad.includes(f)); rotalar = rotalar.filter(r => r.ad.includes(f)); }
         if (this.sirala === 'ad') { yerler.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); rotalar.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
         else { yerler.sort((a, b) => (b.zaman || 0) - (a.zaman || 0)); rotalar.sort((a, b) => (b.zaman || 0) - (a.zaman || 0)); }
 
         bd.innerHTML =
-          '<div class="y28-g-box"><h4>PİL YÖNETİMİ & ARKA PLAN İZNİ (HONOR & SAMSUNG)</h4>' +
-            '<div class="y28-g-row">' +
+          '<div class="y29-g-box"><h4>PİL YÖNETİMİ & ARKA PLAN İZNİ (HONOR & SAMSUNG)</h4>' +
+            '<div class="y29-g-row">' +
               '<button type="button" class="sari" onclick="window.KKSGocebe.pilAyarAc(\'HONOR\')">HONOR PİL AYARI</button>' +
               '<button type="button" class="birincil" onclick="window.KKSGocebe.pilAyarAc(\'SAMSUNG\')">SAMSUNG PİL AYARI</button>' +
               '<button type="button" class="yesil" onclick="window.KKSGocebe.konumIzinAc()">ARKA PLAN KONUM İZNİ</button>' +
             '</div>' +
           '</div>' +
-          '<div class="y28-g-box"><h4>DIŞA AKTARMA, DOSYA AÇMA & YEDEKLEME</h4>' +
-            '<div class="y28-g-row">' +
+          '<div class="y29-g-box"><h4>DIŞA AKTARMA, DOSYA AÇMA & YEDEKLEME</h4>' +
+            '<div class="y29-g-row">' +
               '<button type="button" onclick="window.KKSGocebe.disaAktar(\'gpx\')">GPX</button>' +
               '<button type="button" onclick="window.KKSGocebe.disaAktar(\'kml\')">KML</button>' +
               '<button type="button" onclick="window.KKSGocebe.disaAktar(\'geojson\')">GEOJSON</button>' +
               '<button type="button" onclick="window.KKSGocebe.raporPng(false)">RAPOR PNG</button>' +
               '<button type="button" onclick="window.KKSGocebe.raporPng(true)">PAYLAŞ</button>' +
             '</div>' +
-            '<div class="y28-g-row">' +
-              '<button type="button" class="yesil" onclick="document.getElementById(\'y28-g-file-in\').click()">DOSYA AÇ (GPX/KML/JSON)</button>' +
+            '<div class="y29-g-row">' +
+              '<button type="button" class="yesil" onclick="document.getElementById(\'y29-g-file-in\').click()">DOSYA AÇ (GPX/KML/JSON)</button>' +
               '<button type="button" class="birincil" onclick="window.KKSGocebe.tamYedek()">GOOGLE / KLASÖR YEDEĞİ</button>' +
-              '<button type="button" class="kirmizi" onclick="window.KKSGocebe.onbellekTemizle()">VERİ / ÖNBELLEK TEMİZLE</button>' +
+              '<button type="button" class="kirmizi" onclick="window.KKSGocebe.onbellekTemizle()">ÖNBELLEK TEMİZLE</button>' +
             '</div>' +
           '</div>' +
-          '<div class="y28-g-box"><h4>ARAMA & SIRALAMA</h4>' +
-            '<div class="y28-g-row">' +
-              '<input type="text" style="flex:1" placeholder="YER VEYA ROTA ARA..." value="' + this.filtre + '" oninput="window.KKSGocebe.filtre=this.value;window.KKSGocebe.cekmeceAc(\'yerler\')" />' +
+          '<div class="y29-g-box"><h4>ARAMA & SIRALAMA</h4>' +
+            '<div class="y29-g-row">' +
+              '<input type="text" style="flex:1" placeholder="YER VEYA ROTA ARA..." value="' + esc29(this.filtre) + '" oninput="window.KKSGocebe.filtre=this.value;window.KKSGocebe.cekmeceAc(\'yerler\')" />' +
               '<select onchange="window.KKSGocebe.sirala=this.value;window.KKSGocebe.cekmeceAc(\'yerler\')">' +
                 '<option value="yeni"' + (this.sirala === 'yeni' ? ' selected' : '') + '>EN YENİ</option>' +
                 '<option value="ad"' + (this.sirala === 'ad' ? ' selected' : '') + '>A-Z SIRALA</option>' +
               '</select>' +
             '</div>' +
           '</div>' +
-          '<div class="y28-g-box"><h4>ÖZEL KAYITLI YERLER (' + yerler.length + ')</h4>' +
-            (yerler.length ? yerler.map(y => '<div class="y28-g-card"><strong>' + y.ad + '</strong><span>' + y.lat.toFixed(5) + ', ' + y.lng.toFixed(5) + '</span><div class="y28-g-row"><button type="button" onclick="window.KKSGocebe.harita&&window.KKSGocebe.harita.setView([' + y.lat + ',' + y.lng + '],16)">GİT</button><button type="button" class="kirmizi" onclick="window.KKSGocebe.yerSil(\'' + y.id + '\')">SİL</button></div></div>').join('') : '<div style="color:#9FB2C5">KAYITLI YER YOK.</div>') +
+          '<div class="y29-g-box"><h4>ÖZEL KAYITLI YERLER (' + yerler.length + ')</h4>' +
+            (yerler.length ? yerler.map(y => '<div class="y29-g-card"><strong>' + esc29(y.ad) + '</strong><span>' + y.lat.toFixed(5) + ', ' + y.lng.toFixed(5) + '</span><div class="y29-g-row"><button type="button" onclick="window.KKSGocebe.setView(' + y.lat + ',' + y.lng + ',16);window.KKSGocebe.cekmeceKapat()">GİT</button><button type="button" class="kirmizi" onclick="window.KKSGocebe.yerSil(\'' + y.id + '\')">SİL</button></div></div>').join('') : '<div style="color:#9FB2C5">KAYITLI YER YOK.</div>') +
           '</div>' +
-          '<div class="y28-g-box"><h4>KAYITLI ROTALAR (' + rotalar.length + ')</h4>' +
-            (rotalar.length ? rotalar.map(r => '<div class="y28-g-card"><strong>' + r.ad + '</strong><span>' + r.tarih + ' • ' + (r.noktalar || []).length + ' NOKTA</span><div class="y28-g-row"><button type="button" class="birincil" onclick="window.KKSGocebe.rotaYukle(\'' + r.id + '\')">AÇ</button><button type="button" class="kirmizi" onclick="window.KKSGocebe.rotaSil(\'' + r.id + '\')">SİL</button></div></div>').join('') : '<div style="color:#9FB2C5">KAYITLI ROTA YOK.</div>') +
+          '<div class="y29-g-box"><h4>KAYITLI ROTALAR (' + rotalar.length + ')</h4>' +
+            (rotalar.length ? rotalar.map(r => '<div class="y29-g-card"><strong>' + esc29(r.ad) + '</strong><span>' + esc29(r.tarih) + ' • ' + (r.noktalar || []).length + ' NOKTA</span><div class="y29-g-row"><button type="button" class="birincil" onclick="window.KKSGocebe.rotaYukle(\'' + r.id + '\')">AÇ</button><button type="button" class="kirmizi" onclick="window.KKSGocebe.rotaSil(\'' + r.id + '\')">SİL</button></div></div>').join('') : '<div style="color:#9FB2C5">KAYITLI ROTA YOK.</div>') +
           '</div>';
       }
     },
 
-    async aracSec(m) { this.aracModu = m; await GocebeDB.ayarYaz('arac_modu', m); this.aracEtiketGuncelle(); bildir28('ARAÇ: ' + ARACLAR[m].ad); },
+    async aracSec(m) { this.aracModu = m; await GocebeDB29.ayarYaz('arac_modu', m); this.aracEtiketGuncelle(); bildir29('ARAÇ: ' + ARACLAR29[m].ad); },
     async boyutKaydet() {
-      this.aracBoyut = { uz: Number(document.getElementById('y28-uz').value), gen: Number(document.getElementById('y28-gen').value), yuk: Number(document.getElementById('y28-yuk').value), ag: Number(document.getElementById('y28-ag').value) };
-      await GocebeDB.ayarYaz('arac_boyut', this.aracBoyut); bildir28('ARAÇ KISITLARI KAYDEDİLDİ');
+      this.aracBoyut = { uz: Number(document.getElementById('y29-uz').value), gen: Number(document.getElementById('y29-gen').value), yuk: Number(document.getElementById('y29-yuk').value), ag: Number(document.getElementById('y29-ag').value) };
+      await GocebeDB29.ayarYaz('arac_boyut', this.aracBoyut); bildir29('ARAÇ KISITLARI KAYDEDİLDİ');
     },
-    async renkSec(t) { this.renkModu = t; await GocebeDB.ayarYaz('renk_modu', t); this.rotayiCiz(); },
-    async kalinlikSec(v) { this.kalinlik = Number(v); await GocebeDB.ayarYaz('kalinlik', this.kalinlik); this.rotayiCiz(); },
-    async metinRenkSec(r) { this.metinRengi = r; await GocebeDB.ayarYaz('metin_rengi', r); this.merkezOlcekGuncelle(); },
-    async wifiDegistir(v) { this.sadeceWifi = v; await GocebeDB.ayarYaz('wifi_only', v); },
+    async renkSec(t) { this.renkModu = t; await GocebeDB29.ayarYaz('renk_modu', t); this.haritaCiz(); },
+    async kalinlikSec(v) { this.kalinlik = Number(v); await GocebeDB29.ayarYaz('kalinlik', this.kalinlik); this.haritaCiz(); },
+    async metinRenkSec(r) { this.metinRengi = r; await GocebeDB29.ayarYaz('metin_rengi', r); this.haritaCiz(); },
+    async wifiDegistir(v) { this.sadeceWifi = v; await GocebeDB29.ayarYaz('wifi_only', v); },
 
     zamanlayiciBaslat() {
       const sn = this._teker ? this._teker.toplamSaniye() : 0;
-      if (sn <= 0) { bildir28('EN AZ 1 DAKİKA SEÇİN'); return; }
+      if (sn <= 0) { bildir29('EN AZ 1 DAKİKA SEÇİN'); return; }
       if (!this.izlemeAcik) this.izlemeDegistir();
       clearTimeout(this.izlemeZamanlayici);
-      this.izlemeZamanlayici = setTimeout(() => { if (this.izlemeAcik) this.izlemeDegistir(); bildir28('⏳ İZLEME SÜRESİ DOLDU'); }, sn * 1000);
-      bildir28('⏳ ZAMANLAYICI KURULDU (' + Math.round(sn / 60) + ' DK)');
+      this.izlemeZamanlayici = setTimeout(() => { if (this.izlemeAcik) this.izlemeDegistir(); bildir29('⏳ İZLEME SÜRESİ DOLDU'); }, sn * 1000);
+      bildir29('⏳ ZAMANLAYICI KURULDU (' + Math.round(sn / 60) + ' DK)');
     },
 
     lon2t(lon, z) { return Math.floor((lon + 180) / 360 * Math.pow(2, z)); },
@@ -50621,59 +51370,66 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
 
     async bolgeIndir(id, guncelle) {
       const bag = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      if (this.sadeceWifi && bag && bag.type && bag.type !== 'wifi' && bag.type !== 'ethernet') { bildir28('YALNIZCA WI-FI AÇIK'); return; }
-      const b = BOLGELER.find(x => x.id === id); if (!b) return;
+      if (this.sadeceWifi && bag && bag.type && bag.type !== 'wifi' && bag.type !== 'ethernet') { bildir29('YALNIZCA WI-FI AÇIK'); return; }
+      const b = BOLGELER29.find(x => x.id === id); if (!b) return;
       await this._karoIndirSinir(b.id, b.ad, b.ulke, b.sinir, 7, 10, guncelle);
     },
 
     async gorunenAlaniIndir() {
-      if (!this.harita) return;
-      const b = this.harita.getBounds(), z = Math.min(14, Math.max(9, this.harita.getZoom()));
-      await this._karoIndirSinir('ozel_' + Date.now(), 'SEÇİLİ HARİTA ALANI', 'ÖZEL', [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()], Math.max(8, z - 1), z, false);
+      const wrap = document.getElementById('y29-g-map-wrap');
+      const w = wrap ? wrap.clientWidth : 400, h = wrap ? wrap.clientHeight : 400;
+      const cPx = latLngToWorldPx(this.centerLat, this.centerLng, this.zoom);
+      const nw = worldPxToLatLng(cPx.x - w / 2, cPx.y - h / 2, this.zoom);
+      const se = worldPxToLatLng(cPx.x + w / 2, cPx.y + h / 2, this.zoom);
+      const z = Math.min(15, Math.max(9, this.zoom));
+      await this._karoIndirSinir('ozel_' + Date.now(), 'SEÇİLİ HARİTA ALANI', 'ÖZEL', [se.lat, nw.lng, nw.lat, se.lng], Math.max(8, z - 1), z, false);
     },
 
     async _karoIndirSinir(id, ad, ulke, sinir, minZ, maxZ, guncelle) {
       const [g, b, k, d] = sinir, karolar = [];
+      const lyrs = (GOOGLE_LYRS[this.aktifKatman] || GOOGLE_LYRS.google_hibrit).lyrs;
       for (let z = minZ; z <= maxZ; z++) {
         for (let x = this.lon2t(b, z); x <= this.lon2t(d, z); x++) {
           for (let y = this.lat2t(k, z); y <= this.lat2t(g, z); y++) karolar.push({ z, x, y });
         }
       }
-      const maxK = Math.min(karolar.length, 300), prog = document.getElementById('y28-g-prog');
+      const maxK = Math.min(karolar.length, 260), prog = document.getElementById('y29-g-prog');
       let ind = 0, atl = 0, byt = 0; const keys = [], taze = Date.now() - 7 * 86400000;
       for (let i = 0; i < maxK; i++) {
-        const t = karolar[i], key = 'yerel_' + t.z + '_' + t.x + '_' + t.y; keys.push(key);
+        const t = karolar[i], key = 'g_' + lyrs + '_' + t.z + '_' + t.x + '_' + t.y; keys.push(key);
         if (guncelle) {
-          const m = await GocebeDB.al('harita_karolari', key);
+          const m = await GocebeDB29.al('harita_karolari', key);
           if (m && m.tarih > taze) { atl++; byt += m.boyut || 0; if (prog) prog.textContent = (i + 1) + '/' + maxK; continue; }
         }
         try {
-          const r = await fetch('https://tile.openstreetmap.org/' + t.z + '/' + t.x + '/' + t.y + '.png');
-          if (r.ok) { const bl = await r.blob(); byt += bl.size; await GocebeDB.koy('harita_karolari', { id: key, blob: bl, boyut: bl.size, tarih: Date.now() }); ind++; }
+          const u = 'https://mt' + ((t.x + t.y) & 3) + '.google.com/vt/lyrs=' + lyrs + '&x=' + t.x + '&y=' + t.y + '&z=' + t.z;
+          const r = await fetch(u);
+          if (r.ok) { const bl = await r.blob(); byt += bl.size; await GocebeDB29.koy('harita_karolari', { id: key, blob: bl, boyut: bl.size, tarih: Date.now() }); ind++; }
         } catch (e) {}
         if (prog) prog.textContent = 'İŞLENİYOR: ' + (i + 1) + '/' + maxK + ' (%' + Math.round((i + 1) / maxK * 100) + ')';
       }
-      await GocebeDB.koy('cevrimdisi_bolgeler', { id, ad, ulke, sinir, keys, mb: Number((byt / 1048576).toFixed(2)), guncelleme: new Date().toLocaleString('tr-TR') });
-      bildir28(guncelle ? (ad + ' GÜNCELLENDİ (' + ind + ' YENİ, ' + atl + ' GÜNCEL)') : (ad + ' İNDİRİLDİ (' + ind + ' KARO)'));
+      await GocebeDB29.koy('cevrimdisi_bolgeler', { id, ad, ulke, sinir, keys, mb: Number((byt / 1048576).toFixed(2)), guncelleme: new Date().toLocaleString('tr-TR') });
+      bildir29(guncelle ? (ad + ' GÜNCELLENDİ (' + ind + ' YENİ, ' + atl + ' GÜNCEL)') : (ad + ' İNDİRİLDİ (' + ind + ' KARO)'));
       this.cekmeceAc('cevrimdisi');
     },
 
     async bolgeSil(id) {
-      const k = await GocebeDB.al('cevrimdisi_bolgeler', id);
-      if (k && Array.isArray(k.keys)) for (const a of k.keys) await GocebeDB.sil('harita_karolari', a);
-      await GocebeDB.sil('cevrimdisi_bolgeler', id);
-      bildir28('🗑️ BÖLGE SİLİNDİ');
+      const k = await GocebeDB29.al('cevrimdisi_bolgeler', id);
+      if (k && Array.isArray(k.keys)) for (const a of k.keys) await GocebeDB29.sil('harita_karolari', a);
+      await GocebeDB29.sil('cevrimdisi_bolgeler', id);
+      bildir29('🗑️ BÖLGE SİLİNDİ');
       this.cekmeceAc('cevrimdisi');
     },
 
     async tumBolgeleriSil() {
-      await GocebeDB.temizle('harita_karolari'); await GocebeDB.temizle('cevrimdisi_bolgeler');
-      bildir28('🗑️ TÜM ÇEVRİM DIŞI HARİTALAR SİLİNDİ');
+      await GocebeDB29.temizle('harita_karolari'); await GocebeDB29.temizle('cevrimdisi_bolgeler');
+      this._tileUrls = {};
+      bildir29('🗑️ TÜM ÇEVRİM DIŞI HARİTALAR SİLİNDİ');
       this.cekmeceAc('cevrimdisi');
     },
 
     bagla3B() {
-      const t = document.getElementById('y28-g-3d');
+      const t = document.getElementById('y29-g-3d');
       if (!t || t._b) return; t._b = true;
       let drag = false, sx = 0, sy = 0;
       t.addEventListener('mousedown', e => { drag = true; sx = e.clientX; sy = e.clientY; });
@@ -50685,8 +51441,8 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
     },
 
     ciz3B(oran = 1.0) {
-      const t = document.getElementById('y28-g-3d'); if (!t) return;
-      const g = t.clientWidth || 340, y = t.clientHeight || 225;
+      const t = document.getElementById('y29-g-3d'); if (!t) return;
+      const g = t.clientWidth || 340, y = t.clientHeight || 220;
       if (t.width !== g || t.height !== y) { t.width = g; t.height = y; }
       const ctx = t.getContext('2d');
       ctx.fillStyle = '#070D12'; ctx.fillRect(0, 0, g, y);
@@ -50725,32 +51481,31 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
         }
       };
       drawR(this.rota, '#1F8EF1', 'ANA');
-      if (this.kiyasRota) drawR(this.kiyasRota.noktalar, '#E6A700', 'KIYAS');
+      if (this.kiyasRota) drawR(this.kiyasRota.noktalar, '#F1C40F', 'KIYAS');
       ctx.fillStyle = 'rgba(12,18,24,.8)'; ctx.fillRect(6, 6, g - 12, 24);
       ctx.fillStyle = '#EDF3F8'; ctx.font = 'bold 10px sans-serif';
-      const oz = rotaCozumle(this.rota), p = ['KKS – GÖÇEBE 3B'];
+      const oz = rotaCozumle29(this.rota), p = ['KKS – GÖÇEBE 3B'];
       if (this.mesafe3b) p.push('MESAFE: ' + (oz.mesafeM / 1000).toFixed(2) + ' KM');
       if (this.yukseklik3b) p.push('TIRMANIŞ: +' + Math.round(oz.tirmanisM) + ' M');
       ctx.fillText(p.join(' • '), 12, 22);
     },
 
-    async kiyasSec(id) { this.kiyasRota = id ? await GocebeDB.al('rotalar', id) : null; this.ciz3B(); },
-
+    async kiyasSec(id) { this.kiyasRota = id ? await GocebeDB29.al('rotalar', id) : null; this.ciz3B(); },
     sonNoktaSil() {
-      if (this.rota.length <= 2) { bildir28('EN AZ 2 NOKTA KALMALIDIR'); return; }
-      this.rota.pop(); this.rotayiCiz(); this.ciz3B();
+      if (this.rota.length <= 2) { bildir29('EN AZ 2 NOKTA KALMALIDIR'); return; }
+      this.rota.pop(); this.haritaCiz(); this.egimGrafigiCiz(); this.ciz3B();
     },
 
     videoUret() {
-      const t = document.getElementById('y28-g-3d');
-      if (!t || this.rota.length < 2 || typeof MediaRecorder === 'undefined' || !t.captureStream) { bildir28('VİDEO DESTEKLENMİYOR VEYA ROTA EKSİK'); return; }
+      const t = document.getElementById('y29-g-3d');
+      if (!t || this.rota.length < 2 || typeof MediaRecorder === 'undefined' || !t.captureStream) { bildir29('VİDEO BU CİHAZDA DESTEKLENMİYOR VEYA ROTA EKSİK'); return; }
       if (this.videoAktif) return;
-      this.videoAktif = true; bildir28('🎬 ROTA VİDEOSU OLUŞTURULUYOR...');
+      this.videoAktif = true; bildir29('🎬 ROTA VİDEOSU OLUŞTURULUYOR...');
       const chunks = [], mr = new MediaRecorder(t.captureStream(30), { mimeType: 'video/webm' });
       mr.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       mr.onstop = () => {
-        dosyaIndir(new Blob(chunks, { type: 'video/webm' }), 'KKS_Gocebe_Rota_Video_' + Date.now() + '.webm');
-        this.videoAktif = false; bildir28('🎬 ROTA VİDEOSU (.WEBM) İNDİRİLDİ');
+        blobIndir29(new Blob(chunks, { type: 'video/webm' }), 'KKS_Gocebe_Rota_Video_' + Date.now() + '.webm');
+        this.videoAktif = false; bildir29('🎬 ROTA VİDEOSU (.WEBM) İNDİRİLDİ');
       };
       mr.start();
       const bas = this.aciY; let k = 0;
@@ -50759,36 +51514,36 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
     },
 
     pilAyarAc(marka) {
-      if (hasNative28() && typeof window.TgdNative.openBatteryOptimizationSettings === 'function') {
+      if (hasNative29() && typeof window.TgdNative.openBatteryOptimizationSettings === 'function') {
         try { window.TgdNative.openBatteryOptimizationSettings(); return; } catch (e) {}
       }
-      if (marka === 'HONOR') alert('HONOR (MagicOS): Ayarlar > Pil > Uygulama Başlatma > Türk Gündizimi > Elle Yönet (Otomatik Başlat + İkincil Başlatma + Arka Planda Çalıştır açık).');
-      else alert('SAMSUNG (One UI): Ayarlar > Uygulamalar > Türk Gündizimi > Pil > Kısıtlanmamış seçeneğini açın.');
+      if (marka === 'HONOR') bilgiKutusu29('HONOR (MagicOS) PİL AYARI', 'Ayarlar > Pil > Uygulama Başlatma > Türk Gündizimi > Elle Yönet (Otomatik Başlat + İkincil Başlatma + Arka Planda Çalıştır açık olsun).');
+      else bilgiKutusu29('SAMSUNG (One UI) PİL AYARI', 'Ayarlar > Uygulamalar > Türk Gündizimi > Pil > Kısıtlanmamış seçeneğini açın.');
     },
 
     konumIzinAc() {
-      if (hasNative28() && typeof window.TgdNative.openAppLocationSettings === 'function') {
+      if (hasNative29() && typeof window.TgdNative.openAppLocationSettings === 'function') {
         try { window.TgdNative.openAppLocationSettings(); return; } catch (e) {}
       }
-      alert('Ayarlar > Uygulamalar > Türk Gündizimi > İzinler > Konum > Her Zaman İzin Ver seçeneğini açın.');
+      bilgiKutusu29('ARKA PLAN KONUM İZNİ', 'Ayarlar > Uygulamalar > Türk Gündizimi > İzinler > Konum > Her Zaman İzin Ver seçeneğini açın.');
     },
 
     disaAktar(b) {
       const oz = this.rota;
       if (b === 'gpx') {
         const pts = oz.map(n => '  <trkpt lat="' + n.lat + '" lon="' + n.lng + '"><ele>' + (n.ele || 0) + '</ele></trkpt>').join('\n');
-        metinDosyasiKaydet('<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"><trk><name>KKS-GOCEBE</name><trkseg>\n' + pts + '\n</trkseg></trk></gpx>', 'KKS_Gocebe.gpx', 'application/gpx+xml');
+        metinKaydet29('<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"><trk><name>KKS-GOCEBE</name><trkseg>\n' + pts + '\n</trkseg></trk></gpx>', 'KKS_Gocebe.gpx', 'application/gpx+xml');
       } else if (b === 'kml') {
         const k = oz.map(n => n.lng + ',' + n.lat + ',' + (n.ele || 0)).join(' ');
-        metinDosyasiKaydet('<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>KKS-GOCEBE</name><LineString><coordinates>' + k + '</coordinates></LineString></Placemark></Document></kml>', 'KKS_Gocebe.kml', 'application/vnd.google-earth.kml+xml');
+        metinKaydet29('<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>KKS-GOCEBE</name><LineString><coordinates>' + k + '</coordinates></LineString></Placemark></Document></kml>', 'KKS_Gocebe.kml', 'application/vnd.google-earth.kml+xml');
       } else {
-        metinDosyasiKaydet(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: oz.map(n => [n.lng, n.lat, n.ele || 0]) } }] }, null, 2), 'KKS_Gocebe.geojson', 'application/geo+json');
+        metinKaydet29(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: oz.map(n => [n.lng, n.lat, n.ele || 0]) } }] }, null, 2), 'KKS_Gocebe.geojson', 'application/geo+json');
       }
-      bildir28('⬇️ ' + b.toUpperCase() + ' HAZIR');
+      bildir29('⬇️ ' + b.toUpperCase() + ' HAZIR');
     },
 
     raporPng(paylas) {
-      const oz = rotaCozumle(this.rota), t = document.createElement('canvas'); t.width = 920; t.height = 460;
+      const oz = rotaCozumle29(this.rota), t = document.createElement('canvas'); t.width = 920; t.height = 460;
       const ctx = t.getContext('2d');
       ctx.fillStyle = '#0C1218'; ctx.fillRect(0, 0, 920, 460);
       ctx.strokeStyle = '#F1C40F'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, 884, 424);
@@ -50802,19 +51557,19 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
           ctx.beginPath();
           ctx.moveTo(48 + (p0.kumulatifM / topM) * 824, 400 - ((p0.ele - minE) / ar) * 240);
           ctx.lineTo(48 + (p1.kumulatifM / topM) * 824, 400 - ((p1.ele - minE) / ar) * 240);
-          ctx.lineWidth = 4; ctx.strokeStyle = renkOlcegi(Math.abs(p1.egimYuzde), 0, 15); ctx.stroke();
+          ctx.lineWidth = 4; ctx.strokeStyle = renkOlcegi29(Math.abs(p1.egimYuzde), 0, 15); ctx.stroke();
         }
       }
       const ad = 'KKS_Gocebe_Rapor_' + Date.now() + '.png';
       const dataUrl = t.toDataURL('image/png');
       const b64 = dataUrl.split(',')[1] || '';
-      if (paylas && hasNative28() && typeof window.TgdNative.shareImageBase64 === 'function') {
+      if (paylas && hasNative29() && typeof window.TgdNative.shareImageBase64 === 'function') {
         try { window.TgdNative.shareImageBase64(b64, ad, 'KKS – Göçebe Raporu', 'Mesafe: ' + (oz.mesafeM / 1000).toFixed(2) + ' KM'); return; } catch (e) {}
       }
-      if (!paylas && hasNative28() && typeof window.TgdNative.saveImageToGallery === 'function') {
+      if (!paylas && hasNative29() && typeof window.TgdNative.saveImageToGallery === 'function') {
         try {
           const ok = window.TgdNative.saveImageToGallery(b64, ad);
-          if (ok) { bildir28('🖼️ RAPOR GALERİYE KAYDEDİLDİ'); return; }
+          if (ok) { bildir29('🖼️ RAPOR GALERİYE KAYDEDİLDİ'); return; }
         } catch (e) {}
       }
       t.toBlob(bl => {
@@ -50823,92 +51578,111 @@ html[data-view="mobile"] .y26-hdr-row2 .p11-uni-bar {
           const f = new File([bl], ad, { type: 'image/png' });
           if (navigator.canShare({ files: [f] })) { navigator.share({ title: 'KKS – GÖÇEBE RAPORU', files: [f] }).catch(() => {}); return; }
         }
-        dosyaIndir(bl, ad);
-        bildir28('🖼️ RAPOR GÖRSELİ (PNG) KAYDEDİLDİ');
+        blobIndir29(bl, ad);
+        bildir29('🖼️ RAPOR GÖRSELİ (PNG) KAYDEDİLDİ');
       }, 'image/png');
     },
 
     async tamYedek() {
       const paket = {
         kksGocebeYedek: true, tarih: new Date().toISOString(),
-        rotalar: await GocebeDB.hepsi('rotalar'), ozel_yerler: await GocebeDB.hepsi('ozel_yerler'),
-        kara_noktalar: await GocebeDB.hepsi('kara_noktalar'), fotograflar: await GocebeDB.hepsi('fotograflar'),
-        ayarlar: await GocebeDB.hepsi('ayarlar')
+        rotalar: await GocebeDB29.hepsi('rotalar'), ozel_yerler: await GocebeDB29.hepsi('ozel_yerler'),
+        kara_noktalar: await GocebeDB29.hepsi('kara_noktalar'), fotograflar: await GocebeDB29.hepsi('fotograflar'),
+        ayarlar: await GocebeDB29.hepsi('ayarlar')
       };
-      metinDosyasiKaydet(JSON.stringify(paket, null, 2), 'KKS_Gocebe_Yedek_' + Date.now() + '.json', 'application/json');
-      bildir28('💾 TAM YEDEK HAZIR (GOOGLE DRIVE\'A YÜKLENEBİLİR)');
+      metinKaydet29(JSON.stringify(paket, null, 2), 'KKS_Gocebe_Yedek_' + Date.now() + '.json', 'application/json');
+      bildir29('💾 TAM YEDEK HAZIR (GOOGLE HESABI / KLASÖR)');
     },
 
     async onbellekTemizle() {
-      await GocebeDB.temizle('harita_karolari');
-      bildir28('🧹 HARİTA ÖNBELLEĞİ TEMİZLENDİ');
+      await GocebeDB29.temizle('harita_karolari');
+      this._tileUrls = {};
+      bildir29('🧹 HARİTA ÖNBELLEĞİ TEMİZLENDİ');
     },
 
-    async yerSil(id) { await GocebeDB.sil('ozel_yerler', id); await this.katmanlariCiz(); this.cekmeceAc('yerler'); },
-    async rotaSil(id) { await GocebeDB.sil('rotalar', id); this.cekmeceAc('yerler'); },
+    async yerSil(id) { await GocebeDB29.sil('ozel_yerler', id); await this.verileriYukle(); this.haritaCiz(); this.cekmeceAc('yerler'); },
+    async rotaSil(id) { await GocebeDB29.sil('rotalar', id); this.cekmeceAc('yerler'); },
     async rotaYukle(id) {
-      const r = await GocebeDB.al('rotalar', id); if (!r) return;
-      this.rota = r.noktalar || []; this.rotayiCiz();
-      if (this.harita && this.rota.length >= 2) this.harita.fitBounds(L.latLngBounds(this.rota.map(n => [n.lat, n.lng])), { padding: [30, 30] });
-      bildir28('🗺️ ROTA AÇILDI: ' + r.ad);
+      const r = await GocebeDB29.al('rotalar', id); if (!r) return;
+      this.rota = r.noktalar || []; this.fitPoints(this.rota); this.egimGrafigiCiz();
+      this.cekmeceKapat();
+      bildir29('🗺️ ROTA AÇILDI: ' + r.ad);
     }
   };
 
   window.KKSGocebe = KKS;
   window.openKKSGocebe = function () { KKS.ac(); };
 
-  /* ==================== BÖLÜM 3: TÜRK GÜNDİZİMİ EVRENSEL MODÜL KAPISINA KAYIT ==================== */
-  function registerGocebeInApp() {
+  /* ==================== BÖLÜM 5: BAŞLANGIÇ, ÜST ÇUBUK, ALT ÇUBUK & MODÜL KAPISI BAĞLANTISI ==================== */
+  function registerAll29() {
     if (typeof window.registerTgdAppModule === 'function') {
       window.registerTgdAppModule({
         id: 'kks_gocebe',
         icon: '🗺️',
         title: 'KKS – Göçebe',
-        subtitle: 'Harita • Eğim • 3B • Çevrim Dışı',
+        subtitle: 'Google Harita • Eğim • 3B • Çevrim Dışı',
         cls: 'gold',
         onOpen: function () { window.openKKSGocebe(); }
       });
     }
 
     const uni = document.querySelector('header .p11-uni-bar') || document.getElementById('p11-uni-bar');
-    if (uni && !document.getElementById('y28-gocebe-quick-btn')) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.id = 'y28-gocebe-quick-btn';
-      b.className = 'tbtn';
-      b.title = 'Küresel Konum Sistemi (KKS) – Göçebe Harita ve Yön Bulma';
-      b.innerHTML = '🗺️<span class="y26-hbtn-lbl"> KKS – Göçebe</span>';
-      b.onclick = function () { window.openKKSGocebe(); };
-      const pinBox = document.getElementById('y2721-top-pins');
-      if (pinBox && pinBox.parentNode === uni) uni.insertBefore(b, pinBox);
-      else uni.appendChild(b);
+    if (uni) {
+      if (!document.getElementById('y29-top-hub-btn')) {
+        const hb = document.createElement('button');
+        hb.type = 'button'; hb.id = 'y29-top-hub-btn'; hb.className = 'tbtn';
+        hb.title = 'Yuvarlak Kartlı Ana Merkeze Dön';
+        hb.innerHTML = '🏠<span class="y26-hbtn-lbl"> Ana Merkez</span>';
+        hb.onclick = window.y29OpenLaunchHub;
+        uni.insertBefore(hb, uni.firstChild);
+      }
+      if (!document.getElementById('y29-top-gocebe-btn')) {
+        const gb = document.createElement('button');
+        gb.type = 'button'; gb.id = 'y29-top-gocebe-btn'; gb.className = 'tbtn';
+        gb.title = 'KKS – Göçebe Harita ve Navigasyon';
+        gb.innerHTML = '🗺️<span class="y26-hbtn-lbl"> KKS – Göçebe</span>';
+        gb.onclick = window.openKKSGocebe;
+        const hubBtn = document.getElementById('y29-top-hub-btn');
+        if (hubBtn && hubBtn.nextSibling) uni.insertBefore(gb, hubBtn.nextSibling);
+        else uni.appendChild(gb);
+      }
     }
 
     const tabs = document.querySelector('.tabs') || document.querySelector('.p6-tabs-inner');
     if (tabs && !document.getElementById('t-kks-gocebe')) {
       const tb = document.createElement('button');
-      tb.type = 'button';
-      tb.id = 't-kks-gocebe';
-      tb.className = 'tab';
+      tb.type = 'button'; tb.id = 't-kks-gocebe'; tb.className = 'tab';
       tb.style.cssText = 'border-color:#F1C40F;background:linear-gradient(135deg,#0B2545,#0077A3);color:#fff';
       tb.textContent = '🗺️ KKS – Göçebe';
-      tb.onclick = function () { window.openKKSGocebe(); };
+      tb.onclick = window.openKKSGocebe;
       tabs.appendChild(tb);
     }
 
     const vp = document.getElementById('ui-ver-pill');
-    if (vp && vp.title.indexOf('27.28') === -1) {
-      vp.title = 'Türk Gündizimi • Yama 27.28 (KKS – Göçebe + Canlı TV/Radyo)';
+    if (vp && vp.textContent.indexOf('27.29') === -1) {
+      vp.textContent = vp.textContent.replace(/27\.2[0-8]/g, '27.29');
     }
   }
 
-  function boot2728() {
-    hookMediaFunctions();
-    registerGocebeInApp();
+  let _y29HubShownOnce = false;
+  function boot2729() {
+    hookMediaFunctions29();
+    registerAll29();
+    y29SyncAllPrayerBadges();
+    y29FetchLiveDiyanetOnce();
+    if (!_y29HubShownOnce) {
+      _y29HubShownOnce = true;
+      if (isHubStartupEnabled()) {
+        const h = (location.hash || '').toLowerCase();
+        if (!h || h === '#home') window.y29OpenLaunchHub();
+      }
+    }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2728);
-  else boot2728();
-  [300, 1200, 2800].forEach(ms => setTimeout(boot2728, ms));
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2729);
+  else boot2729();
+  [300, 1200, 2600].forEach(ms => setTimeout(boot2729, ms));
+  setInterval(y29SyncAllPrayerBadges, 1000);
 })();
 </script>
 </body>
