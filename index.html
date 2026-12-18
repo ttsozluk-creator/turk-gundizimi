@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Türk Gündizimi — Yama 28.10 (3. Adım: 45 Dil &amp; Damga • Arı Türk Eşit Kutu &amp; TTS • 44 Sorulu Eğlence &amp; Bilgi • APK Widget Köprüsü)</title>
+<title>Türk Gündizimi — Yama 28.11 (4. Adım: 28" PC / Mobil / Honor &amp; Samsung APK Uyumu • Pil, Arka Plan &amp; Güvenlik Merkezi • 45/45 Dil)</title>
 <meta name="theme-color" content="#0082B3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -51212,8 +51212,8 @@ body[data-y28-sec] #y28-sec-bar { display: flex; }
 })();
 </script>
 
-<!-- PATCH_START: YAMA_28_10_MASTER -->
-<style id="CSS_YAMA_28_10_MASTER">
+<!-- PATCH_START: YAMA_28_11_MASTER -->
+<style id="CSS_YAMA_28_11_MASTER">
 /* ==================== YAMA 28.10 TEK TEMİZ MİMARİ (ADIM 1 + 2 + 3 + APK KÖPRÜSÜ) ==================== */
 :root { --y28-bar-h: 54px; }
 
@@ -51663,12 +51663,172 @@ body[data-y28-sec="media"] #y26-media-modal .y26-med-hdr,
   padding: 5px 11px; font-size: .75rem; font-weight: 900; cursor: pointer;
 }
 #y28-kks-stop-draw.show { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ==================== 11) 4. ADIM (YAMA 28.11): 28" MASAÜSTÜ • HONOR/SAMSUNG APK • ÇENTİK • PİL DOSTU KİP ==================== */
+/* 0 ms Anlık Tema Değişimi (Kasma/Titreme Yok) */
+html.y28-no-trans *, html.y28-no-trans *::before, html.y28-no-trans *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Pil Dostu / Hafif Akıcılık Kipi (Samsung S9+ Android 10, Düşük Pil & Hız Odaklı Kullanım) */
+body.y28-eco-mode *, body.y28-eco-mode *::before, body.y28-eco-mode *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.y28-eco-mode .card,
+body.y28-eco-mode .y28-life-sec,
+body.y28-eco-mode .y28-mcard,
+body.y28-eco-mode #y28-sec-bar,
+body.y28-eco-mode #y28-quick-switcher,
+body.y28-eco-mode #y28-float-radio {
+  box-shadow: none !important;
+}
+body.y28-eco-mode * { scroll-behavior: auto !important; }
+
+/* Yatay Telefon & Kamera Çentiği Güvenli Kenar Boşlukları (Honor Magic 8 Pro / Samsung Galaxy) */
+#y28-sec-bar {
+  padding-top: max(7px, env(safe-area-inset-top, 6px)) !important;
+  padding-left: max(10px, env(safe-area-inset-left, 8px)) !important;
+  padding-right: max(10px, env(safe-area-inset-right, 8px)) !important;
+}
+.y28-standalone-page {
+  padding-left: max(14px, env(safe-area-inset-left, 10px)) !important;
+  padding-right: max(14px, env(safe-area-inset-right, 10px)) !important;
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 18px)) !important;
+}
+body[data-y28-sec] main.wrap {
+  padding-left: max(10px, env(safe-area-inset-left, 8px)) !important;
+  padding-right: max(10px, env(safe-area-inset-right, 8px)) !important;
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 18px)) !important;
+}
+
+/* 28 inç Geniş Masaüstü Ekran Uyumu */
+@media (min-width: 1600px) {
+  body[data-y28-sec] main.wrap,
+  .y28-sp-wrap,
+  #y28-launch-hub .y28-hub-shell,
+  #y26-media-modal.open .y26-med-card {
+    max-width: min(1580px, 95vw) !important;
+  }
+  .y28-ari-subgrid { grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)) !important; }
+  .y28-games-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+
+/* Mobil ve Dar Ekranlarda Kaydırma & Yazı Taşma Koruması */
+@media (max-width: 640px) {
+  #y28-sec-bar { gap: 4px !important; }
+  #y28-cal-quickbar { padding: 6px 8px !important; gap: 5px !important; }
+  .y28-cal-vakit-pill { font-size: .72rem !important; padding: 4px 10px !important; }
+  .y28-dev-grid { grid-template-columns: 1fr !important; }
+}
+
+/* Pil, Arka Plan & Güvenlik Merkezi (Honor • Samsung • Android) */
+.y28-dev-hero {
+  background: linear-gradient(135deg, #0B2545, #0E3A63);
+  color: #F8FAFC;
+  border: 1.5px solid #F1C40F;
+  border-left: 5px solid #2ECC71;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.y28-dev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-bottom: 12px;
+}
+.y28-dev-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--turq);
+  border-radius: 11px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.y28-dev-card.gold { border-left-color: #F1C40F; }
+.y28-dev-card.ok { border-left-color: #2ECC71; }
+.y28-perm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: .79rem;
+}
+.y28-perm-st {
+  font-size: .71rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, .18);
+  color: var(--muted);
+}
+.y28-perm-st.ok { background: rgba(46, 204, 113, .18); color: #2ECC71; border: 1px solid rgba(46, 204, 113, .45); }
+.y28-perm-st.warn { background: rgba(245, 158, 11, .18); color: #F59E0B; border: 1px solid rgba(245, 158, 11, .45); }
+.y28-brand-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.y28-brand-tab {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: .76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.y28-brand-tab.active {
+  background: var(--turq);
+  color: #fff;
+  border-color: #F1C40F;
+}
+.y28-step-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: .8rem;
+  line-height: 1.48;
+}
+.y28-sec-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.y28-sec-badge {
+  background: rgba(46, 204, 113, .14);
+  color: #2ECC71;
+  border: 1px solid rgba(46, 204, 113, .45);
+  border-radius: 99px;
+  padding: 3px 9px;
+  font-size: .71rem;
+  font-weight: 800;
+}
 </style>
-<script id="JS_YAMA_28_10_MASTER">
+<script id="JS_YAMA_28_11_MASTER">
+
 (function () {
   'use strict';
-  if (window.__YAMA_28_10_LOADED__) return;
-  window.__YAMA_28_10_LOADED__ = true;
+  if (window.__YAMA_28_11_LOADED__) return;
+  window.__YAMA_28_11_LOADED__ = true;
 
   var LS_FX = 'tg_y28_hub_fx', LS_DIR = 'tg_y28_hub_dir', LS_ON = 'tg_y28_hub_on', LS_SZ = 'tg_y28_top_sz';
 
@@ -53297,8 +53457,414 @@ body[data-y28-sec="media"] #y26-media-modal .y26-med-hdr,
   else boot2810();
   [400, 1400, 2600].forEach(function (ms) { setTimeout(boot2810, ms); });
   setInterval(syncCalLive, 1000);
+
+
+  /* ==================== 17) 4. ADIM (YAMA 28.11): HONOR • SAMSUNG • ANDROID PİL, ARKA PLAN & GÜVENLİK MERKEZİ ==================== */
+  var LS_ECO = 'tg_y28_eco_mode_v1';
+
+  function detectDeviceProfile11() {
+    var ua = (navigator.userAgent || '');
+    var isApk = hasNative10();
+    var isAndroid = /Android/i.test(ua) || isApk;
+    var isHonor = /Honor|MagicOS|HUAWEI|BVL-|PGT-|PMP-|FCP-|ELP-|REA-|ALI-/i.test(ua);
+    var isSamsung = /Samsung|SM-|Galaxy/i.test(ua);
+    var isXiaomi = /Xiaomi|Redmi|POCO|MIUI|HyperOS/i.test(ua);
+    var andVerMatch = ua.match(/Android\s+(\d+(?:\.\d+)?)/i);
+    var andVer = andVerMatch ? parseFloat(andVerMatch[1]) : 0;
+    var mem = Number(navigator.deviceMemory || 0);
+    var brandKey = isHonor ? 'honor' : (isSamsung ? 'samsung' : (isAndroid ? 'android' : 'web'));
+    var brandLabel = isHonor ? 'Honor (MagicOS)' : (isSamsung ? 'Samsung (One UI)' : (isXiaomi ? 'Xiaomi / Android' : (isAndroid ? 'Android Cihaz' : 'Bilgisayar / Web')));
+    return {
+      isApk: isApk, isAndroid: isAndroid, isHonor: isHonor, isSamsung: isSamsung,
+      andVer: andVer, mem: mem, brandKey: brandKey, brandLabel: brandLabel,
+      envLabel: isApk ? 'Android APK (Yerel Uygulama)' : (isAndroid ? 'Cep Tarayıcı (HTML/PWA)' : 'Bilgisayar Tarayıcı (HTML)'),
+      screenStr: (window.innerWidth || 0) + '×' + (window.innerHeight || 0) + ' px'
+    };
+  }
+
+  /* Pil Dostu / Hafif Akıcılık Kipi */
+  function isEcoModeOn11() {
+    try {
+      var saved = localStorage.getItem(LS_ECO);
+      if (saved === '1') return true;
+      if (saved === '0') return false;
+      /* Android 10 veya 4 GB ve altı RAM cihazlarda otomatik önerilen hafif kip */
+      var prof = detectDeviceProfile11();
+      return (prof.isAndroid && ((prof.andVer > 0 && prof.andVer <= 10.5) || (prof.mem > 0 && prof.mem <= 4)));
+    } catch (e) { return false; }
+  }
+  window.y28SetEcoMode = function (on) {
+    try { localStorage.setItem(LS_ECO, on ? '1' : '0'); } catch (e) {}
+    document.body.classList.toggle('y28-eco-mode', !!on);
+    renderDeviceSecurityTab11();
+    if (typeof window.y2808SyncHubOpts === 'function') window.y2808SyncHubOpts();
+    toast10(on ? '⚡ Pil Dostu / Hafif Akıcılık Kipi açıldı (düşük pil & yüksek hız)' : '✨ Standart Görsel Kip açıldı');
+  };
+  document.body.classList.toggle('y28-eco-mode', isEcoModeOn11());
+
+  /* 0 ms Anlık Tema Geçişi (Kasma / Titreme Önleyici) */
+  if (typeof window.toggleTheme === 'function' && !window.toggleTheme.__y2811Fast) {
+    var origToggleTheme11 = window.toggleTheme;
+    var fastToggleTheme11 = function () {
+      document.documentElement.classList.add('y28-no-trans');
+      var r = origToggleTheme11.apply(this, arguments);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          document.documentElement.classList.remove('y28-no-trans');
+        });
+      });
+      return r;
+    };
+    fastToggleTheme11.__y2811Fast = true;
+    window.toggleTheme = fastToggleTheme11;
+  }
+
+  /* Yazı Boyutu Değişince Üst Çubuk Yüksekliğini Anında Yeniden Ölç */
+  ['changeFontScale', 'setFontScaleDirect'].forEach(function (fnName) {
+    if (typeof window[fnName] === 'function' && !window[fnName].__y2811BarSync) {
+      var origFn = window[fnName];
+      var wrapFn = function () {
+        var r = origFn.apply(this, arguments);
+        setTimeout(syncBarHeight, 35);
+        setTimeout(syncBarHeight, 140);
+        return r;
+      };
+      wrapFn.__y2811BarSync = true;
+      window[fnName] = wrapFn;
+    }
+  });
+
+  /* Android / Honor / Samsung Sistem Geri Hareketi (popstate & Capacitor backButton) */
+  var _popArmed = false;
+  function armHistoryBack11() {
+    try {
+      if (!_popArmed) {
+        _popArmed = true;
+        history.pushState({ y28BackGuard: 1 }, '');
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function () {
+    if (document.body.hasAttribute('data-y28-sec')) {
+      window.y28GoBack();
+      setTimeout(function () {
+        if (document.body.hasAttribute('data-y28-sec')) {
+          try { history.pushState({ y28BackGuard: 1 }, ''); } catch (e) {}
+        }
+      }, 40);
+    }
+  });
+  document.addEventListener('backbutton', function (e) {
+    if (document.body.hasAttribute('data-y28-sec')) {
+      if (e && e.preventDefault) e.preventDefault();
+      window.y28GoBack();
+    }
+  }, false);
+
+  /* Ekran Uyku / Arka Plan Pil Koruması */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      syncCalLive();
+      syncBarHeight();
+    }
+  });
+
+  /* Gerçek APK Köprü Çağrısı Yardımcısı */
+  window.y28CallNativePerm = function (methodName, fallbackMsg) {
+    if (hasNative10() && typeof window.TgdNative[methodName] === 'function') {
+      try {
+        var res = window.TgdNative[methodName]();
+        toast10('✅ ' + (fallbackMsg || 'İşlem açıldı'));
+        setTimeout(renderDeviceSecurityTab11, 700);
+        return res;
+      } catch (e) {
+        toast10('⚠️ Cihaz ayarı açılamadı: ' + (e.message || 'elle açın'));
+        return false;
+      }
+    }
+    toast10('ℹ️ ' + (fallbackMsg || 'Bu ayar Android APK içinde doğrudan sistem ekranını açar; tarayıcıda aşağıdaki marka adımlarını izleyebilirsiniz.'));
+    return false;
+  };
+
+  window.y28TestDeviceNotif11 = function () {
+    if (hasNative10() && typeof window.TgdNative.sendTestNotification === 'function') {
+      try {
+        if (typeof window.TgdNative.ensureAllNotificationChannels === 'function') window.TgdNative.ensureAllNotificationChannels();
+        window.TgdNative.sendTestNotification('Türk Gündizimi', 'Bildirim ve arka plan pil koruması sorunsuz çalışıyor!');
+        toast10('🔔 APK deneme bildirimi gönderildi');
+        return;
+      } catch (e) {}
+    }
+    if ('Notification' in window) {
+      if (Notification.permission === 'granted') {
+        try { new Notification('Türk Gündizimi', { body: 'Tarayıcı bildirimi sorunsuz çalışıyor!' }); } catch (e) {}
+        toast10('🔔 Tarayıcı bildirimi gönderildi');
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(function (p) {
+          toast10(p === 'granted' ? '✅ Bildirim izni verildi' : '⚠️ Bildirim izni reddedildi');
+          renderDeviceSecurityTab11();
+        });
+      } else {
+        toast10('⚠️ Tarayıcı site ayarlarından bildirimlere izin verin');
+      }
+    } else {
+      toast10('ℹ️ Bu tarayıcı masaüstü bildirimini desteklemiyor');
+    }
+  };
+
+  var _selBrandTab11 = '';
+  var BRAND_GUIDES_11 = {
+    honor: {
+      title: 'Honor (MagicOS — Android 14–17+ / Magic 8 Pro)',
+      steps: [
+        '<strong>1. Pil &amp; Arka Plan Başlatma (En Önemli):</strong> Ayarlar → <em>Pil</em> → <em>Uygulama Başlatma</em> → <strong>Türk Gündizimi</strong> → <em>Otomatik Yönet</em> kapatılır; açılan pencerede <strong>Otomatik Başlatma</strong>, <strong>İkincil Başlatma</strong> ve <strong>Arka Planda Çalıştırma</strong> üçü birlikte açılır.',
+        '<strong>2. Bildirim &amp; Kilit Ekranı:</strong> Ayarlar → <em>Uygulamalar</em> → <em>Türk Gündizimi</em> → <em>Bildirimler</em> → İzin Ver, <strong>Kilit Ekranı</strong> ve <strong>Başlıklar (Banner)</strong> açık bırakılır; <em>Vakit / Alarm</em> kanalları yüksek öncelikte tutulur.',
+        '<strong>3. Konum (Fused GPS):</strong> Ayarlar → <em>Uygulamalar</em> → <em>İzinler</em> → <em>Konum</em> → <strong>Uygulamayı kullanırken</strong> + <strong>Tam Konum</strong> açılır (Kıble ve ilçe bazlı Vakitler için).',
+        '<strong>4. Güvenlik &amp; Gizli DNS Uyumu:</strong> Türk Gündizimi reklamsız ve izleyicisizdir; Mullvad DNS / Özel DNS engelleyicileriyle %100 uyumlu çalışır, yerel verilerinizi dışarı göndermez.'
+      ]
+    },
+    samsung: {
+      title: 'Samsung (One UI — Galaxy S9+ Android 10 ve Güncel Galaxy)',
+      steps: [
+        '<strong>1. Derin Uyku Koruması:</strong> Ayarlar → <em>Pil</em> (veya <em>Cihaz Bakımı → Pil</em>) → <em>Arka Plan Kullanım Sınırları</em> → <strong>Asla uyutulmayan uygulamalar</strong> → ➕ <strong>Türk Gündizimi</strong> eklenir.',
+        '<strong>2. Sınırsız Pil İzni:</strong> Ayarlar → <em>Uygulamalar</em> → <em>Türk Gündizimi</em> → <em>Pil</em> → <strong>Sınırsız</strong> seçilir (ekran kapalıyken Vakit, Alarm ve Radyo akışı kesilmez).',
+        '<strong>3. Kilit Ekranı &amp; Alarm:</strong> <em>Uygulama Bilgileri → Bildirimler</em> açık; <em>Alarmlar ve Hatırlatıcılar</em> iznine izin verilir.',
+        '<strong>4. Samsung S9+ (Android 10) Hız &amp; Pil Önerisi:</strong> Yukarıdaki <strong>⚡ Pil Dostu / Hafif Akıcılık Kipi</strong> açık tutulduğunda ağır GPU bulanıklıkları kapanır, kaydırma ve tema geçişi tam akıcı çalışır.'
+      ]
+    },
+    android: {
+      title: 'Genel Android (Android 8–17+ • Xiaomi / Oppo / Pixel vb.)',
+      steps: [
+        '<strong>1. Pil Optimizasyonu Muafiyeti:</strong> Aşağıdaki <em>🔋 Pil Ayarını Aç</em> düğmesiyle <strong>Türk Gündizimi</strong> için <em>Kısıtlama Yok / Optimize Etme</em> seçilir.',
+        '<strong>2. Bildirim ve Kesin Alarm:</strong> Android 13–17+ cihazlarda <em>Bildirim İzni</em> ve <em>Alarmlar ve Hatırlatıcılar</em> izni açık tutulur.',
+        '<strong>3. 7 Ana Ekran Widget\'ı:</strong> Telefonun ana ekranında boş yere uzun basıp <em>Widget\'lar → Türk Gündizimi</em> altından boyutlandırılabilir 7 araç eklenebilir.',
+        '<strong>4. Kenar Geri Hareketi:</strong> Sol/sağ kenardan geri hareketiyle önce açık alt pencere, sonra önceki bölüm kapanır; yanlışlıkla uygulamadan çıkılmaz.'
+      ]
+    },
+    web: {
+      title: 'Bilgisayar (28 inç / Dizüstü) &amp; Cep Tarayıcı (HTML / PWA)',
+      steps: [
+        '<strong>1. 28 inç &amp; Dizüstü Uyumu:</strong> Geniş monitörlerde arayüz orantılı genişler; Ana Merkez\'deki <em>Oto / Masaüstü / Mobil</em> ve <em>A- / A+</em> kontrolleri tüm bölümlerde geçerlidir.',
+        '<strong>2. Çevrimdışı PWA Kurulumu:</strong> Chrome/Edge/Brave adres çubuğundan <em>Uygulamayı Yükle / Ana Ekrana Ekle</em> ile tek dokunuşlu çevrimdışı uygulama olarak kullanılır (sw.js v28.11).',
+        '<strong>3. Pil &amp; RAM Koruması:</strong> Sekme alta atıldığında görsel saat/kart döngüleri otomatik uykuya geçer; sekmeye dönünce anında tazelenir.',
+        '<strong>4. Yerel Gizlilik &amp; Güvenlik:</strong> Reklam, izleyici, üçüncü taraf analiz kodu yoktur; tüm notlar ve yedekler yalnızca kendi cihazınızda kalır.'
+      ]
+    }
+  };
+
+  window.y28PickBrandGuide11 = function (bk) {
+    _selBrandTab11 = bk;
+    renderDeviceSecurityTab11();
+  };
+
+  function getPermStatus11() {
+    var apk = hasNative10();
+    var notifOk = false, dndOk = false, camOk = false, nlOk = false;
+    if (apk) {
+      try { notifOk = !!window.TgdNative.isPostNotificationsGranted(); } catch (e) {}
+      try { dndOk = !!window.TgdNative.isDndPermissionGranted(); } catch (e) {}
+      try { camOk = !!window.TgdNative.isCameraPermissionGranted(); } catch (e) {}
+      try { nlOk = !!window.TgdNative.isNotificationAccessEnabled(); } catch (e) {}
+    } else {
+      try { notifOk = ('Notification' in window && Notification.permission === 'granted'); } catch (e) {}
+    }
+    return { apk: apk, notifOk: notifOk, dndOk: dndOk, camOk: camOk, nlOk: nlOk };
+  }
+
+  function ensureDeviceSubtab11() {
+    var pUpd = document.getElementById('p-upd');
+    if (!pUpd) return null;
+    var subtabs = pUpd.querySelector('.subtabs');
+    if (subtabs && !document.getElementById('st-device')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stab';
+      btn.id = 'st-device';
+      btn.textContent = '🔋 Pil, Güvenlik & Cihaz (Honor • Samsung)';
+      btn.onclick = function () {
+        if (typeof openSubTab === 'function') openSubTab('su-device', btn);
+        renderDeviceSecurityTab11();
+      };
+      subtabs.insertBefore(btn, subtabs.firstChild);
+    }
+    var pane = document.getElementById('su-device');
+    if (!pane) {
+      pane = document.createElement('div');
+      pane.id = 'su-device';
+      pane.className = 'spanel';
+      pUpd.appendChild(pane);
+    }
+    return pane;
+  }
+
+  function renderDeviceSecurityTab11() {
+    var pane = ensureDeviceSubtab11();
+    if (!pane) return;
+    var prof = detectDeviceProfile11();
+    var perms = getPermStatus11();
+    var ecoOn = isEcoModeOn11();
+    if (!_selBrandTab11) _selBrandTab11 = prof.brandKey;
+    var curGuide = BRAND_GUIDES_11[_selBrandTab11] || BRAND_GUIDES_11.honor;
+    var apkVer = '';
+    if (perms.apk && typeof window.TgdNative.getApkVersion === 'function') {
+      try { apkVer = ' • APK ' + window.TgdNative.getApkVersion(); } catch (e) {}
+    }
+
+    pane.innerHTML =
+      '<div class="y28-dev-hero">' +
+        '<div>' +
+          '<div style="font-size:.94rem;font-weight:900;color:#F1C40F">🔋 Pil, Arka Plan &amp; Güvenlik Merkezi (Honor • Samsung • Android • PC)</div>' +
+          '<div style="font-size:.77rem;opacity:.92;margin-top:3px">' +
+            '<strong>Algılanan Cihaz:</strong> ' + esc(prof.brandLabel) + ' • ' + esc(prof.envLabel) +
+            (prof.andVer ? (' • Android ' + prof.andVer) : '') + ' • ' + esc(prof.screenStr) +
+            (prof.mem ? (' • ' + prof.mem + ' GB RAM') : '') + esc(apkVer) +
+          '</div>' +
+          '<div id="y28-batt-live-lbl" style="font-size:.73rem;color:#7FE4FF;margin-top:3px">⚡ Pil durumu okunuyor...</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+          '<button type="button" class="btn-sm ' + (ecoOn ? 'btn-ok' : 'btn-o') + '" style="' + (ecoOn ? '' : 'color:#fff;border-color:#F1C40F') + '" onclick="window.y28SetEcoMode(' + (!ecoOn) + ')">' + (ecoOn ? '⚡ Pil Dostu / Hafif Kip: AÇIK ✓' : '⚡ Pil Dostu / Hafif Kip: Kapalı') + '</button>' +
+          '<button type="button" class="btn btn-sm" onclick="window.y28TestDeviceNotif11()">🔔 Deneme Bildirimi</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="y28-dev-grid">' +
+        '<div class="y28-dev-card gold">' +
+          '<strong style="color:var(--turq);font-size:.88rem">🛡️ Canlı İzinler &amp; Sistem Kısayolları</strong>' +
+          '<div class="y28-perm-row">' +
+            '<div><strong>🔋 Pil Optimizasyonu (Arka Plan Koruması)</strong><div class="muted" style="font-size:.7rem">Honor Otomatik Başlatma &amp; Samsung Sınırsız Pil</div></div>' +
+            '<button type="button" class="btn-ok btn-sm" onclick="window.y28CallNativePerm(\'openBatteryOptimizationSettings\',\'Pil optimizasyonu ayarları açıldı\')">Ayarları Aç</button>' +
+          '</div>' +
+          '<div class="y28-perm-row">' +
+            '<div><strong>🔔 Bildirim &amp; Vakit Alarmları</strong> <span class="y28-perm-st ' + (perms.notifOk ? 'ok' : 'warn') + '">' + (perms.notifOk ? 'Açık ✓' : 'Kontrol Et') + '</span></div>' +
+            '<button type="button" class="btn btn-sm" onclick="window.y28CallNativePerm(\'openAppNotificationSettings\',\'Bildirim ayarları açıldı\')">Bildirim Ayarı</button>' +
+          '</div>' +
+          '<div class="y28-perm-row">' +
+            '<div><strong>📍 Tam Konum (Fused GPS — Kıble &amp; Vakit)</strong></div>' +
+            '<div style="display:flex;gap:4px">' +
+              '<button type="button" class="btn-o btn-sm" onclick="window.y28CallNativePerm(\'requestFreshNativeLocation\',\'Taze GPS konumu istendi\')">🎯 Konum Al</button>' +
+              '<button type="button" class="btn-o btn-sm" onclick="window.y28CallNativePerm(\'openAppLocationSettings\',\'Konum ayarları açıldı\')">Ayar</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="y28-perm-row">' +
+            '<div><strong>🔕 Vakit Sessiz Kipi (Rahatsız Etme)</strong> <span class="y28-perm-st ' + (perms.dndOk ? 'ok' : '') + '">' + (perms.dndOk ? 'İzinli ✓' : (perms.apk ? 'Kapalı' : 'APK')) + '</span></div>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28CallNativePerm(\'openDndPermissionSettings\',\'Sessiz kip izni açıldı\')">İzin Ayarı</button>' +
+          '</div>' +
+          '<div class="y28-perm-row">' +
+            '<div><strong>📷 Kamera (AR Kıble)</strong> <span class="y28-perm-st ' + (perms.camOk ? 'ok' : '') + '">' + (perms.camOk ? 'İzinli ✓' : (perms.apk ? 'İzin Bekliyor' : 'Tarayıcı')) + '</span></div>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28CallNativePerm(\'requestCameraPermission\',\'Kamera izni istendi\')">İzin İste</button>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' +
+            '<button type="button" class="btn-g btn-sm" onclick="window.y28CallNativePerm(\'requestCorePermissions\',\'Temel Android izinleri istendi\')">🔐 Tüm Temel İzinleri İste</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28CallNativePerm(\'ensureAllNotificationChannels\',\'Bildirim kanalları onarıldı\')">📢 Kanalları Onar</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="if(typeof window.y27SyncNativeWidgets===\'function\'){window.y27SyncNativeWidgets();toast10(\'📲 7 Widget eşitlendi\');}else{window.y28CallNativePerm(\'syncWidgetData\',\'Widget verileri eşitlendi\');}">📲 7 Widget\'ı Eşitle</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="y28-dev-card ok">' +
+          '<strong style="color:var(--turq);font-size:.88rem">📱 Markaya Özel Pil &amp; Güvenlik Ayarları</strong>' +
+          '<div class="y28-brand-tabs">' +
+            '<button type="button" class="y28-brand-tab' + (_selBrandTab11 === 'honor' ? ' active' : '') + '" onclick="window.y28PickBrandGuide11(\'honor\')">Honor (MagicOS)</button>' +
+            '<button type="button" class="y28-brand-tab' + (_selBrandTab11 === 'samsung' ? ' active' : '') + '" onclick="window.y28PickBrandGuide11(\'samsung\')">Samsung (One UI)</button>' +
+            '<button type="button" class="y28-brand-tab' + (_selBrandTab11 === 'android' ? ' active' : '') + '" onclick="window.y28PickBrandGuide11(\'android\')">Genel Android</button>' +
+            '<button type="button" class="y28-brand-tab' + (_selBrandTab11 === 'web' ? ' active' : '') + '" onclick="window.y28PickBrandGuide11(\'web\')">PC / Tarayıcı</button>' +
+          '</div>' +
+          '<div style="font-size:.82rem;font-weight:800;color:#F1C40F">' + curGuide.title + '</div>' +
+          '<ol class="y28-step-list">' +
+            curGuide.steps.map(function (st) { return '<li>' + st + '</li>'; }).join('') +
+          '</ol>' +
+          '<div style="border-top:1px dashed var(--border);padding-top:8px;margin-top:4px">' +
+            '<div style="font-size:.75rem;font-weight:800;margin-bottom:5px">🔒 Güvenlik &amp; Gizlilik Garantisi:</div>' +
+            '<div class="y28-sec-badge-row">' +
+              '<span class="y28-sec-badge">✓ Sıfır Reklam</span>' +
+              '<span class="y28-sec-badge">✓ Sıfır İzleyici</span>' +
+              '<span class="y28-sec-badge">✓ Veriler Yalnızca Cihazda</span>' +
+              '<span class="y28-sec-badge">✓ Özel DNS / AdBlock Uyumlu</span>' +
+              '<span class="y28-sec-badge">✓ Ekran Kapalıyken CPU Uykusu</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    /* Canlı pil seviyesi bilgisi (Tarayıcı/WebView destekliyorsa) */
+    if (navigator.getBattery) {
+      navigator.getBattery().then(function (b) {
+        var el = document.getElementById('y28-batt-live-lbl');
+        if (!el) return;
+        var pct = Math.round((b.level || 0) * 100);
+        el.textContent = '🔋 Pil: %' + pct + (b.charging ? ' (Şarj oluyor ⚡)' : ' (Pilde çalışıyor)') + (ecoOn ? ' • Hafif Akıcılık Kipi Etkin' : '');
+      }).catch(function () {});
+    } else {
+      var bl = document.getElementById('y28-batt-live-lbl');
+      if (bl) bl.textContent = ecoOn ? '⚡ Pil Dostu / Hafif Akıcılık Kipi Etkin • Arka Plan Uyku Koruması Açık' : '⚡ Arka Plan Uyku Koruması Açık (Ekran kapanınca CPU uyur)';
+    }
+  }
+  window.y28OpenDeviceSecurityCenter = function () {
+    window.y28GoSection('mgmt');
+    setTimeout(function () {
+      var st = document.getElementById('st-device');
+      if (st && typeof openSubTab === 'function') openSubTab('su-device', st);
+      renderDeviceSecurityTab11();
+    }, 90);
+  };
+
+  /* Ana Merkez hızlı seçenek çubuğuna tek tıkla Pil & Güvenlik + Hafif Kip kısayolu ekle */
+  var origSyncOpts11 = window.y2808SyncHubOpts;
+  window.y2808SyncHubOpts = function () {
+    if (typeof origSyncOpts11 === 'function') origSyncOpts11();
+    var bar = document.getElementById('y2808-hub-opts');
+    if (bar && !document.getElementById('y2811-hub-eco-grp')) {
+      var ecoOn = isEcoModeOn11();
+      var g = document.createElement('div');
+      g.id = 'y2811-hub-eco-grp';
+      g.className = 'y2808-opt-grp';
+      g.innerHTML =
+        '<button type="button" class="y2808-opt-btn' + (ecoOn ? ' y2808-on' : '') + '" onclick="window.y28SetEcoMode(' + (!ecoOn) + ')">' + (ecoOn ? '⚡ Hafif Kip ✓' : '⚡ Hafif Kip') + '</button>' +
+        '<button type="button" class="y2808-opt-btn" onclick="window.y28OpenDeviceSecurityCenter()">🔋 Pil &amp; Güvenlik</button>';
+      bar.appendChild(g);
+    }
+  };
+
+  /* Yaşam Merkezi içine Pil, Güvenlik & Cihaz kartı bağlantısı + Yönetim'de sekmeyi hazırla + Geri geçmişini kur */
+  var origGoSec11 = window.y28GoSection;
+  window.y28GoSection = function (mod) {
+    armHistoryBack11();
+    var r = origGoSec11.apply(this, arguments);
+    if (mod === 'mgmt') {
+      setTimeout(function () {
+        ensureDeviceSubtab11();
+        renderDeviceSecurityTab11();
+      }, 95);
+    } else if (mod === 'life') {
+      setTimeout(function () {
+        var wrap = document.querySelector('#y28-page-life .y28-life-2col');
+        if (wrap && !document.getElementById('y2811-life-sec-card')) {
+          var s = document.createElement('div');
+          s.id = 'y2811-life-sec-card';
+          s.className = 'y28-life-sec';
+          s.style.gridColumn = '1 / -1';
+          s.innerHTML =
+            '<h3>🔋 ' + esc(t28('Cihaz, Pil & Güvenlik (Honor • Samsung • Android)')) + '</h3>' +
+            '<div class="y28-life-grid">' +
+              '<button type="button" class="y28-life-btn" onclick="window.y28OpenDeviceSecurityCenter()"><strong>🔋 Pil, Arka Plan &amp; İzin Merkezi</strong><span>Honor MagicOS, Samsung One UI pil muafiyeti, bildirim, GPS ve güvenlik ayarları.</span></button>' +
+              '<button type="button" class="y28-life-btn" onclick="window.y28SetEcoMode(!document.body.classList.contains(\'y28-eco-mode\'))"><strong>⚡ Pil Dostu / Hafif Akıcılık Kipi</strong><span>Samsung S9+ ve düşük pil durumlarında ağır efektleri kapatarak hızı artırır.</span></button>' +
+              '<button type="button" class="y28-life-btn" onclick="window.y28TestDeviceNotif11()"><strong>🔔 Bildirim &amp; Alarm Denemesi</strong><span>Telefon veya tarayıcı bildirimlerinin anında ulaştığını tek tıkla sınar.</span></button>' +
+            '</div>';
+          wrap.appendChild(s);
+        }
+      }, 45);
+    }
+    return r;
+  };
+  window.y28EnterSection = window.y28GoSection;
+
+  setTimeout(function () {
+    ensureDeviceSubtab11();
+    if (typeof window.y2808SyncHubOpts === 'function') window.y2808SyncHubOpts();
+    syncBarHeight();
+  }, 550);
+
 })();
 </script>
-<!-- PATCH_END: YAMA_28_10_MASTER -->
+<!-- PATCH_END: YAMA_28_11_MASTER -->
 </body>
 </html>

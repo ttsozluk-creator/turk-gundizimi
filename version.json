@@ -1,8 +1,8 @@
 {
-  "version": "28.10",
+  "version": "28.11",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T00:25:00+03:00",
-  "notes": "3. Adım (Yama 28.10): 45 Dil & Göktürk Damga Koruması, Arı Türk Eşit Boy Kutular & 45 Dil TTS, 44 Sorulu 40+ Bölge Eğlence & Bilgi, 7 Android Widget/Hash Köprü Eşitlemesi ve Radyo/TV/TRT ince ayarları.",
+  "releasedAt": "2026-12-19T00:35:00+03:00",
+  "notes": "4. Adım (Yama 28.11): Honor (MagicOS) & Samsung (One UI) Pil, Arka Plan ve Güvenlik Merkezi, Gerçek APK İzin Köprüleri, Pil Dostu Hafif Akıcılık Kipi, 0 ms Tema Geçişi, 28 inç/Çentik/Yatay Ekran ve Akıllı Sistem Geri Hareketi Uyumu.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
