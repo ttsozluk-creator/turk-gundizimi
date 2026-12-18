@@ -1,116 +1,134 @@
-name: APK Derle (Türk Gündizimi)
+name: Reklamsiz Android APK Uret
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
-jobs:
-  derle:
-    runs-on: ubuntu-latest
+permissions:
+  contents: write
 
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
     steps:
-      - name: Depo dosyalarını al
+      - name: Depoyu Cek
         uses: actions/checkout@v4
 
-      - name: Dosyaları Android yapısına yerleştir
-        run: |
-          mkdir -p app/src/main/java/com/turkgundizimi/uygulama
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/drawable
-          mkdir -p app/src/main/assets/www
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
-          cp themes.xml app/src/main/res/values/themes.xml
-          cp ic_uygulama.xml app/src/main/res/drawable/ic_uygulama.xml
-          cp MainActivity.java AndroidKopru.java GocebeKonumHizmeti.java PilYonetici.java app/src/main/java/com/turkgundizimi/uygulama/
-          cp index.html manifest.json sw.js app/src/main/assets/www/
-
-          cat << 'EOF' > settings.gradle
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "TurkGundizimi"
-          include ':app'
-          EOF
-
-          cat << 'EOF' > build.gradle
-          plugins {
-              id 'com.android.application' version '8.5.2' apply false
-          }
-          EOF
-
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          android.nonTransitiveRClass=true
-          EOF
-
-          cat << 'EOF' > app/build.gradle
-          plugins {
-              id 'com.android.application'
-          }
-
-          android {
-              namespace 'com.turkgundizimi.uygulama'
-              compileSdk 35
-
-              defaultConfig {
-                  applicationId "com.turkgundizimi.uygulama"
-                  minSdk 26
-                  targetSdk 35
-                  versionCode 3
-                  versionName "3.0"
-              }
-
-              buildTypes {
-                  release {
-                      minifyEnabled false
-                  }
-              }
-
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-
-          dependencies {
-              implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
-              implementation 'androidx.appcompat:appcompat:1.7.0'
-              implementation 'androidx.activity:activity:1.9.3'
-              implementation 'androidx.annotation:annotation:1.8.2'
-              implementation 'androidx.webkit:webkit:1.12.1'
-          }
-          EOF
-
-      - name: Java 17 kur
+      - name: Java 21 Kur
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: 21
 
-      - name: Gradle 8.7 kur
-        uses: gradle/actions/setup-gradle@v4
+      - name: Web Dosyalarini Hazirla (Yama 28.16 Tam Paket)
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp manifest.json www/ || true
+          cp sw.js www/ || true
+          cp version.json www/ || true
+          cp icon-192.png www/ || true
+          cp icon-512.png www/ || true
+
+      - name: Capacitor Kur ve Android Ekle
+        run: |
+          npm install
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Android PiP, Medya User-Agent ve WebView Akicilik Yamasi (Yama 28.16)
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+
+          # 1) AndroidManifest.xml: supportsPictureInPicture & usesCleartextTraffic guvencesi
+          mf_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(mf_path):
+              txt = open(mf_path, "r", encoding="utf-8").read()
+              if 'android:supportsPictureInPicture="true"' not in txt:
+                  txt = re.sub(
+                      r'(<activity[^>]*MainActivity[^>]*)(>)',
+                      r'\1 android:supportsPictureInPicture="true"\2',
+                      txt,
+                      count=1
+                  )
+              if 'android:usesCleartextTraffic="true"' not in txt:
+                  txt = txt.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+              open(mf_path, "w", encoding="utf-8").write(txt)
+              print("AndroidManifest.xml kontrol edildi / guncellendi.")
+
+          # 2) TgdMediaService.java: Ozel TV/Radyo kanallari icin Chrome User-Agent + cross-protocol redirect
+          svc_path = "android/app/src/main/java/com/iptes/turkgundizimi/TgdMediaService.java"
+          if os.path.exists(svc_path):
+              stxt = open(svc_path, "r", encoding="utf-8").read()
+              if "setAllowCrossProtocolRedirects(true)" not in stxt and "DefaultHttpDataSource.Factory()" in stxt:
+                  stxt = stxt.replace(
+                      "new DefaultHttpDataSource.Factory()",
+                      'new DefaultHttpDataSource.Factory().setUserAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36").setAllowCrossProtocolRedirects(true)',
+                      1
+                  )
+                  open(svc_path, "w", encoding="utf-8").write(stxt)
+                  print("TgdMediaService.java: User-Agent ve yonlendirme destegi eklendi.")
+
+          # 3) MainActivity.java: PiP donus kilidi -> WebView window.y28OnApkPipChanged(...) bildirimi
+          ma_path = "android/app/src/main/java/com/iptes/turkgundizimi/MainActivity.java"
+          if os.path.exists(ma_path):
+              mtxt = open(ma_path, "r", encoding="utf-8").read()
+              if "y28OnApkPipChanged" not in mtxt:
+                  hook_code = (
+                      "\n    @Override\n"
+                      "    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, android.content.res.Configuration newConfig) {\n"
+                      "        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);\n"
+                      "        try {\n"
+                      "            if (this.bridge != null && this.bridge.getWebView() != null) {\n"
+                      '                final String js = "if(window.y28OnApkPipChanged)window.y28OnApkPipChanged(" + (isInPictureInPictureMode ? "true" : "false") + ");";\n'
+                      "                this.bridge.getWebView().post(() -> this.bridge.getWebView().evaluateJavascript(js, null));\n"
+                      "            }\n"
+                      "        } catch (Exception ignored) {}\n"
+                      "    }\n"
+                  )
+                  idx = mtxt.rfind("}")
+                  if idx != -1:
+                      mtxt = mtxt[:idx] + hook_code + "\n}\n"
+                      open(ma_path, "w", encoding="utf-8").write(mtxt)
+                      print("MainActivity.java: onPictureInPictureModeChanged WebView koprusu eklendi.")
+          PYEOF
+
+      - name: Surum Kodunu Otomatik Artir ve Sabit Imzayi Hazirla
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"28.16.${{ github.run_number }}\"/g" android/app/build.gradle
+
+      - name: Imzali Release APK Derle
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/android/app/turk-gundizimi.jks \
+            -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
+            -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
+            -Pandroid.injected.signing.key.password=$KEY_PASSWORD
+
+      - name: APK Dosyasini Adlandir
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Turk_Gundizimi.apk
+
+      - name: Releases Altinda Yayinla
+        uses: softprops/action-gh-release@v2
         with:
-          gradle-version: '8.7'
-
-      - name: Debug APK derle
-        run: gradle assembleDebug --no-daemon
-
-      - name: APK dosyasını Artifacts olarak yükle
-        uses: actions/upload-artifact@v4
-        with:
-          name: TurkGundizimi-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: latest
+          name: Turk Gundizimi (Yama 28.16)
+          files: Turk_Gundizimi.apk
+          make_latest: true
