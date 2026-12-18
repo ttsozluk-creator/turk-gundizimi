@@ -53282,3 +53282,506 @@ body.y28-top-compact #p7-compact-bar { display: flex !important; overflow-x: aut
       var c = JSON.parse(localStorage.getItem('tg_y28_prayer_today') || 'null');
       if (c && c.times) {
         var order = [['imsak','İmsak'],['gunes','Güneş'],['ogle
+		
+		<style id="CSS_YAMA_28_08_A1">
+/* ==================== YAMA 28.08 (1. ADIM): AKTİF İŞARETLER • 10 GEÇİŞ • ORTA/KÜÇÜK KART • ÖZEL KATEGORİ ==================== */
+
+/* Belirgin Aktif Düğme İşareti (Açık + Koyu Tema) */
+.y2808-on {
+  background: linear-gradient(135deg, #0099CC, #006E96) !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #F1C40F !important;
+  box-shadow: 0 0 0 2px rgba(241, 196, 15, .28) !important;
+  font-weight: 900 !important;
+}
+
+/* Ana Merkez Yeni Hızlı Seçenekler Çubuğu (Görünüm • Yazı Boyutu • Açılış) */
+#y2808-hub-opts {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(11, 25, 44, .82); border: 1px solid #234268; border-left: 4px solid #F1C40F;
+  border-radius: 13px; padding: 7px 11px; font-size: .74rem;
+}
+[data-theme="light"] #y2808-hub-opts { background: #FFFFFF; border-color: #C7DCEB; color: #102033; }
+.y2808-opt-grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.y2808-opt-btn {
+  background: rgba(16, 36, 62, .85); color: #CBD5E1; border: 1px solid #2A4A6F;
+  border-radius: 99px; padding: 4px 9px; font-size: .71rem; font-weight: 800; cursor: pointer;
+}
+[data-theme="light"] .y2808-opt-btn { background: #EDF5FA; color: #1E3A5F; border-color: #B8D4E6; }
+
+/* Ana Merkez Düz (Flat) & 3B Kutu & Rüzgâr Geçiş Stilleri */
+#y28-hub-stage.mode-flat .y28-deck {
+  height: auto !important; display: flex !important; flex-wrap: wrap !important;
+  justify-content: center !important; gap: 11px !important; padding: 6px 2px !important;
+}
+#y28-hub-stage.mode-flat .y28-mcard {
+  position: static !important; width: 198px !important; height: 172px !important;
+  transform: none !important; opacity: 1 !important; pointer-events: auto !important;
+}
+#y28-hub-stage.mode-flat .y28-stage-nav { display: none !important; }
+@media (max-width: 520px) {
+  #y28-hub-stage.mode-flat .y28-mcard { width: calc(50% - 7px) !important; height: 148px !important; }
+}
+
+/* Takvim Orta & Küçük Kartları Kesin Görünür & Düzenli */
+#y2808-med-fallback, #y2808-cmp-fallback {
+  display: none; background: var(--card); border: 1.5px solid var(--turq-b);
+  border-left: 5px solid var(--turq); border-right: 5px solid #F1C40F;
+  border-radius: 11px; padding: 9px 13px; margin-bottom: 11px;
+  align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+body[data-y28-sec="cal"].y28-top-medium #y2808-med-fallback { display: flex !important; }
+body[data-y28-sec="cal"].y28-top-compact #y2808-cmp-fallback { display: flex !important; }
+body[data-y28-sec="cal"].y28-top-medium #p8-med-bar,
+body[data-y28-sec="cal"].y28-top-compact #p7-compact-bar { display: none !important; }
+
+.y2808-mc-col { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
+.y2808-mc-big { font-size: 1.18rem; font-weight: 900; color: var(--turq); font-variant-numeric: tabular-nums; }
+.y2808-mc-clk {
+  background: var(--navy); color: #7FE4FF; border: 1.5px solid #F1C40F;
+  border-radius: 9px; padding: 6px 11px; text-align: right; font-variant-numeric: tabular-nums;
+}
+
+/* Özel Kategori & Çoklu Simge Seçici (#ev-modal içinde) */
+#y2808-cust-cat-box {
+  display: none; flex-direction: column; gap: 7px; margin-top: 7px;
+  background: var(--bg); border: 1.5px solid #F1C40F; border-radius: 9px; padding: 8px 10px;
+}
+.y2808-ico-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.y2808-ico-pick {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); font-size: 1rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.y2808-ico-pick.y2808-on { transform: scale(1.08); }
+
+/* Mobilde Göktürk Abece Şeridi Taşmasız */
+@media (max-width: 640px) {
+  .y26-script-bar button, .y2723-scr-btn {
+    padding: 3px 6px !important; font-size: .68rem !important; white-space: nowrap !important;
+  }
+}
+</style>
+
+<script id="JS_YAMA_28_08_A1">
+(function () {
+  'use strict';
+  if (window.__YAMA_28_08_LOADED__) return;
+  window.__YAMA_28_08_LOADED__ = true;
+
+  var LS_FX = 'tg_y28_hub_fx', LS_DIR = 'tg_y28_hub_dir', LS_ON = 'tg_y28_hub_on', LS_SZ = 'tg_y28_top_sz';
+
+  var ALL_FX = [
+    { id: 'flat',        ico: '▭', lbl: 'Düz' },
+    { id: 'wheel',       ico: '🎡', lbl: 'Tekerlek' },
+    { id: 'perspective', ico: '📐', lbl: 'Perspektif' },
+    { id: 'compress',    ico: '🤏', lbl: 'Sıkıştır' },
+    { id: 'cube',        ico: '🧊', lbl: '3B Kutu' },
+    { id: 'full',        ico: '🎴', lbl: 'Bütün' },
+    { id: 'flip',        ico: '🔄', lbl: 'Döndür' },
+    { id: 'reverse',     ico: '🔁', lbl: 'Ters Çevir' },
+    { id: 'page',        ico: '📄', lbl: 'Sayfa' },
+    { id: 'wind',        ico: '🍃', lbl: 'Rüzgâr' },
+    { id: 'grid',        ico: '⊞', lbl: 'Izgara' }
+  ];
+
+  var _idx08 = 0;
+  var _fx08 = (function () { try { return localStorage.getItem(LS_FX) || 'wheel'; } catch (e) { return 'wheel'; } })();
+  var _dir08 = (function () { try { return localStorage.getItem(LS_DIR) || 'h'; } catch (e) { return 'h'; } })();
+
+  function esc08(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function toast08(m) { if (typeof window.toast === 'function') window.toast(m); }
+
+  /* ==================== 1) ANA MERKEZ: 11 GEÇİŞ KİPİ + AKTİF ✓ İŞARETİ + FARE SÜRÜKLEME ==================== */
+  function renderDeck08() {
+    var stage = document.getElementById('y28-hub-stage');
+    var deck = document.getElementById('y28-hub-deck');
+    if (!stage || !deck) return;
+
+    stage.className = 'y28-stage-wrap mode-' + _fx08 + ' dir-' + _dir08;
+    var cards = deck.querySelectorAll('.y28-mcard');
+    var N = cards.length;
+    if (!N) return;
+    _idx08 = ((_idx08 % N) + N) % N;
+    var isV = (_dir08 === 'v');
+
+    cards.forEach(function (card, i) {
+      /* Tıklama davranışını her kipe göre ayarla */
+      card.onclick = function () {
+        if (_fx08 !== 'grid' && _fx08 !== 'flat' && i !== _idx08) {
+          _idx08 = i; renderDeck08(); return;
+        }
+        var mod = card.dataset.mod;
+        if (typeof window.y28GoSection === 'function') window.y28GoSection(mod);
+        else if (typeof window.y28EnterSection === 'function') window.y28EnterSection(mod);
+      };
+
+      if (_fx08 === 'grid' || _fx08 === 'flat') {
+        card.style.transform = ''; card.style.opacity = '1'; card.style.zIndex = '2'; card.style.pointerEvents = 'auto';
+        return;
+      }
+
+      var diff = i - _idx08;
+      if (diff > N / 2) diff -= N;
+      if (diff < -N / 2) diff += N;
+      var abs = Math.abs(diff), tf = '', op = 1, zi = 20 - Math.round(abs);
+
+      if (_fx08 === 'wheel') {
+        var ang = diff * 40, rad = ang * Math.PI / 180, R = isV ? 165 : 225;
+        var x = isV ? (Math.cos(rad) - 1) * 55 : Math.sin(rad) * R;
+        var y = isV ? Math.sin(rad) * R : (1 - Math.cos(rad)) * 90;
+        tf = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (isV ? ang * 0.25 : ang * 0.42).toFixed(1) + 'deg) scale(' + Math.max(0.55, 1 - abs * 0.16).toFixed(2) + ')';
+        op = abs > 2.3 ? 0 : Math.max(0.25, 1 - abs * 0.28);
+      } else if (_fx08 === 'perspective') {
+        var pos = diff * (isV ? 115 : 168), tz = -abs * 115, rot = isV ? (-diff * 24) : (diff * -34);
+        tf = (isV ? 'translate3d(0,' + pos + 'px,' + tz + 'px) rotateX(' + rot + 'deg)' : 'translate3d(' + pos + 'px,0,' + tz + 'px) rotateY(' + rot + 'deg)') + ' scale(' + Math.max(0.65, 1 - abs * 0.14).toFixed(2) + ')';
+        op = abs > 2.3 ? 0 : Math.max(0.25, 1 - abs * 0.28);
+      } else if (_fx08 === 'compress') {
+        var cPos = diff * (isV ? 105 : 148);
+        tf = (isV ? 'translate3d(0,' + cPos + 'px,0)' : 'translate3d(' + cPos + 'px,0,0)') + ' scale(' + (isV ? Math.max(0.7, 1 - abs * 0.15) : Math.max(0.42, 1 - abs * 0.35)).toFixed(2) + ',' + (isV ? Math.max(0.42, 1 - abs * 0.35) : Math.max(0.75, 1 - abs * 0.15)).toFixed(2) + ')';
+        op = abs > 2.1 ? 0 : Math.max(0.3, 1 - abs * 0.32);
+      } else if (_fx08 === 'cube') {
+        var cAng = diff * 88;
+        tf = (isV ? 'rotateX(' + (-cAng) + 'deg) translateZ(130px)' : 'rotateY(' + cAng + 'deg) translateZ(150px)');
+        op = abs > 1.2 ? 0 : (abs === 0 ? 1 : 0.65);
+      } else if (_fx08 === 'full') {
+        var fPos = diff * (isV ? 260 : 380);
+        tf = (isV ? 'translate3d(0,' + fPos + 'px,0)' : 'translate3d(' + fPos + 'px,0,0)') + ' scale(' + (abs === 0 ? 1 : 0.88) + ')';
+        op = abs === 0 ? 1 : 0;
+      } else if (_fx08 === 'flip') {
+        tf = (isV ? 'rotateX(' + (diff * 180) + 'deg)' : 'rotateY(' + (diff * 180) + 'deg)') + ' scale(' + (abs === 0 ? 1 : 0.82) + ')';
+        op = abs === 0 ? 1 : 0;
+      } else if (_fx08 === 'reverse') {
+        var rPos = -diff * (isV ? 130 : 185);
+        tf = (isV ? 'translate3d(0,' + rPos + 'px,' + (-abs * 90) + 'px)' : 'translate3d(' + rPos + 'px,0,' + (-abs * 90) + 'px)') + ' rotateZ(' + (diff * -10) + 'deg) scale(' + Math.max(0.62, 1 - abs * 0.16).toFixed(2) + ')';
+        op = abs > 2.2 ? 0 : Math.max(0.28, 1 - abs * 0.28);
+      } else if (_fx08 === 'wind') {
+        var wX = isV ? (diff * 26) : (diff * 195), wY = isV ? (diff * 135) : (Math.sin(diff * 1.1) * 28);
+        tf = 'translate3d(' + wX.toFixed(1) + 'px,' + wY.toFixed(1) + 'px,0) skewX(' + (diff * -14) + 'deg) rotate(' + (diff * 9) + 'deg) scale(' + Math.max(0.65, 1 - abs * 0.14).toFixed(2) + ')';
+        op = abs > 2.2 ? 0 : Math.max(0.25, 1 - abs * 0.3);
+      } else { /* page */
+        var pPos = diff * (isV ? 230 : 245);
+        tf = (isV ? 'translate3d(0,' + pPos + 'px,0)' : 'translate3d(' + pPos + 'px,0,0)') + ' scale(' + Math.max(0.84, 1 - abs * 0.08).toFixed(2) + ')';
+        op = abs > 1.5 ? 0 : Math.max(0.35, 1 - abs * 0.45);
+      }
+      card.style.transform = tf; card.style.opacity = String(op); card.style.zIndex = String(zi);
+      card.style.pointerEvents = op > 0.15 ? 'auto' : 'none';
+    });
+
+    var dots = document.getElementById('y28-hub-dots');
+    if (dots) dots.querySelectorAll('.y28-dot').forEach(function (d, i) { d.classList.toggle('active', i === _idx08); });
+  }
+
+  window.y28StepHub = function (d) { _idx08 += d; renderDeck08(); };
+  window.y28SetHubIdx = function (i) { _idx08 = i; renderDeck08(); };
+  window.y28SetHubFx = function (fx) {
+    _fx08 = fx; try { localStorage.setItem(LS_FX, fx); } catch (e) {}
+    renderHubFxChips08(); renderDeck08();
+  };
+  window.y28ToggleHubDir = function () {
+    _dir08 = (_dir08 === 'h') ? 'v' : 'h'; try { localStorage.setItem(LS_DIR, _dir08); } catch (e) {}
+    syncHubDirBtn08(); renderDeck08();
+  };
+
+  function syncHubDirBtn08() {
+    var b = document.getElementById('y28-dir-btn');
+    if (b) b.textContent = (_dir08 === 'h' ? '↔️ Yatay ✓' : '↕️ Dikey ✓');
+  }
+
+  function renderHubFxChips08() {
+    var wrap = document.getElementById('y28-fx-chips'); if (!wrap) return;
+    wrap.innerHTML = ALL_FX.map(function (f) {
+      var on = (_fx08 === f.id);
+      return '<button type="button" class="y28-fx-chip' + (on ? ' active y2808-on' : '') + '" data-fx="' + f.id + '" onclick="window.y28SetHubFx(\'' + f.id + '\')">' + f.ico + ' ' + f.lbl + (on ? ' ✓' : '') + '</button>';
+    }).join('');
+    syncHubDirBtn08();
+  }
+
+  /* Ana Merkez Alt Hızlı Seçenekler (Görünüm • Yazı Boyutu • Açılış Durumu) */
+  function renderHubQuickOpts08() {
+    var shell = document.querySelector('#y28-launch-hub .y28-hub-shell'); if (!shell) return;
+    var bar = document.getElementById('y2808-hub-opts');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'y2808-hub-opts';
+      var foot = shell.querySelector('.y28-hub-foot');
+      if (foot) shell.insertBefore(bar, foot); else shell.appendChild(bar);
+    }
+    var curView = document.documentElement.getAttribute('data-view') || 'auto';
+    if (typeof state === 'object' && state && state.viewMode) curView = state.viewMode;
+    var sc = (typeof state === 'object' && state && state.fontScale) ? state.fontScale : 100;
+    var hubStart = (function () { try { return localStorage.getItem(LS_ON) !== '0'; } catch (e) { return true; } })();
+
+    bar.innerHTML =
+      '<div class="y2808-opt-grp">' +
+        '<strong style="color:#F1C40F">🖥️ Ekran:</strong>' +
+        '<button type="button" class="y2808-opt-btn' + (curView === 'auto' ? ' y2808-on' : '') + '" onclick="window.y2808SetView(\'auto\')">Oto' + (curView === 'auto' ? ' ✓' : '') + '</button>' +
+        '<button type="button" class="y2808-opt-btn' + (curView === 'desktop' ? ' y2808-on' : '') + '" onclick="window.y2808SetView(\'desktop\')">Masaüstü' + (curView === 'desktop' ? ' ✓' : '') + '</button>' +
+        '<button type="button" class="y2808-opt-btn' + (curView === 'mobile' ? ' y2808-on' : '') + '" onclick="window.y2808SetView(\'mobile\')">Mobil' + (curView === 'mobile' ? ' ✓' : '') + '</button>' +
+      '</div>' +
+      '<div class="y2808-opt-grp">' +
+        '<strong style="color:#7FE4FF">🔎 Yazı:</strong>' +
+        '<button type="button" class="y2808-opt-btn" onclick="if(typeof changeFontScale===\'function\'){changeFontScale(-10);window.y2808SyncHubOpts();}">A-</button>' +
+        '<span style="font-weight:900;padding:0 4px">%' + sc + '</span>' +
+        '<button type="button" class="y2808-opt-btn" onclick="if(typeof changeFontScale===\'function\'){changeFontScale(10);window.y2808SyncHubOpts();}">A+</button>' +
+      '</div>' +
+      '<div class="y2808-opt-grp">' +
+        '<button type="button" class="y2808-opt-btn' + (hubStart ? ' y2808-on' : '') + '" onclick="window.y2808ToggleStart()">' + (hubStart ? '● Açılışta Ana Merkez: Açık' : '○ Açılışta Ana Merkez: Kapalı') + '</button>' +
+      '</div>';
+  }
+  window.y2808SyncHubOpts = renderHubQuickOpts08;
+  window.y2808SetView = function (v) {
+    if (typeof state === 'object' && state) { state.viewMode = v; if (typeof saveState === 'function') saveState(false); }
+    if (v === 'auto') document.documentElement.removeAttribute('data-view');
+    else document.documentElement.setAttribute('data-view', v);
+    if (typeof applyViewAndFont === 'function') applyViewAndFont();
+    renderHubQuickOpts08();
+    toast08('🖥️ Ekran kipi: ' + (v === 'auto' ? 'Otomatik' : (v === 'desktop' ? 'Masaüstü' : 'Mobil')));
+  };
+  window.y2808ToggleStart = function () {
+    var cur = (function () { try { return localStorage.getItem(LS_ON) !== '0'; } catch (e) { return true; } })();
+    try { localStorage.setItem(LS_ON, cur ? '0' : '1'); } catch (e) {}
+    renderHubQuickOpts08();
+  };
+
+  function bindHubDrag08() {
+    var stage = document.getElementById('y28-hub-stage');
+    if (!stage || stage._y2808Drag) return;
+    stage._y2808Drag = true;
+    var down = false, sx = 0, sy = 0;
+    stage.addEventListener('mousedown', function (e) { down = true; sx = e.clientX; sy = e.clientY; });
+    window.addEventListener('mouseup', function (e) {
+      if (!down) return; down = false;
+      if (_fx08 === 'grid' || _fx08 === 'flat') return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (_dir08 === 'h' && Math.abs(dx) > 40) window.y28StepHub(dx < 0 ? 1 : -1);
+      else if (_dir08 === 'v' && Math.abs(dy) > 40) window.y28StepHub(dy < 0 ? 1 : -1);
+    });
+  }
+
+  function enhanceHub08() {
+    renderHubFxChips08();
+    renderDeck08();
+    renderHubQuickOpts08();
+    bindHubDrag08();
+  }
+
+  /* ==================== 2) TAKVİM ÜST KARTI: TAM / ORTA / KÜÇÜK KESİN ONARIMI + CANLI İÇERİK ==================== */
+  function ensureCalCards08() {
+    var mainEl = document.querySelector('main'); if (!mainEl) return;
+    var qb = document.getElementById('y28-cal-quickbar');
+    var anchor = qb ? qb.nextSibling : mainEl.firstChild;
+
+    if (!document.getElementById('y2808-med-fallback')) {
+      var med = document.createElement('div'); med.id = 'y2808-med-fallback';
+      med.innerHTML =
+        '<div class="y2808-mc-col">' +
+          '<span style="font-size:.68rem;font-weight:800;color:var(--muted)">ORTA KART • TÜRK GÜNDİZİMİ</span>' +
+          '<div class="y2808-mc-big" id="y2808-med-tgd">--.--.----</div>' +
+          '<div style="font-size:.8rem;color:var(--muted)" id="y2808-med-greg">---</div>' +
+        '</div>' +
+        '<div class="y2808-mc-col" style="align-items:flex-end">' +
+          '<div class="y2808-mc-clk"><strong id="y2808-med-clk" style="font-size:1.15rem">--:--:--</strong><div id="y2808-med-w" style="font-size:.73rem;color:#F8FAFC">🌤️ --°C</div></div>' +
+          '<div style="display:flex;gap:5px;margin-top:4px">' +
+            '<button type="button" class="btn btn-sm" onclick="if(typeof goToday===\'function\')goToday()">📍 Bugün</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="if(typeof openEventModal===\'function\')openEventModal()">➕ Not</button>' +
+          '</div>' +
+        '</div>';
+      mainEl.insertBefore(med, anchor);
+    }
+
+    if (!document.getElementById('y2808-cmp-fallback')) {
+      var cmp = document.createElement('div'); cmp.id = 'y2808-cmp-fallback';
+      cmp.innerHTML =
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<strong class="y2808-mc-big" style="font-size:1.02rem" id="y2808-cmp-tgd">--.--.----</strong>' +
+          '<span style="font-size:.78rem;color:var(--muted)" id="y2808-cmp-greg">---</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span class="y2808-mc-clk" style="padding:3px 9px"><strong id="y2808-cmp-clk">--:--:--</strong> • <span id="y2808-cmp-w">--°C</span></span>' +
+          '<button type="button" class="btn btn-sm" onclick="if(typeof openEventModal===\'function\')openEventModal()">➕ Not</button>' +
+        '</div>';
+      mainEl.insertBefore(cmp, anchor);
+    }
+    syncCalCardsData08();
+  }
+
+  function syncCalCardsData08() {
+    if (document.hidden) return;
+    var tgd = (document.getElementById('hero-num-tgd')?.textContent || '--.--.----').trim();
+    var greg = (document.getElementById('hero-greg')?.textContent || '').trim();
+    var now = new Date();
+    var clk = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+    var wt = (document.getElementById('w-temp')?.textContent || '--°C').trim();
+    var wl = (document.getElementById('w-loc')?.textContent || 'Ankara').split('(')[0].trim();
+
+    [['y2808-med-tgd', tgd], ['y2808-cmp-tgd', tgd], ['y2808-med-greg', greg], ['y2808-cmp-greg', greg],
+     ['y2808-med-clk', clk], ['y2808-cmp-clk', clk], ['y2808-med-w', '🌤️ ' + wl + ' ' + wt], ['y2808-cmp-w', wt]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el && el.textContent !== pair[1]) el.textContent = pair[1];
+    });
+  }
+
+  function updateCalSizeBarMarks08(sz) {
+    var names = { full: 'Tam', medium: 'Orta', compact: 'Küçük' };
+    document.querySelectorAll('#y28-cal-quickbar .y28-sz-btn').forEach(function (b) {
+      var on = (b.dataset.sz === sz);
+      b.classList.toggle('active', on);
+      b.classList.toggle('y2808-on', on);
+      b.textContent = (names[b.dataset.sz] || b.dataset.sz) + (on ? ' ✓' : '');
+    });
+    var dirB = document.querySelector('#y28-cal-quickbar [onclick*="toggleHeroDir"]');
+    if (dirB) {
+      var isV = (typeof state === 'object' && state && state.heroDir === 'vertical');
+      dirB.textContent = isV ? '↕️ Dikey ✓' : '↔️ Yatay ✓';
+      dirB.classList.add('y2808-on');
+    }
+  }
+
+  window.y28SetCalCardSize = function (sz) {
+    sz = (sz === 'medium' || sz === 'compact') ? sz : 'full';
+    ensureCalCards08();
+    document.body.classList.remove('y28-top-full', 'y28-top-medium', 'y28-top-compact');
+    document.body.classList.add('y28-top-' + sz);
+    try { localStorage.setItem(LS_SZ, sz); } catch (e) {}
+    updateCalSizeBarMarks08(sz);
+    syncCalCardsData08();
+  };
+
+  /* Yatay/Dikey değiştiğinde düğme işaretini de anında güncelle */
+  if (typeof window.toggleHeroDir === 'function' && !window.toggleHeroDir.__y2808) {
+    var origDir = window.toggleHeroDir;
+    var wDir = function () {
+      var r = origDir.apply(this, arguments);
+      var sz = (function () { try { return localStorage.getItem(LS_SZ) || 'full'; } catch (e) { return 'full'; } })();
+      updateCalSizeBarMarks08(sz);
+      return r;
+    };
+    wDir.__y2808 = true; window.toggleHeroDir = wDir;
+  }
+
+  /* ==================== 3) ÖZEL KATEGORİ + ÇOKLU SİMGE SEÇİCİ (#ev-modal) ==================== */
+  var PICK_ICONS = ['⭐','📌','✈️','🏥','🚗','💼','🎂','🐾','⚖️','💊','🌿','🏔️'];
+  var _pickedIco = '⭐';
+
+  function setupCustomCategoryPicker08() {
+    var catSel = document.getElementById('evm-cat');
+    if (!catSel || catSel.__y2808Bound) return;
+    catSel.__y2808Bound = true;
+
+    if (!catSel.querySelector('option[value="custom_other"]')) {
+      var o = document.createElement('option');
+      o.value = 'custom_other'; o.textContent = '➕ Diğer (Kendi Kategorini & Simgeni Yaz)';
+      catSel.appendChild(o);
+    }
+
+    var box = document.getElementById('y2808-cust-cat-box');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'y2808-cust-cat-box';
+      box.innerHTML =
+        '<div style="font-size:.73rem;font-weight:800;color:#F1C40F">✨ Özel Kategori Adı ve Simgesi</div>' +
+        '<input id="y2808-cc-name" type="text" placeholder="Örn: Bisiklet Bakımı, Kedi Maması, Arazi Gezisi...">' +
+        '<div class="y2808-ico-grid">' +
+          PICK_ICONS.map(function (ic) {
+            return '<button type="button" class="y2808-ico-pick' + (ic === _pickedIco ? ' y2808-on' : '') + '" data-ic="' + ic + '" onclick="window.y2808PickCatIco(\'' + ic + '\')">' + ic + '</button>';
+          }).join('') +
+        '</div>';
+      catSel.parentNode.appendChild(box);
+    }
+
+    catSel.addEventListener('change', function () {
+      box.style.display = (catSel.value === 'custom_other') ? 'flex' : 'none';
+    });
+
+    if (typeof window.saveModalEvent === 'function' && !window.saveModalEvent.__y2808) {
+      var origSave = window.saveModalEvent;
+      var wSave = function () {
+        if (catSel.value === 'custom_other') {
+          var nmEl = document.getElementById('evm-name');
+          var ccNm = (document.getElementById('y2808-cc-name')?.value || '').trim();
+          if (nmEl && nmEl.value.trim()) {
+            var prefix = _pickedIco + (ccNm ? (' [' + ccNm + '] ') : ' ');
+            if (nmEl.value.indexOf(_pickedIco) !== 0) nmEl.value = prefix + nmEl.value.trim();
+          }
+          catSel.value = 'note';
+        }
+        return origSave.apply(this, arguments);
+      };
+      wSave.__y2808 = true; window.saveModalEvent = wSave;
+    }
+  }
+  window.y2808PickCatIco = function (ic) {
+    _pickedIco = ic;
+    document.querySelectorAll('#y2808-cust-cat-box .y2808-ico-pick').forEach(function (b) {
+      b.classList.toggle('y2808-on', b.dataset.ic === ic);
+    });
+  };
+
+  /* ==================== 4) KIBLE SADE HARİTA + MOBİL KISA GÖKTÜRK ETİKETLERİ + .ICS TEMİZLİĞİ ==================== */
+  function polishCalAndQibla08() {
+    var isMob = (window.innerWidth <= 640 || document.documentElement.getAttribute('data-view') === 'mobile');
+    document.querySelectorAll('button').forEach(function (b) {
+      var t = b.textContent || '';
+      if (t.indexOf('.ics') !== -1) b.textContent = t.replace(/\s*\(\.ics\)/gi, ' (Verileri İndir)');
+      if (isMob) {
+        if (t.trim() === 'Eski Göktürk') b.textContent = 'E. Göktürk';
+        if (t.trim() === 'Yeni Göktürk') b.textContent = 'Y. Göktürk';
+      }
+    });
+
+    /* Kıble Haritasına Sade (Düz) Harita + Aktif ✓ İşareti */
+    document.querySelectorAll('#y27-qibla-modal button, #p-diyanet button').forEach(function (btn) {
+      if (btn.textContent && /Hibrit/i.test(btn.textContent) && btn.parentNode && !btn.parentNode.querySelector('.y2808-qroad')) {
+        var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn-o btn-sm y2808-qroad';
+        rb.textContent = '🗺️ Sade Harita';
+        rb.onclick = function () {
+          if (typeof window.y27SetQiblaMapType === 'function') window.y27SetQiblaMapType('m');
+          var ifr = document.querySelector('#y27-qibla-modal iframe, #p-diyanet iframe');
+          if (ifr && ifr.src) ifr.src = ifr.src.replace(/([?&])t=[a-z]/i, '$1t=m');
+          btn.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.remove('y2808-on'); });
+          rb.classList.add('y2808-on');
+          toast08('🗺️ Sade Harita açıldı');
+        };
+        btn.parentNode.insertBefore(rb, btn);
+      }
+    });
+  }
+
+  /* Kancalar */
+  if (typeof window.y28OpenLaunchHub === 'function' && !window.y28OpenLaunchHub.__y2808) {
+    var oh = window.y28OpenLaunchHub;
+    var wh = function () { var r = oh.apply(this, arguments); setTimeout(enhanceHub08, 60); return r; };
+    wh.__y2808 = true; window.y28OpenLaunchHub = wh;
+  }
+  if (typeof window.y28GoSection === 'function' && !window.y28GoSection.__y2808) {
+    var og = window.y28GoSection;
+    var wg = function (mod) {
+      var r = og.apply(this, arguments);
+      setTimeout(function () {
+        if (mod === 'cal') {
+          var savedSz = (function () { try { return localStorage.getItem(LS_SZ) || 'full'; } catch (e) { return 'full'; } })();
+          window.y28SetCalCardSize(savedSz);
+        }
+        setupCustomCategoryPicker08();
+        polishCalAndQibla08();
+      }, 90);
+      return r;
+    };
+    wg.__y2808 = true; window.y28GoSection = wg;
+    window.y28EnterSection = wg;
+  }
+
+  function boot2808() {
+    enhanceHub08();
+    setupCustomCategoryPicker08();
+    polishCalAndQibla08();
+    if (document.body.getAttribute('data-y28-sec') === 'cal') {
+      var savedSz = (function () { try { return localStorage.getItem(LS_SZ) || 'full'; } catch (e) { return 'full'; } })();
+      window.y28SetCalCardSize(savedSz);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2808);
+  else boot2808();
+  [450, 1400, 2600].forEach(function (ms) { setTimeout(boot2808, ms); });
+  setInterval(syncCalCardsData08, 1000);
+})();
+</script>
