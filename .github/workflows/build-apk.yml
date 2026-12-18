@@ -13,12 +13,107 @@ jobs:
       - name: Depo dosyalarını al
         uses: actions/checkout@v4
 
-      - name: Web dosyalarını APK assets/www içine aktar
+      - name: Dosyaları Android proje yapısına yerleştir
         run: |
-          rm -rf app/src/main/assets/www
-          mkdir -p app/src/main/assets/www
+          mkdir -p app/src/main/java/com/turkgundizimi/uygulama
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/assets/www/css
+          mkdir -p app/src/main/assets/www/js
+          mkdir -p app/src/main/assets/www/veri
+
+          if [ -f AndroidManifest.xml ]; then cp AndroidManifest.xml app/src/main/AndroidManifest.xml; fi
+          if [ -f themes.xml ]; then cp themes.xml app/src/main/res/values/themes.xml; fi
+          if [ -f ic_uygulama.xml ]; then cp ic_uygulama.xml app/src/main/res/drawable/ic_uygulama.xml; fi
+
+          for f in MainActivity.java AndroidKopru.java GocebeKonumHizmeti.java PilYonetici.java; do
+            if [ -f "$f" ]; then cp "$f" app/src/main/java/com/turkgundizimi/uygulama/; fi
+          done
+
           cp index.html manifest.json sw.js app/src/main/assets/www/
-          cp -r css js veri app/src/main/assets/www/
+
+          if [ -d css ]; then cp -r css/* app/src/main/assets/www/css/; fi
+          for f in ortak.css medya.css gocebe.css; do
+            if [ -f "$f" ]; then cp "$f" app/src/main/assets/www/css/; fi
+          done
+
+          if [ -d js ]; then cp -r js/* app/src/main/assets/www/js/; fi
+          for f in kopru.js depolama.js teker_zamanlayici.js medya.js egim_ve_arac.js cevrimdisi_harita.js ucboyut_ve_video.js disa_aktar.js gocebe.js; do
+            if [ -f "$f" ]; then cp "$f" app/src/main/assets/www/js/; fi
+          done
+
+          if [ -d veri ]; then cp -r veri/* app/src/main/assets/www/veri/; fi
+          for f in kanallar.json bolgeler.json; do
+            if [ -f "$f" ]; then cp "$f" app/src/main/assets/www/veri/; fi
+          done
+
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "TurkGundizimiKKSGocebe"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.turkgundizimi.uygulama'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId "com.turkgundizimi.uygulama"
+                  minSdk 26
+                  targetSdk 35
+                  versionCode 2
+                  versionName "2.0"
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'androidx.activity:activity:1.9.3'
+              implementation 'androidx.annotation:annotation:1.8.2'
+              implementation 'androidx.webkit:webkit:1.12.1'
+          }
+          EOF
 
       - name: Java 17 kur
         uses: actions/setup-java@v4
