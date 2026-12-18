@@ -1,0 +1,97 @@
+{
+  "tv": [
+    {
+      "id": "tv_trt1",
+      "ad": "TRT 1",
+      "tur": "tv",
+      "kume": "ULUSAL",
+      "yayin": "https://tv-trt1.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "tv_trtavaz",
+      "ad": "TRT AVAZ",
+      "tur": "tv",
+      "kume": "TÜRK DÜNYASI",
+      "yayin": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "tv_trthaber",
+      "ad": "TRT HABER",
+      "tur": "tv",
+      "kume": "HABER",
+      "yayin": "https://tv-trthaber.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "tv_trtbelgesel",
+      "ad": "TRT BELGESEL",
+      "tur": "tv",
+      "kume": "BELGESEL",
+      "yayin": "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "tv_trtspor",
+      "ad": "TRT SPOR",
+      "tur": "tv",
+      "kume": "SPOR",
+      "yayin": "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "tv_trtmuzik",
+      "ad": "TRT MÜZİK",
+      "tur": "tv",
+      "kume": "EZGİ",
+      "yayin": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "tv_trtturk",
+      "ad": "TRT TÜRK",
+      "tur": "tv",
+      "kume": "ULUSAL",
+      "yayin": "https://tv-trtturk.medya.trt.com.tr/master.m3u8"
+    }
+  ],
+  "radyo": [
+    {
+      "id": "rd_trtturku",
+      "ad": "TRT TÜRKÜ",
+      "tur": "radyo",
+      "kume": "HALK EZGİLERİ",
+      "yayin": "https://radio-trtturku.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "rd_trtnagme",
+      "ad": "TRT NAĞME",
+      "tur": "radyo",
+      "kume": "SANAT EZGİLERİ",
+      "yayin": "https://radio-trtnagme.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "rd_trtfm",
+      "ad": "TRT FM",
+      "tur": "radyo",
+      "kume": "GENEL",
+      "yayin": "https://radio-trtfm.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "rd_trtradyo1",
+      "ad": "TRT RADYO 1",
+      "tur": "radyo",
+      "kume": "HABER VE KÜLTÜR",
+      "yayin": "https://radio-trtradyo1.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "rd_trtradyo3",
+      "ad": "TRT RADYO 3",
+      "tur": "radyo",
+      "kume": "ÇOKSESLİ",
+      "yayin": "https://radio-trtradyo3.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "rd_trthaber",
+      "ad": "TRT RADYO HABER",
+      "tur": "radyo",
+      "kume": "HABER",
+      "yayin": "https://radio-trtradyohaber.medya.trt.com.tr/master.m3u8"
+    }
+  ]
+}

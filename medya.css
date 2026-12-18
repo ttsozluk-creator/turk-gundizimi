@@ -1,0 +1,194 @@
+.medya-ust-serit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--yuzey);
+  border-bottom: 1px solid var(--kenar);
+}
+
+.medya-arama {
+  flex: 1;
+  min-width: 180px;
+}
+
+.oynatici-cerceve {
+  background: #05080b;
+  border-bottom: 1px solid var(--kenar);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#tv-video {
+  width: 100%;
+  max-height: 36vh;
+  background: #000;
+  border-radius: 10px;
+  border: 1px solid var(--kenar);
+}
+
+.oynatici-denetimler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ses-bilgi {
+  font-size: 12px;
+  color: var(--vurgu-yesil);
+  font-weight: 700;
+  margin-left: auto;
+}
+
+/* Radyo Yatay Liste (Açılış Varsayılanı) */
+.radyo-liste-kapsayici {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.radyo-liste.yatay {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  gap: 10px;
+  padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+}
+
+.radyo-liste.dikey {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.kanal-kart {
+  min-width: 185px;
+  scroll-snap-align: start;
+  background: var(--yuzey);
+  border: 1px solid var(--kenar);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.kanal-kart.secili {
+  border-color: var(--vurgu);
+  background: #172a3d;
+}
+
+.kanal-ad {
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.4px;
+}
+
+.kanal-kume {
+  font-size: 11px;
+  color: var(--yazi-soluk);
+}
+
+.tv-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+/* Ortam Kaydı ve Kaydırılabilir Zamanlayıcı Kutusu */
+.kayit-paneli {
+  margin: 10px 14px 18px;
+  background: var(--yuzey);
+  border: 1px solid var(--kenar);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kayit-yol-kutu {
+  background: #0b1117;
+  border: 1px dashed var(--kenar);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--yazi-soluk);
+  word-break: break-all;
+}
+
+.kayit-yol-kutu strong {
+  color: #fff;
+}
+
+/* Kaydırılabilir Saat / Dakika Tekeri */
+.teker-kapsayici {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #0b1117;
+  border: 1px solid var(--kenar);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.teker-sutun {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.teker-baslik {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--yazi-soluk);
+  letter-spacing: 0.6px;
+}
+
+.teker-liste {
+  width: 78px;
+  height: 114px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  border: 1px solid var(--kenar);
+  border-radius: 8px;
+  background: var(--yuzey);
+  text-align: center;
+  scrollbar-width: none;
+}
+
+.teker-liste::-webkit-scrollbar {
+  display: none;
+}
+
+.teker-oge {
+  height: 38px;
+  line-height: 38px;
+  scroll-snap-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--yazi-soluk);
+  cursor: pointer;
+}
+
+.teker-oge.etkin {
+  color: #fff;
+  background: rgba(31, 142, 241, 0.25);
+}
+
+.teker-ayirac {
+  font-size: 24px;
+  font-weight: 900;
+  margin-top: 16px;
+}

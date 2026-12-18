@@ -1,0 +1,132 @@
+[
+  {
+    "id": "tr_ankara",
+    "ulke": "TÜRKİYE",
+    "ad": "ANKARA İLİ",
+    "tip": "BÖLGE",
+    "sinir": [
+      39.4,
+      32.1,
+      40.35,
+      33.4
+    ],
+    "tahminiMb": 28
+  },
+  {
+    "id": "tr_izmir",
+    "ulke": "TÜRKİYE",
+    "ad": "İZMİR İLİ",
+    "tip": "BÖLGE",
+    "sinir": [
+      38.05,
+      26.55,
+      38.85,
+      27.6
+    ],
+    "tahminiMb": 24
+  },
+  {
+    "id": "tr_istanbul",
+    "ulke": "TÜRKİYE",
+    "ad": "İSTANBUL İLİ",
+    "tip": "BÖLGE",
+    "sinir": [
+      40.8,
+      28.45,
+      41.35,
+      29.55
+    ],
+    "tahminiMb": 35
+  },
+  {
+    "id": "tr_ege_ic",
+    "ulke": "TÜRKİYE",
+    "ad": "ANKARA – İZMİR GEÇİŞ YOLU",
+    "tip": "KORİDOR",
+    "sinir": [
+      38.2,
+      26.9,
+      40.1,
+      33.1
+    ],
+    "tahminiMb": 64
+  },
+  {
+    "id": "az_tam",
+    "ulke": "AZERBAYCAN",
+    "ad": "AZERBAYCAN (TEK PARÇA)",
+    "tip": "ÜLKE",
+    "sinir": [
+      38.39,
+      44.76,
+      41.91,
+      50.62
+    ],
+    "tahminiMb": 52
+  },
+  {
+    "id": "kz_bat",
+    "ulke": "KAZAKİSTAN",
+    "ad": "KAZAKİSTAN – BATI BÖLGESİ",
+    "tip": "BÖLGE",
+    "sinir": [
+      45.0,
+      46.5,
+      51.8,
+      58.0
+    ],
+    "tahminiMb": 48
+  },
+  {
+    "id": "kz_dogu",
+    "ulke": "KAZAKİSTAN",
+    "ad": "KAZAKİSTAN – ALMATI VE DOĞU",
+    "tip": "BÖLGE",
+    "sinir": [
+      42.0,
+      74.0,
+      50.5,
+      87.3
+    ],
+    "tahminiMb": 56
+  },
+  {
+    "id": "ru_tataristan",
+    "ulke": "RUSYA",
+    "ad": "RUSYA – TATARİSTAN BÖLGESİ",
+    "tip": "BÖLGE",
+    "sinir": [
+      54.0,
+      47.2,
+      56.7,
+      54.3
+    ],
+    "tahminiMb": 44
+  },
+  {
+    "id": "ru_baskurdistan",
+    "ulke": "RUSYA",
+    "ad": "RUSYA – BAŞKURDİSTAN BÖLGESİ",
+    "tip": "BÖLGE",
+    "sinir": [
+      51.6,
+      53.2,
+      56.5,
+      60.0
+    ],
+    "tahminiMb": 49
+  },
+  {
+    "id": "ru_altay",
+    "ulke": "RUSYA",
+    "ad": "RUSYA – ALTAY BÖLGESİ",
+    "tip": "BÖLGE",
+    "sinir": [
+      49.1,
+      84.0,
+      53.8,
+      89.9
+    ],
+    "tahminiMb": 41
+  }
+]
