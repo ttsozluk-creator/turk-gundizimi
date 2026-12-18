@@ -1,7 +1,7 @@
 {
   "name": "Türk Gündizimi — 13 Dünya Takvimi & Yaşam Merkezi",
   "short_name": "Türk Gündizimi",
-  "description": "45 Türk Dili, 13 Dünya Takvimi, Vakitler Kıble & Kur'an, Radyo & Canlı TV + Ayrı TRT, Arı Türk & Orhun, Yaşam Merkezi, Eğlence & Bilgi, Acil & Resmî Yerler, Pil & Güvenlik Merkezi (Yama 28.11)",
+  "description": "45 Türk Dili, Giriş Dil & Adres Tespiti, 13 Dünya Takvimi, Vakitler Kıble & Kur'an, Radyo & Canlı TV + Ayrı TRT, Arı Türk & Orhun, Yaşam Merkezi, Eğlence & Bilgi, Acil & Resmî Yerler ve KKS – Göçebe (Yama 28.13)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -50,9 +50,9 @@
       "url": "./index.html#tv"
     },
     {
-      "name": "Eğlence & Bilgi",
-      "short_name": "Eğlence",
-      "url": "./index.html#game"
+      "name": "KKS – Göçebe",
+      "short_name": "KKS Göçebe",
+      "url": "./index.html#kks"
     }
   ]
 }

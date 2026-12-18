@@ -1,8 +1,8 @@
 {
-  "version": "28.11",
+  "version": "28.13",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T00:35:00+03:00",
-  "notes": "4. Adım (Yama 28.11): Honor (MagicOS) & Samsung (One UI) Pil, Arka Plan ve Güvenlik Merkezi, Gerçek APK İzin Köprüleri, Pil Dostu Hafif Akıcılık Kipi, 0 ms Tema Geçişi, 28 inç/Çentik/Yatay Ekran ve Akıllı Sistem Geri Hareketi Uyumu.",
+  "releasedAt": "2026-12-19T00:42:00+03:00",
+  "notes": "Yama 28.13: Giriş Dil & Adres Tespit Kapısı, Parça 11 Çakışmasız Bağımsız 45 Dil Seçici, 3 Motorlu GPS/Manuel Adres Tespit Merkezi ve Cep Telefonu İnternet Tarayıcısı (100dvh / tek sıra üst çubuk) Kesin Düzenlemesi.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }

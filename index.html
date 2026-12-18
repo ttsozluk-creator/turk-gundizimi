@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Türk Gündizimi — Yama 28.11 (4. Adım: 28" PC / Mobil / Honor &amp; Samsung APK Uyumu • Pil, Arka Plan &amp; Güvenlik Merkezi • 45/45 Dil)</title>
+<title>Türk Gündizimi — Yama 28.13 (Giriş Dil &amp; Adres Tespit Kapısı • Kesin 45 Dil Seçici • Mobil Tarayıcı Düzeni • Tam Sistem)</title>
 <meta name="theme-color" content="#0082B3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -51212,8 +51212,8 @@ body[data-y28-sec] #y28-sec-bar { display: flex; }
 })();
 </script>
 
-<!-- PATCH_START: YAMA_28_11_MASTER -->
-<style id="CSS_YAMA_28_11_MASTER">
+<!-- PATCH_START: YAMA_28_13_MASTER -->
+<style id="CSS_YAMA_28_13_MASTER">
 /* ==================== YAMA 28.10 TEK TEMİZ MİMARİ (ADIM 1 + 2 + 3 + APK KÖPRÜSÜ) ==================== */
 :root { --y28-bar-h: 54px; }
 
@@ -51822,13 +51822,383 @@ body[data-y28-sec] main.wrap {
   font-size: .71rem;
   font-weight: 800;
 }
+
+/* ==================== 12) 5. ADIM (YAMA 28.12): KKS – GÖÇEBE TAM SÜRÜM (SOL ÇEKMECE • 3B • YAN EĞİM • İZLER • ÇEVRİM DIŞI) ==================== */
+#y28-kks-modal .y28-kks-top {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+  background: linear-gradient(135deg, #07192E, #0B2545, #00668E) !important;
+  border-bottom: 1.5px solid #F1C40F !important;
+}
+#y28-kks-modal .y28-kks-tools {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+  background: #0C1A2B !important;
+  border-bottom: 1px solid #1E3654 !important;
+  scrollbar-width: thin !important;
+}
+#y28-kks-modal .y28-kks-chip {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+#y28-kks-modal .y28-kks-stage {
+  perspective: 960px !important;
+  overflow: hidden !important;
+}
+#y28-kks-3d-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  transform-origin: 50% 62% !important;
+  transition: transform .35s ease !important;
+}
+#y28-kks-modal.kks-3d-on #y28-kks-3d-layer {
+  transform: rotateX(34deg) scale(1.18) translateY(-4%) !important;
+}
+#y28-kks-modal.kks-3d-on #y28-kks-3d-badge {
+  display: inline-flex !important;
+}
+#y28-kks-3d-badge {
+  display: none;
+  background: linear-gradient(135deg, #0099CC, #0B2545);
+  color: #F1C40F;
+  border: 1px solid #F1C40F;
+  border-radius: 99px;
+  padding: 3px 9px;
+  font-size: .7rem;
+  font-weight: 900;
+}
+
+/* KKS Sol Çekmece (İzler Kitaplığı, İstatistikler, Rota/Ölç, Favoriler, Çevrim Dışı, Ayarlar) */
+#y28-kks-side-bg {
+  position: fixed;
+  inset: 0;
+  top: var(--y28-bar-h, 54px);
+  z-index: 10370;
+  background: rgba(4, 10, 20, .62);
+  display: none;
+}
+#y28-kks-side-bg.open { display: block; }
+#y28-kks-side {
+  position: fixed;
+  top: var(--y28-bar-h, 54px);
+  left: 0;
+  bottom: 0;
+  width: min(370px, 92vw);
+  z-index: 10375;
+  background: #0B192C;
+  color: #F0F6FC;
+  border-right: 2px solid #F1C40F;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, .65);
+  transform: translateX(-105%);
+  transition: transform .22s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-theme="light"] #y28-kks-side { background: #FFFFFF; color: #102033; }
+#y28-kks-side.open { transform: translateX(0); }
+.y28-ks-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #07192E, #00668E);
+  color: #fff;
+  border-bottom: 2px solid #F1C40F;
+}
+.y28-ks-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, .18);
+  border-bottom: 1px solid var(--border);
+}
+.y28-ks-ntab {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 5px;
+  font-size: .71rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+.y28-ks-ntab.active {
+  background: #0099CC;
+  color: #fff;
+  border-color: #F1C40F;
+}
+.y28-ks-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px max(22px, env(safe-area-inset-bottom, 16px)) 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.y28-ks-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--turq);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: .79rem;
+}
+.y28-ks-card.gold { border-left-color: #F1C40F; }
+.y28-ks-card.ok { border-left-color: #2ECC71; }
+.y28-ks-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.y28-ks-kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px;
+  text-align: center;
+}
+.y28-ks-kpi strong { display: block; font-size: 1.02rem; color: var(--turq); }
+.y28-ks-kpi small { font-size: .69rem; color: var(--muted); }
+.y28-ks-thumbs { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+.y28-ks-thumbs img {
+  width: 52px; height: 42px; object-fit: cover;
+  border-radius: 6px; border: 1px solid #F1C40F; cursor: zoom-in;
+}
+
+/* Canlı Yan Yükseklik & Eğim Profili Grafiği */
+#y28-kks-elev-panel {
+  display: none;
+  background: #071222;
+  border-top: 1.5px solid #234268;
+  padding: 6px 10px 4px 10px;
+  flex-shrink: 0;
+}
+#y28-kks-elev-panel.show { display: block; }
+#y28-kks-elev-svg { width: 100%; height: 76px; display: block; }
+.y28-kks-color-dot {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+}
+.y28-kks-color-dot.active { border-color: #fff; box-shadow: 0 0 0 2px #F1C40F; transform: scale(1.1); }
+
+/* ==================== 13) YAMA 28.13: GİRİŞ DİL & ADRES KAPI + KESİN 45 DİL & ADRES PENCERELERİ + MOBİL TARAYICI DÜZENİ ==================== */
+
+/* Z-INDEX YÜKSELTME: Adres, Konum ve 45 Dil pencereleri HER ŞEYİN ÜSTÜNDE */
+#y27-locpower-sheet, .y27-sheet-bg { z-index: 10520 !important; }
+#y28-entry-gate {
+  position: fixed !important; inset: 0 !important; z-index: 10500 !important;
+  background: rgba(5, 13, 25, .90) !important;
+  display: none; align-items: center; justify-content: center;
+  padding: max(10px, env(safe-area-inset-top, 10px)) 10px max(12px, env(safe-area-inset-bottom, 12px)) 10px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+#y28-entry-gate.open { display: flex !important; }
+.y28-eg-card {
+  width: min(760px, 96vw); max-height: calc(100dvh - 22px);
+  background: #0B192C; color: #F0F6FC;
+  border: 2px solid #F1C40F; border-radius: 16px;
+  box-shadow: 0 18px 52px rgba(0, 0, 0, .75);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+[data-theme="light"] .y28-eg-card { background: #FFFFFF; color: #102033; }
+.y28-eg-hdr {
+  padding: 12px 14px;
+  background: linear-gradient(135deg, #07192E, #0B2545, #0077A3);
+  color: #fff; border-bottom: 2px solid #F1C40F;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.y28-eg-body {
+  padding: 12px 14px; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;
+}
+.y28-eg-box {
+  background: rgba(16, 36, 62, .72); border: 1px solid #234268; border-left: 4px solid #F1C40F;
+  border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+}
+[data-theme="light"] .y28-eg-box { background: #F4F9FC; border-color: #C7DCEB; }
+.y28-eg-foot {
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(0, 0, 0, .14);
+}
+
+/* Bağımsız 45 Dil Seçici Penceresi (#y28-lang-modal — Parça 11'den 100% bağımsız, ASLA kapanıp kaybolmaz) */
+#y28-lang-modal, #y28-addr-modal {
+  position: fixed !important; inset: 0 !important;
+  z-index: 10540 !important;
+  background: rgba(4, 10, 20, .82) !important;
+  display: none; align-items: center; justify-content: center;
+  padding: max(10px, env(safe-area-inset-top, 10px)) 10px max(12px, env(safe-area-inset-bottom, 12px)) 10px;
+}
+#y28-lang-modal.open, #y28-addr-modal.open { display: flex !important; }
+.y28-lm-card {
+  width: min(620px, 96vw); max-height: min(86dvh, 720px);
+  background: var(--card); color: var(--text);
+  border: 2px solid #F1C40F; border-radius: 15px;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, .78);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.y28-lm-hdr {
+  padding: 11px 13px;
+  background: linear-gradient(135deg, #07192E, #0077A3);
+  color: #fff; border-bottom: 2px solid #F1C40F;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.y28-lm-tools {
+  padding: 9px 12px; border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 7px; background: var(--bg);
+}
+.y28-lm-chips {
+  display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin;
+}
+.y28-lm-chip {
+  flex: 0 0 auto; background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 99px;
+  padding: 5px 10px; font-size: .74rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.y28-lm-chip.active { background: #0099CC; color: #fff; border-color: #F1C40F; }
+.y28-lm-list {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 9px 11px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+}
+.y28-lm-opt {
+  display: flex; align-items: center; gap: 7px; padding: 9px 10px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  font-size: .81rem; font-weight: 800; cursor: pointer; text-align: left;
+  transition: border-color .12s, background .12s;
+}
+.y28-lm-opt:hover { border-color: #F1C40F; background: var(--turq-l); }
+.y28-lm-opt.active { background: #0099CC; color: #fff; border-color: #F1C40F; }
+.y28-lm-opt svg { width: 20px; height: 14px; flex-shrink: 0; }
+.y28-addr-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 11px 13px; display: flex; flex-direction: column; gap: 10px;
+}
+.y28-addr-res-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--turq);
+  border-radius: 9px; padding: 8px 10px; font-size: .8rem; cursor: pointer;
+}
+.y28-addr-res-item:hover { border-color: #F1C40F; background: var(--turq-l); }
+
+/* ==================== CEP TELEFONU İNTERNET TARAYICISI ŞEKLİ KESİN DÜZENLEMESİ ==================== */
+html, body {
+  max-width: 100vw !important;
+  overflow-x: clip !important;
+  -webkit-text-size-adjust: 100%;
+}
+/* Gerçek dar mobil ekranda yapay 440px kutu çerçevesini kaldır, tam ekran yap */
+@media (max-width: 767px) {
+  html[data-view="mobile"] body {
+    max-width: 100vw !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .y28-eg-body { grid-template-columns: 1fr !important; }
+  .y28-lm-list { grid-template-columns: 1fr !important; }
+
+  /* Tek sıra, taşmayan, akıcı mobil üst çubuk */
+  #y28-sec-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    min-height: 44px !important;
+    padding: max(5px, env(safe-area-inset-top, 4px)) 6px 5px 6px !important;
+    gap: 5px !important;
+    scrollbar-width: none !important;
+  }
+  #y28-sec-bar::-webkit-scrollbar { display: none; }
+  #y28-sec-bar .y28-sb-left,
+  #y28-sec-bar .y28-sb-right {
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
+    gap: 4px !important;
+  }
+  #y28-sec-bar .y28-sb-ico { width: 32px !important; height: 32px !important; font-size: .9rem !important; }
+  #y28-sec-bar .y28-sb-pill { padding: 4px 8px !important; font-size: .72rem !important; white-space: nowrap !important; }
+  #y28-sec-bar .y28-sb-title { font-size: .77rem !important; max-width: 128px !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+
+  /* Ana Merkez (Cep Tarayıcısı için 100dvh, taşmasız, temiz dikey akış) */
+  #y28-launch-hub {
+    height: 100dvh !important;
+    padding: max(8px, env(safe-area-inset-top, 8px)) 8px max(14px, env(safe-area-inset-bottom, 14px)) 8px !important;
+  }
+  #y28-launch-hub .y28-hub-shell {
+    width: 100% !important; max-width: 100% !important; gap: 8px !important; margin: 0 auto !important;
+  }
+  #y28-launch-hub .y28-hub-top {
+    flex-direction: column !important; align-items: stretch !important; gap: 7px !important;
+  }
+  #y28-launch-hub .y28-hub-top-right {
+    display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; width: 100% !important;
+  }
+  #y28-launch-hub .y28-hub-lang-btn, #y28-hub-addr-btn {
+    flex: 1 1 auto !important; justify-content: center !important; padding: 7px 10px !important; font-size: .78rem !important; min-height: 36px !important;
+  }
+  #y28-launch-hub .y28-hub-live {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important;
+  }
+  #y28-launch-hub .y28-hpill {
+    padding: 7px 6px !important; min-width: 0 !important;
+  }
+  #y28-launch-hub .y28-hpill strong { font-size: .76rem !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #y28-launch-hub .y28-hpill small { font-size: .63rem !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Efekt çipleri mobilde 4 satıra yayılmasın — tek satır yatay kaydırılabilir */
+  #y28-launch-hub .y28-fx-bar {
+    flex-wrap: nowrap !important; gap: 5px !important; align-items: center !important;
+  }
+  #y28-launch-hub .y28-fx-chips {
+    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important; gap: 4px !important; padding-bottom: 3px !important; flex: 1 !important;
+  }
+  #y28-launch-hub .y28-fx-chip { flex: 0 0 auto !important; white-space: nowrap !important; padding: 5px 9px !important; font-size: .71rem !important; }
+  #y28-launch-hub .y28-stage-wrap { min-height: 235px !important; }
+  #y28-launch-hub .y28-mcard { width: 168px !important; height: 158px !important; padding: 10px !important; }
+  #y28-launch-hub .y28-mico svg { width: 34px !important; height: 34px !important; }
+  #y28-launch-hub .y28-mt { font-size: .78rem !important; }
+  #y28-launch-hub .y28-ms { font-size: .66rem !important; }
+  #y2808-hub-opts { padding: 6px 8px !important; gap: 6px !important; justify-content: flex-start !important; }
+  #y28-launch-hub .y28-hub-foot { flex-wrap: wrap !important; gap: 6px !important; }
+
+  /* Mobil tarayıcıda girdi kutularında istenmeyen otomatik büyütmeyi önle */
+  #y28-lang-modal input, #y28-addr-modal input, #y28-entry-gate input, #y28-kks-q, #y28-one-q {
+    font-size: 15px !important;
+    min-height: 38px !important;
+  }
+  /* Takvim & KKS mobil ergonomisi */
+  body[data-y28-sec] main.wrap { padding: 6px 6px max(24px, env(safe-area-inset-bottom, 16px)) 6px !important; }
+  #y28-kks-modal .y28-kks-top { gap: 4px !important; padding: 5px 6px !important; }
+  #y28-kks-modal .y28-kks-search-wrap { order: 10; flex: 1 1 100% !important; min-width: 100% !important; }
+  #y28-kks-modal .y28-kks-fab { width: 34px !important; height: 34px !important; font-size: .92rem !important; }
+}
 </style>
-<script id="JS_YAMA_28_11_MASTER">
+<script id="JS_YAMA_28_13_MASTER">
+
+
 
 (function () {
   'use strict';
-  if (window.__YAMA_28_11_LOADED__) return;
-  window.__YAMA_28_11_LOADED__ = true;
+  if (window.__YAMA_28_13_LOADED__) return;
+  window.__YAMA_28_13_LOADED__ = true;
 
   var LS_FX = 'tg_y28_hub_fx', LS_DIR = 'tg_y28_hub_dir', LS_ON = 'tg_y28_hub_on', LS_SZ = 'tg_y28_top_sz';
 
@@ -52053,7 +52423,7 @@ body[data-y28-sec] main.wrap {
     { id: 'games',   ico: '⭐', t: 'Eğlence & Bilgi' },
     { id: 'urgent',  ico: '🚨', t: 'Acil & Resmî Yerler' },
     { id: 'mgmt',    ico: '🧰', t: 'Yönetim & Ayarlar' },
-    { id: 'kks',     ico: '🗺️', t: 'KKS – Göçebe (Kenarda)', parked: true }
+    { id: 'kks',     ico: '🗺️', t: 'KKS – Göçebe' }
   ];
   var SUB_MODAL_IDS = [
     'y26-health-modal', 'y27-checklist-modal', 'y27-voice-modal', 'y27-tools-modal',
@@ -53863,8 +54233,1134 @@ body[data-y28-sec] main.wrap {
     syncBarHeight();
   }, 550);
 
+
+
+  /* ==================== 18) 5. ADIM (YAMA 28.12): KKS – GÖÇEBE TAM VE KAPSAMLI SÜRÜM ==================== */
+  var LS_KKS_STATE = 'tg_y28_kks_state_v1';
+  var LS_KKS_ROUTES = 'tg_y28_kks_routes_v2';
+  var LS_KKS_OFFLINE = 'tg_y28_kks_offline_v1';
+  var LS_KKS_PREFS = 'tg_y28_kks_prefs_v1';
+
+  var VEH_SPEEDS = {
+    'Yürüyüş': 4.8,
+    'Katlanır E-Bisiklet': 22,
+    'Elektrikli Scooter': 20,
+    'Bisiklet': 16,
+    'Motosiklet': 55,
+    'Binek Araç': 65,
+    'Arazi Aracı': 38,
+    'Otobüs': 55,
+    'Kamyon': 50,
+    'Tır': 48
+  };
+
+  function kksReadState() {
+    var def = { lat: 39.9334, lon: 32.8597, zoom: 14, mapType: 'm', tool: 'pan', slopeUnit: 'both', vehicle: 'Yürüyüş', points: [], favs: [{ id: 'f1', name: 'Ankara Merkez', lat: 39.9334, lon: 32.8597 }] };
+    try { var r = localStorage.getItem(LS_KKS_STATE); if (r) Object.assign(def, JSON.parse(r)); } catch (e) {}
+    return def;
+  }
+  function kksWriteState(st) { try { localStorage.setItem(LS_KKS_STATE, JSON.stringify(st)); } catch (e) {} }
+  function kksReadRoutes() {
+    try {
+      var v2 = JSON.parse(localStorage.getItem(LS_KKS_ROUTES) || 'null');
+      if (Array.isArray(v2)) return v2;
+      var v1 = JSON.parse(localStorage.getItem('tg_y28_kks_routes_v1') || '[]');
+      return Array.isArray(v1) ? v1 : [];
+    } catch (e) { return []; }
+  }
+  function kksWriteRoutes(arr) { try { localStorage.setItem(LS_KKS_ROUTES, JSON.stringify(arr)); } catch (e) {} }
+  function kksReadOffline() {
+    var def = [
+      { id: 'off_ank', name: 'Ankara & Çevresi (Keçiören / Merkez)', lat: 39.9334, lon: 32.8597, zoom: 13, savedAt: 'Hazır Paket' },
+      { id: 'off_izm', name: 'İzmir & Karşıyaka / Şemikler', lat: 38.4682, lon: 27.0885, zoom: 14, savedAt: 'Hazır Paket' }
+    ];
+    try { var r = JSON.parse(localStorage.getItem(LS_KKS_OFFLINE) || 'null'); if (Array.isArray(r) && r.length) return r; } catch (e) {}
+    return def;
+  }
+  function kksWriteOffline(arr) { try { localStorage.setItem(LS_KKS_OFFLINE, JSON.stringify(arr)); } catch (e) {} }
+  function kksReadPrefs() {
+    var def = { lineColor: '#F1C40F', view3d: false, showElev: true, customSpeedKmh: 0 };
+    try { var r = JSON.parse(localStorage.getItem(LS_KKS_PREFS) || 'null'); if (r) Object.assign(def, r); } catch (e) {}
+    return def;
+  }
+  function kksWritePrefs(p) { try { localStorage.setItem(LS_KKS_PREFS, JSON.stringify(p)); } catch (e) {} }
+
+  function kksHavM(a1, o1, a2, o2) {
+    var R = 6371000, dA = (a2 - a1) * Math.PI / 180, dO = (o2 - o1) * Math.PI / 180;
+    var s = Math.sin(dA / 2) * Math.sin(dA / 2) + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * Math.sin(dO / 2) * Math.sin(dO / 2);
+    return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+
+  function kksCalcRouteMetrics(pts, vehicle) {
+    var distM = 0, climb = 0, desc = 0, maxPct = 0, segs = [];
+    for (var i = 1; i < pts.length; i++) {
+      var d = kksHavM(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon);
+      distM += d;
+      var pct = 0;
+      if (typeof pts[i].ele === 'number' && typeof pts[i - 1].ele === 'number' && d > 1) {
+        var de = pts[i].ele - pts[i - 1].ele;
+        if (de > 0) climb += de; else desc += (-de);
+        pct = (de / d) * 100;
+        if (Math.abs(pct) > maxPct) maxPct = Math.abs(pct);
+      }
+      segs.push({ d: d, pct: pct });
+    }
+    var spd = VEH_SPEEDS[vehicle] || 15;
+    var prefs = kksReadPrefs();
+    if (prefs.customSpeedKmh > 0) spd = prefs.customSpeedKmh;
+    var mins = Math.round(((distM / 1000) / Math.max(1, spd)) * 60);
+    var deg = Math.atan(maxPct / 100) * 180 / Math.PI;
+    return { distM: distM, climb: climb, desc: desc, maxPct: maxPct, maxDeg: deg, mins: mins, segs: segs };
+  }
+
+  function fmtDist12(m) { return m >= 1000 ? ((m / 1000).toFixed(2) + ' km') : (Math.round(m) + ' m'); }
+  function fmtDur12(mins) {
+    if (mins < 1) return '< 1 dk';
+    var h = Math.floor(mins / 60), r = mins % 60;
+    return h > 0 ? (h + ' sa ' + r + ' dk') : (r + ' dk');
+  }
+
+  /* 3B Perspektif Görünüm Aç / Kapat */
+  window.y28KksToggle3D = function (forceVal) {
+    var prefs = kksReadPrefs();
+    prefs.view3d = (typeof forceVal === 'boolean') ? forceVal : !prefs.view3d;
+    kksWritePrefs(prefs);
+    var m = document.getElementById('y28-kks-modal');
+    if (m) m.classList.toggle('kks-3d-on', !!prefs.view3d);
+    var btn = document.getElementById('y28-kks-3d-btn');
+    if (btn) {
+      btn.classList.toggle('active', !!prefs.view3d);
+      btn.textContent = prefs.view3d ? '🧊 3B ✓' : '🧊 3B';
+    }
+    toast10(prefs.view3d ? '🧊 3B Eğik Arazi Görünümü açıldı' : '🗺️ 2B Düz Görünüme dönüldü');
+  };
+
+  /* Rota Renk Uygulama */
+  function applyKksLineColor12() {
+    var prefs = kksReadPrefs();
+    var poly = document.querySelector('#y28-kks-svg polyline');
+    if (poly && prefs.lineColor) poly.setAttribute('stroke', prefs.lineColor);
+  }
+  window.y28KksSetLineColor = function (col) {
+    var prefs = kksReadPrefs(); prefs.lineColor = col; kksWritePrefs(prefs);
+    applyKksLineColor12();
+    renderKksSideBody12();
+  };
+
+  /* Canlı Yan Yükseklik & % / ° Eğim Profili (SVG — Renkli Eğim Şiddeti) */
+  function renderKksElevGraph12() {
+    var panel = document.getElementById('y28-kks-elev-panel');
+    var svg = document.getElementById('y28-kks-elev-svg');
+    if (!panel || !svg) return;
+    var st = kksReadState(), pts = Array.isArray(st.points) ? st.points : [];
+    var prefs = kksReadPrefs();
+    if (!prefs.showElev || pts.length < 2) { panel.classList.remove('show'); return; }
+    panel.classList.add('show');
+
+    var known = pts.filter(function (p) { return typeof p.ele === 'number'; });
+    var baseEle = known.length ? known[0].ele : 850;
+    var eles = pts.map(function (p) { return typeof p.ele === 'number' ? p.ele : baseEle; });
+    var mn = Math.min.apply(null, eles), mx = Math.max.apply(null, eles), span = Math.max(12, mx - mn);
+    var met = kksCalcRouteMetrics(pts, st.vehicle);
+    var W = 560, H = 72, padL = 8, padR = 8, topY = 18, botY = 66;
+
+    var xy = eles.map(function (e, idx) {
+      var x = padL + (idx / Math.max(1, eles.length - 1)) * (W - padL - padR);
+      var y = botY - ((e - mn) / span) * (botY - topY);
+      return [x, y];
+    });
+    var polyArea = padL + ',' + botY + ' ' + xy.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + ' ' + (W - padR) + ',' + botY;
+    var segLines = '';
+    for (var i = 1; i < xy.length; i++) {
+      var absP = Math.abs((met.segs[i - 1] && met.segs[i - 1].pct) || 0);
+      var col = absP >= 14 ? '#EF4444' : (absP >= 7 ? '#F59E0B' : '#2ECC71');
+      segLines += '<line x1="' + xy[i - 1][0].toFixed(1) + '" y1="' + xy[i - 1][1].toFixed(1) + '" x2="' + xy[i][0].toFixed(1) + '" y2="' + xy[i][1].toFixed(1) + '" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>';
+    }
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML =
+      '<polygon points="' + polyArea + '" fill="rgba(0,180,229,0.22)"/>' +
+      segLines +
+      '<text x="8" y="13" fill="#7FE4FF" font-size="10.5" font-weight="800">⛰️ ' + Math.round(mn) + '–' + Math.round(mx) + ' m • ↑' + Math.round(met.climb) + ' m ↓' + Math.round(met.desc) + ' m</text>' +
+      '<text x="' + (W - 8) + '" y="13" text-anchor="end" fill="#F1C40F" font-size="10.5" font-weight="800">En Dik: %' + met.maxPct.toFixed(1) + ' / ' + met.maxDeg.toFixed(1) + '° • ⏱️ ~' + fmtDur12(met.mins) + ' (' + esc(st.vehicle) + ')</text>';
+    applyKksLineColor12();
+  }
+
+  /* Rota İşlemleri: Döngü / Gidiş-Dönüş / Ters Çevir */
+  window.y28KksRouteOp12 = function (op) {
+    var st = kksReadState(), pts = Array.isArray(st.points) ? st.points : [];
+    if (pts.length < 2) { toast10('Önce haritada en az 2 nokta çizin'); return; }
+    if (op === 'loop') pts.push({ lat: pts[0].lat, lon: pts[0].lon, ele: pts[0].ele });
+    else if (op === 'round') pts = pts.concat(pts.slice(0, -1).reverse().map(function (p) { return { lat: p.lat, lon: p.lon, ele: p.ele }; }));
+    else if (op === 'rev') pts.reverse();
+    st.points = pts;
+    kksWriteState(st);
+    if (typeof window.openKKSGocebe === 'function') window.openKKSGocebe();
+    toast10(op === 'loop' ? '🔁 Döngü (Tur) kapatıldı' : (op === 'round' ? '⇄ Gidiş-Dönüş oluşturuldu' : '🔄 Rota yönü tersine çevrildi'));
+  };
+
+  /* Rotaya Çoklu Fotoğraf Ekleme (Küçültülmüş Önizleme) */
+  window._y28KksTempPhotos12 = window._y28KksTempPhotos12 || [];
+  window.y28KksHandlePhotoAdd = function (fileList) {
+    var files = Array.from(fileList || []);
+    if (!files.length) return;
+    files.slice(0, 4).forEach(function (file) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var cv = document.createElement('canvas');
+            var maxW = 360, ratio = Math.min(1, maxW / (img.width || 360));
+            cv.width = Math.round((img.width || 360) * ratio);
+            cv.height = Math.round((img.height || 240) * ratio);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            var dataUrl = cv.toDataURL('image/jpeg', 0.72);
+            window._y28KksTempPhotos12.push({ name: file.name, data: dataUrl });
+            toast10('📷 Fotoğraf eklendi: ' + file.name);
+            renderKksSideBody12();
+          } catch (e) {}
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  };
+
+  /* İzler Kitaplığına Ad & Not & Fotoğraflarla Rota Kaydet */
+  window.y28KksSaveRoute12 = function () {
+    var st = kksReadState(), pts = Array.isArray(st.points) ? st.points : [];
+    if (pts.length < 2) { toast10('Önce harita üzerinde en az 2 nokta çizin'); return; }
+    var nmEl = document.getElementById('y28-ks-rname');
+    var ntEl = document.getElementById('y28-ks-rnote');
+    var nm = (nmEl && nmEl.value.trim()) ? nmEl.value.trim() : ('Göçebe İzi • ' + new Date().toLocaleDateString('tr-TR'));
+    var note = (ntEl && ntEl.value.trim()) ? ntEl.value.trim() : '';
+    var met = kksCalcRouteMetrics(pts, st.vehicle);
+    var list = kksReadRoutes();
+    list.unshift({
+      id: 'kks_rt_' + Date.now(),
+      name: nm,
+      note: note,
+      date: new Date().toLocaleString('tr-TR'),
+      vehicle: st.vehicle || 'Yürüyüş',
+      distM: met.distM,
+      climb: met.climb,
+      maxPct: met.maxPct,
+      points: pts,
+      photos: (window._y28KksTempPhotos12 || []).slice(0, 6)
+    });
+    kksWriteRoutes(list);
+    window._y28KksTempPhotos12 = [];
+    toast10('💾 İzler Kitaplığına kaydedildi: ' + nm);
+    renderKksSideBody12();
+  };
+
+  window.y28KksLoadRoute12 = function (idx) {
+    var rt = kksReadRoutes()[idx]; if (!rt || !rt.points || !rt.points.length) return;
+    var st = kksReadState();
+    st.points = rt.points;
+    st.lat = rt.points[0].lat;
+    st.lon = rt.points[0].lon;
+    st.zoom = 15;
+    if (rt.vehicle) st.vehicle = rt.vehicle;
+    kksWriteState(st);
+    window.y28KksCloseSide();
+    if (typeof window.openKKSGocebe === 'function') window.openKKSGocebe();
+    toast10('📂 Rota yüklendi: ' + rt.name);
+  };
+  window.y28KksDelRoute12 = function (idx) {
+    var list = kksReadRoutes(); list.splice(idx, 1); kksWriteRoutes(list);
+    renderKksSideBody12();
+  };
+
+  /* Çevrim Dışı Bölge Paketi Kaydet / Odaklan / Sil */
+  window.y28KksSaveOfflineArea = function () {
+    var st = kksReadState();
+    var nmEl = document.getElementById('y28-ks-offname');
+    var nm = (nmEl && nmEl.value.trim()) ? nmEl.value.trim() : ('Bölge (' + st.lat.toFixed(3) + ', ' + st.lon.toFixed(3) + ')');
+    var list = kksReadOffline();
+    list.unshift({ id: 'off_' + Date.now(), name: nm, lat: st.lat, lon: st.lon, zoom: st.zoom, savedAt: new Date().toLocaleDateString('tr-TR') });
+    kksWriteOffline(list);
+    toast10('📥 Çevrim dışı bölge kaydedildi: ' + nm);
+    renderKksSideBody12();
+  };
+  window.y28KksJumpOfflineArea = function (idx) {
+    var it = kksReadOffline()[idx]; if (!it) return;
+    var st = kksReadState();
+    st.lat = it.lat; st.lon = it.lon; st.zoom = it.zoom || 14;
+    kksWriteState(st);
+    window.y28KksCloseSide();
+    if (typeof window.openKKSGocebe === 'function') window.openKKSGocebe();
+    toast10('🗺️ Bölge açıldı: ' + it.name);
+  };
+  window.y28KksDelOfflineArea = function (idx) {
+    var list = kksReadOffline(); list.splice(idx, 1); kksWriteOffline(list);
+    renderKksSideBody12();
+  };
+
+  /* KKS Sol Çekmece (6 Sekmeli) */
+  var _kksSideTab = 'tracks';
+  function ensureKksSideDrawer12() {
+    if (!document.getElementById('y28-kks-side-bg')) {
+      var bg = document.createElement('div'); bg.id = 'y28-kks-side-bg';
+      bg.onclick = window.y28KksCloseSide;
+      document.body.appendChild(bg);
+    }
+    var dr = document.getElementById('y28-kks-side');
+    if (!dr) {
+      dr = document.createElement('div'); dr.id = 'y28-kks-side';
+      dr.innerHTML =
+        '<div class="y28-ks-hdr"><strong>🗺️ KKS – Göçebe Merkezi</strong><button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="window.y28KksCloseSide()">✕</button></div>' +
+        '<div class="y28-ks-nav" id="y28-ks-nav">' +
+          '<button type="button" class="y28-ks-ntab" data-kt="tracks" onclick="window.y28KksSwitchSide(\'tracks\')">📂 İzler</button>' +
+          '<button type="button" class="y28-ks-ntab" data-kt="stats" onclick="window.y28KksSwitchSide(\'stats\')">📊 İstatistik</button>' +
+          '<button type="button" class="y28-ks-ntab" data-kt="draw" onclick="window.y28KksSwitchSide(\'draw\')">✏️ Çiz &amp; Ölç</button>' +
+          '<button type="button" class="y28-ks-ntab" data-kt="favs" onclick="window.y28KksSwitchSide(\'favs\')">⭐ Favoriler</button>' +
+          '<button type="button" class="y28-ks-ntab" data-kt="offline" onclick="window.y28KksSwitchSide(\'offline\')">📥 Çevrim Dışı</button>' +
+          '<button type="button" class="y28-ks-ntab" data-kt="prefs" onclick="window.y28KksSwitchSide(\'prefs\')">⚙️ Ayarlar</button>' +
+        '</div>' +
+        '<div class="y28-ks-body" id="y28-ks-body"></div>';
+      document.body.appendChild(dr);
+    }
+    return dr;
+  }
+
+  window.y28KksOpenSide = function (tab) {
+    ensureKksSideDrawer12();
+    if (tab) _kksSideTab = tab;
+    document.getElementById('y28-kks-side-bg').classList.add('open');
+    document.getElementById('y28-kks-side').classList.add('open');
+    renderKksSideBody12();
+  };
+  window.y28KksCloseSide = function () {
+    var bg = document.getElementById('y28-kks-side-bg'); if (bg) bg.classList.remove('open');
+    var dr = document.getElementById('y28-kks-side'); if (dr) dr.classList.remove('open');
+  };
+  window.y28KksSwitchSide = function (tab) { _kksSideTab = tab; renderKksSideBody12(); };
+
+  function renderKksSideBody12() {
+    var body = document.getElementById('y28-ks-body'); if (!body) return;
+    document.querySelectorAll('#y28-ks-nav .y28-ks-ntab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.kt === _kksSideTab);
+    });
+    var st = kksReadState(), routes = kksReadRoutes(), prefs = kksReadPrefs();
+
+    if (_kksSideTab === 'tracks') {
+      var tempPh = window._y28KksTempPhotos12 || [];
+      body.innerHTML =
+        '<div class="y28-ks-card gold">' +
+          '<strong style="color:#F1C40F">💾 Aktif Rotayı Kitaplığa Kaydet</strong>' +
+          '<input id="y28-ks-rname" type="text" placeholder="Rota adı (Örn: Eymir Gölü Bisiklet Turu)">' +
+          '<input id="y28-ks-rnote" type="text" placeholder="Kısa not (zemin, su kaynağı, eğim notu...)">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button type="button" class="btn-o btn-sm" onclick="document.getElementById(\'y28-ks-ph-in\').click()">📷 Fotoğraf Ekle (' + tempPh.length + ')</button>' +
+            '<input id="y28-ks-ph-in" type="file" accept="image/*" multiple style="display:none" onchange="window.y28KksHandlePhotoAdd(this.files);this.value=\'\'">' +
+            '<button type="button" class="btn-ok btn-sm" onclick="window.y28KksSaveRoute12()">💾 Rotayı Kaydet</button>' +
+          '</div>' +
+          (tempPh.length ? ('<div class="y28-ks-thumbs">' + tempPh.map(function (p) { return '<img src="' + p.data + '" alt="' + esc(p.name) + '">'; }).join('') + '</div>') : '') +
+        '</div>' +
+        '<div style="font-size:.76rem;font-weight:800;color:var(--turq)">📂 İzler Kitaplığı (' + routes.length + ' Kayıt)</div>' +
+        (routes.length ? routes.map(function (rt, idx) {
+          var met = kksCalcRouteMetrics(rt.points || [], rt.vehicle);
+          return '<div class="y28-ks-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
+              '<div style="cursor:pointer;flex:1" onclick="window.y28KksLoadRoute12(' + idx + ')">' +
+                '<strong>🗺️ ' + esc(rt.name) + '</strong>' +
+                '<div class="muted" style="font-size:.7rem">' + esc(rt.vehicle || 'Yürüyüş') + ' • ' + fmtDist12(met.distM) + ' • ↑' + Math.round(met.climb) + ' m • %' + met.maxPct.toFixed(1) + ' • ' + esc(rt.date || '') + '</div>' +
+                (rt.note ? ('<div style="font-size:.72rem;margin-top:2px">' + esc(rt.note) + '</div>') : '') +
+              '</div>' +
+              '<button type="button" class="btn-d btn-sm" onclick="window.y28KksDelRoute12(' + idx + ')">🗑️</button>' +
+            '</div>' +
+            (Array.isArray(rt.photos) && rt.photos.length ? ('<div class="y28-ks-thumbs">' + rt.photos.map(function (p) { return p.data ? ('<img src="' + p.data + '" onclick="var z=document.getElementById(\'img-zoom-bg\'),e=document.getElementById(\'img-zoom-el\');if(z&&e){e.src=this.src;z.classList.add(\'open\');}">') : ''; }).join('') + '</div>') : '') +
+          '</div>';
+        }).join('') : '<div class="muted" style="font-size:.78rem">Henüz kayıtlı rota yok. Haritada çizip yukarıdan ad vererek kaydedin.</div>') +
+        '<div class="y28-ks-card ok">' +
+          '<strong>📁 Kalıcı Dosya Yönetimi (Cihazda Saklanır)</strong>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
+            '<button type="button" class="btn-ok btn-sm" onclick="window.y28KksExport(\'gpx\')">💾 GPX</button>' +
+            '<button type="button" class="btn btn-sm" onclick="window.y28KksExport(\'kml\')">💾 KML</button>' +
+            '<button type="button" class="btn-g btn-sm" onclick="window.y28KksExport(\'geojson\')">💾 GeoJSON</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="document.getElementById(\'y28-kks-fin\').click()">📂 Dosya Aç</button>' +
+          '</div>' +
+        '</div>';
+    } else if (_kksSideTab === 'stats') {
+      var totDist = 0, totClimb = 0, maxSlope = 0;
+      routes.forEach(function (rt) {
+        var m = kksCalcRouteMetrics(rt.points || [], rt.vehicle);
+        totDist += m.distM; totClimb += m.climb;
+        if (m.maxPct > maxSlope) maxSlope = m.maxPct;
+      });
+      var curM = kksCalcRouteMetrics(st.points || [], st.vehicle);
+      body.innerHTML =
+        '<div class="y28-ks-stat-grid">' +
+          '<div class="y28-ks-kpi"><strong>' + routes.length + '</strong><small>Kayıtlı İz</small></div>' +
+          '<div class="y28-ks-kpi"><strong>' + fmtDist12(totDist) + '</strong><small>Toplam Kitaplık Mesafesi</small></div>' +
+          '<div class="y28-ks-kpi"><strong>↑ ' + Math.round(totClimb) + ' m</strong><small>Toplam Tırmanış</small></div>' +
+          '<div class="y28-ks-kpi"><strong>%' + maxSlope.toFixed(1) + '</strong><small>En Dik Eğim Rekoru</small></div>' +
+        '</div>' +
+        '<div class="y28-ks-card gold">' +
+          '<strong style="color:#F1C40F">📍 Aktif Rota Analizi (' + esc(st.vehicle) + ')</strong>' +
+          '<div>• Mesafe: <strong>' + fmtDist12(curM.distM) + '</strong> (' + (st.points ? st.points.length : 0) + ' nokta)</div>' +
+          '<div>• Tahmini Süre: <strong>' + fmtDur12(curM.mins) + '</strong></div>' +
+          '<div>• Tırmanış / İniş: <strong>↑ ' + Math.round(curM.climb) + ' m / ↓ ' + Math.round(curM.desc) + ' m</strong></div>' +
+          '<div>• En Dik Eğim: <strong>%' + curM.maxPct.toFixed(1) + ' / ' + curM.maxDeg.toFixed(1) + '°</strong></div>' +
+        '</div>';
+    } else if (_kksSideTab === 'draw') {
+      body.innerHTML =
+        '<div class="y28-ks-card">' +
+          '<strong>✏️ Harita Çizim &amp; Ölçüm Kipleri</strong>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28KksCloseSide();window.y28KksSetTool(\'pan\')">🖐️ Serbest Gez</button>' +
+            '<button type="button" class="btn-ok btn-sm" onclick="window.y28KksCloseSide();window.y28KksSetTool(\'draw\')">✏️ Rota Çiz</button>' +
+            '<button type="button" class="btn btn-sm" onclick="window.y28KksCloseSide();window.y28KksSetTool(\'area\')">🌾 Alan Ölç (m² / Dönüm)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="y28-ks-card gold">' +
+          '<strong>🔁 Gelişmiş Rota Dönüşümleri</strong>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28KksRouteOp12(\'loop\')">🔁 Döngü (Tur)</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28KksRouteOp12(\'round\')">⇄ Gidiş-Dönüş</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28KksRouteOp12(\'rev\')">🔄 Ters Çevir</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28KksUndo();renderKksElevGraph12()">↩️ Geri Al</button>' +
+            '<button type="button" class="btn-d btn-sm" onclick="window.y28KksClear();renderKksElevGraph12()">🧹 Temizle</button>' +
+          '</div>' +
+        '</div>';
+    } else if (_kksSideTab === 'favs') {
+      body.innerHTML =
+        '<div class="y28-ks-card gold">' +
+          '<strong>⭐ Yeni Favori Yer Ekle</strong>' +
+          '<div style="display:flex;gap:6px"><input id="y28-kks-fav-in" type="text" placeholder="Örn: Ev, İş, Tarla, Yayla..." style="flex:1"><button type="button" class="btn-ok btn-sm" onclick="window.y28KksAddCurFav();setTimeout(function(){window.y28KksOpenSide(\'favs\');},50)">⭐ Ekle</button></div>' +
+        '</div>' +
+        (st.favs || []).map(function (f, idx) {
+          return '<div class="y28-ks-card" style="flex-direction:row;align-items:center;justify-content:space-between">' +
+            '<div style="cursor:pointer;flex:1" onclick="window.y28KksCloseSide();window.y28KksJumpFav(' + idx + ')"><strong>⭐ ' + esc(f.name) + '</strong><div class="muted" style="font-size:.7rem">' + Number(f.lat).toFixed(5) + ', ' + Number(f.lon).toFixed(5) + '</div></div>' +
+            '<button type="button" class="btn-d btn-sm" onclick="window.y28KksDelFav(' + idx + ');setTimeout(function(){window.y28KksOpenSide(\'favs\');},50)">🗑️</button></div>';
+        }).join('');
+    } else if (_kksSideTab === 'offline') {
+      var offs = kksReadOffline();
+      body.innerHTML =
+        '<div class="y28-ks-card ok">' +
+          '<strong>📥 Çevrim Dışı Bölge Kaydet (Ücretsiz &amp; Reklamsız)</strong>' +
+          '<div class="muted" style="font-size:.72rem">Seçtiğiniz koordinat, yakınlaştırma ve üzerindeki GPX/KML izleri cihaz belleğinde kalır; internetsiz ortamda da rota ölçümü ve çizim devam eder.</div>' +
+          '<div style="display:flex;gap:6px"><input id="y28-ks-offname" type="text" placeholder="Örn: Şemikler Sahil / Keçiören..." style="flex:1"><button type="button" class="btn-ok btn-sm" onclick="window.y28KksSaveOfflineArea()">📥 Kaydet</button></div>' +
+        '</div>' +
+        offs.map(function (o, idx) {
+          return '<div class="y28-ks-card" style="flex-direction:row;align-items:center;justify-content:space-between">' +
+            '<div style="cursor:pointer;flex:1" onclick="window.y28KksJumpOfflineArea(' + idx + ')"><strong>🗺️ ' + esc(o.name) + '</strong><div class="muted" style="font-size:.7rem">' + Number(o.lat).toFixed(4) + ', ' + Number(o.lon).toFixed(4) + ' • Z' + (o.zoom || 14) + ' • ' + esc(o.savedAt || '') + '</div></div>' +
+            '<button type="button" class="btn-d btn-sm" onclick="window.y28KksDelOfflineArea(' + idx + ')">🗑️</button></div>';
+        }).join('');
+    } else {
+      var colors = ['#F1C40F', '#00B4E5', '#2ECC71', '#EF4444', '#F97316', '#A855F7'];
+      body.innerHTML =
+        '<div class="y28-ks-card gold">' +
+          '<strong>🎨 Rota Çizgi Rengi</strong>' +
+          '<div style="display:flex;gap:8px;align-items:center">' +
+            colors.map(function (c) {
+              return '<button type="button" class="y28-kks-color-dot' + (prefs.lineColor === c ? ' active' : '') + '" style="background:' + c + '" onclick="window.y28KksSetLineColor(\'' + c + '\')"></button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="y28-ks-card">' +
+          '<strong>⛰️ Eğim &amp; Görünüm Seçenekleri</strong>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28KksCycleSlope();renderKksElevGraph12()">⛰️ Eğim Birimi (%, °, İkisi)</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28KksToggle3D()">' + (prefs.view3d ? '🧊 3B Görünüm: Açık ✓' : '🧊 3B Görünüm: Kapalı') + '</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="var p=JSON.parse(localStorage.getItem(\'' + LS_KKS_PREFS + '\')||\'{\\\"showElev\\\":true}\');p.showElev=(p.showElev===false);localStorage.setItem(\'' + LS_KKS_PREFS + '\',JSON.stringify(p));window.y28KksSwitchSide(\'prefs\');if(typeof window.y28KksRefreshElev12===\'function\')window.y28KksRefreshElev12();">' + (prefs.showElev !== false ? '📈 Yan Yükseklik Grafiği: Açık ✓' : '📈 Yan Yükseklik Grafiği: Kapalı') + '</button>' +
+          '</div>' +
+        '</div>';
+    }
+  }
+  window.y28KksRefreshElev12 = renderKksElevGraph12;
+
+  /* KKS – Göçebe Açılışını Tam Sürüm Arayüzüne Yükselt */
+  function upgradeKksFull12() {
+    var m = document.getElementById('y28-kks-modal'); if (!m) return;
+    var prefs = kksReadPrefs();
+    m.classList.toggle('kks-3d-on', !!prefs.view3d);
+
+    /* Üst şeritteki eski yinelenen Ev/Kılavuz düğmelerini temizle (zaten sabit üst çubuk var); Sol Çekmece + 3B + İzler ekle */
+    var top = m.querySelector('.y28-kks-top');
+    if (top && !document.getElementById('y28-kks-menu-btn')) {
+      var oldHome = top.querySelector('.y28-sb-ico.home'); if (oldHome) oldHome.remove();
+      var oldGuide = top.querySelector('[onclick*="y28OpenSectionGuide"]'); if (oldGuide) oldGuide.remove();
+
+      var menuBtn = document.createElement('button');
+      menuBtn.type = 'button'; menuBtn.id = 'y28-kks-menu-btn'; menuBtn.className = 'btn btn-sm';
+      menuBtn.textContent = '☰ Menü';
+      menuBtn.onclick = function () { window.y28KksOpenSide('tracks'); };
+      top.insertBefore(menuBtn, top.firstChild);
+
+      var b3d = document.createElement('button');
+      b3d.type = 'button'; b3d.id = 'y28-kks-3d-btn'; b3d.className = 'btn-o btn-sm' + (prefs.view3d ? ' active' : '');
+      b3d.style.cssText = 'color:#fff;border-color:#7FE4FF';
+      b3d.textContent = prefs.view3d ? '🧊 3B ✓' : '🧊 3B';
+      b3d.onclick = function () { window.y28KksToggle3D(); };
+      top.appendChild(b3d);
+
+      var bTrk = document.createElement('button');
+      bTrk.type = 'button'; bTrk.className = 'btn-ok btn-sm';
+      bTrk.textContent = '📂 İzler';
+      bTrk.onclick = function () { window.y28KksOpenSide('tracks'); };
+      top.appendChild(bTrk);
+    }
+
+    /* Araç seçiciyi genişlet (Katlanır E-Bisiklet, Elektrikli Scooter, Arazi Aracı) */
+    var vehSel = document.getElementById('y28-kks-veh');
+    if (vehSel && !vehSel.querySelector('option[value="Katlanır E-Bisiklet"]')) {
+      var st = kksReadState();
+      var allVehs = ['Yürüyüş','Katlanır E-Bisiklet','Elektrikli Scooter','Bisiklet','Motosiklet','Binek Araç','Arazi Aracı','Otobüs','Kamyon','Tır'];
+      if (st.vehicle && allVehs.indexOf(st.vehicle) === -1) allVehs.push(st.vehicle);
+      vehSel.innerHTML = allVehs.map(function (v) {
+        return '<option value="' + esc(v) + '"' + (st.vehicle === v ? ' selected' : '') + '>' + esc(v) + '</option>';
+      }).join('') + '<option value="__custom__">✏️ Diğer (Kendin Yaz)...</option>';
+    }
+
+    /* Araç çubuğuna Döngü / Gidiş-Dönüş / Ters Çevir / Fotoğraf düğmeleri ekle */
+    var tools = m.querySelector('.y28-kks-tools');
+    if (tools && !document.getElementById('y28-kks-ops12')) {
+      var ops = document.createElement('div'); ops.id = 'y28-kks-ops12';
+      ops.style.cssText = 'display:inline-flex;gap:4px;align-items:center;flex:0 0 auto';
+      ops.innerHTML =
+        '<button type="button" class="y28-kks-chip" onclick="window.y28KksRouteOp12(\'loop\')">🔁 Döngü</button>' +
+        '<button type="button" class="y28-kks-chip" onclick="window.y28KksRouteOp12(\'round\')">⇄ Gidiş-Dönüş</button>' +
+        '<button type="button" class="y28-kks-chip" onclick="window.y28KksRouteOp12(\'rev\')">🔄 Ters Çevir</button>' +
+        '<button type="button" class="y28-kks-chip" onclick="window.y28KksOpenSide(\'tracks\')">📷 Kaydet / Foto</button>';
+      tools.appendChild(ops);
+    }
+
+    /* 3B katman sarmalayıcısı (iframe + svg birlikte eğilir, hizalama bozulmaz) */
+    var stage = m.querySelector('.y28-kks-stage');
+    var ifr = document.getElementById('y28-kks-iframe');
+    var svg = document.getElementById('y28-kks-svg');
+    if (stage && ifr && svg && !document.getElementById('y28-kks-3d-layer')) {
+      var layer = document.createElement('div'); layer.id = 'y28-kks-3d-layer';
+      stage.insertBefore(layer, stage.firstChild);
+      layer.appendChild(ifr);
+      layer.appendChild(svg);
+    }
+    var hud = m.querySelector('.y28-kks-hud-tl');
+    if (hud && !document.getElementById('y28-kks-3d-badge')) {
+      var b3 = document.createElement('span'); b3.id = 'y28-kks-3d-badge';
+      b3.textContent = '🧊 3B Eğik Görünüm';
+      hud.appendChild(b3);
+    }
+
+    /* Alt şeride GeoJSON dışa aktarma + Canlı Yan Yükseklik & Eğim Profili ekle */
+    var bot = m.querySelector('.y28-kks-bot');
+    if (bot) {
+      if (!document.getElementById('y28-kks-elev-panel')) {
+        var ep = document.createElement('div'); ep.id = 'y28-kks-elev-panel';
+        ep.innerHTML = '<svg id="y28-kks-elev-svg"></svg>';
+        bot.parentNode.insertBefore(ep, bot);
+      }
+      var kmlBtn = bot.querySelector('[onclick*="y28KksExport(\'kml\')"]');
+      if (kmlBtn && !bot.querySelector('[onclick*="y28KksExport(\'geojson\')"]')) {
+        var gjBtn = document.createElement('button'); gjBtn.type = 'button'; gjBtn.className = 'btn-g btn-sm';
+        gjBtn.textContent = '💾 GeoJSON';
+        gjBtn.onclick = function () { window.y28KksExport('geojson'); };
+        kmlBtn.parentNode.insertBefore(gjBtn, kmlBtn.nextSibling);
+      }
+    }
+
+    /* Çizim katmanında fare tekerleği ile yakınlaştırma + nokta sonrası grafik yenileme */
+    if (svg && !svg._y2812Bound) {
+      svg._y2812Bound = true;
+      svg.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        if (typeof window.y28KksZoom === 'function') window.y28KksZoom(e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+      svg.addEventListener('click', function () {
+        setTimeout(renderKksElevGraph12, 120);
+        setTimeout(renderKksElevGraph12, 1100);
+      });
+    }
+    renderKksElevGraph12();
+  }
+
+  if (typeof window.openKKSGocebe === 'function' && !window.openKKSGocebe.__y2812) {
+    var origKks12 = window.openKKSGocebe;
+    var wrapKks12 = function () {
+      var r = origKks12.apply(this, arguments);
+      setTimeout(upgradeKksFull12, 40);
+      setTimeout(renderKksElevGraph12, 220);
+      return r;
+    };
+    wrapKks12.__y2812 = true;
+    window.openKKSGocebe = wrapKks12;
+  }
+
+
+
+  /* ==================== 19) YAMA 28.13: KESİN 45 DİL SEÇİCİ + ADRES TESPİTİ + GİRİŞ KAPISI + MOBİL TARAYICI ONARIMI ==================== */
+  var LS_ENTRY_DONE = 'tg_y28_entry_done_v1';
+  var LS_ENTRY_SHOW = 'tg_y28_entry_always_v1';
+  var LS_SAVED_ADDR = 'tg_y28_addr_v1';
+
+  var FALLBACK_LANGS_45 = [
+    ['ari_turk', '✦ Arı Türk Abecesi (Yeni Göktürk)', 'ari'],
+    ['tr', '1. Türkiye Türkçesi', 'oguz'], ['az', '2. Azerbaycan Türkçesi', 'oguz'],
+    ['tk', '3. Türkmence', 'oguz'], ['gag', '4. Gagavuzca', 'oguz'],
+    ['tr_bl', '5. Balkan Türkçesi', 'oguz'], ['tr_iq', '6. Irak Türkmen Türkçesi', 'oguz'],
+    ['tr_sy', '7. Suriye Türkmen Türkçesi', 'oguz'], ['azb', '8. Güney Azerbaycan Türkçesi', 'oguz'],
+    ['qxq', '9. Kaşkay Türkçesi', 'oguz'], ['kmz', '10. Horasan Türkçesi', 'oguz'],
+    ['slr', '11. Salarca', 'oguz'], ['klj', '12. Halaçça (Arğu)', 'oguz'],
+    ['kk', '13. Kazak Türkçesi', 'kipcak'], ['ky', '14. Kırgız Türkçesi', 'kipcak'],
+    ['tt', '15. Tatarca (Kiril)', 'kipcak'], ['tt_lat', '16. Tatarca (Ortak Latin)', 'kipcak'],
+    ['tt_ses', '17. Tatarca (Ses Esaslı)', 'kipcak'], ['ba', '18. Başkurtça', 'kipcak'],
+    ['kaa', '19. Karakalpakça', 'kipcak'], ['crh', '20. Kırım Tatarcası', 'kipcak'],
+    ['krc', '21. Karaçay-Balkarca', 'kipcak'], ['kum', '22. Kumukça', 'kipcak'],
+    ['nog', '23. Nogayca', 'kipcak'], ['kdr', '24. Karayca', 'kipcak'],
+    ['jct', '25. Kırımçakça', 'kipcak'], ['uum', '26. Urumca', 'kipcak'],
+    ['sty', '27. Sibirya Tatarcası', 'kipcak'], ['uz', '28. Özbekçe (Latin)', 'karluk'],
+    ['ug', '29. Uygurca (Latin)', 'karluk'], ['ug_ar', '30. Uygurca (Arap)', 'karluk'],
+    ['ili', '31. İli Türkçesi', 'karluk'], ['ug_lop', '32. Lopnor Uygurcası', 'karluk'],
+    ['sah', '33. Sahaca (Yakutça)', 'sibirya'], ['tyv', '34. Tuvaca', 'sibirya'],
+    ['kjh', '35. Hakasça', 'sibirya'], ['alt', '36. Altayca', 'sibirya'],
+    ['cjs', '37. Şorca', 'sibirya'], ['clw', '38. Çulımca', 'sibirya'],
+    ['kim', '39. Tofalarca', 'sibirya'], ['dlg', '40. Dolganca', 'sibirya'],
+    ['ybe', '41. Sarı Yugurca', 'sibirya'], ['fyk', '42. Fuyu Kırgızcası', 'sibirya'],
+    ['cv', '43. Çuvaşça (Oğur)', 'ogur'], ['en', '44. English (İngilizce)', 'dunya'],
+    ['ru', '45. Русский (Rusça)', 'dunya']
+  ];
+
+  var QUICK_CITIES_13 = [
+    { name: 'Keçiören, Ankara', lat: 39.9830, lon: 32.8660 },
+    { name: 'Şemikler, Karşıyaka, İzmir', lat: 38.4682, lon: 27.0885 },
+    { name: 'Ankara Merkez', lat: 39.9334, lon: 32.8597 },
+    { name: 'İstanbul', lat: 41.0082, lon: 28.9784 },
+    { name: 'Bakü, Azerbaycan', lat: 40.4093, lon: 49.8671 },
+    { name: 'Astana, Kazakistan', lat: 51.1694, lon: 71.4491 },
+    { name: 'Kazan, Tataristan', lat: 55.7961, lon: 49.1064 },
+    { name: 'Bişkek, Kırgızistan', lat: 42.8746, lon: 74.5698 },
+    { name: 'Taşkent, Özbekistan', lat: 41.2995, lon: 69.2401 },
+    { name: 'Aşkabat, Türkmenistan', lat: 37.9601, lon: 58.3261 }
+  ];
+
+  function getLangBranch13(code) {
+    var hit = FALLBACK_LANGS_45.find(function (x) { return x[0] === code; });
+    return hit ? hit[2] : 'dunya';
+  }
+  function getAllLangRows13() {
+    var rows = [];
+    try {
+      var all = (typeof getAllLangs === 'function') ? getAllLangs() : null;
+      var sel = document.getElementById('lang-select');
+      if (all && sel && sel.options && sel.options.length > 5) {
+        var seq = 0;
+        Array.from(sel.options).forEach(function (o) {
+          var k = o.value;
+          var raw = (all[k] && all[k].name) ? all[k].name : (o.textContent || k);
+          raw = raw.replace(/^\d+[a-z]?\.\s*/i, '').replace(/ABC'si/g, 'Abecesi').replace(/ABC/g, 'Abecesi').trim();
+          var nm = (k === 'ari_turk') ? ('✦ ' + raw) : ((++seq) + '. ' + raw);
+          var flg = (all[k] && all[k].flag) ? all[k].flag : '🌐';
+          rows.push({ code: k, name: nm, flag: flg, branch: getLangBranch13(k) });
+        });
+      }
+    } catch (e) {}
+    if (rows.length < 10) {
+      rows = FALLBACK_LANGS_45.map(function (x) {
+        return { code: x[0], name: x[1], flag: x[0] === 'ari_turk' ? '✦' : '🌐', branch: x[2] };
+      });
+    }
+    return rows;
+  }
+
+  function getCurrentLangName13() {
+    var lg = curLang10();
+    var r = getAllLangRows13().find(function (x) { return x.code === lg; });
+    return r ? r.name.replace(/^\d+\.\s*/, '') : 'Türkçe';
+  }
+
+  /* ==================== A) KESİN ÇALIŞAN BAĞIMSIZ 45 DİL PENCERESİ (#y28-lang-modal) ==================== */
+  var _lmBranch13 = 'all';
+  function ensureLangModal13() {
+    var m = document.getElementById('y28-lang-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'y28-lang-modal';
+    m.onclick = function (e) { if (e.target === m) m.classList.remove('open'); };
+    m.innerHTML =
+      '<div class="y28-lm-card">' +
+        '<div class="y28-lm-hdr">' +
+          '<strong style="font-size:.92rem">🌐 45 Türk Dili &amp; Abecesi Seçimi</strong>' +
+          '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.5)" onclick="document.getElementById(\'y28-lang-modal\').classList.remove(\'open\')">✕</button>' +
+        '</div>' +
+        '<div class="y28-lm-tools">' +
+          '<input id="y28-lm-q" type="search" placeholder="🔍 Dil ara (Türkçe, Tatarca, Kazakça, Arı Türk, English...)" oninput="window.y28RenderLangModal13()">' +
+          '<div class="y28-lm-chips" id="y28-lm-chips">' +
+            [['all','🌍 Tümü (45)'],['ari','✦ Arı Türk'],['oguz','Oğuz'],['kipcak','Kıpçak'],['karluk','Karluk'],['sibirya','Sibirya'],['ogur','Oğur'],['dunya','Dünya']].map(function (b) {
+              return '<button type="button" class="y28-lm-chip' + (b[0] === 'all' ? ' active' : '') + '" data-br="' + b[0] + '" onclick="window.y28SetLangBranch13(\'' + b[0] + '\')">' + b[1] + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="y28-lm-list" id="y28-lm-list"></div>' +
+      '</div>';
+    document.body.appendChild(m);
+    return m;
+  }
+
+  window.y28SetLangBranch13 = function (br) {
+    _lmBranch13 = br || 'all';
+    document.querySelectorAll('#y28-lm-chips .y28-lm-chip').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.br === _lmBranch13);
+    });
+    window.y28RenderLangModal13();
+  };
+
+  window.y28RenderLangModal13 = function () {
+    var list = document.getElementById('y28-lm-list');
+    if (!list) return;
+    var q = (document.getElementById('y28-lm-q')?.value || '').trim().toLowerCase();
+    var act = curLang10();
+    var rows = getAllLangRows13().filter(function (r) {
+      if (_lmBranch13 !== 'all' && r.branch !== _lmBranch13) return false;
+      if (!q) return true;
+      return r.name.toLowerCase().indexOf(q) !== -1 || r.code.toLowerCase().indexOf(q) !== -1;
+    });
+    if (!rows.length) {
+      list.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:14px;text-align:center">Eşleşen dil bulunamadı.</div>';
+      return;
+    }
+    list.innerHTML = rows.map(function (r) {
+      var on = (r.code === act);
+      var ic = '';
+      try { if (typeof window.getLangVisualIcon === 'function') ic = window.getLangVisualIcon(r.code); } catch (e) {}
+      if (!ic) ic = '<span>' + esc(r.flag) + '</span>';
+      return '<button type="button" class="y28-lm-opt' + (on ? ' active' : '') + '" onclick="window.y28ApplyLang13(\'' + esc(r.code) + '\')">' +
+        ic + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.name) + '</span>' + (on ? '<span>✓</span>' : '') +
+      '</button>';
+    }).join('');
+  };
+
+  window.y28ApplyLang13 = function (code) {
+    var m = document.getElementById('y28-lang-modal');
+    if (m) m.classList.remove('open');
+    var p11m = document.getElementById('p11-lang-menu');
+    if (p11m) p11m.classList.remove('open');
+    try {
+      if (typeof window.selectP11Lang === 'function') window.selectP11Lang(code);
+      else if (typeof window.changeLang === 'function') window.changeLang(code);
+      else if (typeof state === 'object' && state) { state.lang = code; if (typeof saveState === 'function') saveState(false); }
+    } catch (e) {
+      try { if (typeof window.changeLang === 'function') window.changeLang(code); } catch (e2) {}
+    }
+    /* 28.03'ün 180ms sonraki eski yeniden çizimini temizle ve bizim arayüzü koru */
+    [60, 230, 480].forEach(function (ms) {
+      setTimeout(function () {
+        var sec = document.body.getAttribute('data-y28-sec');
+        if (sec) renderUnifiedTopBar(sec);
+        enhanceHub();
+        syncHubLangAndAddrPills13();
+        renderEntryGate13(false);
+      }, ms);
+    });
+    toast10('🌐 Dil değiştirildi: ' + getCurrentLangName13());
+  };
+
+  window.y28OpenLangPicker = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var sw = document.getElementById('y28-quick-switcher'); if (sw) sw.classList.remove('open');
+    var p11m = document.getElementById('p11-lang-menu'); if (p11m) p11m.classList.remove('open');
+    var m = ensureLangModal13();
+    _lmBranch13 = 'all';
+    document.querySelectorAll('#y28-lm-chips .y28-lm-chip').forEach(function (c) { c.classList.toggle('active', c.dataset.br === 'all'); });
+    var q = document.getElementById('y28-lm-q'); if (q) q.value = '';
+    window.y28RenderLangModal13();
+    m.classList.add('open');
+  };
+  window.toggleP11LangMenu = window.y28OpenLangPicker;
+
+  /* Yakalama (capture) aşamasında her Dil düğmesini kesin yakala (Parça 11 kapatsa bile bizim modal açılır) */
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest && e.target.closest('.y28-hub-lang-btn, #p11-lang-btn, [onclick*="y28OpenLangPicker"]');
+    if (btn && !e.target.closest('#y28-lang-modal')) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.y28OpenLangPicker();
+    }
+  }, true);
+
+  /* ==================== B) KESİN ÇALIŞAN ADRES & KONUM TESPİT PENCERESİ (#y28-addr-modal) ==================== */
+  function readSavedAddr13() {
+    try {
+      var r = JSON.parse(localStorage.getItem(LS_SAVED_ADDR) || 'null');
+      if (r && typeof r.lat === 'number') return r;
+      var st = JSON.parse(localStorage.getItem('tg_y27_street_v1') || 'null');
+      if (st && typeof st.lat === 'number') {
+        return { lat: st.lat, lon: st.lon, shortName: st.shortName || st.streetFull || 'Konum', fullAddr: st.streetFull || st.shortName || '' };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function reverseGeocodeMulti13(lat, lon) {
+    var shortName = lat.toFixed(4) + ', ' + lon.toFixed(4), fullAddr = shortName;
+    /* 1. Motor: OpenStreetMap Nominatim */
+    try {
+      var r1 = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=tr&zoom=18&lat=' + lat + '&lon=' + lon);
+      if (r1.ok) {
+        var j1 = await r1.json();
+        var a = j1.address || {};
+        var road = a.road || a.pedestrian || '';
+        var sub = a.neighbourhood || a.suburb || a.quarter || '';
+        var dist = a.town || a.city_district || a.county || a.district || '';
+        var city = a.province || a.city || a.state || '';
+        var ctry = a.country || '';
+        var sp = [dist, city].filter(function (v, idx, arr) { return v && arr.indexOf(v) === idx; });
+        if (sp.length) shortName = sp.join(', ');
+        var fp = [road, sub, dist, city, ctry].filter(function (v, idx, arr) { return v && arr.indexOf(v) === idx; });
+        if (fp.length) fullAddr = fp.join(', ');
+        if (sp.length) return { shortName: shortName, fullAddr: fullAddr };
+      }
+    } catch (e) {}
+    /* 2. Motor: BigDataCloud (CORS açık, anahtarsız, çok hızlı cep tarayıcı dostu) */
+    try {
+      var r2 = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=tr');
+      if (r2.ok) {
+        var j2 = await r2.json();
+        var loc = j2.locality || j2.city || '';
+        var prov = j2.principalSubdivision || '';
+        var c2 = j2.countryName || '';
+        var sp2 = [loc, prov].filter(function (v, idx, arr) { return v && arr.indexOf(v) === idx; });
+        if (sp2.length) shortName = sp2.join(', ');
+        var fp2 = [loc, prov, c2].filter(function (v, idx, arr) { return v && arr.indexOf(v) === idx; });
+        if (fp2.length) fullAddr = fp2.join(', ');
+        return { shortName: shortName, fullAddr: fullAddr };
+      }
+    } catch (e) {}
+    return { shortName: shortName, fullAddr: fullAddr };
+  }
+
+  function applyResolvedAddress13(lat, lon, shortName, fullAddr) {
+    var obj = { lat: Number(lat), lon: Number(lon), shortName: shortName || (Number(lat).toFixed(4) + ', ' + Number(lon).toFixed(4)), fullAddr: fullAddr || shortName || '', ts: Date.now() };
+    try {
+      localStorage.setItem(LS_SAVED_ADDR, JSON.stringify(obj));
+      localStorage.setItem('tg_y27_street_v1', JSON.stringify({ lat: obj.lat, lon: obj.lon, shortName: obj.shortName, streetFull: obj.fullAddr, ts: obj.ts }));
+      /* KKS – Göçebe merkezini de güncelle */
+      var kSt = kksReadState();
+      kSt.lat = obj.lat; kSt.lon = obj.lon;
+      kksWriteState(kSt);
+    } catch (e) {}
+
+    /* Hava durumu, Vakitler ve Ana Merkez canlı şeridine anında yansıt */
+    var wLoc = document.getElementById('w-loc'); if (wLoc) wLoc.textContent = obj.shortName;
+    var hWSub = document.getElementById('y28-hub-w-sub'); if (hWSub) hWSub.textContent = obj.shortName;
+    try { if (typeof window.fetchWeatherCoords === 'function') window.fetchWeatherCoords(obj.lat, obj.lon, obj.shortName); } catch (e) {}
+    try {
+      if (typeof window.fetchPrayerTimesForLoc === 'function') {
+        window.fetchPrayerTimesForLoc({ id: 'gps_live', name: obj.shortName, lat: obj.lat, lon: obj.lon });
+      }
+    } catch (e) {}
+
+    syncHubLangAndAddrPills13();
+    renderAddrModal13();
+    renderEntryGate13(false);
+    toast10('📍 Adres ayarlandı: ' + obj.shortName);
+  }
+
+  window.y28DetectGpsAddr13 = async function () {
+    var stEl = document.getElementById('y28-addr-status');
+    var egSt = document.getElementById('y28-eg-addr-st');
+    var setMsg = function (t) { if (stEl) stEl.textContent = t; if (egSt) egSt.textContent = t; };
+    setMsg('📡 GPS / Konum uydusu aranıyor...');
+
+    var lat = null, lon = null;
+    /* 1. APK Yerel Fused GPS */
+    if (hasNative10()) {
+      try {
+        if (typeof window.TgdNative.requestFreshNativeLocation === 'function') window.TgdNative.requestFreshNativeLocation();
+        var raw = (typeof window.TgdNative.getFreshNativeLocation === 'function' ? window.TgdNative.getFreshNativeLocation() : '') ||
+                  (typeof window.TgdNative.getNativeLocation === 'function' ? window.TgdNative.getNativeLocation() : '');
+        if (raw) {
+          var j = JSON.parse(raw);
+          if (typeof j.lat === 'number' && typeof j.lon === 'number' && (j.lat !== 0 || j.lon !== 0)) { lat = j.lat; lon = j.lon; }
+        }
+      } catch (e) {}
+    }
+
+    /* 2. Tarayıcı Geolocation (önce yüksek doğruluk, olmazsa ağ/hızlı konum) */
+    if (lat === null && navigator.geolocation) {
+      var getPos = function (hi, tout) {
+        return new Promise(function (res) {
+          navigator.geolocation.getCurrentPosition(
+            function (p) { res({ lat: p.coords.latitude, lon: p.coords.longitude }); },
+            function () { res(null); },
+            { enableHighAccuracy: hi, timeout: tout, maximumAge: 60000 }
+          );
+        });
+      };
+      var p1 = await getPos(true, 6500);
+      if (!p1) { setMsg('📡 Ağ / baz istasyonu konumu deneniyor...'); p1 = await getPos(false, 6500); }
+      if (p1) { lat = p1.lat; lon = p1.lon; }
+    }
+
+    if (lat === null) {
+      setMsg('⚠️ GPS izni kapalı veya cihaz dosya (file://) modunda — aşağıdan il/ilçe arayıp tek tıkla seçebilirsiniz.');
+      toast10('⚠️ GPS alınamadı; aşağıdan şehir/ilçe seçebilirsiniz');
+      return false;
+    }
+
+    setMsg('🗺️ Koordinat alındı (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + ') — sokak/ilçe adresi çözülüyor...');
+    var resolved = await reverseGeocodeMulti13(lat, lon);
+    applyResolvedAddress13(lat, lon, resolved.shortName, resolved.fullAddr);
+    setMsg('✅ Tespit edilen adres: ' + resolved.fullAddr);
+    return true;
+  };
+
+  window.y28SearchManualAddr13 = async function () {
+    var inp = document.getElementById('y28-addr-q');
+    var box = document.getElementById('y28-addr-results');
+    if (!inp || !box) return;
+    var q = inp.value.trim();
+    if (!q) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="muted" style="font-size:.78rem">⏳ Adres aranıyor: ' + esc(q) + '...</div>';
+    var hits = [];
+    try {
+      var r1 = await fetch('https://nominatim.openstreetmap.org/search?format=json&accept-language=tr&limit=7&q=' + encodeURIComponent(q));
+      if (r1.ok) {
+        var j1 = await r1.json();
+        (Array.isArray(j1) ? j1 : []).forEach(function (x) {
+          var parts = String(x.display_name || '').split(',').map(function (s) { return s.trim(); });
+          hits.push({ shortName: parts.slice(0, 2).join(', '), fullAddr: x.display_name, lat: parseFloat(x.lat), lon: parseFloat(x.lon) });
+        });
+      }
+    } catch (e) {}
+    if (!hits.length) {
+      try {
+        var r2 = await fetch('https://photon.komoot.io/api/?limit=7&q=' + encodeURIComponent(q));
+        if (r2.ok) {
+          var j2 = await r2.json();
+          ((j2 && j2.features) || []).forEach(function (f) {
+            var p = f.properties || {}, g = f.geometry && f.geometry.coordinates;
+            if (g) {
+              var sn = [p.name, p.city || p.state].filter(Boolean).join(', ');
+              var fa = [p.name, p.district, p.city, p.state, p.country].filter(Boolean).join(', ');
+              hits.push({ shortName: sn || q, fullAddr: fa || sn || q, lat: g[1], lon: g[0] });
+            }
+          });
+        }
+      } catch (e) {}
+    }
+    window._y28AddrHits13 = hits;
+    if (!hits.length) {
+      box.innerHTML = '<div class="muted" style="font-size:.78rem">❌ Eşleşen adres bulunamadı. İlçe ve il adıyla birlikte yazın (ör. Keçiören Ankara).</div>';
+      return;
+    }
+    box.innerHTML = hits.map(function (h, i) {
+      return '<div class="y28-addr-res-item" onclick="window.y28PickAddrHit13(' + i + ')">' +
+        '<div style="flex:1;min-width:0"><strong>📍 ' + esc(h.shortName) + '</strong><div class="muted" style="font-size:.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(h.fullAddr) + '</div></div>' +
+        '<span class="btn-ok btn-sm">Seç</span>' +
+      '</div>';
+    }).join('');
+  };
+  window.y28PickAddrHit13 = function (i) {
+    var h = (window._y28AddrHits13 || [])[i]; if (!h) return;
+    applyResolvedAddress13(h.lat, h.lon, h.shortName, h.fullAddr);
+    var m = document.getElementById('y28-addr-modal'); if (m) m.classList.remove('open');
+  };
+  window.y28PickQuickCity13 = function (idx) {
+    var c = QUICK_CITIES_13[idx]; if (!c) return;
+    applyResolvedAddress13(c.lat, c.lon, c.name, c.name);
+    var m = document.getElementById('y28-addr-modal'); if (m) m.classList.remove('open');
+  };
+
+  function ensureAddrModal13() {
+    var m = document.getElementById('y28-addr-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'y28-addr-modal';
+    m.onclick = function (e) { if (e.target === m) m.classList.remove('open'); };
+    document.body.appendChild(m);
+    return m;
+  }
+  function renderAddrModal13() {
+    var m = ensureAddrModal13();
+    var cur = readSavedAddr13();
+    m.innerHTML =
+      '<div class="y28-lm-card">' +
+        '<div class="y28-lm-hdr">' +
+          '<strong style="font-size:.92rem">📍 Adres &amp; Konum Tespit Merkezi</strong>' +
+          '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.5)" onclick="document.getElementById(\'y28-addr-modal\').classList.remove(\'open\')">✕</button>' +
+        '</div>' +
+        '<div class="y28-addr-body">' +
+          '<div style="background:var(--bg);border:1.5px solid #F1C40F;border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">' +
+            '<div style="font-size:.78rem"><strong>📌 Geçerli Adres:</strong> ' + esc(cur ? cur.fullAddr : 'Henüz tespit edilmedi (Varsayılan: Ankara)') + '</div>' +
+            '<div id="y28-addr-status" class="muted" style="font-size:.73rem">GPS ile otomatik tespit edin veya aşağıdan il/ilçe/mahalle arayın.</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+              '<button type="button" class="btn-ok btn-sm" onclick="window.y28DetectGpsAddr13()">🎯 Canlı GPS ile Adresimi Tespit Et</button>' +
+              (hasNative10() ? '<button type="button" class="btn-o btn-sm" onclick="window.y28CallNativePerm(\'openAppLocationSettings\',\'Konum izin ayarları açıldı\')">⚙️ Telefon Konum Ayarı</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px">' +
+            '<input id="y28-addr-q" type="search" placeholder="🔍 İl, ilçe veya mahalle ara (Örn: Keçiören, Şemikler, Bakü)..." style="flex:1" onkeydown="if(event.key===\'Enter\')window.y28SearchManualAddr13()">' +
+            '<button type="button" class="btn btn-sm" onclick="window.y28SearchManualAddr13()">🔍 Ara</button>' +
+          '</div>' +
+          '<div id="y28-addr-results" style="display:flex;flex-direction:column;gap:6px"></div>' +
+          '<div>' +
+            '<div style="font-size:.75rem;font-weight:800;color:var(--turq);margin-bottom:5px">⚡ Hızlı Şehir / Semt Seçimi:</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
+              QUICK_CITIES_13.map(function (c, i) {
+                return '<button type="button" class="y28-lm-chip" onclick="window.y28PickQuickCity13(' + i + ')">📍 ' + esc(c.name) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  window.y28OpenAddrPicker = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var sw = document.getElementById('y28-quick-switcher'); if (sw) sw.classList.remove('open');
+    renderAddrModal13();
+    document.getElementById('y28-addr-modal').classList.add('open');
+  };
+  window.y27OpenLocPowerSheet = window.y28OpenAddrPicker;
+
+  /* ==================== C) GİRİŞTE AÇILAN DİL & ADRES KURULUM KAPISI (#y28-entry-gate) ==================== */
+  function shouldShowEntryGate13() {
+    try {
+      if (localStorage.getItem(LS_ENTRY_SHOW) === '1') return true;
+      return localStorage.getItem(LS_ENTRY_DONE) !== '1';
+    } catch (e) { return true; }
+  }
+  window.y28CloseEntryGate13 = function (markDone) {
+    if (markDone) { try { localStorage.setItem(LS_ENTRY_DONE, '1'); } catch (e) {} }
+    var g = document.getElementById('y28-entry-gate');
+    if (g) g.classList.remove('open');
+  };
+  window.y28ToggleEntryAlways13 = function (chk) {
+    try { localStorage.setItem(LS_ENTRY_SHOW, chk ? '1' : '0'); } catch (e) {}
+  };
+
+  function renderEntryGate13(forceOpen) {
+    var g = document.getElementById('y28-entry-gate');
+    if (!g) {
+      g = document.createElement('div');
+      g.id = 'y28-entry-gate';
+      document.body.appendChild(g);
+    }
+    var curAddr = readSavedAddr13();
+    var alwaysOn = (function () { try { return localStorage.getItem(LS_ENTRY_SHOW) === '1'; } catch (e) { return false; } })();
+    var quickLangs = [
+      ['tr', '🇹🇷 Türkçe'], ['ari_turk', '✦ Arı Türk'], ['tt', 'Tatarca'], ['az', '🇦🇿 Azerbaycan'],
+      ['kk', '🇰🇿 Kazakça'], ['ky', '🇰🇬 Kırgızca'], ['uz', '🇺🇿 Özbekçe'], ['tk', '🇹🇲 Türkmence'], ['en', 'English']
+    ];
+    var actL = curLang10();
+
+    g.innerHTML =
+      '<div class="y28-eg-card">' +
+        '<div class="y28-eg-hdr">' +
+          '<div style="display:flex;align-items:center;gap:9px">' + SELJUK_SVG +
+            '<div><strong style="font-size:.96rem">TÜRK GÜNDİZİMİ — Hoş Geldiniz</strong><div style="font-size:.71rem;opacity:.88">Girişte Dilinizi ve Adresinizi hemen belirleyin</div></div>' +
+          '</div>' +
+          '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.5)" onclick="window.y28CloseEntryGate13(true)">✕</button>' +
+        '</div>' +
+        '<div class="y28-eg-body">' +
+          '<div class="y28-eg-box">' +
+            '<strong style="color:#F1C40F;font-size:.86rem">1️⃣ Dil Seçimi (45 Türk Dili &amp; Abecesi)</strong>' +
+            '<div style="font-size:.76rem">Seçili Dil: <strong>' + esc(getCurrentLangName13()) + '</strong></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
+              quickLangs.map(function (ql) {
+                var on = (ql[0] === actL);
+                return '<button type="button" class="y28-lm-chip' + (on ? ' active' : '') + '" onclick="window.y28ApplyLang13(\'' + ql[0] + '\')">' + ql[1] + (on ? ' ✓' : '') + '</button>';
+              }).join('') +
+            '</div>' +
+            '<button type="button" class="btn btn-sm" style="margin-top:auto" onclick="window.y28OpenLangPicker(event)">🌐 45 Dilin Tamamını Aç &amp; Ara ▸</button>' +
+          '</div>' +
+          '<div class="y28-eg-box" style="border-left-color:#2ECC71">' +
+            '<strong style="color:#2ECC71;font-size:.86rem">2️⃣ Adres &amp; Konum Tespiti</strong>' +
+            '<div style="font-size:.76rem">Kayıtlı Adres: <strong>' + esc(curAddr ? curAddr.shortName : 'Henüz belirlenmedi') + '</strong></div>' +
+            '<div id="y28-eg-addr-st" class="muted" style="font-size:.71rem">Vakitler, Kıble, Hava Durumu ve KKS – Göçebe için konumunuzu seçin.</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto">' +
+              '<button type="button" class="btn-ok btn-sm" onclick="window.y28DetectGpsAddr13()">🎯 GPS ile Adres Bul</button>' +
+              '<button type="button" class="btn-o btn-sm" onclick="window.y28OpenAddrPicker(event)">🔍 Manuel Adres / Şehir Seç</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="y28-eg-foot">' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;font-size:.76rem;cursor:pointer">' +
+            '<input type="checkbox"' + (alwaysOn ? ' checked' : '') + ' onchange="window.y28ToggleEntryAlways13(this.checked)"> Her girişte bu ekranı göster' +
+          '</label>' +
+          '<button type="button" class="btn-ok" style="padding:8px 18px;font-weight:900" onclick="window.y28CloseEntryGate13(true)">▶ Ana Merkeze Devam Et</button>' +
+        '</div>' +
+      '</div>';
+
+    if (forceOpen) g.classList.add('open');
+  }
+  window.y28OpenEntryGate = function () { renderEntryGate13(true); };
+
+  /* ==================== D) ANA MERKEZ & SABİT ÜST ÇUBUĞA 📍 ADRES TESPİT + KESİN 🌐 DİL EŞİTLEMESİ ==================== */
+  function syncHubLangAndAddrPills13() {
+    var topR = document.querySelector('#y28-launch-hub .y28-hub-top-right');
+    if (topR) {
+      var lLbl = document.getElementById('y28-hub-lang-lbl');
+      if (lLbl) lLbl.textContent = getCurrentLangName13().slice(0, 18);
+      var lBtn = topR.querySelector('.y28-hub-lang-btn');
+      if (lBtn) lBtn.onclick = function (e) { window.y28OpenLangPicker(e); };
+      var curA = readSavedAddr13();
+      var aBtn = document.getElementById('y28-hub-addr-btn');
+      if (!aBtn) {
+        aBtn = document.createElement('button');
+        aBtn.type = 'button'; aBtn.id = 'y28-hub-addr-btn'; aBtn.className = 'y28-hub-lang-btn';
+        aBtn.style.borderColor = '#2ECC71';
+        topR.insertBefore(aBtn, topR.querySelector('.y28-hub-clock') || null);
+      }
+      aBtn.innerHTML = '📍 ' + esc(curA ? curA.shortName.slice(0, 18) : 'Adres Tespit');
+      aBtn.onclick = function (e) { window.y28OpenAddrPicker(e); };
+    }
+
+    /* Sabit üst çubuğa da 📍 Adres Tespit düğmesi ekle (tüm bölümlerde 1 tıkla erişim) */
+    var sbLeft = document.querySelector('#y28-sec-bar .y28-sb-left');
+    if (sbLeft && !document.getElementById('y28-sb-addr-btn')) {
+      var ab = document.createElement('button');
+      ab.type = 'button'; ab.id = 'y28-sb-addr-btn'; ab.className = 'y28-sb-ico';
+      ab.title = 'Adres & Konum Tespit Et';
+      ab.textContent = '📍';
+      ab.onclick = function (e) { window.y28OpenAddrPicker(e); };
+      var langIco = sbLeft.querySelector('[onclick*="y28OpenLangPicker"]');
+      if (langIco && langIco.nextSibling) sbLeft.insertBefore(ab, langIco.nextSibling);
+      else sbLeft.appendChild(ab);
+    }
+
+    /* Ana Merkez hızlı seçeneklerine "Giriş Dil/Adres" düğmesi ekle */
+    var ecoGrp = document.getElementById('y2811-hub-eco-grp');
+    if (ecoGrp && !document.getElementById('y2813-hub-gate-btn')) {
+      var gb = document.createElement('button');
+      gb.type = 'button'; gb.id = 'y2813-hub-gate-btn'; gb.className = 'y2808-opt-btn';
+      gb.textContent = '👋 Giriş Ayarı';
+      gb.onclick = function () { window.y28OpenEntryGate(); };
+      ecoGrp.appendChild(gb);
+    }
+  }
+
+  /* Girişte kapıyı aç + tüm düğmeleri senkronize et */
+  var origGoSec13 = window.y28GoSection;
+  window.y28GoSection = function () {
+    var r = origGoSec13.apply(this, arguments);
+    setTimeout(syncHubLangAndAddrPills13, 30);
+    return r;
+  };
+  window.y28EnterSection = window.y28GoSection;
+
+  var origOpenHub13 = window.y28OpenLaunchHub;
+  window.y28OpenLaunchHub = function () {
+    var r = origOpenHub13 ? origOpenHub13.apply(this, arguments) : undefined;
+    setTimeout(syncHubLangAndAddrPills13, 60);
+    return r;
+  };
+
+  setTimeout(function () {
+    syncHubLangAndAddrPills13();
+    syncBarHeight();
+    if (shouldShowEntryGate13() && (!location.hash || location.hash === '#home')) {
+      renderEntryGate13(true);
+    }
+  }, 450);
+  setTimeout(syncHubLangAndAddrPills13, 1500);
+
 })();
 </script>
-<!-- PATCH_END: YAMA_28_11_MASTER -->
+<!-- PATCH_END: YAMA_28_13_MASTER -->
 </body>
 </html>
