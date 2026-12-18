@@ -52859,3 +52859,426 @@ body[data-y28-sec="cal"] #y28-cal-quickbar { display: flex !important; }
   [450, 1400].forEach(function (ms) { setTimeout(boot2806, ms); });
 })();
 </script>
+<style id="CSS_YAMA_28_07_CLEAN">
+/* ==================== 1) DİNAMİK ÜST ÇUBUK & SIFIR KESİLME (PC + MOBİL + APK) ==================== */
+:root { --y28-bar-h: 54px; }
+
+body[data-y28-sec] #y27-today-strip,
+body[data-y28-sec] #y27-psz-center,
+body[data-y28-sec] #y26-perm-size-bar,
+body[data-y28-sec] header,
+body[data-y28-sec] #p4-fab,
+body[data-y28-sec] .y26-e60-bugwrap,
+body[data-y28-sec] #mini-widget-bar,
+body[data-y28-sec] #y26-mob-nav,
+#y27-pinned-game-fab { display: none !important; }
+
+/* Takvim dışı tam ekran bölümlerde <main> (Takvim) tamamen gizlenir */
+body[data-y28-sec="media"] main,
+body[data-y28-sec="life"] main,
+body[data-y28-sec="games"] main,
+body[data-y28-sec="urgent"] main,
+body[data-y28-sec="kks"] main { display: none !important; }
+
+/* Takvimde yalnızca 5 takvim sekmesi kalır */
+body[data-y28-sec="cal"] #t-diyanet,
+body[data-y28-sec="cal"] #t-ariturk,
+body[data-y28-sec="cal"] #t-tpl,
+body[data-y28-sec="cal"] #t-upd,
+body[data-y28-sec="cal"] #t-guide,
+body[data-y28-sec="cal"] #t-klavuz,
+body[data-y28-sec="cal"] [id*="guide"][class*="tab"],
+body[data-y28-sec="cal"] [id*="klavuz"][class*="tab"] { display: none !important; }
+
+/* Sabit üst çubuk — APK ve mobilde taşmasız */
+#y28-sec-bar {
+  position: fixed !important; top: 0; left: 0; right: 0; z-index: 10320 !important;
+  min-height: 48px; box-sizing: border-box !important;
+  padding: max(6px, env(safe-area-inset-top, 5px)) 8px 6px 8px !important;
+}
+body[data-y28-sec] {
+  padding-top: var(--y28-bar-h, 54px) !important;
+  overflow-x: clip !important;
+}
+
+/* Tam ekran bağımsız sayfalar — gerçek üst çubuk yüksekliğinin hemen altından başlar! */
+.y28-standalone-page {
+  position: fixed !important;
+  top: var(--y28-bar-h, 54px) !important; left: 0; right: 0; bottom: 0;
+  height: calc(100dvh - var(--y28-bar-h, 54px)) !important;
+  z-index: 10230 !important;
+  background: var(--bg); color: var(--text);
+  display: none; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 12px max(24px, env(safe-area-inset-bottom, 16px)) 12px;
+  box-sizing: border-box;
+}
+.y28-standalone-page.open { display: flex !important; }
+.y28-sp-wrap { width: 100%; max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+/* ==================== 2) KATMAN (Z-INDEX) DÜZENİ: TÜM ALT PENCERELER EN ÜSTTE AÇILIR! ==================== */
+#y26-health-modal, #y27-checklist-modal, #y27-voice-modal, #y27-tools-modal,
+#y27-card-modal, #y2713-share-modal, #y26-integrations-modal, #y26-dict-modal,
+#y27-fun-modal, #p22-cloud-modal, #about-modal, #ev-modal, #bug-modal,
+#y28-guide-modal, #y27-qibla-modal, #y27-diycal-modal, #y27-diynotif-modal,
+#y27-locs-modal, #p4-drawer-bg, #p4-drawer {
+  z-index: 10355 !important;
+}
+#y26-dict-modal.open {
+  top: var(--y28-bar-h, 54px) !important;
+  height: calc(100dvh - var(--y28-bar-h, 54px)) !important;
+  background: var(--bg) !important;
+  padding: 8px !important;
+}
+#y28-quick-switcher {
+  position: fixed; top: var(--y28-bar-h, 54px); left: 8px; z-index: 10390 !important;
+  width: min(440px, 95vw); background: #0B192C; color: #F0F6FC;
+  border: 2px solid #F1C40F; border-radius: 14px; padding: 10px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .75);
+  display: none; flex-direction: column; gap: 8px;
+}
+[data-theme="light"] #y28-quick-switcher { background: #FFFFFF; color: #102033; }
+#y28-quick-switcher.open { display: flex !important; }
+.y28-qs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.y28-qs-item {
+  display: flex; align-items: center; gap: 7px; padding: 8px 9px;
+  border-radius: 10px; border: 1px solid #234268; background: #10243E; color: #F0F6FC;
+  font-size: .78rem; font-weight: 800; cursor: pointer; text-align: left;
+}
+[data-theme="light"] .y28-qs-item { background: #F0F7FC; color: #102033; border-color: #C7DCEB; }
+.y28-qs-item:hover, .y28-qs-item.active { background: #0099CC; color: #fff; border-color: #F1C40F; }
+.y28-qs-item.parked { border-style: dashed; opacity: .88; }
+
+#p11-lang-menu {
+  position: fixed !important; top: var(--y28-bar-h, 54px) !important; left: 10px !important;
+  right: auto !important; z-index: 10405 !important;
+}
+#toast { z-index: 10420 !important; }
+
+/* ==================== 3) RADYO & CANLI TV: TEMİZ TAM EKRAN (ÇİFT BUTON & KESİLME YOK) ==================== */
+#y26-media-modal.open {
+  top: var(--y28-bar-h, 54px) !important;
+  height: calc(100dvh - var(--y28-bar-h, 54px)) !important;
+  padding: 0 !important; background: var(--bg) !important; z-index: 10235 !important;
+}
+#y26-media-modal.open .y26-med-card {
+  width: 100% !important; max-width: 100% !important;
+  height: 100% !important; max-height: 100% !important;
+  border-radius: 0 !important; border: 0 !important;
+}
+/* Tekrarlayan eski başlık düğmeleri, Kültür/Ünv ve fazlalık arama kutuları gizli */
+body[data-y28-sec="media"] #y26-media-modal .y26-med-hdr,
+#y26-mt-portals, #y26-mt-uni, #y26-med-portals-sec, #y26-med-uni-sec,
+#y27-rb-bar, #y28-trt-hub, #y28-med-qnav, #y28-med-qnav5,
+#y26-med-who-box, #y26-med-min-btn { display: none !important; }
+
+#y28-trt-section {
+  background: linear-gradient(135deg, #0B2545, #0D3A61);
+  border: 1.5px solid #F1C40F; border-radius: 11px; padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px;
+}
+.y28-trt-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
+.y28-trt-btn {
+  flex: 0 0 auto; background: rgba(6, 14, 26, .84); color: #F8FAFC;
+  border: 1px solid rgba(241, 196, 15, .7); border-radius: 99px;
+  padding: 5px 11px; font-size: .73rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.y28-trt-btn:hover { background: #0099CC; border-color: #fff; }
+
+/* ==================== 4) TAKVİM ÜST KART BOYUTU (TAM / ORTA / KÜÇÜK) & CANLI VAKİT ==================== */
+#y28-cal-quickbar {
+  display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px;
+  background: var(--card); border: 1.5px solid var(--turq-b); border-left: 5px solid #F1C40F;
+  border-radius: 11px; padding: 7px 10px; margin-bottom: 10px;
+}
+body[data-y28-sec="cal"] #y28-cal-quickbar { display: flex !important; }
+.y28-sz-btn.active { background: var(--turq) !important; color: #fff !important; border-color: #F1C40F !important; }
+.y28-cal-vakit-pill {
+  background: linear-gradient(135deg, #14532D, #0B2545); color: #F8FAFC;
+  border: 1.5px solid #2ECC71; border-radius: 99px; padding: 5px 12px;
+  font-size: .76rem; font-weight: 800; cursor: pointer;
+}
+/* Kesin çalışan 3 kademeli üst kart görünürlüğü */
+body.y28-top-full .top-grid { display: grid !important; }
+body.y28-top-full #p8-med-bar, body.y28-top-full #p7-compact-bar { display: none !important; }
+body.y28-top-medium .top-grid, body.y28-top-medium #p7-compact-bar { display: none !important; }
+body.y28-top-medium #p8-med-bar { display: grid !important; }
+body.y28-top-compact .top-grid, body.y28-top-compact #p8-med-bar { display: none !important; }
+body.y28-top-compact #p7-compact-bar { display: flex !important; overflow-x: auto !important; }
+
+/* ==================== 5) ARI TÜRK, KÜLTÜR, TEKNOLOJİ & ÜNİVERSİTELER + YAŞAM + ANA MERKEZ ==================== */
+#y28-launch-hub .y28-hub-shell { max-width: min(1460px, 96vw) !important; }
+.y28-mico svg { width: 44px; height: 44px; display: block; }
+.y28-sb-title svg, .y28-qs-item svg { width: 18px; height: 18px; vertical-align: middle; flex-shrink: 0; }
+
+#y28-ari-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+  background: var(--card); border: 1.5px solid var(--turq-b); border-left: 5px solid #F1C40F;
+  border-radius: 11px; padding: 8px 10px;
+}
+.y28-atab {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 9px; padding: 7px 12px; font-size: .8rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.y28-atab.active { background: var(--turq); color: #fff; border-color: #F1C40F; }
+.y28-ari-subgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.y28-link-card {
+  background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--turq);
+  border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 5px;
+  text-decoration: none; color: var(--text);
+}
+.y28-link-card.gold { border-left-color: #F1C40F; }
+.y28-link-card.ok { border-left-color: #2ECC71; }
+.y28-link-card strong { font-size: .86rem; color: var(--turq); }
+.y28-link-card small { font-size: .74rem; color: var(--muted); line-height: 1.4; }
+
+.y28-life-sec {
+  background: var(--card); border: 1px solid var(--border); border-left: 5px solid #F1C40F;
+  border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+}
+.y28-life-sec h3 { font-size: .92rem; color: var(--turq); margin: 0; }
+.y28-life-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 9px; }
+.y28-life-btn {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 12px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.y28-life-btn:hover { border-color: #F1C40F; background: var(--turq-l); }
+.y28-life-btn strong { font-size: .86rem; }
+.y28-life-btn span { font-size: .75rem; color: var(--muted); line-height: 1.38; }
+
+#y28-kks-modal.open {
+  top: var(--y28-bar-h, 54px) !important;
+  height: calc(100dvh - var(--y28-bar-h, 54px)) !important;
+}
+@media (max-width: 640px) {
+  .y28-sb-title { font-size: .78rem !important; }
+  .y28-sb-pill { padding: 4px 8px !important; font-size: .7rem !important; }
+  .y28-sb-ico { width: 31px !important; height: 31px !important; font-size: .9rem !important; }
+}
+</style>
+
+<script id="JS_YAMA_28_07_CLEAN">
+(function () {
+  'use strict';
+  if (window.__YAMA_28_07_LOADED__) return;
+  window.__YAMA_28_07_LOADED__ = true;
+
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function toast7(m) { if (typeof window.toast === 'function') window.toast(m); }
+
+  var SELJUK_SVG = '<svg width="22" height="22" viewBox="0 0 100 100"><polygon points="50,4 61,24 84,16 76,39 96,50 76,61 84,84 61,76 50,96 39,76 16,84 24,61 4,50 24,39 16,16 39,24" fill="#0095C8" stroke="#FFFFFF" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="#0B2545" stroke="#F1C40F" stroke-width="3"/><circle cx="46" cy="50" r="13.5" fill="#FFFFFF"/><circle cx="50.8" cy="50" r="10.8" fill="#0B2545"/><polygon points="60,50 63.2,51.1 64.4,54.4 65.6,51.1 68.8,50 65.6,48.9 64.4,45.6 63.2,48.9" fill="#FFFFFF"/></svg>';
+
+  /* Fotoğraftaki Orhun Yazıtı (aşağıdan yukarı dikey 𐱅 𐰇 𐰼 𐰜 = Türk) */
+  var ORHUN_STONE_SVG = '<svg viewBox="0 0 64 64" fill="none"><rect x="13" y="55" width="38" height="5" rx="2" fill="#D4AF37"/><path d="M19 55V12c0-3.8 5.5-7 13-7s13 3.2 13 7v43H19z" fill="#334155" stroke="#F1C40F" stroke-width="2.2"/><line x1="25" y1="10" x2="25" y2="53" stroke="rgba(241,196,15,.45)" stroke-width="1"/><line x1="39" y1="10" x2="39" y2="53" stroke="rgba(241,196,15,.45)" stroke-width="1"/><text x="32" y="21" text-anchor="middle" fill="#F1C40F" font-size="11.5" font-weight="900">𐰜</text><text x="32" y="31" text-anchor="middle" fill="#7FE4FF" font-size="11.5" font-weight="900">𐰼</text><text x="32" y="41" text-anchor="middle" fill="#F1C40F" font-size="11.5" font-weight="900">𐰇</text><text x="32" y="51" text-anchor="middle" fill="#7FE4FF" font-size="11.5" font-weight="900">𐱅</text></svg>';
+
+  var ICONS = {
+    ibadet: '<svg viewBox="0 0 64 64" fill="none"><path d="M16 54V32h32v22H16z" fill="#E6F7FC" stroke="#F1C40F" stroke-width="2"/><path d="M22 32c0-7 4.5-13 10-13s10 6 10 13" fill="#0095C8" stroke="#F1C40F" stroke-width="2"/><path d="M10 54V22l2-8 2 8v32M50 54V22l2-8 2 8v32" stroke="#F1C40F" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="14" r="3" fill="#F1C40F"/><path d="M28 54V42a4 4 0 0 1 8 0v12" fill="#0B2545"/></svg>',
+    ariturk: ORHUN_STONE_SVG,
+    media: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="16" width="48" height="32" rx="6" fill="#0B2545" stroke="#F1C40F" stroke-width="2.5"/><polygon points="27,25 27,39 39,32" fill="#7FE4FF"/><path d="M22 10l10 6 10-6" stroke="#F1C40F" stroke-width="2.4" stroke-linecap="round"/><path d="M20 53h24" stroke="#F1C40F" stroke-width="3" stroke-linecap="round"/></svg>',
+    games: '<svg viewBox="0 0 64 64" fill="none"><polygon points="32,6 39,20 54,15 49,30 60,38 46,44 48,58 32,50 16,58 18,44 4,38 15,30 10,15 25,20" fill="#0B2545" stroke="#F1C40F" stroke-width="2.2"/><circle cx="32" cy="34" r="12" fill="#0095C8" stroke="#FFFFFF" stroke-width="2"/><path d="M27 34l3.5 3.5L38 29" stroke="#F1C40F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  /* ==================== 1) DİNAMİK ÜST ÇUBUK YÜKSEKLİĞİ (APK/MOBİL KESİLMEYİ BİTİRİR) ==================== */
+  function syncBarHeight() {
+    var bar = document.getElementById('y28-sec-bar');
+    if (bar && bar.offsetHeight > 30) {
+      document.documentElement.style.setProperty('--y28-bar-h', bar.offsetHeight + 'px');
+    }
+  }
+  window.addEventListener('resize', syncBarHeight);
+  window.addEventListener('orientationchange', function () { setTimeout(syncBarHeight, 120); });
+
+  /* ==================== 2) DİL MENÜSÜ HER BÖLÜMDE AÇILIR + TÜM ALT PENCERELERİ TEMİZ KAPAT ==================== */
+  var SUB_MODAL_IDS = [
+    'y26-health-modal', 'y27-checklist-modal', 'y27-voice-modal', 'y27-tools-modal',
+    'y27-card-modal', 'y2713-share-modal', 'y26-integrations-modal', 'y26-dict-modal',
+    'y27-fun-modal', 'p22-cloud-modal', 'about-modal', 'ev-modal', 'bug-modal',
+    'y28-guide-modal', 'y27-qibla-modal', 'y27-diycal-modal', 'y27-diynotif-modal', 'y27-locs-modal'
+  ];
+
+  function closeTopSubModalOnly() {
+    for (var i = SUB_MODAL_IDS.length - 1; i >= 0; i--) {
+      var el = document.getElementById(SUB_MODAL_IDS[i]);
+      if (el && el.classList.contains('open')) {
+        el.classList.remove('open');
+        return true;
+      }
+    }
+    var sw = document.getElementById('y28-quick-switcher');
+    if (sw && sw.classList.contains('open')) { sw.classList.remove('open'); return true; }
+    var lm = document.getElementById('p11-lang-menu');
+    if (lm && lm.classList.contains('open')) { lm.classList.remove('open'); return true; }
+    return false;
+  }
+
+  function closeAllSubModals() {
+    SUB_MODAL_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    });
+    if (typeof window.closeP4Drawer === 'function') { try { window.closeP4Drawer(); } catch (e) {} }
+  }
+
+  function rescueLangMenu() {
+    var m = document.getElementById('p11-lang-menu');
+    if (m && m.parentNode !== document.body) document.body.appendChild(m);
+    return m;
+  }
+  window.y28OpenLangPicker = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var sw = document.getElementById('y28-quick-switcher'); if (sw) sw.classList.remove('open');
+    var m = rescueLangMenu();
+    if (!m) { var lb = document.getElementById('p11-lang-btn'); if (lb) lb.click(); return; }
+    var willOpen = !m.classList.contains('open');
+    setTimeout(function () { rescueLangMenu(); m.classList.toggle('open', willOpen); }, 15);
+  };
+
+  /* ==================== 3) BÖLÜM GEÇİŞ GEÇMİŞİ + ◀ GERİ + MOBİL/APK KENARDAN KAYDIRMA ==================== */
+  var SECTIONS = [
+    { id: 'cal',     ico: '🗓️', t: 'Takvim' },
+    { id: 'ibadet',  ico: '🕌', t: 'Vakitler, Kıble & Kur\'an' },
+    { id: 'media',   ico: '📺', t: 'Radyo & Canlı TV' },
+    { id: 'ariturk', ico: ORHUN_STONE_SVG, t: 'Arı Türk, Kültür & Ünv.' },
+    { id: 'life',    ico: '🧭', t: 'Yaşam Merkezi' },
+    { id: 'games',   ico: '⭐', t: 'Eğlence & Bilgi' },
+    { id: 'urgent',  ico: '🚨', t: 'Acil & Resmî Yerler' },
+    { id: 'mgmt',    ico: '🧰', t: 'Yönetim & Ayarlar' },
+    { id: 'kks',     ico: '🗺️', t: 'KKS – Göçebe (Kenarda)', parked: true }
+  ];
+  var _curSec = '', _secHist = [];
+
+  window.y28GoBack = function () {
+    /* 1) Önce açık bir alt pencere (Sağlık, Sözlük, Hesap, Oyun Çarkı) varsa SADECE onu kapat -> bulunduğun bölümde kal! */
+    if (closeTopSubModalOnly()) return;
+    /* 2) Önceki bölüm varsa ona dön */
+    if (_secHist.length > 0) {
+      var prev = _secHist.pop();
+      window.y28GoSection(prev, true);
+      return;
+    }
+    /* 3) Yoksa Ana Merkez'e dön */
+    window.y28GoHome();
+  };
+
+  /* Mobil & Android APK: Sol veya sağ kenardan içeri doğru parmakla kaydırınca akıllı geri kapatma */
+  (function bindEdgeSwipeBack() {
+    var sx = 0, sy = 0, tracking = false;
+    document.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches[0]) return;
+      var x = e.touches[0].clientX, w = window.innerWidth || 400;
+      if (x < 28 || x > w - 28) { sx = x; sy = e.touches[0].clientY; tracking = true; }
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!tracking || !e.changedTouches || !e.changedTouches[0]) return;
+      tracking = false;
+      var dx = e.changedTouches[0].clientX - sx, dy = Math.abs(e.changedTouches[0].clientY - sy);
+      if (Math.abs(dx) > 72 && dy < 70 && document.body.hasAttribute('data-y28-sec')) {
+        window.y28GoBack();
+      }
+    }, { passive: true });
+  })();
+
+  window.y28ToggleQuickSwitcher = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var m = document.getElementById('p11-lang-menu'); if (m) m.classList.remove('open');
+    var sw = document.getElementById('y28-quick-switcher');
+    if (!sw) { sw = document.createElement('div'); sw.id = 'y28-quick-switcher'; document.body.appendChild(sw); }
+    if (sw.classList.contains('open')) { sw.classList.remove('open'); return; }
+    sw.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<strong style="font-size:.82rem;color:#F1C40F">⚡ Doğrudan Bölüm Geçişi</strong>' +
+        '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="document.getElementById(\'y28-quick-switcher\').classList.remove(\'open\')">✕</button>' +
+      '</div>' +
+      '<div class="y28-qs-grid">' +
+        SECTIONS.map(function (s) {
+          return '<button type="button" class="y28-qs-item' + (_curSec === s.id ? ' active' : '') + (s.parked ? ' parked' : '') + '" onclick="document.getElementById(\'y28-quick-switcher\').classList.remove(\'open\');window.y28GoSection(\'' + s.id + '\')">' +
+            '<span>' + s.ico + '</span><span>' + esc(s.t) + '</span></button>';
+        }).join('') +
+      '</div>';
+    sw.classList.add('open');
+  };
+
+  function renderUnifiedTopBar(secId) {
+    _curSec = secId || '';
+    var bar = document.getElementById('y28-sec-bar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'y28-sec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
+    var secObj = SECTIONS.find(function (x) { return x.id === secId; }) || { ico: '🏠', t: 'Ana Merkez' };
+    bar.innerHTML =
+      '<div class="y28-sb-left">' +
+        '<button type="button" class="y28-sb-ico" onclick="if(typeof openAboutModal===\'function\')openAboutModal()" title="Türk Gündizimi • Hakkında">' + SELJUK_SVG + '</button>' +
+        '<button type="button" class="y28-sb-ico" onclick="window.y28GoBack()" title="Geri">◀</button>' +
+        '<button type="button" class="y28-sb-ico home" onclick="window.y28GoHome()" title="Ana Merkez">🏠</button>' +
+        '<button type="button" id="y28-qs-btn" class="y28-sb-pill" style="background:#0099CC;border-color:#fff" onclick="window.y28ToggleQuickSwitcher(event)">⚡ Bölümler ▾</button>' +
+        '<button type="button" class="y28-sb-ico" onclick="window.y28OpenLangPicker(event)" title="45 Dil Seç">🌐</button>' +
+        '<button type="button" class="y28-sb-ico" onclick="if(typeof window.openP22CloudModal===\'function\')window.openP22CloudModal()" title="Hesap Girişi & Bilgiler">☁️</button>' +
+        '<span class="y28-sb-title">' + secObj.ico + ' ' + esc(secObj.t) + '</span>' +
+      '</div>' +
+      '<div class="y28-sb-right">' +
+        '<button type="button" class="y28-sb-pill" onclick="if(typeof window.y28OpenSectionGuide===\'function\')window.y28OpenSectionGuide(\'' + esc(secId) + '\')">📖 Kılavuz</button>' +
+        '<button type="button" class="y28-sb-ico" onclick="if(typeof toggleTheme===\'function\')toggleTheme()" title="Tema">🌓</button>' +
+      '</div>';
+    setTimeout(syncBarHeight, 25);
+  }
+
+  function closeAllStandalonePages() {
+    closeAllSubModals();
+    document.querySelectorAll('.y28-standalone-page').forEach(function (p) { p.classList.remove('open'); });
+    var med = document.getElementById('y26-media-modal'); if (med) med.classList.remove('open');
+    var kks = document.getElementById('y28-kks-modal'); if (kks) kks.classList.remove('open');
+    var lm = document.getElementById('y26-life-modal'); if (lm) lm.classList.remove('open');
+    var gm = document.getElementById('y28-games-modal'); if (gm) gm.classList.remove('open');
+    var um = document.getElementById('y28-urgent-v2'); if (um) um.classList.remove('open');
+  }
+
+  window.y28GoHome = function () {
+    closeAllStandalonePages();
+    _curSec = ''; _secHist = [];
+    document.body.removeAttribute('data-y28-sec');
+    if (typeof window.y28OpenLaunchHub === 'function') window.y28OpenLaunchHub();
+  };
+
+  /* ==================== 4) TAKVİM: KESİN ÇALIŞAN TAM / ORTA / KÜÇÜK + CANLI VAKİT ==================== */
+  window.y28SetCalCardSize = function (sz) {
+    document.body.classList.remove('y28-top-full', 'y28-top-medium', 'y28-top-compact');
+    document.body.classList.add('y28-top-' + sz);
+    try { localStorage.setItem('tg_y28_top_sz', sz); } catch (e) {}
+    if (typeof window.setTopSize === 'function') { try { window.setTopSize(sz); } catch (e) {} }
+    document.querySelectorAll('#y28-cal-quickbar .y28-sz-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.sz === sz);
+    });
+  };
+
+  function ensureCalQuickBar() {
+    var mainEl = document.querySelector('main');
+    if (mainEl && !document.getElementById('y28-cal-quickbar')) {
+      var qb = document.createElement('div'); qb.id = 'y28-cal-quickbar';
+      qb.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">' +
+          '<strong style="font-size:.74rem;color:var(--muted)">Üst Kart:</strong>' +
+          '<button type="button" class="btn-o btn-sm y28-sz-btn" data-sz="full" onclick="window.y28SetCalCardSize(\'full\')">Tam</button>' +
+          '<button type="button" class="btn-o btn-sm y28-sz-btn" data-sz="medium" onclick="window.y28SetCalCardSize(\'medium\')">Orta</button>' +
+          '<button type="button" class="btn-o btn-sm y28-sz-btn" data-sz="compact" onclick="window.y28SetCalCardSize(\'compact\')">Küçük</button>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof toggleHeroDir===\'function\')toggleHeroDir()">↕️ Yatay/Dikey</button>' +
+        '</div>' +
+        '<button type="button" id="y28-cal-vakit-btn" class="y28-cal-vakit-pill" onclick="window.y28GoSection(\'ibadet\')">🕌 Vakitler &amp; Kıble ▸</button>';
+      mainEl.insertBefore(qb, mainEl.firstChild);
+    }
+    var savedSz = (function () { try { return localStorage.getItem('tg_y28_top_sz') || 'full'; } catch (e) { return 'full'; } })();
+    window.y28SetCalCardSize(savedSz);
+    updateCalLiveVakitPill();
+  }
+
+  function updateCalLiveVakitPill() {
+    var btn = document.getElementById('y28-cal-vakit-btn');
+    if (!btn) return;
+    var hubV = document.getElementById('y28-hub-p-val');
+    if (hubV && hubV.textContent && hubV.textContent.indexOf('→') !== -1) {
+      btn.textContent = hubV.textContent + ' ▸';
+      return;
+    }
+    try {
+      var c = JSON.parse(localStorage.getItem('tg_y28_prayer_today') || 'null');
+      if (c && c.times) {
+        var order = [['imsak','İmsak'],['gunes','Güneş'],['ogle
