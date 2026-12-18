@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Türk Gündizimi — Yama 28.14 (KKS – Göçebe Gerçek Çevrim Dışı Harita &amp; Bölge İndirici • Canlı GPS İz Kaydı &amp; Eğim Alarmı)</title>
+<title>Türk Gündizimi — Yama 28.15 (13 Ay Doğum Günü &amp; 80 Yıl • APK Güncelleme Denetleyici • Türkçe–Tatarca Büyük Sözlük Motoru)</title>
 <meta name="theme-color" content="#0082B3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -51212,8 +51212,8 @@ body[data-y28-sec] #y28-sec-bar { display: flex; }
 })();
 </script>
 
-<!-- PATCH_START: YAMA_28_14_MASTER -->
-<style id="CSS_YAMA_28_14_MASTER">
+<!-- PATCH_START: YAMA_28_15_MASTER -->
+<style id="CSS_YAMA_28_15_MASTER">
 /* ==================== YAMA 28.10 TEK TEMİZ MİMARİ (ADIM 1 + 2 + 3 + APK KÖPRÜSÜ) ==================== */
 :root { --y28-bar-h: 54px; }
 
@@ -52322,16 +52322,135 @@ html, body {
   .y28-kks-rec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .y28-kks-rec-box strong { font-size: .82rem; }
 }
+
+/* ==================== 15) YAMA 28.15: 13 AY DOĞUM GÜNÜ ÜRETECİ • APK GÜNCELLEME DENETLEYİCİ • TÜRKÇE–TATARCA BÜYÜK SÖZLÜK ==================== */
+#y28-bday-modal {
+  position: fixed !important; inset: 0 !important; z-index: 10535 !important;
+  background: rgba(4, 10, 20, .82) !important;
+  display: none; align-items: center; justify-content: center;
+  padding: max(10px, env(safe-area-inset-top, 10px)) 10px max(12px, env(safe-area-inset-bottom, 12px)) 10px;
+}
+#y28-bday-modal.open { display: flex !important; }
+.y28-bd-card {
+  width: min(860px, 97vw); max-height: min(90dvh, 800px);
+  background: var(--card); color: var(--text);
+  border: 2px solid #F1C40F; border-radius: 15px;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, .76);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.y28-bd-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 11px;
+}
+.y28-bd-form {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  background: var(--bg); border: 1px solid var(--border); border-left: 4px solid #F1C40F;
+  border-radius: 11px; padding: 10px 11px; align-items: end;
+}
+.y28-bd-field { display: flex; flex-direction: column; gap: 4px; font-size: .74rem; font-weight: 800; color: var(--muted); }
+.y28-bd-summary {
+  background: linear-gradient(135deg, #0B2545, #0E3A63); color: #F8FAFC;
+  border: 1.5px solid #2ECC71; border-radius: 11px; padding: 10px 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.y28-bd-tbl-wrap {
+  max-height: 310px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px;
+}
+.y28-bd-tbl {
+  width: 100%; border-collapse: collapse; font-size: .77rem;
+}
+.y28-bd-tbl th {
+  position: sticky; top: 0; background: var(--navy); color: #F1C40F;
+  padding: 7px 8px; text-align: left; font-size: .73rem; z-index: 2;
+}
+.y28-bd-tbl td {
+  padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.y28-bd-tbl tr.next-row {
+  background: rgba(46, 204, 113, .16); font-weight: 800;
+}
+
+/* Canlı APK / Web Güncelleme Uyarı Şeridi */
+#y28-upd-banner {
+  display: none;
+  background: linear-gradient(135deg, #14532D, #0B2545);
+  color: #F8FAFC;
+  border: 1.5px solid #F1C40F;
+  border-left: 5px solid #2ECC71;
+  border-radius: 12px;
+  padding: 9px 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: .78rem;
+}
+#y28-upd-banner.show { display: flex !important; }
+
+/* Türkçe–Tatarca Büyük Sözlük Motoru (Arı Türk & Orhun Yeni Sekmesi) */
+#y28-ari-ttdict-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.y28-ttd-top {
+  background: linear-gradient(135deg, #0B2545, #0E3A63);
+  color: #F8FAFC;
+  border: 1.5px solid #F1C40F;
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.y28-ttd-searchbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 10px;
+}
+.y28-ttd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+  gap: 9px;
+}
+.y28-ttd-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--turq);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.y28-ttd-card.fav { border-left-color: #F1C40F; }
+.y28-ttd-tr { font-size: .92rem; font-weight: 900; color: var(--turq); }
+.y28-ttd-tt { font-size: .89rem; font-weight: 800; color: var(--text); }
+.y28-ttd-sub { font-size: .73rem; color: var(--muted); line-height: 1.4; }
+.y28-ttd-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+
+@media (max-width: 680px) {
+  .y28-bd-form { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .y28-ttd-grid { grid-template-columns: 1fr !important; }
+}
 </style>
-<script id="JS_YAMA_28_14_MASTER">
+<script id="JS_YAMA_28_15_MASTER">
+
 
 
 
 
 (function () {
   'use strict';
-  if (window.__YAMA_28_14_LOADED__) return;
-  window.__YAMA_28_14_LOADED__ = true;
+  if (window.__YAMA_28_15_LOADED__) return;
+  window.__YAMA_28_15_LOADED__ = true;
 
   var LS_FX = 'tg_y28_hub_fx', LS_DIR = 'tg_y28_hub_dir', LS_ON = 'tg_y28_hub_on', LS_SZ = 'tg_y28_top_sz';
 
@@ -56356,8 +56475,647 @@ html, body {
     }
   });
 
+
+
+  /* ==================== 21) YAMA 28.15: 13 AY DOĞUM GÜNÜ ÜRETECİ • APK GÜNCELLEME DENETLEYİCİ • TÜRKÇE–TATARCA BÜYÜK SÖZLÜK ==================== */
+  var APP_VER_15 = '28.15';
+  var REMOTE_VER_URL_15 = 'https://ttsozluk-creator.github.io/turk-gundizimi/version.json';
+  var DEFAULT_APK_URL_15 = 'https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk';
+  var LS_TT_FAV = 'tg_y28_ttdict_favs_v1';
+
+  /* ---------- A) 13 AYLIK TÜRK GÜNDİZİMİ DOĞUM GÜNÜ & 80 YILLIK ÖZEL GÜN ÜRETECİ ---------- */
+  var TGD_MONTHS_15 = [
+    ['Toguş', '𐱃𐰆𐰍𐰆𐱁'], ['Uyanış', '𐰆𐰖𐰀𐰣𐰃𐱁'], ['Örüş', '𐰇𐰼𐰇𐱁'],
+    ['Yükseş', '𐰘𐰇𐰚𐰾𐱁'], ['Keliş', '𐰚𐰠𐰃𐱁'], ['Toruk', '𐱃𐰆𐰺𐰆𐰴'],
+    ['Keçiş', '𐰚𐰲𐰃𐱁'], ['Bolgun', '𐰉𐰆𐰞𐰍𐰆𐰣'], ['Akış', '𐰀𐰴𐰃𐱁'],
+    ['Turuluş', '𐱃𐰆𐰺𐰆𐰞𐰆𐱁'], ['Tönüş', '𐱅𐰇𐰤𐰇𐱁'], ['Tükel', '𐱅𐰇𐰚𐰠'],
+    ['Teng (Artık)', '𐱅𐰭']
+  ];
+  var TGD_ANIMALS_15 = ['Sıçgan (Fare)', 'Ud (Öküz)', 'Bars (Pars)', 'Tavışgan (Tavşan)', 'Luu (Ejderha)', 'Yılan', 'Yunt (At)', 'Koy (Koyun)', 'Biçin (Maymun)', 'Takıgu (Tavuk)', 'İt (Köpek)', 'Lagzın (Domuz)'];
+  var GREG_MONTHS_TR_15 = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  var WD_TR_15 = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+
+  var _lastBdayRows15 = [];
+  var _lastBdayMeta15 = null;
+
+  function computeTgdBdaySeries15(opts) {
+    if (typeof gregToJdn !== 'function' || typeof jdnToTgd !== 'function' || typeof tgdToJdn !== 'function' || typeof jdnToGreg !== 'function') {
+      return null;
+    }
+    var srcJdn;
+    if (opts.srcCal === 'tgd') {
+      srcJdn = tgdToJdn(opts.ty, opts.tm, opts.td);
+    } else {
+      srcJdn = gregToJdn(opts.gy, opts.gm, opts.gd);
+    }
+    var bTgd = jdnToTgd(srcJdn);
+    var bGreg = jdnToGreg(srcJdn);
+    var tToday = todayJdn();
+    var span = Math.max(1, Math.min(100, parseInt(opts.span, 10) || 80));
+    var rows = [];
+
+    for (var age = 0; age <= span; age++) {
+      var ty = bTgd.y + age;
+      var leapY = (typeof isTgdLeap === 'function') ? isTgdLeap(ty) : (((ty - 1) % 3 + 3) % 3 === 2);
+      var tm = bTgd.m, td = bTgd.d, noteAdj = '';
+      if (tm === 13 && !leapY) {
+        if (opts.leapOnly) continue;
+        tm = 12; td = 29;
+        noteAdj = ' (13. ay Teng artık yılı değil → 12. Tükel son günü)';
+      }
+      var maxD = (typeof T_MLENS !== 'undefined' && T_MLENS[tm - 1]) ? T_MLENS[tm - 1] : 29;
+      if (td > maxD) td = maxD;
+      var jdn = tgdToJdn(ty, tm, td);
+      var gr = jdnToGreg(jdn);
+      var wd = WD_TR_15[((jdn % 7) + 7) % 7];
+      var anim = TGD_ANIMALS_15[((ty - 1) % 12 + 12) % 12];
+      var moObj = TGD_MONTHS_15[tm - 1] || ['Ay ' + tm, ''];
+      rows.push({
+        age: age, ty: ty, tm: tm, td: td, jdn: jdn,
+        gy: gr.ay, gm: gr.m, gd: gr.d, wd: wd, anim: anim,
+        tgdStr: String(td).padStart(2, '0') + '.' + String(tm).padStart(2, '0') + '.' + ty + ' (' + moObj[0] + ')',
+        gregStr: String(gr.d).padStart(2, '0') + ' ' + GREG_MONTHS_TR_15[gr.m - 1] + ' ' + gr.ay + ' • ' + wd,
+        isoDate: gr.ay + '-' + String(gr.m).padStart(2, '0') + '-' + String(gr.d).padStart(2, '0'),
+        noteAdj: noteAdj,
+        isPast: jdn < tToday,
+        daysLeft: jdn - tToday
+      });
+    }
+    var nextRow = rows.find(function (r) { return r.jdn >= tToday; }) || rows[rows.length - 1];
+    return {
+      title: opts.title || 'Türk Gündizimi Doğum Günü',
+      bTgd: bTgd, bGreg: bGreg,
+      bMo: TGD_MONTHS_15[bTgd.m - 1] || ['', ''],
+      bAnim: TGD_ANIMALS_15[((bTgd.y - 1) % 12 + 12) % 12],
+      nextRow: nextRow,
+      rows: rows
+    };
+  }
+
+  function ensureBdayModal15() {
+    var m = document.getElementById('y28-bday-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'y28-bday-modal';
+    m.onclick = function (e) { if (e.target === m) m.classList.remove('open'); };
+    m.innerHTML =
+      '<div class="y28-bd-card">' +
+        '<div class="y28-lm-hdr">' +
+          '<strong style="font-size:.93rem">🎂 13 Aylık Türk Gündizimi Doğum Günü &amp; 80 Yıllık Özel Gün Üreteci</strong>' +
+          '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.5)" onclick="document.getElementById(\'y28-bday-modal\').classList.remove(\'open\')">✕</button>' +
+        '</div>' +
+        '<div class="y28-bd-body">' +
+          '<div class="y28-bd-form">' +
+            '<label class="y28-bd-field" style="grid-column:span 2">Başlık / Kişi Adı<input id="y28-bd-title" type="text" value="Doğum Günü" placeholder="Örn: İpteş Doğum Günü, Yıldönümü..."></label>' +
+            '<label class="y28-bd-field">Miladi Tarih<input id="y28-bd-date" type="date" value="1984-03-28"></label>' +
+            '<label class="y28-bd-field">Yıl / Yaş Aralığı<select id="y28-bd-span"><option value="20">20 Yıl</option><option value="50">50 Yıl</option><option value="80" selected>80 Yıl (80 Yaş)</option><option value="100">100 Yıl</option></select></label>' +
+            '<label class="y28-bd-field">Hatırlatıcı<select id="y28-bd-alarm"><option value="0">Tam Gün</option><option value="60" selected>1 Saat Önce</option><option value="1440">1 Gün Önce</option></select></label>' +
+            '<label class="y28-bd-field">Renk<input id="y28-bd-color" type="color" value="#0099CC" style="height:36px;padding:2px"></label>' +
+            '<button type="button" class="btn-ok" style="grid-column:span 2;height:38px;font-weight:900" onclick="window.y28RunBdayCalc15()">🔄 13 Aylık Listeyi Hesapla</button>' +
+          '</div>' +
+          '<div id="y28-bd-out"></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    return m;
+  }
+
+  window.y28OpenBdayGen15 = function () {
+    var m = ensureBdayModal15();
+    m.classList.add('open');
+    window.y28RunBdayCalc15();
+  };
+
+  window.y28RunBdayCalc15 = function () {
+    var out = document.getElementById('y28-bd-out'); if (!out) return;
+    var title = (document.getElementById('y28-bd-title')?.value || 'Doğum Günü').trim();
+    var dStr = (document.getElementById('y28-bd-date')?.value || '1984-03-28').trim();
+    var span = parseInt(document.getElementById('y28-bd-span')?.value || '80', 10);
+    var parts = dStr.split('-').map(function (n) { return parseInt(n, 10); });
+    if (parts.length !== 3 || isNaN(parts[0])) { toast10('⚠️ Geçerli bir Miladi tarih seçin'); return; }
+
+    var res = computeTgdBdaySeries15({ title: title, srcCal: 'greg', gy: parts[0], gm: parts[1], gd: parts[2], span: span });
+    if (!res) { out.innerHTML = '<div class="muted">Takvim motoru yükleniyor...</div>'; return; }
+    _lastBdayRows15 = res.rows;
+    _lastBdayMeta15 = res;
+
+    var upCnt = res.rows.filter(function (r) { return !r.isPast; }).length;
+    var nxt = res.nextRow;
+
+    out.innerHTML =
+      '<div class="y28-bd-summary">' +
+        '<div>' +
+          '<div style="font-size:.94rem;font-weight:900;color:#F1C40F">🎂 ' + esc(res.title) + ' — Türk Gündizimi: ' + String(res.bTgd.d).padStart(2, '0') + '.' + String(res.bTgd.m).padStart(2, '0') + '.' + res.bTgd.y + ' (' + esc(res.bMo[0]) + ' <span class="gok">' + res.bMo[1] + '</span>)</div>' +
+          '<div style="font-size:.77rem;opacity:.92;margin-top:3px">12 Hayvanlı Yıl: <strong>' + esc(res.bAnim) + '</strong> • ' +
+            (nxt ? ('Sıradaki (' + nxt.age + '. Yaş): <strong>' + esc(nxt.gregStr) + '</strong> (' + (nxt.daysLeft === 0 ? 'BUGÜN! 🎉' : (nxt.daysLeft + ' gün kaldı')) + ')') : '') +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+          '<button type="button" class="btn-ok btn-sm" onclick="window.y28AddBdayToCal15(false)">➕ Gelecek ' + upCnt + ' Yılı Takvime Ekle</button>' +
+          '<button type="button" class="btn btn-sm" onclick="window.y28ExportBdayIcs15()">📅 Google Takvim (.ics) İndir</button>' +
+          '<button type="button" class="btn-d btn-sm" onclick="window.y28ClearBdayBatch15()">🗑️ Eklenenleri Kaldır</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="y28-bd-tbl-wrap">' +
+        '<table class="y28-bd-tbl">' +
+          '<thead><tr><th>Yaş</th><th>Türk Gündizimi</th><th>Miladi Karşılığı</th><th>12 Hayvanlı Yıl</th><th>Durum</th></tr></thead>' +
+          '<tbody>' +
+            res.rows.map(function (r) {
+              var isNxt = (nxt && r.age === nxt.age);
+              return '<tr class="' + (isNxt ? 'next-row' : '') + '">' +
+                '<td><strong>' + r.age + '</strong></td>' +
+                '<td>' + esc(r.tgdStr) + (r.noteAdj ? ('<div class="muted" style="font-size:.66rem">' + esc(r.noteAdj) + '</div>') : '') + '</td>' +
+                '<td>' + esc(r.gregStr) + '</td>' +
+                '<td>' + esc(r.anim) + '</td>' +
+                '<td>' + (isNxt ? (r.daysLeft === 0 ? '🎉 BUGÜN' : ('⏳ ' + r.daysLeft + ' gün')) : (r.isPast ? 'Geçti' : 'Gelecek')) + '</td>' +
+              '</tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>' +
+      '</div>';
+  };
+
+  window.y28AddBdayToCal15 = function (includePast) {
+    if (!_lastBdayMeta15 || !_lastBdayRows15.length) { toast10('Önce listeyi hesaplayın'); return; }
+    if (typeof state !== 'object' || !state || !Array.isArray(state.events)) { toast10('Takvim kayıt alanı hazır değil'); return; }
+    var col = document.getElementById('y28-bd-color')?.value || '#0099CC';
+    var alm = parseInt(document.getElementById('y28-bd-alarm')?.value || '60', 10);
+    var slug = _lastBdayMeta15.title.toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, '_').slice(0, 24);
+    var existingIds = {};
+    state.events.forEach(function (ev) { existingIds[ev.id] = true; });
+    var added = 0;
+    _lastBdayRows15.forEach(function (r) {
+      if (!includePast && r.isPast) return;
+      var id = 'ev_tgdbday_' + slug + '_' + r.age;
+      if (existingIds[id]) return;
+      state.events.push({
+        id: id,
+        title: '🎂 ' + _lastBdayMeta15.title + ' (' + r.age + '. Türk Gündizimi Yaşı)',
+        cal: 'tgd', y: r.ty, m: r.tm, d: r.td,
+        cat: 'birthday', color: col,
+        desc: 'Türk Gündizimi: ' + r.tgdStr + ' • Miladi: ' + r.gregStr + ' • Yıl: ' + r.anim + (r.noteAdj || ''),
+        time: '09:00', alarmMin: alm, photo: '', repeat: false,
+        pkgId: 'tgd_bday_gen_' + slug
+      });
+      added++;
+    });
+    if (typeof saveState === 'function') saveState(false);
+    if (typeof renderCalendar === 'function') renderCalendar();
+    if (typeof renderEvents === 'function') renderEvents();
+    toast10(added > 0 ? ('✅ ' + added + ' adet Türk Gündizimi doğum günü Takvim\'e eklendi!') : 'ℹ️ Bu doğum günleri zaten Takvim\'de kayıtlı.');
+  };
+
+  window.y28ClearBdayBatch15 = function () {
+    if (!_lastBdayMeta15 || typeof state !== 'object' || !Array.isArray(state.events)) return;
+    var slug = _lastBdayMeta15.title.toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, '_').slice(0, 24);
+    var pkg = 'tgd_bday_gen_' + slug;
+    var before = state.events.length;
+    state.events = state.events.filter(function (ev) { return ev.pkgId !== pkg; });
+    var rem = before - state.events.length;
+    if (typeof saveState === 'function') saveState(false);
+    if (typeof renderCalendar === 'function') renderCalendar();
+    if (typeof renderEvents === 'function') renderEvents();
+    toast10(rem > 0 ? ('🗑️ ' + rem + ' adet üretilmiş kayıt kaldırıldı') : 'ℹ️ Kaldırılacak toplu kayıt bulunamadı');
+  };
+
+  window.y28ExportBdayIcs15 = function () {
+    if (!_lastBdayMeta15 || !_lastBdayRows15.length) { toast10('Önce listeyi hesaplayın'); return; }
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Turk Gundizimi//13 Ay Dogum Gunu//TR', 'CALSCALE:GREGORIAN'];
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    _lastBdayRows15.forEach(function (r) {
+      if (r.isPast) return;
+      var dt = String(r.gy).padStart(4, '0') + String(r.gm).padStart(2, '0') + String(r.gd).padStart(2, '0');
+      var nxtG = jdnToGreg(r.jdn + 1);
+      var dtEnd = String(nxtG.ay).padStart(4, '0') + String(nxtG.m).padStart(2, '0') + String(nxtG.d).padStart(2, '0');
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:tgdbday-' + r.ty + '-' + r.tm + '-' + r.td + '-' + r.age + '@turkgundizimi');
+      lines.push('DTSTAMP:' + stamp);
+      lines.push('DTSTART;VALUE=DATE:' + dt);
+      lines.push('DTEND;VALUE=DATE:' + dtEnd);
+      lines.push('SUMMARY:' + (_lastBdayMeta15.title + ' (' + r.age + '. Türk Gündizimi Yaşı)').replace(/[,;]/g, ' '));
+      lines.push('DESCRIPTION:Türk Gündizimi: ' + r.tgdStr + ' | 12 Hayvanlı Yıl: ' + r.anim);
+      lines.push('BEGIN:VALARM');
+      lines.push('TRIGGER:-PT9H');
+      lines.push('ACTION:DISPLAY');
+      lines.push('DESCRIPTION:Türk Gündizimi Doğum Günü Hatırlatması');
+      lines.push('END:VALARM');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'Turk_Gundizimi_Dogum_Gunleri_80Yil.ics'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast10('📅 Google Takvim (.ics) dosyası indirildi!');
+  };
+
+  /* ---------- B) YEREL APK & WEB GÜNCELLEME DENETLEYİCİSİ (version.json) ---------- */
+  function cmpVer15(a, b) {
+    var pa = String(a || '0').split('.').map(function (x) { return parseInt(x, 10) || 0; });
+    var pb = String(b || '0').split('.').map(function (x) { return parseInt(x, 10) || 0; });
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+      var da = pa[i] || 0, db = pb[i] || 0;
+      if (da !== db) return da > db ? 1 : -1;
+    }
+    return 0;
+  }
+
+  window.y28HardRefreshPwa15 = async function () {
+    try {
+      if ('caches' in window) {
+        var ks = await caches.keys();
+        await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+      }
+      if ('serviceWorker' in navigator) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.update(); }));
+      }
+    } catch (e) {}
+    toast10('🔄 Önbellek temizlendi, güncel sürüm yükleniyor...');
+    setTimeout(function () { location.reload(); }, 450);
+  };
+
+  var _updInfo15 = null;
+  window.y28CheckRemoteUpdate15 = async function (manual) {
+    var stEl = document.getElementById('y28-upd-live-st');
+    if (manual && stEl) stEl.textContent = '⏳ Güncel sürüm denetleniyor...';
+    if (!navigator.onLine) {
+      if (manual) {
+        if (stEl) stEl.textContent = '📴 Çevrim dışı mod — internet bağlantısı gelince denetlenir.';
+        toast10('📴 Çevrim dışı — internet bağlantısı gerekli');
+      }
+      return;
+    }
+    try {
+      var r = await fetch(REMOTE_VER_URL_15 + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var j = await r.json();
+      _updInfo15 = j;
+      var hasNew = cmpVer15(j.version, APP_VER_15) > 0;
+      var msg = hasNew
+        ? ('🚀 Yeni Sürüm Hazır: v' + j.version + ' (Mevcut: v' + APP_VER_15 + ') — ' + (j.notes || ''))
+        : ('✅ Güncel sürümü kullanıyorsunuz: v' + APP_VER_15 + ' (Sunucu: v' + (j.version || APP_VER_15) + ')');
+      if (stEl) stEl.textContent = msg;
+      renderUpdateBanner15(hasNew, j);
+      if (manual) toast10(hasNew ? ('🚀 Yeni sürüm bulundu: v' + j.version) : ('✅ Uygulamanız güncel (v' + APP_VER_15 + ')'));
+    } catch (e) {
+      if (manual) {
+        if (stEl) stEl.textContent = '⚠️ Sunucuya ulaşılamadı (yerel dosya veya ağ kısıtı).';
+        toast10('⚠️ Güncelleme sunucusuna ulaşılamadı');
+      }
+    }
+  };
+
+  function renderUpdateBanner15(show, info) {
+    var shell = document.querySelector('#y28-launch-hub .y28-hub-shell');
+    if (!shell) return;
+    var bn = document.getElementById('y28-upd-banner');
+    if (!bn) {
+      bn = document.createElement('div'); bn.id = 'y28-upd-banner';
+      shell.insertBefore(bn, shell.children[1] || shell.firstChild);
+    }
+    if (!show || !info) { bn.classList.remove('show'); return; }
+    bn.classList.add('show');
+    bn.innerHTML =
+      '<div style="flex:1;min-width:190px"><strong>🚀 Yeni Sürüm Hazır: Yama ' + esc(info.version) + '</strong><div style="font-size:.71rem;opacity:.9">' + esc(info.notes || '') + '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<a class="btn-ok btn-sm" href="' + esc(info.apkUrl || DEFAULT_APK_URL_15) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">📲 Güncel APK İndir</a>' +
+        '<button type="button" class="btn btn-sm" onclick="window.y28HardRefreshPwa15()">🔄 Web Yenile</button>' +
+      '</div>';
+  }
+
+  /* ---------- C) TÜRKÇE–TATARCA BÜYÜK SÖZLÜK ARAMA & INDEXEDDB MOTORU (72.000+ MADDEYE HAZIR) ---------- */
+  var TT_SEED_15 = [["esenlikler","исәнлекләр","здоровье / приветствие","greetings / well-being"],["merhaba / selam","исәнмесез / сәлам","здравствуйте","hello"],["günaydın","хәерле иртә","доброе утро","good morning"],["iyi akşamlar","хәерле кич","добрый вечер","good evening"],["iyi geceler","тыныч йокы","спокойной ночи","good night"],["teşekkür ederim","рәхмәт","спасибо","thank you"],["hoşça kal","сау булыгыз","до свидания","goodbye"],["evet","әйе","да","yes"],["hayır","юк","нет","no"],["su","су","вода","water"],["ekmek","ипи / икмәк","хлеб","bread"],["güneş","кояш","солнце","sun"],["ay","ай","луна / месяц","moon / month"],["yıldız","йолдыз","звезда","star"],["gök / gökyüzü","күк","небо","sky"],["yer / toprak","җир / туфрак","земля / почва","earth / soil"],["dağ","тау","гора","mountain"],["deniz","диңгез","море","sea"],["ırmak / nehir","елга","река","river"],["göl","күл","озеро","lake"],["orman","урман","лес","forest"],["ağaç","агач","дерево","tree"],["çiçek","чәчәк","цветок","flower"],["yağmur","яңгыр","дождь","rain"],["kar","кар","снег","snow"],["rüzgâr / yel","җил","ветер","wind"],["ateş / od","ут","огонь","fire"],["anne","әни / ана","мама","mother"],["baba","әти / ата","папа","father"],["kardeş","туган / кардәш","брат / сестра","sibling"],["abla","апа","старшая сестра","older sister"],["ağabey","абый","старший брат","older brother"],["ev / yurt","өй / йорт","дом","house / home"],["yol","юл","дорога / путь","road / way"],["şehir / kent","шәһәр / кала","город","city"],["köy","авыл","деревня","village"],["ülke / vatan","ил / ватан","страна / родина","country / homeland"],["dil","тел","язык","language"],["söz / kelime","сүз","слово","word"],["sözlük","сүзлек","словарь","dictionary"],["kitap","китап","книга","book"],["bilgi / bilim","белем / фән","знание / наука","knowledge / science"],["gönül / yürek","күңел / йөрәк","душа / сердце","heart / soul"],["sevgi","мәхәббәт / сөю","любовь","love"],["dost / arkadaş","дус / иптәш","друг / товарищ","friend / companion"],["barış","тынычлык","мир","peace"],["özgürlük","ирек / азатлык","свобода","freedom"],["zaman / vakit","вакыт / заман","время","time"],["gün","көн","день","day"],["gece","төн","ночь","night"],["sabah","иртә","утро","morning"],["akşam","кич","вечер","evening"],["yıl","ел","год","year"],["bugün","бүген","сегодня","today"],["yarın","иртәгә","завтра","tomorrow"],["dün","кичә","вчера","yesterday"],["kedi","мәче / песи","кошка","cat"],["at","ат","лошадь","horse"],["kurt / böri","бүре","волк","wolf"],["kuş","кош","птица","bird"],["balık","балык","рыба","fish"],["altın","алтын","золото","gold"],["gümüş","көмеш","серебро","silver"],["demir","тимер","железо","iron"],["ak / beyaz","ак","белый","white"],["kara / siyah","кара","чёрный","black"],["kızıl / kırmızı","кызыл","красный","red"],["gök / mavi","зәңгәр / күк","синий / голубой","blue"],["yeşil","яшел","зелёный","green"],["sarı","сары","жёлтый","yellow"],["büyük","зур / олы","большой","big"],["küçük","кечкенә / кече","маленький","small"],["yeni","яңа","новый","new"],["eski","иске","старый","old"],["güzel","матур / гүзәл","красивый","beautiful"],["iyi","яхшы / әйбәт","хороший","good"],["doğru","дөрес / туры","правильный / прямой","right / true"],["hızlı","тиз","быстрый","fast"],["yavaş","әкрен","медленный","slow"],["sıcak","эссе / җылы","горячий / тёплый","hot / warm"],["soğuk","салкын / суык","холодный","cold"],["kutlu olsun","котлы булсын","поздравляю","congratulations"],["doğum günü","туган көн","день рождения","birthday"],["bayram","бәйрәм","праздник","holiday / festival"],["müzik / ezgi","көй / музыка","мелодия / музыка","music / melody"],["şarkı / türkü","җыр","песня","song"],["şiir","шигырь","стихотворение","poem"],["bisiklet","велосипед / сәпид","велосипед","bicycle"],["araba / araç","машина / арба","автомобиль","car / vehicle"],["uçak","очкыч","самолёт","airplane"],["harita","харита / карта","карта","map"],["pusula","компас / кыйбланамә","компас","compass"],["saat","сәгать","час / часы","hour / clock"],["hafta","атна","неделя","week"],["ilkbahar","яз","весна","spring"],["yaz","җәй","лето","summer"],["sonbahar / güz","көз","осень","autumn"],["kış","кыш","зима","winter"],["Türk Gündizimi","Төрки Көнтезмәсе","Тюркский ряд дней","Turkic Day Sequence"],["Miladi Takvim","Милади тәкъвим","Григорианский календарь","Gregorian Calendar"],["Hicri Takvim (16 Temmuz 622)","Һиҗри тәкъвим (16 июль 622)","Хиджра (16 июля 622)","Hijri Calendar (16 July 622)"],["Hicri Takvim (Kuveyt)","Һиҗри тәкъвим (Күвәйт)","Хиджра (Кувейт)","Hijri Calendar (Kuwaiti)"],["Hicri Takvim (Suudi - Ümmü'l-Kura)","Һиҗри тәкъвим (Согуд - Өммел-Кора)","Хиджра (Саудовская - Умм аль-Кура)","Hijri Calendar (Saudi Umm al-Qura)"],["Çin Takvimi","Кытай тәкъвиме","Китайский календарь","Chinese Calendar"],["Japon Takvimi","Япон тәкъвиме","Японский календарь","Japanese Calendar"],["İran Takvimi","Иран тәкъвиме","Иранский календарь","Iranian Calendar"],["İbrani Takvimi","Яһүд тәкъвиме","Еврейский календарь","Hebrew Calendar"],["Budist Takvimi","Будда тәкъвиме","Буддийский календарь","Buddhist Calendar"],["Ulusal Hint Takvimi","Һинд милли тәкъвиме","Национальный индийский календарь","Indian National Calendar"],["Kore Takvimi","Корея тәкъвиме","Корейский календарь","Korean Calendar"],["Vietnam Takvimi","Вьетнам тәкъвиме","Вьетнамский календарь","Vietnamese Calendar"],["Türk Gündizimi Yılı (Örn: 2254), Ay (1-13), Gün (1-30).","Төрки Көнтезмәсе елы (Мәс.: 2254), Ай (1-13), Көн (1-30).","Год Тюркского ряда дней (напр.: 2254), Месяц (1-13), День (1-30).","Turkic Day Sequence Year (e.g., 2254), Month (1-13), Day (1-30)."],["Hicri Yıl (Örn: 1448), Ay (1=Muharrem..12=Zilhicce), Gün (1-30).","Һиҗри ел (Мәс.: 1448), Ай (1=Мөхәррәм..12=Зөлхиҗҗә), Көн (1-30).","Год Хиджры (напр.: 1448), Месяц (1=Мухаррам..12=Зуль-хиджа), День (1-30).","Hijri Year (e.g., 1448), Month (1=Muharram..12=Dhu al-Hijjah), Day (1-30)."],["Çin Yılı (Miladiye denk, örn: 2026), Ay (1-12), Gün (1-30).","Кытай елы (Миладига тиң, мәс.: 2026), Ай (1-12), Көн (1-30).","Китайский год (соотв. григорианскому, напр.: 2026), Месяц (1-12), День (1-30).","Chinese Year (aligned to Gregorian, e.g., 2026), Month (1-12), Day (1-30)."],["İbrani Yılı (Örn: 5787), Ay (1=Tişri..12/13=Elul), Gün (1-30).","Яһүд елы (Мәс.: 5787), Ай (1=Тишри..12/13=Элул), Көн (1-30).","Еврейский год (напр.: 5787), Месяц (1=Тишрей..12/13=Элул), День (1-30).","Hebrew Year (e.g., 5787), Month (1=Tishrei..12/13=Elul), Day (1-30)."],["Saka Yılı (Örn: 1948), Ay (1=Çaitra..12=Phalguna), Gün (1-31).","Сака елы (Мәс.: 1948), Ай (1=Чайтра..12=Пхалгуна), Көн (1-31).","Год Сака (напр.: 1948), Месяц (1=Чайтра..12=Пхалгуна), День (1-31).","Saka Year (e.g., 1948), Month (1=Chaitra..12=Phalguna), Day (1-31)."],["Vietnam Yılı (Miladiye denk, örn: 2026), Ay (1-12), Gün (1-30).","Вьетнам елы (Миладига тиң, мәс.: 2026), Ай (1-12), Көн (1-30).","Вьетнамский год (соотв. григорианскому, напр.: 2026), Месяц (1-12), День (1-30).","Vietnamese Year (aligned to Gregorian, e.g., 2026), Month (1-12), Day (1-30)."],["21 Mart M.Ö. 220 (Çarş.)","21 март Б.Э.К. 220 (Чәрш.)","21 марта 220 до н.э. (Ср)","21 Mar 220 BC (Wed)"],["Miladi (M.Ö. / M.S.)","Милади (Б.Э.К. / Б.Э.)","Григорианский (до н.э. / н.э.)","Gregorian (BC / AD)"],["16 Temmuz 622 (Sivil)","16 июль 622 (Таблиц.)","16 июля 622 (Табличн.)","16 July 622 (Tabular)"],["15 Temmuz 622 (Kuveyt)","15 июль 622 (Күвәйт)","15 июля 622 (Кувейт)","15 July 622 (Kuwaiti)"],["Suudi Ümmü'l-Kura (Mekke)","Согуд Өммел-Кора (Мәккә)","Умм аль-Кура (Мекка)","Saudi Umm al-Qura (Mecca)"],["Ay-Güneş (UTC+8)","Ай-Кояш (UTC+8)","Лунно-солнечный (UTC+8)","Lunisolar (UTC+8)"],["Japon Dönem + Koki (+660)","Япон чоры + Коки (+660)","Японская эра + Коки (+660)","Japanese Era + Koki (+660)"],["Şemsi Hicri (19/21 Mart)","Шәмси Һиҗри (19/21 март)","Солнечная Хиджра (19/21 мар)","Solar Hijri (19/21 Mar)"],["İbrani Ay-Güneş (M.Ö. 3761)","Яһүд Ай-Кояш (Б.Э.К. 3761)","Еврейский (3761 до н.э.)","Hebrew Lunisolar (3761 BC)"],["Budist Çağı (M.Ö. 543)","Будда чоры (Б.Э.К. 543)","Буддийская эра (543 до н.э.)","Buddhist Era (543 BC)"],["Saka (22/21 Mart, M.S. 78)","Сака (22/21 март, Б.Э. 78)","Сака (22/21 мар, 78 н.э.)","Saka (22/21 Mar, AD 78)"],["Kore Dangi (M.Ö. 2333)","Корея Данги (Б.Э.К. 2333)","Корея Танги (2333 до н.э.)","Korean Dangi (2333 BC)"],["Ay-Güneş (UTC+7 / Kedi Yılı)","Ай-Кояш (UTC+7 / Песи елы)","Лунно-солнечный (UTC+7 / Кот)","Lunisolar (UTC+7 / Cat Year)"],["M.Ö.","Б.Э.К.","до н.э.","BC"],["M.S.","Б.Э.","н.э.","AD"],["Pazartesi","Дүшәмбе","Понедельник","Monday"],["Salı","Сишәмбе","Вторник","Tuesday"],["Çarşamba","Чәршәмбе","Среда","Wednesday"],["Perşembe","Пәнҗешәмбе","Четверг","Thursday"],["Cuma","Җомга","Пятница","Friday"],["Cumartesi","Шимбә","Суббота","Saturday"],["Pazar","Якшәмбе","Воскресенье","Sunday"],["Miladi'de 1. gün (hafta başı); Türk Gündizimi'nde 6. gün","Милади буенча 1нче көн (атна башы); Төрки Көнтезмәсендә 6нчы көн","1-й день в григорианской неделе; 6-й день в Тюркском ряде дней","Day 1 in Gregorian week (week start); Day 6 in Turkic Day Sequence"],["Miladi'de 2. gün; Türk Gündizimi'nde 7. gün (hafta sonu)","Милади буенча 2нче көн; Төрки Көнтезмәсендә 7нче көн (атна ахыры)","2-й день в григорианской неделе; 7-й день в Тюркском ряде дней","Day 2 in Gregorian week; Day 7 in Turkic Day Sequence (week end)"],["Miladi'de 4. gün; Türk Gündizimi'nde 2. gün","Милади буенча 4нче көн; Төрки Көнтезмәсендә 2нче көн","4-й день в григорианской неделе; 2-й день в Тюркском ряде дней","Day 4 in Gregorian week; Day 2 in Turkic Day Sequence"],["Miladi'de 5. gün; Türk Gündizimi'nde 3. gün","Милади буенча 5нче көн; Төрки Көнтезмәсендә 3нче көн","5-й день в григорианской неделе; 3-й день в Тюркском ряде дней","Day 5 in Gregorian week; Day 3 in Turkic Day Sequence"],["Miladi'de 6. gün; Türk Gündizimi'nde 4. gün","Милади буенча 6нчы көн; Төрки Көнтезмәсендә 4нче көн","6-й день в григорианской неделе; 4-й день в Тюркском ряде дней","Day 6 in Gregorian week; Day 4 in Turkic Day Sequence"],["Miladi'de 7. gün; Türk Gündizimi'nde 5. gün","Милади буенча 7нче көн; Төрки Көнтезмәсендә 5нче көн","7-й день в григорианской неделе; 5-й день в Тюркском ряде дней","Day 7 in Gregorian week; Day 5 in Turkic Day Sequence"],["Sıçan","Тычкан","Мышь","Rat"],["Öküz","Сыер","Бык","Ox"],["Pars","Барыс","Барс","Leopard"],["Tavşan","Куян","Заяц","Hare"],["Ejderha","Аждаһа","Дракон","Dragon"],["Yılan","Елан","Змея","Snake"],["Koyun","Куй","Овца","Sheep"],["Maymun","Маймыл","Обезьяна","Monkey"],["Tavuk","Тавык","Курица","Rooster"],["Köpek","Эт","Собака","Dog"],["Domuz","Дуңгыз","Кабан","Boar"],["1. Sıçan (Sıçgan) 𐰽𐰉𐰽𐰍𐰣","1. Тычкан (Сычган) 𐰽𐰉𐰽𐰍𐰣","1. Мышь (Сычган) 𐰽𐰉𐰽𐰍𐰣","1. Rat (Sychgan) 𐰽𐰉𐰽𐰍𐰣"],["2. Öküz (Ud / Sıgır) 𐰇𐰜𐰕","2. Сыер / Үгез (Уд) 𐰇𐰜𐰕","2. Бык (Уд) 𐰇𐰜𐰕","2. Ox (Ud) 𐰇𐰜𐰕"],["3. Pars (Bars) 𐰉𐰺𐰽","3. Барыс (Барс) 𐰉𐰺𐰽","3. Барс (Барс) 𐰉𐰺𐰽","3. Leopard (Bars) 𐰉𐰺𐰽"],["4. Tavşan (Tavışgan) 𐱃𐰉𐰽𐰍𐰣","4. Куян (Тавышган) 𐱃𐰉𐰽𐰍𐰣","4. Заяц (Тавышган) 𐱃𐰉𐰽𐰍𐰣","4. Hare (Tavyshgan) 𐱃𐰉𐰽𐰍𐰣"],["5. Ejderha (Luu / Nek) 𐰠𐰆","5. Аждаһа (Луу) 𐰠𐰆","5. Дракон (Луу) 𐰠𐰆","5. Dragon (Luu) 𐰠𐰆"],["6. Yılan (Yılan) 𐰖𐰞𐰣","6. Елан (Елан) 𐰖𐰞𐰣","6. Змея (Йылан) 𐰖𐰞𐰣","6. Snake (Yylan) 𐰖𐰞𐰣"],["7. At (Yunt) 𐰀𐱅","7. Елкы / Ат (Йунт) 𐰀𐱅","7. Лошадь (Йунт) 𐰀𐱅","7. Horse (Yunt) 𐰀𐱅"],["8. Koyun (Koy) 𐰴𐰆𐰖","8. Куй / Сарык (Кой) 𐰴𐰆𐰖","8. Овца (Кой) 𐰴𐰆𐰖","8. Sheep (Koy) 𐰴𐰆𐰖"],["9. Maymun (Biçin) 𐰉𐰱𐰤","9. Маймыл (Бичин) 𐰉𐰱𐰤","9. Обезьяна (Бичин) 𐰉𐰱𐰤","9. Monkey (Bichin) 𐰉𐰱𐰤"],["10. Tavuk (Takagu) 𐱃𐰴𐰍𐰆","10. Тавык (Такагу) 𐱃𐰴𐰍𐰆","10. Курица (Такагу) 𐱃𐰴𐰍𐰆","10. Rooster (Takagu) 𐱃𐰴𐰍𐰆"],["11. Köpek (İt) 𐰅𐱅","11. Эт (Ит) 𐰅𐱅","11. Собака (Ит) 𐰅𐱅","11. Dog (It) 𐰅𐱅"],["12. Domuz (Tonguz) 𐱃𐰉𐰍𐰕","12. Дуңгыз (Тоңгыз) 𐱃𐰉𐰍𐰕","12. Кабан (Тонгуз) 𐱃𐰉𐰍𐰕","12. Boar (Tonguz) 𐱃𐰉𐰍𐰕"],["1. Ay","1нче ай","1-й месяц","Month 1"],["2. Ay","2нче ай","2-й месяц","Month 2"],["3. Ay","3нче ай","3-й месяц","Month 3"],["4. Ay","4нче ай","4-й месяц","Month 4"],["5. Ay","5нче ай","5-й месяц","Month 5"],["6. Ay","6нчы ай","6-й месяц","Month 6"],["7. Ay","7нче ай","7-й месяц","Month 7"],["8. Ay","8нче ай","8-й месяц","Month 8"],["9. Ay","9нчы ай","9-й месяц","Month 9"],["10. Ay","10нчы ай","10-й месяц","Month 10"],["11. Ay","11нче ай","11-й месяц","Month 11"],["12. Ay","12нче ай","12-й месяц","Month 12"],["13. Ay (Artık Ay)","13нче ай (Кәбисә ае)","13-й месяц (Високосный)","Month 13 (Leap Month)"],["Ocak","Гыйнвар","Январь","January"],["Şubat","Февраль","Февраль","February"],["Mart","Март","Март","March"],["Nisan","Апрель","Апрель","April"],["Mayıs","Май","Май","May"],["Haziran","Июнь","Июнь","June"],["Temmuz","Июль","Июль","July"],["Ağustos","Август","Август","August"],["Eylül","Сентябрь","Сентябрь","September"],["Ekim","Октябрь","Октябрь","October"],["Kasım","Ноябрь","Ноябрь","November"],["Aralık","Декабрь","Декабрь","December"],["Muharrem","Мөхәррәм","Мухаррам","Muharram"],["Safer","Сәфәр","Сафар","Safar"],["Rebiülevvel","Рабигыль-әүвәл","Раби аль-авваль","Rabi al-Awwal"],["Rebiülahir","Рабигыль-ахыр","Раби ас-сани","Rabi al-Thani"],["Cemaziyelevvel","Җөмадиәл-әүвәл","Джумада аль-уля","Jumada al-Awwal"],["Cemaziyelahir","Җөмадиәл-ахыр","Джумада ас-сани","Jumada al-Thani"],["Recep","Рәҗәб","Раджаб","Rajab"],["Şaban","Шәгъбан","Шаабан","Shaban"],["Ramazan","Рамазан","Рамадан","Ramadan"],["Şevval","Шәүвәл","Шавваль","Shawwal"],["Zilkade","Зөлкагдә","Зуль-каада","Dhu al-Qadah"],["Zilhicce","Зөлхиҗҗә","Зуль-хиджа","Dhu al-Hijjah"],["Ferverdin","Фәрвәрдин","Фарвардин","Farvardin"],["Ordibeheşt","Ордибәһешт","Ордибехешт","Ordibehesht"],["Hordad","Хордад","Хордад","Khordad"],["Tir","Тир","Тир","Tir"],["Mordad","Мордад","Мордад","Mordad"],["Şehriver","Шәһривәр","Шахривар","Shahrivar"],["Mehr","Меһр","Мехр","Mehr"],["Aban","Абан","Абан","Aban"],["Azer","Азәр","Азар","Azar"],["Dey","Дей","Дей","Dey"],["Behmen","Бәһмән","Бахман","Bahman"],["İsfend","Әсфәнд","Эсфанд","Esfand"],["Çaitra","Чайтра","Чайтра","Chaitra"],["Vaisakha","Вайшакха","Вайшакха","Vaisakha"],["Cyeşta","Джьештха","Джьештха","Jyaishtha"],["Aşadha","Ашадха","Ашадха","Ashadha"],["Şravana","Шравана","Шравана","Shravana"],["Bhadra","Бхадра","Бхадра","Bhadra"],["Aşvin","Ашвина","Ашвина","Ashwin"],["Kartika","Картика","Картика","Kartika"],["Agrahayana","Аграхаяна","Аграхаяна","Agrahayana"],["Pauşa","Пауша","Пауша","Pausha"],["Magha","Магха","Магха","Magha"],["Phalguna","Пхалгуна","Пхалгуна","Phalguna"],["Tişri","Тишри","Тишрей","Tishrei"],["Heşvan","Хешван","Хешван","Cheshvan"],["Kislev","Кислев","Кислев","Kislev"],["Tevet","Тевет","Тевет","Tevet"],["Şevat","Шват","Шват","Shevat"],["Adar","Адар","Адар","Adar"],["İyar","Ияр","Ияр","Iyar"],["Sivan","Сиван","Сиван","Sivan"],["Tammuz","Таммуз","Таммуз","Tammuz"],["Av","Ав","Ав","Av"],["Elul","Элул","Элул","Elul"],["(Yok)","(Юк)","(Нет)","(None)"],["Adar I","Адар I","Адар I","Adar I"],["Adar II","Адар II","Адар II","Adar II"],["Fare","Тычкан","Крыса","Rat"],["Kaplan","Юлбарыс","Тигр","Tiger"],["Keçi","Кәҗә","Коза","Goat"],["Horoz","Әтәч","Петух","Rooster"],["Manda","Су үгезе","Буйвол","Water Buffalo"],["KULLANIM BİLDİRİMİ: Korumalı.","КУЛЛАНУ БЕЛДЕРҮЕ: Сакланган.","УВЕДОМЛЕНИЕ: Защищено.","USAGE NOTICE: Protected."],["DİL SEÇİMİ / LANGUAGE:","ТЕЛ САЙЛАУ / LANGUAGE:","ВЫБОР ЯЗЫКА / LANGUAGE:","SELECT LANGUAGE / DİL:"],["Kaynak Takvim:","Чыганак тәкъвим:","Исходный календарь:","Source Calendar:"],["Yıl:","Ел:","Год:","Year:"],["Ay:","Ай:","Месяц:","Month:"],["Gün:","Көн:","День:","Day:"],["Giriş İpucu","Кертү киңәше","Подсказка ввода","Input Guide"],["Ortak Gün (JDN):","Уртак көн (JDN):","Юлиан. день (JDN):","Julian Day (JDN):"],["Türk Gündizimi Günü:","Төрки Көнтезмәсе көне:","День ряда дней:","Day Sequence #:"],["HAFTANIN GÜNÜ (ADI)","АТНА КӨНЕ (ИСЕМЕ)","ДЕНЬ НЕДЕЛИ","DAY OF WEEK"],["MİLADİ HAFTA (PAZARTESİ = 1)","МИЛАДИ АТНА (ДҮШӘМБЕ = 1)","ГРИГОРИАНСКАЯ НЕДЕЛЯ (ПН = 1)","GREGORIAN WEEK (MON = 1)"],["TÜRK GÜNDİZİMİ HAFTASI (ÇARŞAMBA = 1)","ТӨРКИ КӨНТЕЗМӘСЕ АТНАСЫ (ЧӘРШӘМБЕ = 1)","НЕДЕЛЯ РЯДА ДНЕЙ (СР = 1)","DAY SEQUENCE WEEK (WED = 1)"],["İKİ HAFTA SİSTEMİ ARASI FARK AÇIKLAMASI","ИКЕ АТНА СИСТЕМАСЫ АРАСЫНДАГЫ АЕРМА","СРАВНЕНИЕ ДВУХ СИСТЕМ НЕДЕЛИ","WEEK CYCLE COMPARISON"],["Haftanın","Атнаның","День недели:","Day"],[". Günü","нче көне","-й","of Week"],["Sıra","№","№","No"],["Takvim Adı","Тәкъвим исеме","Календарь","Calendar Name"],["Tam Gündizimi / Tarih Gösterimi","Тулы Көндәлек / Дата Күрсәткече","Полное Отображение Дня / Даты","Full Day Sequence / Date Display"],["Ek Bilgi / Hayvan / Çağ","Өстәмә Мәгълүмат / Хайван / Чор","Доп. Инфо / Животное / Эпоха","Extra Info / Animal / Era"],["Sistem / Başlangıç","Система / Башлангыч","Система / Начало","System / Epoch"],["Hayvan Adı","Хайван исеме","Название животного","Animal Name"],["Anlamları","Мәгънәләре","Значения","Meanings"],[". Yıl","нче ел","-й год","Yr"],[". Ay","нче ай","-й мес.","Mo"],[". Gün","нче көн","-й д.","Day"],["(Artık)","(Кәбисә)","(Висок.)","(Leap)"],["Artık 384g","Кәбисә 384к","Висок. 384д","Leap 384d"],["Normal 354g","Гади 354к","Обычн. 354д","Common 354d"],["Artık Yıl (366g)","Кәбисә ел (366к)","Високосный (366д)","Leap Year (366d)"],["Normal Yıl (365g)","Гади ел (365к)","Обычный (365д)","Common Year (365d)"],["Artık Yıl (355g)","Кәбисә ел (355к)","Високосный (355д)","Leap Year (355d)"],["Normal Yıl (354g)","Гади ел (354к)","Обычный (354д)","Common Year (354d)"],["Ümmü'l-Kura (Mekke)","Өммел-Кора (Мәккә)","Умм аль-Кура (Мекка)","Umm al-Qura (Mecca)"],["Geniş Aralık Yedek","Киң диапазон резервы","Резервный расчёт","Extended Range Fallback"],["Hayvan:","Хайван:","Животное:","Animal:"],["Yılı","елы","(год)","Year"],["İmparatorluk Yılı:","Империя елы:","Имперский год:","Imperial Year:"],["Yılın","Елның","День года:","Day of Year:"],["Artık Yıl (13 Ay,","Кәбисә ел (13 ай,","Високосный (13 мес.,","Leap Year (13 Mo,"],["Normal Yıl (12 Ay,","Гади ел (12 ай,","Обычный (12 мес.,","Common Year (12 Mo,"],["g)","к)","д)","d)"],["Güneş Esaslı (Miladi + 543)","Кояш нигезендә (Милади + 543)","Солнечный (Григ. + 543)","Solar Based (Gregorian + 543)"],["Saka Yılı (Yılın","Сака елы (Елның","Год Сака (День года:","Saka Year (Day"],[". Günü)","нче көне)",")",")"],["Dangi Yılı (Miladi + 2333)","Данги елы (Милади + 2333)","Год Танги (Григ. + 2333)","Dangi Year (Gregorian + 2333)"],["Dangi","Данги","Танги","Dangi"],["Dönem","Чор","Эра","Era"],["Açıklama / Not","Искәрмә / Аңлатма","Примечание","Note / Description"],["1-Tabanlı Gün (21.03 M.Ö.220=1)","1дән көн саны (21.03 Б.Э.К.220=1)","День от начала (21.03 220 до н.э.=1)","1-Based Day (21 Mar 220 BC=1)"],["Türk Gündizimi Yılı","Төрки Көнтезмәсе елы","Год Тюркского ряда дней","Turkic Day Seq. Year"],["Yıl Türü","Ел төре","Тип года","Year Type"],["12 Hayvan Yılı","12 хайван елы","Год 12 животных","12-Animal Year"],["Gündizimi Ayı (30/29)","Көнтезмәсе ае (30/29)","Месяц ряда дней (30/29)","Day Seq. Month (30/29)"],["Ayın Günü","Айның көне","День месяца","Day of Month"],["Yılın Günü","Елның көне","День года","Day of Year"],["Haftanın Günü","Атна көне","День недели","Weekday"],["Miladi Hafta (Pzt=1)","Милади атна (Дүш=1)","Григ. неделя (Пн=1)","Gregorian Week (Mon=1)"],["Türk Gündizimi Haftası (Çarş=1)","Төрки Көнтезмәсе атнасы (Чәрш=1)","Неделя ряда дней (Ср=1)","Day Seq. Week (Wed=1)"],["Hafta Farkı Açıklaması","Атна аермасы аңлатмасы","Пояснение разницы недель","Week Difference Note"],["0001'den Gün","0001дән көн","Дней от 0001","Days from 0001"],["Astro Yıl","Астро ел","Астро год","Astro Year"],["Yıl İçi Gün","Ел эче көн","День в году","Greg. DOY"],["Miladi Tarih (Gün Ay Dönem Yıl)","Милади дата (Көн Ай Чор Ел)","Григорианская дата","Gregorian Date"],["TÜM TAKVİMLER TOPLU KARŞILAŞTIRMA LİSTESİ — 13 TAKVİM YAN YANA","БАРЛЫК ТӘКЪВИМНӘРНЕ ГОМУМИ ЧАГЫШТЫРУ ИСЕМЛЕГЕ — 13 ТӘКЪВИМ ЯНӘШӘ","СВОДНАЯ ТАБЛИЦА ВСЕХ 13 КАЛЕНДАРЕЙ РЯДОМ","ALL 13 CALENDARS SIDE-BY-SIDE BATCH COMPARISON TABLE"],["21 Mart M.Ö. 3000 (Örnek)","21 март Б.Э.К. 3000 (Мисал)","21 марта 3000 до н.э. (Пример)","21 March 3000 BC (Example)"],["1 Ocak M.Ö. 3000 (Örnek)","1 гыйнвар Б.Э.К. 3000 (Мисал)","1 января 3000 до н.э. (Пример)","1 January 3000 BC (Example)"],["21 Mart M.Ö. 220 (Başlangıç / 1. Gün)","21 март Б.Э.К. 220 (Башлангыч / 1нче көн)","21 марта 220 до н.э. (Начало / 1-й день)","21 March 220 BC (Epoch / Day 1)"],["10 Kasım 1938 (Atatürk'ün Vefatı)","10 ноябрь 1938 (Ататөрек вафаты)","10 ноября 1938 (Память Ататюрка)","10 November 1938 (Passing of Atatürk)"],["27 Ocak 1989","27 гыйнвар 1989","27 января 1989","27 January 1989"],["21 Mart 2020","21 март 2020","21 марта 2020","21 March 2020"],["20 Kasım 2026 (Bugün)","20 ноябрь 2026 (Бүген)","20 ноября 2026 (Сегодня)","20 November 2026 (Today)"],["27 Mart 2027","27 март 2027","27 марта 2027","27 March 2027"],["Sıçgan","Сычган","Сычган","Sychgan"],["Ud / Sıgır","Уд / Сыгыр","Уд / Сыгыр","Ud / Sygyr"],["Bars","Барс","Барс","Bars"],["Tavışgan","Тавышган","Тавышган","Tavyshgan"],["Luu / Nek","Луу / Нәк","Луу / Нэк","Luu / Nek"],["Yunt","Йунт","Йунт","Yunt"],["Koy","Кой","Кой","Koy"],["Biçin","Бичин","Бичин","Bichin"],["Takagu","Такагу","Такагу","Takagu"],["İt","Ит","Ит","It"],["Tonguz","Тоңгыз","Тонгуз","Tonguz"],["1. TÜRK GÜNDİZİMİ — 12 HAYVAN SIRALAMASI VE ANLAMLARI","1. ТӨРКИ КӨНТЕЗМӘСЕ — 12 ХАЙВАН ТӘРТИБЕ ҺӘМ МӘГЪНӘЛӘРЕ","1. ТЮРКСКИЙ РЯД ДНЕЙ — ПОРЯДОК 12 ЖИВОТНЫХ И ЗНАЧЕНИЯ","1. TURKIC DAY SEQUENCE — 12-ANIMAL ORDER & MEANINGS"],["2. TÜRK GÜNDİZİMİ AY TABLOSU (30 / 29 GÜNLÜK + 13. ARTIK AY)","2. ТӨРКИ КӨНТЕЗМӘСЕ АЙ ҖӘДВӘЛЕ (30 / 29 КӨН + 13нче КӘБИСӘ АЕ)","2. ТАБЛИЦА МЕСЯЦЕВ ТЮРКСКОГО РЯДА ДНЕЙ (30 / 29 ДНЕЙ + 13-Й ВИСОКОСНЫЙ)","2. TURKIC DAY SEQUENCE MONTH TABLE (30 / 29-DAY + 13TH LEAP MONTH)"],["3. MİLADİ AY TABLOSU (0-TABANLI BAŞLANGIÇ GÜNLERİ)","3. МИЛАДИ АЙ ҖӘДВӘЛЕ (0-ТАБАНЛЫ БАШЛАНГЫЧ КӨННӘР)","3. ГРИГОРИАНСКИЕ МЕСЯЦЫ (НАЧАЛЬНЫЕ ДНИ ОТ 0)","3. GREGORIAN MONTH TABLE (0-BASED DAY OFFSETS)"],["4. HAFTA GÜNLERİ — MİLADİ (PZT=1) VS TÜRK GÜNDİZİMİ (ÇARŞ=1)","4. АТНА КӨННӘРЕ — МИЛАДИ (ДҮШ=1) VS ТӨРКИ КӨНТЕЗМӘСЕ (ЧӘРШ=1)","4. ДНИ НЕДЕЛИ — ГРИГОРИАНСКАЯ (ПН=1) VS ТЮРКСКИЙ РЯД ДНЕЙ (СР=1)","4. WEEKDAYS — GREGORIAN (MON=1) VS TURKIC DAY SEQUENCE (WED=1)"],["5. DESTEKLENEN 13 TAKVİM VE GİRİŞ REHBERİ (AÇILIR LİSTE KAYNAĞI)","5. 13 ТӘКЪВИМ ҺӘМ КЕРТҮ КУЛЛАНМАСЫ (АЧЫЛУЧЫ ИСЕМЛЕК ЧЫГАНАГЫ)","5. 13 ПОДДЕРЖИВАЕМЫХ КАЛЕНДАРЕЙ И РУКОВОДСТВО ВВОДА","5. SUPPORTED 13 CALENDARS & INPUT GUIDE (DROPDOWN SOURCE)"],["6. DÜNYA TAKVİMLERİ AY VE HAYVAN ADLARI","6. ДӨНЬЯ ТӘКЪВИМНӘРЕ АЙ ҺӘМ ХАЙВАН ИСЕМНӘРЕ","6. НАЗВАНИЯ МЕСЯЦЕВ И ЖИВОТНЫХ МИРОВЫХ КАЛЕНДАРЕЙ","6. WORLD CALENDAR MONTH & ANIMAL NAMES"],["7. İBRANİ TAKVİMİ AY ADLARI VE 6 YIL TÜRÜ (0-TABANLI BAŞLANGIÇ)","7. ЯҺҮД ТӘКЪВИМЕ АЙ ИСЕМНӘРЕ ҺӘМ 6 ЕЛ ТӨРЕ","7. ЕВРЕЙСКИЙ КАЛЕНДАРЬ: МЕСЯЦЫ И 6 ТИПОВ ГОДА","7. HEBREW CALENDAR MONTHS & 6 YEAR TYPES (0-BASED OFFSETS)"],["8. ULUSAL HİNT (SAKA) AY BAŞLANGIÇLARI","8. ҺИНД МИЛЛИ (САКА) АЙ БАШЛАНГЫЧЛАРЫ","8. ИНДИЙСКИЙ НАЦИОНАЛЬНЫЙ (САКА): НАЧАЛА МЕСЯЦЕВ","8. INDIAN NATIONAL (SAKA) MONTH OFFSETS"],["9. DÖNEM SEÇİMİ","9. ЧОР САЙЛАУ","9. ВЫБОР ЭРЫ","9. ERA SELECTION"],["10. TÜRK GÜNDİZİMİ 3 YILLIK DÖNGÜ","10. ТӨРКИ КӨНТЕЗМӘСЕ 3 ЕЛЛЫК ӘЙЛӘНЕШЕ","10. 3-ЛЕТНИЙ ЦИКЛ ТЮРКСКОГО РЯДА ДНЕЙ","10. TURKIC DAY SEQUENCE 3-YEAR CYCLE"],["Adı","Исеме","Название","Name"],["Eski Türkçe Adı","Борынгы төрки исеме","Древнетюркское","Old Turkic Name"],["Tam Gösterim","Тулы күрсәтелеш","Полное название","Full Display"],["Ay No","Ай №","Месяц №","Month #"],["Ay Adı","Ай исеме","Название месяца","Month Name"],["Gün Sayısı","Көн саны","Кол-во дней","Days"],["Yıl İçi Başlangıç","Ел эче башлангычы","Начало в году","Year Start Day"],["Yıl İçi Bitiş","Ел эче ахыры","Конец в году","Year End Day"],["Toplam","Барлыгы","Итого","Total"],["Normal (12 Ay) / Artık (13 Ay)","Гади (12 ай) / Кәбисә (13 ай)","Обычный (12 мес.) / Високосный (13 мес.)","Common (12 Mo) / Leap (13 Mo)"],["354 / 384 Gün","354 / 384 көн","354 / 384 дн.","354 / 384 Days"],["Miladi Ay Adı","Милади ай исеме","Григ. месяц","Gregorian Month"],["Normal Başlangıç","Гади башлангыч","Обычн. начало","Common Start"],["Artık Başlangıç","Кәбисә башлангыч","Висок. начало","Leap Start"],["Gün Adı","Көн исеме","День недели","Weekday"],["Miladi (Pzt=1)","Милади (Дүш=1)","Григ. (Пн=1)","Gregorian (Mon=1)"],["Gündizimi (Çarş=1)","Көнтезмәсе (Чәрш=1)","Ряд дней (Ср=1)","Day Seq. (Wed=1)"],["Miladi Gösterim","Милади күрсәтелеш","Григ. обозначение","Gregorian Display"],["Karşılaştırma / Fark Açıklaması","Чагыштыру / Аерма аңлатмасы","Сравнение / Пояснение разницы","Comparison / Difference Note"],["Dönem?","Чор?","Эра?","Era?"],["Kısa Sistem","Кыска система","Краткая система","System Summary"],["Giriş Biçimi İpucu (Yıl / Ay / Gün)","Кертү үрнәге (Ел / Ай / Көн)","Подсказка ввода (Год / Месяц / День)","Input Format Guide (Year / Month / Day)"],["Hicri Aylar","Һиҗри айлар","Месяцы Хиджры","Hijri Months"],["İran Ayları","Иран айлары","Иранские месяцы","Iranian Months"],["Ulusal Hint Ayları","Һинд милли айлары","Индийские месяцы","Indian Months"],["Çin 12 Hayvanı","Кытай 12 хайваны","Китайские животные","Chinese 12 Animals"],["Vietnam 12 Hayvanı","Вьетнам 12 хайваны","Вьетнамские животные","Vietnamese 12 Animals"],["Normal Ay","Гади ай","Обычный мес.","Common Month"],["Artık Ay","Кәбисә ае","Високосн. мес.","Leap Month"],["Normal","Гади","Обычный","Common"],["Artık","Кәбисә","Високосный","Leap"],["Kod","Код","Код","Code"],["Açıklama","Аңлатма","Описание","Description"],["Milattan Önce","Безнең эрага кадәр","До нашей эры","Before Christ (BC)"],["Milattan Sonra","Безнең эра","Наша эра","Anno Domini (AD)"],["Döngü","Әйләнеш","Цикл","Cycle"],["Tür","Төр","Тип","Type"],["1. Yıl","1нче ел","1-й год","Year 1"],["2. Yıl","2нче ел","2-й год","Year 2"],["3. Yıl","3нче ел","3-й год","Year 3"],["Normal (12 Ay)","Гади (12 ай)","Обычный (12 мес.)","Common (12 Mo)"],["Artık (13 Ay)","Кәбисә (13 ай)","Високосный (13 мес.)","Leap (13 Mo)"],["3 Yıl Döngüsü","3 еллык әйләнеш","3-летний цикл","3-Year Cycle"],["Kaynak Takvim / Adım","Чыганак тәкъвим / Адым","Исходный календарь / Шаг","Source Calendar / Step"],["Hesaplanan JDN","Исәпләнгән JDN","Рассчитанный JDN","Computed JDN"],["Ara Değer 1","Арадагы кыйммәт 1","Пром. значение 1","Helper Value 1"],["Ara Değer 2","Арадагы кыйммәт 2","Пром. значение 2","Helper Value 2"],["AKTİF ORTAK GÜN SAYISI (JDN)","АКТИВ УРТАК КӨН САНЫ (JDN)","АКТИВНЫЙ ЮЛИАНСКИЙ ДЕНЬ (JDN)","ACTIVE JULIAN DAY NUMBER (JDN)"],["Hedef Takvim (Aktif JDN'den)","Максат тәкъвим (Актив JDN'дан)","Целевой календарь (из JDN)","Target Calendar (from Active JDN)"],["◀ Tıklayıp Seçin (▼)","◀ Басып сайлагыз (▼)","◀ Нажмите и выберите (▼)","◀ Click & Select (▼)"],["Başlangıç / 1. Gün","Башлангыч / 1нче көн","Начало / 1-й день","Epoch / Day 1"],["Atatürk'ün Vefatı","Ататөрек вафаты","Память Ататюрка","Passing of Atatürk"],["Çok Yönlü Çevirici","Күп Юнәлешле Күчергеч","Конвертер 13 календарей","Multi-Calendar Converter"],["Miladi → Türk Listesi","Милади → Төрки Исемлек","Григ. → Тюркский список","Gregorian → Turkic List"],["Türk → Miladi Listesi","Төрки → Милади Исемлек","Тюркский → Григ. список","Turkic → Gregorian List"],["Tüm Takvimler Liste","Барлык Тәкъвимнәр","Все 13 календарей","All 13 Calendars List"],["Referanslar ve Hesap","Белешмә һәм Исәпләү","Справочник и расчёт","Reference & Engine"],["Dil Sözlüğü","Тел Сүзлеге","Словарь языка","Language Dictionary"],["Astronomik Veri","Астрономик Мәгълүмат","Астрономич. данные","Astronomical Data"],["KULLANIM BİLDİRİMİ (KORUMALI)","КУЛЛАНУ БЕЛДЕРҮЕ (САКЛАНГАН)","УВЕДОМЛЕНИЕ (ЗАЩИЩЕНО)","USAGE NOTICE (PROTECTED)"],["Geçersiz Dil Seçimi","Яраксыз тел сайланды","Недопустимый язык","Invalid Language"],["Kaynak Takvim","Чыганак тәкъвим","Исходный календарь","Source Calendar"],["Dönem (M.Ö. / M.S.)","Чор (Б.Э.К. / Б.Э.)","Эра (до н.э. / н.э.)","Era (BC / AD)"],["Miladi Takvim için açılır listeden M.Ö. veya M.S. seçin.","Милади тәкъвим өчен ачылучы исемлектән Б.Э.К. яки Б.Э. сайлагыз.","Для григорианского календаря выберите «до н.э.» или «н.э.» из списка.","For the Gregorian calendar, select BC or AD from the dropdown list."],["Yıl Girişi","Ел кертү","Ввод года","Year Input"],["Ay Girişi","Ай кертү","Ввод месяца","Month Input"],["Gün Girişi","Көн кертү","Ввод дня","Day Input"],["Gün numarasını girin (1–31; ay takvimlerinde 1–30).","Көн санын языгыз (1–31; ай тәкъвимнәрендә 1–30).","Введите номер дня (1–31; в лунных календарях 1–30).","Enter the day number (1–31; 1–30 in lunar calendars)."],["Dönem (Kırmızı Alan)","Чор (Кызыл өлкә)","Эра (Красная зона)","Era (Red Area)"],["Tarih Girişi (Kırmızı Alan)","Дата кертү (Кызыл өлкә)","Ввод даты (Красная зона)","Date Input (Red Area)"],["Türk Gündizimi Girişi","Төрки Көнтезмәсе кертү","Ввод Тюркского ряда дней","Turkic Day Seq. Input"],["Çin Başlangıç JDN","Кытай башлангыч JDN","Китай: нач. JDN","Chinese Start JDN"],["Çin Anahtar","Кытай ачкычы","Китай: ключ","Chinese Key"],["Çin Yıl","Кытай елы","Китай: год","Chinese Year"],["Çin Ay","Кытай ае","Китай: месяц","Chinese Month"],["Çin Artık","Кытай кәбисә","Китай: висок.","Chinese Leap"],["Çin Gün","Кытай көне","Китай: дни","Chinese Days"],["Vietnam Başlangıç JDN","Вьетнам башлангыч JDN","Вьетнам: нач. JDN","Vietnam Start JDN"],["Vietnam Anahtar","Вьетнам ачкычы","Вьетнам: ключ","Vietnam Key"],["Vietnam Yıl","Вьетнам елы","Вьетнам: год","Vietnam Year"],["Vietnam Ay","Вьетнам ае","Вьетнам: месяц","Vietnam Month"],["Vietnam Artık","Вьетнам кәбисә","Вьетнам: висок.","Vietnam Leap"],["Vietnam Gün","Вьетнам көне","Вьетнам: дни","Vietnam Days"],["Suudi Başlangıç JDN","Согуд башлангыч JDN","Умм аль-Кура: нач. JDN","Saudi Start JDN"],["Suudi Anahtar","Согуд ачкычы","Умм аль-Кура: ключ","Saudi Key"],["Suudi Yıl","Согуд елы","Умм аль-Кура: год","Saudi Year"],["Suudi Ay","Согуд ае","Умм аль-Кура: месяц","Saudi Month"],["Aktif Dil Değeri","Актив тел кыйммәте","Активное значение","Active Language Value"],["Anahtar / Açıklama","Ачкыч / Аңлатма","Ключ / Описание","Key / Description"],["Otomatik (Bugün)","Автоматик (Бүген)","Автоматически (Сегодня)","Automatic (Today)"],["Elle","Кулдан","Вручную","Manual"],["Tarih Modu:","Дата режимы:","Режим даты:","Date Mode:"],["4. BÖLÜM: DOĞUM GÜNÜ VE YAŞ HESAPLAMA MERKEZİ","4. БҮЛЕК: ТУГАН КӨН ҺӘМ ЯШЬ ИСӘПЛӘҮ ҮЗӘГЕ","4. РАЗДЕЛ: ЦЕНТР РАСЧЁТА ДНЯ РОЖДЕНИЯ И ВОЗРАСТА","SECTION 4: BIRTHDAY & AGE CALCULATION CENTER"],["Doğum Takvimi:","Туу тәкъвиме:","Календарь рождения:","Birth Calendar:"],["Hedef Takvim:","Максат тәкъвиме:","Целевой календарь:","Target Calendar:"],["Doğum Ortak Günü (JDN):","Туу уртак көне (JDN):","Общий день рождения (JDN):","Birth JDN:"],["Doğum Türk Gündizimi Günü:","Туу Төрки көн тезмәсе көне:","День рождения (Тюрк. ряд):","Birth Turkic Day #:"],["Hedef Ortak Gün (JDN):","Максат уртак көне (JDN):","Целевой общий день (JDN):","Target JDN:"],["Hedef Türk Gündizimi Günü:","Максат Төрки көн тезмәсе көне:","Целевой день (Тюрк. ряд):","Target Turkic Day #:"],["TAM YAŞINIZ (YIL / AY / GÜN)","ТӨГӘЛ ЯШЕГЕЗ (ЕЛ / АЙ / КӨН)","ТОЧНЫЙ ВОЗРАСТ (ЛЕТ / МЕС. / ДН.)","EXACT AGE (YRS / MOS / DAYS)"],["YAŞANAN TOPLAM GÜN","ЯШӘЛГӘН ГОМУМИ КӨН","ВСЕГО ПРОЖИТО ДНЕЙ","TOTAL DAYS LIVED"],["YAŞANAN TOPLAM HAFTA","ЯШӘЛГӘН ГОМУМИ АТНА","ВСЕГО ПРОЖИТО НЕДЕЛЬ","TOTAL WEEKS LIVED"],["YAŞANAN TOPLAM SAAT","ЯШӘЛГӘН ГОМУМИ СӘГАТЬ","ВСЕГО ПРОЖИТО ЧАСОВ","TOTAL HOURS LIVED"],["Yıl,","Ел,","Лет,","Yrs,"],["Ay,","Ай,","Мес.,","Mos,"],["DOĞULAN GÜN VE HAYVAN SİMGESİ","ТУГАН КӨН ҺӘМ ХАЙВАН СИМВОЛЫ","ДЕНЬ РОЖДЕНИЯ И СИМВОЛ ЖИВОТНОГО","BIRTH DAY & ANIMAL SYMBOL"],["SONRAKİ DOĞUM GÜNÜNE KALAN","КИЛӘСЕ ТУГАН КӨНГӘ КАЛДЫ","ДО СЛЕДУЮЩЕГО ДНЯ РОЖДЕНИЯ","UNTIL NEXT BIRTHDAY"],["TÜRK GÜNDİZİMİ YAŞI & HAYVAN DÖNGÜSÜ","ТӨРКИ КӨН ТЕЗМӘСЕ ЯШЕ & ХАЙВАН ДӘВЕРЕ","ВОЗРАСТ ПО ТЮРКСКОМУ КАЛЕНДАРЮ","TURKIC AGE & ANIMAL CYCLE"],["Gün Kaldı","Көн Калды","Дн. осталось","Days Left"],["Bugün Doğum Gününüz! Kutlu Olsun!","Бүген Туган Көнегез! Котлы Булсын!","Сегодня Ваш День Рождения! Поздравляем!","Happy Birthday Today!"],["Uyarı: Doğum tarihi hedef tarihten sonra olamaz!","Кисәтү: Туган көн максат датадан соң була алмый!","Внимание: дата рождения позже целевой даты!","Warning: Birth date cannot be after target date!"],["Bu Takvimde Doğum Tarihi","Бу тәкъвимдә туган көн","Дата рождения в календаре","Birth Date in Calendar"],["Hedef / Güncel Tarih","Максат / Хәзерге дата","Целевая / текущая дата","Target / Current Date"],["Takvim Yaşı","Тәкъвим яше","Возраст по календарю","Calendar Age"],["Hayvan Simgesi / Kalan Gün / Sistem Notu","Хайван Символы / Калган Көн / Система","Символ Животного / Осталось / Система","Animal Symbol / Days Left / System Note"],["Yaş","Яшь","Лет","Yrs"],[". Döngü",". Дәвер",". Цикл","Cycle"],["11. TARİH MODU SEÇİMİ","11. ДАТА РЕЖИМЫ САЙЛАУ","11. ВЫБОР РЕЖИМА ДАТЫ","11. DATE MODE SELECTION"],["🐀","🐀","🐀","🐀"],["🐂","🐂","🐂","🐂"],["🐆","🐆","🐆","🐆"],["🐇","🐇","🐇","🐇"],["🐉","🐉","🐉","🐉"],["🐍","🐍","🐍","🐍"],["🐎","🐎","🐎","🐎"],["🐑","🐑","🐑","🐑"],["🐒","🐒","🐒","🐒"],["🐓","🐓","🐓","🐓"],["🐕","🐕","🐕","🐕"],["🐗","🐗","🐗","🐗"],["Bu Yılki Doğum Günü (Miladi):","Быелгы Туган Көн (Милади):","День рождения в этом году (Григ.):","This Year Birthday (Gregorian):"],["Sonraki Doğum Günü (Miladi):","Киләсе Туган Көн (Милади):","Следующий день рождения (Григ.):","Next Birthday (Gregorian):"],["BU YIL VE SONRAKİ DOĞUM GÜNÜ (MİLADİ)","БЫЕЛГЫ ҺӘМ КИЛӘСЕ ТУГАН КӨН (МИЛАДИ)","ЭТОТ И СЛЕДУЮЩИЙ ДЕНЬ РОЖДЕНИЯ (ГРИГ.)","THIS YEAR & NEXT BIRTHDAY (GREGORIAN)"],["Bu Yılki: {0} | Sonraki: {1}","Быелгы: {0} | Киләсе: {1}","В этом году: {0} | Следующий: {1}","This Year: {0} | Next: {1}"],["Bu Yılki Doğum Günü (Hedef Takvim):","Быелгы Туган Көн (Максат Тәкъвим):","День рождения в этом году (Цел. кал.):","This Year Birthday (Target Cal.):"],["Sonraki Doğum Günü (Hedef Takvim):","Киләсе Туган Көн (Максат Тәкъвим):","Следующий день рождения (Цел. кал.):","Next Birthday (Target Cal.):"],["Bugünkü Doğum Günü (Hedef Takvim):","Бүгенге Туган Көн (Максат Тәкъвим):","Сегодняшний день рождения (Целевой календарь):","Today Birthday (Target Calendar):"],["Bugünkü Tarih:","Бүгенге Дата:","Сегодняшняя дата:","Today Date:"],["Takvim Günü:","Тәкъвим Көне:","День календаря:","Calendar Day:"],["Bu Yılki Tarih:","Быелгы Дата:","Дата в этом году:","This Year Date:"],["Gün Farkı:","Көн Аермасы:","Разница в днях:","Day Difference:"],["TAM YAŞ (YIL / AY / GÜN)","ТӨГӘЛ ЯШЬ (ЕЛ / АЙ / КӨН)","ТОЧНЫЙ ВОЗРАСТ (ЛЕТ / МЕС. / ДН.)","EXACT AGE (YRS / MOS / DAYS)"],["DOĞUM TAKVİMİ YAŞI (Сишәмбе)","ТУУ ТӘКЪВИМЕ ЯШЕ (Сишәмбе)","ВОЗРАСТ ПО КАЛЕНДАРЮ РОЖДЕНИЯ (Сишәмбе)","BIRTH CALENDAR AGE (Сишәмбе)"],["HEDEF TAKVİM YAŞI (Пәнҗешәмбе)","МАКСАТ ТӘКЪВИМ ЯШЕ (Пәнҗешәмбе)","ВОЗРАСТ ПО ЦЕЛЕВОМУ КАЛЕНДАРЮ (Пәнҗешәмбе)","TARGET CALENDAR AGE (Пәнҗешәмбе)"],["HEDEF TAKVİM TOPLAM GÜN (Пәнҗешәмбе)","МАКСАТ ТӘКЪВИМ ГОМУМИ КӨН (Пәнҗешәмбе)","ВСЕГО ДНЕЙ ПО ЦЕЛЕВОМУ КАЛЕНДАРЮ (Пәнҗешәмбе)","TARGET CALENDAR TOTAL DAYS (Пәнҗешәмбе)"],["Bugün — Kaynak Takvimi","Автоматик (Бүген — Чыганак Тәкъвиме)","Авто (Сегодня — Исходный календарь)","Auto (Today — Source Calendar)"],["↳ El ile Takvim Düzenleme:","↳ Кулдан тәкъвим:","↳ Ручной кал.:","↳ Manual Cal.:"],["YAŞI & DÖNGÜ","ЯШЕ & ДӘВЕР","ВОЗРАСТ И ЦИКЛ","AGE & CYCLE"],["Bu Yılki Doğum Günü","Быелгы Туган Көн","День рождения в этом году","This Year Birthday"],["Sonraki Doğum Günü","Киләсе Туган Көн","Следующий день рождения","Next Birthday"],["Doğum Tarihi Karşılığı","Туган Көн Каршылыгы","Дата рождения по календарю","Birth Date Equivalent"],["Doğum Tarihi","Туган Көн Датасы","Дата рождения","Birth Date"],["16 Temmuz 622","16 июль 622","16 июля 622","16 July 622"],["Kuveyt","Күвәйт","Кувейт","Kuwait"],["Suudi - Ümmü'l-Kura","Согуд — Үммүл-Кура","Саудовская — Умм аль-Кура","Saudi - Umm al-Qura"],["ANLIK KARŞILIKLAR","АНЛЫК КАРШЫЛЫКЛАР","МГНОВЕННЫЕ СООТВЕТСТВИЯ","INSTANT EQUIVALENTS"],["Gündizimi (Takvim)","Көндәлек (Таквим)","Календарь (Дата)","Calendar (Date)"],["Tang (1. gün 🌅)","Tang (1. көн 🌅)","Tang (1. день 🌅)","Tang (Day 1 🌅)"],["Ay (2. gün 🌙)","Ay (2. көн 🌙)","Ay (2. день 🌙)","Ay (Day 2 🌙)"],["Kor (3. gün 🔥)","Kor (3. көн 🔥)","Kor (3. день 🔥)","Kor (Day 3 🔥)"],["Sub (4. gün 💧)","Sub (4. көн 💧)","Sub (4. день 💧)","Sub (Day 4 💧)"],["Yir (5. gün 🌍)","Yir (5. көн 🌍)","Yir (5. день 🌍)","Yir (Day 5 🌍)"],["Yel (6. gün 💨)","Yel (6. көн 💨)","Yel (6. день 💨)","Yel (Day 6 💨)"],["Kök (7. gün 🌌)","Kök (7. көн 🌌)","Kök (7. день 🌌)","Kök (Day 7 🌌)"],["A. 12 HAYVAN DÖNGÜSÜ (YILLAR)","А. 12 ХАЙВАН ӘЙЛӘНЕШЕ (ЕЛЛАР)","А. 12-ЛЕТНИЙ ЦИКЛ ЖИВОТНЫХ (ГОДЫ)","A. 12-ANIMAL CYCLE (YEARS)"],["Gün Adı (Eski Türkçe & Göktürk)","Көн исеме (Борынгы төрки & Гөктөрек)","Название дня (Древнетюрк. & Руны)","Day Name (Old Turkic & Göktürk)"],["Ay Adı (Eski Türkçe & Göktürk)","Ай исеме (Борынгы төрки & Гөктөрек)","Название месяца (Древнетюрк. & Руны)","Month Name (Old Turkic & Göktürk)"],["1. Tang (Tan) 𐱃𐰭 🌅","1. Таң (Таң) 𐱃𐰭 🌅","1. Танг (Рассвет) 𐱃𐰭 🌅","1. Tang (Dawn) 𐱃𐰭 🌅"],["2. Ay (Ay) 𐰀𐰖 🌙","2. Ай (Ай) 𐰀𐰖 🌙","2. Ай (Луна) 𐰀𐰖 🌙","2. Ay (Moon) 𐰀𐰖 🌙"],["3. Kor (Kor) 𐰴𐰆𐰺 🔥","3. Кор (Ут) 𐰴𐰆𐰺 🔥","3. Кор (Огонь) 𐰴𐰆𐰺 🔥","3. Kor (Ember / Fire) 𐰴𐰆𐰺 🔥"],["4. Sub (Su) 𐰽𐰆𐰉 💧","4. Суб (Су) 𐰽𐰆𐰉 💧","4. Суб (Вода) 𐰽𐰆𐰉 💧","4. Sub (Water) 𐰽𐰆𐰉 💧"],["5. Yir (Yer) 𐰘𐰃𐰼 🌍","5. Йир (Җир) 𐰘𐰃𐰼 🌍","5. Йир (Земля) 𐰘𐰃𐰼 🌍","5. Yir (Earth) 𐰘𐰃𐰼 🌍"],["6. Yel (Yel) 𐰘𐰠 💨","6. Йел (Җил) 𐰘𐰠 💨","6. Йель (Ветер) 𐰘𐰠 💨","6. Yel (Wind) 𐰘𐰠 💨"],["7. Kök (Gök) 𐰚𐰇𐰚 🌌","7. Көк (Күк) 𐰚𐰇𐰚 🌌","7. Кёк (Небо) 𐰚𐰇𐰚 🌌","7. Kök (Sky) 𐰚𐰇𐰚 🌌"],["1. Toguş (Doğuş) 𐱃𐰆𐰍𐰆𐱁 🌱","1. Тогуш (Туу) 𐱃𐰆𐰍𐰆𐱁 🌱","1. Тогуш (Рождение) 𐱃𐰆𐰍𐰆𐱁 🌱","1. Togush (Birth) 𐱃𐰆𐰍𐰆𐱁 🌱"],["2. Odunuş (Uyanış) 𐰆𐰑𐰆𐰣𐰆𐱁 ✨","2. Одунуш (Уяну) 𐰆𐰑𐰆𐰣𐰆𐱁 ✨","2. Одунуш (Пробуждение) 𐰆𐰑𐰆𐰣𐰆𐱁 ✨","2. Odunush (Awakening) 𐰆𐰑𐰆𐰣𐰆𐱁 ✨"],["3. Atılış (Atılım) 𐰀𐱃𐰃𐰞𐰃𐱁 🏹","3. Атылыш (Омтылыш) 𐰀𐱃𐰃𐰞𐰃𐱁 🏹","3. Атылыш (Рывок) 𐰀𐱃𐰃𐰞𐰃𐱁 🏹","3. Atilish (Surge) 𐰀𐱃𐰃𐰞𐰃𐱁 🏹"],["4. Yükseş (Yükseliş) 𐰘𐰇𐰚𐰾𐱁 ☀️","4. Йүксәш (Күтәрелеш) 𐰘𐰇𐰚𐰾𐱁 ☀️","4. Юксеш (Вознесение) 𐰘𐰇𐰚𐰾𐱁 ☀️","4. Yuksesh (Ascent) 𐰘𐰇𐰚𐰾𐱁 ☀️"],["5. Keliş (Gelişim) 𐰚𐰠𐰃𐱁 🌿","5. Келиш (Үсеш) 𐰚𐰠𐰃𐱁 🌿","5. Келиш (Развитие) 𐰚𐰠𐰃𐱁 🌿","5. Kelish (Growth) 𐰚𐰠𐰃𐱁 🌿"],["6. Toruk (Doruk) 𐱃𐰆𐰺𐰆𐰴 🏔️","6. Торук (Түбә) 𐱃𐰆𐰺𐰆𐰴 🏔️","6. Торук (Вершина) 𐱃𐰆𐰺𐰆𐰴 🏔️","6. Toruk (Summit) 𐱃𐰆𐰺𐰆𐰴 🏔️"],["7. Keçiş (Geçiş) 𐰚𐰲𐰃𐱁 ⏳","7. Кечиш (Күчеш) 𐰚𐰲𐰃𐱁 ⏳","7. Кечиш (Переход) 𐰚𐰲𐰃𐱁 ⏳","7. Kechish (Transition) 𐰚𐰲𐰃𐱁 ⏳"],["8. Bolgun (Olgun) 𐰉𐰆𐰞𐰍𐰆𐰣 🌕","8. Болгун (Өлгергән) 𐰉𐰆𐰞𐰍𐰆𐰣 🌕","8. Болгун (Зрелый) 𐰉𐰆𐰞𐰍𐰆𐰣 🌕","8. Bolgun (Ripeness) 𐰉𐰆𐰞𐰍𐰆𐰣 🌕"],["9. Akış (Akış) 𐰀𐰴𐰃𐱁 🌊","9. Акыш (Агыш) 𐰀𐰴𐰃𐱁 🌊","9. Акыш (Течение) 𐰀𐰴𐰃𐱁 🌊","9. Akish (Flow) 𐰀𐰴𐰃𐱁 🌊"],["10. Turuluş (Duruluş) 𐱃𐰆𐰺𐰆𐰞𐰆𐱁 🕯️","10. Турулуш (Тынычлану) 𐱃𐰆𐰺𐰆𐰞𐰆𐱁 🕯️","10. Турулуш (Успокоение) 𐱃𐰆𐰺𐰆𐰞𐰆𐱁 🕯️","10. Turulush (Stillness) 𐱃𐰆𐰺𐰆𐰞𐰆𐱁 🕯️"],["11. Tönüş (Dönüş) 𐱅𐰇𐰤𐰇𐱁 🔄","11. Төнүш (Борылыш) 𐱅𐰇𐰤𐰇𐱁 🔄","11. Тёнюш (Поворот) 𐱅𐰇𐰤𐰇𐱁 🔄","11. Tonush (Return) 𐱅𐰇𐰤𐰇𐱁 🔄"],["12. Tükel (Kapanış) 𐱅𐰇𐰚𐰠 ⭕","12. Түкел (Ябылу) 𐱅𐰇𐰚𐰠 ⭕","12. Тюкель (Завершение) 𐱅𐰇𐰚𐰠 ⭕","12. Tukel (Closing) 𐱅𐰇𐰚𐰠 ⭕"],["13. Teng (Dengeleme / Artık Ay) 𐱅𐰭 ⚖️","13. Тең (Тигезләү / Кәбисә ае) 𐱅𐰭 ⚖️","13. Тенг (Равновесие / Високосный) 𐱅𐰭 ⚖️","13. Teng (Balance / Leap Month) 𐱅𐰭 ⚖️"]];
+  var TT_DB_NAME = 'TgdTtSozlukDB_v1';
+  var TT_STORE = 'entries';
+  var _ttDb = null, _ttUserCache = null, _ttFilter = 'all';
+
+  function ttCyrToLat15(s) {
+    var map = {
+      'А':'A','а':'a','Ә':'Ä','ә':'ä','Б':'B','б':'b','В':'V','в':'v','Г':'G','г':'g',
+      'Д':'D','д':'d','Е':'E','е':'e','Ё':'Yo','ё':'yo','Ж':'J','ж':'j','Җ':'C','җ':'c',
+      'З':'Z','з':'z','И':'İ','и':'i','Й':'Y','й':'y','К':'K','к':'k','Л':'L','л':'l',
+      'М':'M','м':'m','Н':'N','н':'n','Ң':'Ñ','ң':'ñ','О':'O','о':'o','Ө':'Ö','ө':'ö',
+      'П':'P','п':'p','Р':'R','р':'r','С':'S','с':'s','Т':'T','т':'t','У':'U','у':'u',
+      'Ү':'Ü','ү':'ü','Ф':'F','ф':'f','Х':'X','х':'x','Һ':'H','һ':'h','Ц':'Ts','ц':'ts',
+      'Ч':'Ç','ч':'ç','Ш':'Ş','ш':'ş','Щ':'Şç','щ':'şç','Ъ':'','ъ':'','Ы':'I','ы':'ı',
+      'Ь':'','ь':'','Э':'E','э':'e','Ю':'Yu','ю':'yu','Я':'Ya','я':'ya'
+    };
+    return String(s || '').replace(/./g, function (c) { return map[c] !== undefined ? map[c] : c; });
+  }
+  function ttToSesEsasli15(lat) {
+    return String(lat || '').replace(/Ä/g, 'E').replace(/ä/g, 'e').replace(/Ñ/g, 'N').replace(/ñ/g, 'n').replace(/X/g, 'H').replace(/x/g, 'h');
+  }
+
+  function readTtFavs15() { try { return JSON.parse(localStorage.getItem(LS_TT_FAV) || '[]'); } catch (e) { return []; } }
+  function saveTtFavs15(arr) { try { localStorage.setItem(LS_TT_FAV, JSON.stringify(arr)); } catch (e) {} }
+
+  function openTtDb15() {
+    if (_ttDb) return Promise.resolve(_ttDb);
+    return new Promise(function (resolve) {
+      try {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        var req = indexedDB.open(TT_DB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(TT_STORE)) db.createObjectStore(TT_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = function (e) { _ttDb = e.target.result; resolve(_ttDb); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  function loadTtUserEntries15() {
+    if (_ttUserCache !== null) return Promise.resolve(_ttUserCache);
+    return openTtDb15().then(function (db) {
+      if (!db) { _ttUserCache = []; return _ttUserCache; }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(TT_STORE, 'readonly');
+          var rq = tx.objectStore(TT_STORE).get('bulk_rows');
+          rq.onsuccess = function () {
+            _ttUserCache = (rq.result && Array.isArray(rq.result.rows)) ? rq.result.rows : [];
+            resolve(_ttUserCache);
+          };
+          rq.onerror = function () { _ttUserCache = []; resolve(_ttUserCache); };
+        } catch (e) { _ttUserCache = []; resolve(_ttUserCache); }
+      });
+    });
+  }
+
+  function saveTtUserEntries15(rows) {
+    _ttUserCache = rows;
+    return openTtDb15().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(TT_STORE, 'readwrite');
+          tx.objectStore(TT_STORE).put({ id: 'bulk_rows', rows: rows, ts: Date.now() });
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+
+  window.y28ImportTtDictFile15 = function (file) {
+    if (!file) return;
+    var stEl = document.getElementById('y28-ttd-imp-st');
+    if (stEl) stEl.textContent = '⏳ Dosya okunuyor: ' + file.name + ' (' + (file.size / 1048576).toFixed(2) + ' MB)...';
+    var rd = new FileReader();
+    rd.onload = function () {
+      var txt = String(rd.result || '').replace(/^\uFEFF/, '');
+      var parsed = [];
+      if (/\.json$/i.test(file.name)) {
+        try {
+          var js = JSON.parse(txt);
+          if (Array.isArray(js)) {
+            js.forEach(function (item) {
+              if (Array.isArray(item) && item.length >= 2) parsed.push([String(item[0] || '').trim(), String(item[1] || '').trim(), String(item[2] || '').trim(), String(item[3] || '').trim()]);
+              else if (item && typeof item === 'object') {
+                var tr = String(item.tr || item.turkce || item.word || item.B || '').trim();
+                var tt = String(item.tt || item.tatarca || item.meaning || item.C || '').trim();
+                var ex = String(item.idiom || item.deyim || item.ru || item.D || '').trim();
+                if (tr && tt) parsed.push([tr, tt, ex, String(item.en || item.E || '').trim()]);
+              }
+            });
+          }
+        } catch (e) {}
+      } else {
+        var lines = txt.split(/\r?\n/);
+        var first = lines[0] || '';
+        var sep = first.indexOf('\t') !== -1 ? '\t' : (first.indexOf(';') !== -1 ? ';' : ',');
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i].trim();
+          if (!ln) continue;
+          var cols = ln.split(sep).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+          if (cols.length < 2) continue;
+          /* İlk sütun sıra no ise (1, 2, 3...) B ve C sütunlarını kaydır */
+          var off = (/^\d+$/.test(cols[0]) && cols.length >= 3) ? 1 : 0;
+          var trw = (cols[off] || '').replace(/^[.\-*•\s]+/, '').trim();
+          var ttw = (cols[off + 1] || '').trim();
+          if (!trw || !ttw) continue;
+          if (i === 0 && /^(türkçe|turkce|madde|word|başlık)/i.test(trw)) continue;
+          parsed.push([trw, ttw, (cols[off + 2] || '').trim(), (cols[off + 3] || '').trim()]);
+        }
+      }
+      if (!parsed.length) {
+        if (stEl) stEl.textContent = '⚠️ Dosyada geçerli Türkçe–Tatarca sütunu bulunamadı (.csv / .tsv / .json).';
+        toast10('⚠️ Geçerli sözlük satırı bulunamadı');
+        return;
+      }
+      saveTtUserEntries15(parsed).then(function (ok) {
+        if (stEl) stEl.textContent = '✅ ' + parsed.length.toLocaleString('tr-TR') + ' madde çevrim dışı sözlüğe kaydedildi! (' + file.name + ')';
+        toast10('📚 ' + parsed.length.toLocaleString('tr-TR') + ' sözlük maddesi çevrim dışı yüklendi!');
+        window.y28RenderTtDict15();
+      });
+    };
+    rd.readAsText(file, 'utf-8');
+  };
+
+  window.y28ClearTtUserDict15 = function () {
+    saveTtUserEntries15([]).then(function () {
+      toast10('🧹 Yüklenen dış sözlük temizlendi (yerleşik çekirdek korundu)');
+      window.y28RenderTtDict15();
+    });
+  };
+
+  window.y28ToggleTtFav15 = function (key) {
+    var favs = readTtFavs15();
+    var ix = favs.indexOf(key);
+    if (ix === -1) favs.unshift(key); else favs.splice(ix, 1);
+    saveTtFavs15(favs);
+    window.y28RenderTtDict15();
+  };
+  window.y28SetTtFilter15 = function (f) { _ttFilter = f || 'all'; window.y28RenderTtDict15(); };
+
+  var _ttSearchTmr = null;
+  window.y28DebouncedTtSearch15 = function () {
+    clearTimeout(_ttSearchTmr);
+    _ttSearchTmr = setTimeout(window.y28RenderTtDict15, 110);
+  };
+
+  window.y28RenderTtDict15 = function () {
+    var wrap = document.getElementById('y28-ari-ttdict-wrap');
+    if (!wrap) return;
+    loadTtUserEntries15().then(function (userRows) {
+      if (!document.getElementById('y28-ttd-q')) {
+        wrap.innerHTML =
+          '<div class="y28-ttd-top">' +
+            '<div>' +
+              '<strong style="font-size:.95rem;color:#F1C40F">📚 Türkçe–Tatarca Büyük Sözlük Motoru (Çevrim Dışı IndexedDB)</strong>' +
+              '<div id="y28-ttd-cnt-lbl" style="font-size:.75rem;opacity:.92;margin-top:2px">...</div>' +
+              '<div id="y28-ttd-imp-st" style="font-size:.72rem;color:#7FE4FF;margin-top:2px">Excel\'den dışa aktarılmış 72.000 maddelik .csv / .tsv / .json dosyanızı 1 kez yükleyip ömür boyu 0 KB internetle arayın.</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              '<button type="button" class="btn-ok btn-sm" onclick="document.getElementById(\'y28-ttd-fin\').click()">📥 Sözlük Yükle (.csv/.tsv/.json)</button>' +
+              '<input id="y28-ttd-fin" type="file" accept=".csv,.tsv,.txt,.json" style="display:none" onchange="window.y28ImportTtDictFile15(this.files[0]);this.value=\'\'">' +
+              '<button type="button" class="btn-d btn-sm" onclick="window.y28ClearTtUserDict15()">🧹 Yükleneni Sil</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="y28-ttd-searchbar">' +
+            '<input id="y28-ttd-q" type="search" placeholder="🔍 Türkçe, Tatarca (Kiril veya Latin), Rusça veya İngilizce ara..." style="flex:1;min-width:200px" oninput="window.y28DebouncedTtSearch15()">' +
+            '<button type="button" class="y28-lm-chip active" data-ttf="all" onclick="window.y28SetTtFilter15(\'all\')">🌍 Tümü</button>' +
+            '<button type="button" class="y28-lm-chip" data-ttf="fav" onclick="window.y28SetTtFilter15(\'fav\')">⭐ Favoriler</button>' +
+            '<button type="button" class="y28-lm-chip" data-ttf="user" onclick="window.y28SetTtFilter15(\'user\')">📥 Yüklenenler</button>' +
+          '</div>' +
+          '<div id="y28-ttd-grid" class="y28-ttd-grid"></div>';
+      }
+
+      document.querySelectorAll('#y28-ari-ttdict-wrap [data-ttf]').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.ttf === _ttFilter);
+      });
+
+      var totalAll = TT_SEED_15.length + userRows.length;
+      var cntLbl = document.getElementById('y28-ttd-cnt-lbl');
+      if (cntLbl) cntLbl.textContent = 'Toplam ' + totalAll.toLocaleString('tr-TR') + ' madde hazır (' + TT_SEED_15.length + ' yerleşik çekirdek + ' + userRows.length.toLocaleString('tr-TR') + ' içe aktarılan)';
+
+      var q = (document.getElementById('y28-ttd-q')?.value || '').trim().toLowerCase();
+      var favs = readTtFavs15();
+      var pool = (_ttFilter === 'user') ? userRows : (userRows.length ? userRows.concat(TT_SEED_15) : TT_SEED_15);
+      var hits = [], limit = 60;
+
+      for (var i = 0; i < pool.length && hits.length < limit; i++) {
+        var r = pool[i];
+        var tr = r[0] || '', tt = r[1] || '', ex = r[2] || '', en = r[3] || '';
+        var lat = ttCyrToLat15(tt);
+        var key = tr.toLowerCase();
+        if (_ttFilter === 'fav' && favs.indexOf(key) === -1) continue;
+        if (q) {
+          if (tr.toLowerCase().indexOf(q) === -1 &&
+              tt.toLowerCase().indexOf(q) === -1 &&
+              lat.toLowerCase().indexOf(q) === -1 &&
+              ex.toLowerCase().indexOf(q) === -1 &&
+              en.toLowerCase().indexOf(q) === -1) continue;
+        }
+        hits.push({ tr: tr, tt: tt, lat: lat, ses: ttToSesEsasli15(lat), ex: ex, en: en, fav: favs.indexOf(key) !== -1, key: key });
+      }
+
+      var grid = document.getElementById('y28-ttd-grid');
+      if (!grid) return;
+      if (!hits.length) {
+        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:16px;text-align:center">Eşleşen sözlük maddesi bulunamadı.</div>';
+        return;
+      }
+      grid.innerHTML = hits.map(function (h) {
+        var trSafe = h.tr.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        var ttSafe = h.tt.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        var kSafe  = h.key.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return '<div class="y28-ttd-card' + (h.fav ? ' fav' : '') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
+            '<div class="y28-ttd-tr">' + esc(h.tr) + '</div>' +
+            '<button type="button" class="btn-o btn-sm" style="padding:2px 7px" onclick="window.y28ToggleTtFav15(\'' + kSafe + '\')">' + (h.fav ? '⭐' : '☆') + '</button>' +
+          '</div>' +
+          '<div class="y28-ttd-tt">🟢 ' + esc(h.tt) + '</div>' +
+          '<div class="y28-ttd-sub"><strong>Ortak Latin:</strong> ' + esc(h.lat) + ' • <strong>Ses Esaslı:</strong> ' + esc(h.ses) + '</div>' +
+          ((h.ex || h.en) ? ('<div class="y28-ttd-sub">' + (h.ex ? ('📖 ' + esc(h.ex)) : '') + (h.ex && h.en ? ' • ' : '') + (h.en ? ('🌐 ' + esc(h.en)) : '') + '</div>') : '') +
+          '<div class="y28-ttd-acts">' +
+            '<button type="button" class="btn-o btn-sm" onclick="if(typeof window.y26SpeakText===\'function\')window.y26SpeakText(\'' + trSafe + '\',\'tr-TR\')">🔊 TR</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="if(typeof window.y26SpeakText===\'function\')window.y26SpeakText(\'' + ttSafe + '\',\'tt\')">🔊 TT</button>' +
+            '<button type="button" class="btn-o btn-sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + trSafe + ' = ' + ttSafe + '\');if(typeof toast===\'function\')toast(\'📋 Kopyalandı\')">📋</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    });
+  };
+
+  /* Arı Türk & Orhun üst sekmesine 📚 Türkçe–Tatarca Sözlük sekmesini ekle */
+  var origSwitchAri15 = window.y28SwitchAriTab;
+  window.y28SwitchAriTab = function (k) {
+    if (typeof origSwitchAri15 === 'function') origSwitchAri15(k);
+    var ttw = document.getElementById('y28-ari-ttdict-wrap');
+    if (ttw) ttw.style.display = (k === 'ttdict') ? 'flex' : 'none';
+    if (k === 'ttdict') {
+      var c = document.getElementById('y28-ari-core-wrap'), kt = document.getElementById('y28-ari-kt-wrap'), u = document.getElementById('y28-ari-uni-wrap');
+      if (c) c.style.display = 'none';
+      if (kt) kt.style.display = 'none';
+      if (u) u.style.display = 'none';
+      window.y28RenderTtDict15();
+    }
+  };
+
+  function injectExtraHooks15() {
+    /* 1. Arı Türk'e Türkçe-Tatarca Büyük Sözlük sekmesi */
+    var ariTabs = document.getElementById('y28-ari-tabs');
+    var pAri = document.getElementById('p-ariturk');
+    if (ariTabs && pAri && !ariTabs.querySelector('[data-at="ttdict"]')) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'y28-atab'; b.dataset.at = 'ttdict';
+      b.textContent = '📚 Türkçe–Tatarca Sözlük';
+      b.onclick = function () { window.y28SwitchAriTab('ttdict'); };
+      ariTabs.appendChild(b);
+      if (!document.getElementById('y28-ari-ttdict-wrap')) {
+        var w = document.createElement('div'); w.id = 'y28-ari-ttdict-wrap';
+        pAri.appendChild(w);
+      }
+    }
+
+    /* 2. Takvim hızlı şeridine 🎂 13 Ay Doğum Günü düğmesi */
+    var calBar = document.querySelector('#y28-cal-quickbar > div:first-child');
+    if (calBar && !document.getElementById('y28-cal-bday-btn')) {
+      var bb = document.createElement('button');
+      bb.type = 'button'; bb.id = 'y28-cal-bday-btn'; bb.className = 'btn-ok btn-sm';
+      bb.textContent = '🎂 13 Ay Doğum Günü (80 Yıl)';
+      bb.onclick = function () { window.y28OpenBdayGen15(); };
+      calBar.appendChild(bb);
+    }
+
+    /* 3. Yönetim -> Pil & Güvenlik sekmesine Canlı Güncelleme Denetleyici Kartı */
+    var devGrid = document.querySelector('#su-device .y28-dev-grid');
+    if (devGrid && !document.getElementById('y28-upd-card-15')) {
+      var uc = document.createElement('div');
+      uc.id = 'y28-upd-card-15';
+      uc.className = 'y28-dev-card gold';
+      uc.style.gridColumn = '1 / -1';
+      uc.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">' +
+          '<div>' +
+            '<strong style="color:var(--turq);font-size:.9rem">🚀 Sürüm &amp; Yerel APK Güncelleme Denetleyicisi (v' + APP_VER_15 + ')</strong>' +
+            '<div id="y28-upd-live-st" class="muted" style="font-size:.75rem;margin-top:2px">' + (_updInfo15 ? ('Sunucu sürümü: v' + _updInfo15.version) : 'GitHub sürüm dosyası (version.json) üzerinden tek tıkla denetleyin.') + '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+            '<button type="button" class="btn-ok btn-sm" onclick="window.y28CheckRemoteUpdate15(true)">🔎 Güncelleme Denetle</button>' +
+            '<a class="btn btn-sm" href="' + DEFAULT_APK_URL_15 + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">📲 Son APK\'yı İndir</a>' +
+            '<button type="button" class="btn-o btn-sm" onclick="window.y28HardRefreshPwa15()">🔄 Önbelleği Temizle &amp; Yenile</button>' +
+          '</div>' +
+        '</div>';
+      devGrid.appendChild(uc);
+    }
+
+    /* 4. Yaşam Merkezi'ne 🎂 Doğum Günü Üreteci + 📚 Türkçe-Tatarca Sözlük kartları */
+    var lifeGrid = document.querySelector('#y28-page-life .y28-life-2col');
+    if (lifeGrid && !document.getElementById('y2815-life-ext')) {
+      var s15 = document.createElement('div');
+      s15.id = 'y2815-life-ext';
+      s15.className = 'y28-life-sec';
+      s15.style.gridColumn = '1 / -1';
+      s15.innerHTML =
+        '<h3>🎂 13 Ay Doğum Günü, Büyük Sözlük &amp; Güncelleme</h3>' +
+        '<div class="y28-life-grid">' +
+          '<button type="button" class="y28-life-btn" onclick="window.y28OpenBdayGen15()"><strong>🎂 13 Ay Doğum Günü &amp; 80 Yıl</strong><span>Doğum gününüzün gelecek 80 yıllık Türk Gündizimi karşılıklarını hesaplayıp Takvim\'e veya Google Takvim\'e (.ics) aktarır.</span></button>' +
+          '<button type="button" class="y28-life-btn" onclick="window.y28GoSection(\'ariturk\');setTimeout(function(){window.y28SwitchAriTab(\'ttdict\');},120)"><strong>📚 Türkçe–Tatarca Büyük Sözlük</strong><span>Yerleşik Türkçe–Tatarca sözlük + 72.000 maddelik dosyanızı çevrim dışı IndexedDB\'ye yükleyip 0 ms arama.</span></button>' +
+          '<button type="button" class="y28-life-btn" onclick="window.y28CheckRemoteUpdate15(true)"><strong>🚀 APK &amp; Web Güncelleme Denetle</strong><span>Yeni sürüm varsa tek tıkla güncel Turk_Gundizimi.apk dosyasını indirir.</span></button>' +
+        '</div>';
+      lifeGrid.appendChild(s15);
+    }
+  }
+
+  var origGoSec15 = window.y28GoSection;
+  window.y28GoSection = function () {
+    var r = origGoSec15.apply(this, arguments);
+    setTimeout(injectExtraHooks15, 110);
+    return r;
+  };
+  window.y28EnterSection = window.y28GoSection;
+
+  setTimeout(function () {
+    injectExtraHooks15();
+    window.y28CheckRemoteUpdate15(false);
+  }, 1600);
+
 })();
 </script>
-<!-- PATCH_END: YAMA_28_14_MASTER -->
+<!-- PATCH_END: YAMA_28_15_MASTER -->
 </body>
 </html>

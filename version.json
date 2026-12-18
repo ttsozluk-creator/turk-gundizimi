@@ -1,8 +1,8 @@
 {
-  "version": "28.14",
+  "version": "28.15",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T00:52:00+03:00",
-  "notes": "Yama 28.14 (7 Maddelik Plan 1/3): KKS – Göçebe Gerçek Çevrim Dışı Harita Motoru (OSM / OpenTopoMap / Esri + IndexedDB Kare İndirici) ve Canlı GPS İz Kaydı + %14+ Dik Eğim Sesli/Görsel Alarmı.",
+  "releasedAt": "2026-12-19T00:58:00+03:00",
+  "notes": "Yama 28.15 (7 Maddelik Plan 2/3): 13 Aylık Türk Gündizimi Doğum Günü & 80 Yıllık Özel Gün Üreteci (Takvim + .ics), Yerel APK/Web Güncelleme Denetleyicisi ve Türkçe–Tatarca Büyük Sözlük IndexedDB Motoru.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
