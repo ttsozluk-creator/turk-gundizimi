@@ -3,12 +3,265 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TÜRK GÜNDİZİMİ • KKS – GÖÇEBE</title>
+  <title>TÜRK GÜNDİZİMİ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="./css/ortak.css" />
-  <link rel="stylesheet" href="./css/medya.css" />
-  <link rel="stylesheet" href="./css/gocebe.css" />
+  <style>
+    :root {
+      --arka: #0c1218;
+      --yuzey: #141e27;
+      --yuzey2: #1c2936;
+      --kenar: #2a3c4d;
+      --yazi: #edf3f8;
+      --yazi-soluk: #9fb2c5;
+      --vurgu: #1f8ef1;
+      --vurgu-yesil: #19a974;
+      --vurgu-sari: #e6a700;
+      --vurgu-kirmizi: #e04f5f;
+      --ust-yukseklik: 54px;
+      --alt-yukseklik: 60px;
+      --yaricap: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--arka); color: var(--yazi);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 14px;
+    }
+    button, input, select { font-family: inherit; color: var(--yazi); }
+    button {
+      cursor: pointer; border: 1px solid var(--kenar); background: var(--yuzey2);
+      border-radius: var(--yaricap); padding: 8px 11px; font-weight: 700;
+      letter-spacing: 0.4px; text-transform: uppercase; font-size: 12px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    button.birincil { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+    button.yesil { background: var(--vurgu-yesil); border-color: var(--vurgu-yesil); color: #fff; }
+    button.kirmizi { background: var(--vurgu-kirmizi); border-color: var(--vurgu-kirmizi); color: #fff; }
+    button.sari { background: var(--vurgu-sari); border-color: var(--vurgu-sari); color: #111; }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      background: #0e161d; border: 1px solid var(--kenar); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; color: var(--yazi);
+    }
+
+    #kabuk { display: flex; flex-direction: column; width: 100%; height: 100%; }
+    #ust-cubuk {
+      height: var(--ust-yukseklik); background: var(--yuzey); border-bottom: 1px solid var(--kenar);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 10px;
+      flex-shrink: 0; z-index: 40;
+    }
+    .baslik-kutu { display: flex; flex-direction: column; }
+    .baslik-ana { font-size: 15px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+    .baslik-alt { font-size: 11px; color: var(--yazi-soluk); letter-spacing: 0.4px; }
+    #icerik-alani { flex: 1; position: relative; overflow: hidden; display: flex; }
+    .ekran { display: none; width: 100%; height: 100%; overflow-y: auto; }
+    .ekran.etkin { display: flex; flex-direction: column; }
+
+    /* Alt Gezinme (5 Sekme: Ana Ekran, Takvim & Pusula, Canlı TV, Radyo, KKS Göçebe) */
+    #alt-gezinme {
+      height: var(--alt-yukseklik); background: var(--yuzey); border-top: 1px solid var(--kenar);
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 5px 6px;
+      flex-shrink: 0; z-index: 40;
+    }
+    .sekme-dugme {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10px; padding: 4px 2px; background: transparent;
+      border-color: transparent; color: var(--yazi-soluk);
+    }
+    .sekme-dugme.etkin { background: var(--yuzey2); border-color: var(--vurgu); color: #fff; }
+    .sekme-simge { font-size: 15px; }
+
+    .durum-serit {
+      background: var(--yuzey); border-bottom: 1px solid var(--kenar); padding: 10px 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; font-size: 12px; color: var(--yazi-soluk);
+    }
+    .etiket {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      background: var(--yuzey2); border: 1px solid var(--kenar);
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .ana-izgara {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; padding: 14px;
+    }
+    .ana-kart {
+      background: var(--yuzey); border: 1px solid var(--kenar); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ana-kart h2 { font-size: 15px; letter-spacing: 0.6px; text-transform: uppercase; }
+    .ana-kart p { font-size: 13px; color: var(--yazi-soluk); line-height: 1.45; }
+    .gokturk-serit {
+      background: linear-gradient(135deg, #132232, #182b3d); border: 1px solid var(--vurgu);
+      border-radius: 14px; margin: 14px 14px 0; padding: 14px 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .damga-yazi { font-size: 20px; letter-spacing: 3px; color: #7cc4ff; font-weight: 800; }
+
+    /* Takvim & Pusula */
+    .takvim-kapsayici { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; padding: 14px; }
+    .pusula-daire {
+      width: 190px; height: 190px; border-radius: 50%; margin: 8px auto;
+      border: 3px solid var(--vurgu); background: radial-gradient(circle, #142230, #0a1016);
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .pusula-yon { position: absolute; font-weight: 900; font-size: 13px; color: var(--yazi-soluk); }
+    .pusula-yon.k { top: 8px; color: var(--vurgu-kirmizi); }
+    .pusula-yon.g { bottom: 8px; }
+    .pusula-yon.d { right: 12px; }
+    .pusula-yon.b { left: 12px; }
+    #buyuk-pusula-ibresi {
+      width: 6px; height: 126px; background: linear-gradient(to bottom, #e04f5f 50%, #edf3f8 50%);
+      border-radius: 4px; transition: transform 0.2s;
+    }
+
+    /* Medya (Canlı TV & Radyo) */
+    .medya-ust-serit {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 14px; background: var(--yuzey); border-bottom: 1px solid var(--kenar);
+    }
+    .medya-arama { flex: 1; min-width: 180px; }
+    .oynatici-cerceve {
+      background: #05080b; border-bottom: 1px solid var(--kenar); padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    #tv-video { width: 100%; max-height: 36vh; background: #000; border-radius: 10px; border: 1px solid var(--kenar); }
+    .oynatici-denetimler { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ses-bilgi { font-size: 12px; color: var(--vurgu-yesil); font-weight: 700; margin-left: auto; }
+    .radyo-liste-kapsayici { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .radyo-liste.yatay { display: flex; flex-direction: row; overflow-x: auto; gap: 10px; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+    .radyo-liste.dikey { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .kanal-kart {
+      min-width: 185px; scroll-snap-align: start; background: var(--yuzey); border: 1px solid var(--kenar);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    }
+    .kanal-kart.secili { border-color: var(--vurgu); background: #172a3d; }
+    .kanal-ad { font-weight: 800; font-size: 14px; }
+    .kanal-kume { font-size: 11px; color: var(--yazi-soluk); }
+    .tv-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; padding: 12px 14px; }
+    .kayit-paneli {
+      margin: 10px 14px 18px; background: var(--yuzey); border: 1px solid var(--kenar);
+      border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .kayit-yol-kutu {
+      background: #0b1117; border: 1px dashed var(--kenar); border-radius: 8px;
+      padding: 8px 10px; font-size: 12px; color: var(--yazi-soluk); word-break: break-all;
+    }
+    .kayit-yol-kutu strong { color: #fff; }
+    .teker-kapsayici {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      background: #0b1117; border: 1px solid var(--kenar); border-radius: 12px; padding: 10px;
+    }
+    .teker-sutun { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .teker-baslik { font-size: 11px; font-weight: 700; color: var(--yazi-soluk); }
+    .teker-liste {
+      width: 78px; height: 114px; overflow-y: auto; scroll-snap-type: y mandatory;
+      border: 1px solid var(--kenar); border-radius: 8px; background: var(--yuzey);
+      text-align: center; scrollbar-width: none;
+    }
+    .teker-liste::-webkit-scrollbar { display: none; }
+    .teker-oge { height: 38px; line-height: 38px; scroll-snap-align: center; font-size: 17px; font-weight: 800; color: var(--yazi-soluk); cursor: pointer; }
+    .teker-oge.etkin { color: #fff; background: rgba(31, 142, 241, 0.28); }
+    .teker-ayirac { font-size: 24px; font-weight: 900; margin-top: 16px; }
+
+    /* KKS - Göçebe */
+    #ekran-gocebe { position: relative; overflow: hidden; }
+    .gocebe-ust-arac {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px;
+      background: var(--yuzey); border-bottom: 1px solid var(--kenar); z-index: 25;
+    }
+    .gocebe-arama-kutu { display: flex; flex: 1; min-width: 190px; gap: 6px; position: relative; }
+    .gocebe-arama-kutu input { flex: 1; }
+    #arama-sonuclari {
+      position: absolute; top: 100%; left: 0; right: 0; background: var(--yuzey);
+      border: 1px solid var(--vurgu); border-radius: 8px; max-height: 220px;
+      overflow-y: auto; z-index: 2000; display: none;
+    }
+    .arama-satir { padding: 8px 10px; border-bottom: 1px solid var(--kenar); cursor: pointer; font-size: 12px; }
+    .arama-satir:hover { background: var(--yuzey2); }
+    .gocebe-govde { flex: 1; position: relative; display: flex; overflow: hidden; }
+    #harita-tuval-alan { flex: 1; position: relative; background: #0d1924; overflow: hidden; }
+    #harita { width: 100%; height: 100%; z-index: 1; }
+    .harita-ust-bilgi {
+      position: absolute; top: 8px; left: 8px; right: 60px; z-index: 500;
+      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+    }
+    .gosterge-hap {
+      pointer-events: auto; background: rgba(12, 18, 24, 0.88); border: 1px solid var(--kenar);
+      border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; backdrop-filter: blur(4px);
+    }
+    #pusula-kutu {
+      position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(12, 18, 24, 0.92); border: 2px solid var(--vurgu); z-index: 500;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 10px; font-weight: 800;
+    }
+    #pusula-ibresi { font-size: 15px; color: var(--vurgu-kirmizi); transition: transform 0.2s; line-height: 1; }
+    #merkez-arti {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 450; pointer-events: none; color: rgba(255, 255, 255, 0.72); font-size: 20px; text-shadow: 0 0 4px #000;
+    }
+    #olcek-cubugu {
+      position: absolute; bottom: 10px; left: 10px; z-index: 500;
+      background: rgba(12, 18, 24, 0.85); border: 1px solid var(--kenar);
+      border-bottom: 3px solid #fff; padding: 3px 8px; font-size: 11px; font-weight: 700; border-radius: 4px;
+    }
+    .sag-dugmeler { position: absolute; top: 66px; right: 8px; z-index: 500; display: flex; flex-direction: column; gap: 6px; }
+    .sag-dugmeler button { padding: 7px 9px; font-size: 11px; background: rgba(20, 30, 39, 0.92); }
+    .egim-alt-serit {
+      background: var(--yuzey); border-top: 1px solid var(--kenar); padding: 6px 10px;
+      display: flex; flex-direction: column; gap: 6px; z-index: 30;
+    }
+    .egim-ozet { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; align-items: center; }
+    .egim-ozet span strong { color: #fff; }
+    #egim-grafik-tuval { width: 100%; height: 74px; background: #0a1016; border: 1px solid var(--kenar); border-radius: 8px; cursor: crosshair; }
+
+    #gocebe-cekmece {
+      position: absolute; top: 0; right: 0; bottom: 0; width: min(410px, 94vw);
+      background: var(--yuzey); border-left: 2px solid var(--vurgu); z-index: 1200;
+      display: none; flex-direction: column; box-shadow: -8px 0 28px rgba(0, 0, 0, 0.6);
+    }
+    #gocebe-cekmece.acik { display: flex; }
+    .cekmece-ust {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-bottom: 1px solid var(--kenar); background: var(--yuzey2);
+    }
+    .cekmece-sekmeler { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--kenar); background: #101820; }
+    .cekmece-sekmeler button { font-size: 10px; padding: 6px 8px; }
+    .cekmece-sekmeler button.etkin { background: var(--vurgu); border-color: var(--vurgu); }
+    .cekmece-icerik { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .bolum-kutu {
+      background: #0e161d; border: 1px solid var(--kenar); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .bolum-kutu h3 { font-size: 12px; letter-spacing: 0.6px; color: var(--vurgu); text-transform: uppercase; }
+    .satir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .satir-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .liste-kart {
+      background: var(--yuzey); border: 1px solid var(--kenar); border-radius: 8px;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+    }
+    #tuval-3b { width: 100%; height: 240px; background: #070d12; border: 1px solid var(--kenar); border-radius: 8px; cursor: grab; }
+    .renk-olcek { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #19a974, #e6a700, #e04f5f); }
+
+    #bildirim-kutu {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      background: #102436; border: 1px solid var(--vurgu); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      max-width: 92vw; text-align: center;
+    }
+    #bildirim-kutu.gorunur { opacity: 1; }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      :root { --ust-yukseklik: 44px; --alt-yukseklik: 46px; }
+      .baslik-alt { display: none; }
+      .sekme-dugme { flex-direction: row; gap: 4px; font-size: 10px; }
+      #egim-grafik-tuval { height: 50px; }
+      .gocebe-ust-arac { padding: 4px 8px; }
+    }
+  </style>
 </head>
 <body>
 <div id="kabuk">
@@ -16,7 +269,7 @@
   <header id="ust-cubuk">
     <div class="baslik-kutu">
       <div class="baslik-ana" id="ust-baslik">TÜRK GÜNDİZİMİ</div>
-      <div class="baslik-alt" id="ust-alt-baslik">YEREL VE ÜCRETSİZ ÇOKLU YAPI • KKS – GÖÇEBE</div>
+      <div class="baslik-alt" id="ust-alt-baslik">𐱅𐰇𐰼𐰜 𐰏𐰇𐰤𐰓𐰃𐰔𐰃𐰢𐰃 • YEREL ÇOKLU UYGULAMA</div>
     </div>
     <div class="satir">
       <button id="btn-ana-ekrana-don" class="birincil" style="display:none;" onclick="ekranAc('ana')">ANA EKRANA DÖN</button>
@@ -31,33 +284,83 @@
     <section id="ekran-ana" class="ekran etkin">
       <div class="durum-serit">
         <span id="ana-saat-tarih">YÜKLENİYOR...</span>
-        <span id="ana-ortam-bilgi">YEREL VERİ TABANI HAZIR</span>
+        <span id="ana-turk-yili" class="etiket">TÜRK GÜNDİZİMİ</span>
       </div>
+
+      <div class="gokturk-serit">
+        <div>
+          <div class="damga-yazi">𐱅𐰇𐰼𐰜 𐰏𐰇𐰤𐰓𐰃𐰔𐰃𐰢𐰃</div>
+          <div id="ana-bugun-ozet" style="font-size:13px;color:#edf3f8;margin-top:4px;">BUGÜNÜN GÜNDİZİMİ HESAPLANIYOR...</div>
+        </div>
+        <button class="birincil" onclick="ekranAc('takvim')">TAKVİM VE PUSULA</button>
+      </div>
+
       <div class="ana-izgara">
         <div class="ana-kart">
-          <h2>KKS – GÖÇEBE</h2>
-          <p>Küresel Konum Sistemi harita ve yön bulma: Google Haritalar ve yerel çevrim dışı bölge indirme, 7 araç türü, yüzde ve derece eğim hesabı, 3B arazi, rota videosu ve özel yer adları.</p>
-          <button class="birincil" onclick="ekranAc('gocebe')">KKS – GÖÇEBE'Yİ AÇ</button>
+          <h2>TAKVİM & PUSULA</h2>
+          <p>12 Hayvanlı Türk Gündizimi çevirici, Göktürk damgalı yıl ve gün dökümü, yaş ve gün sayısı hesabı ile yerel pusula kalibrasyonu.</p>
+          <button class="birincil" onclick="ekranAc('takvim')">TAKVİMİ AÇ</button>
         </div>
 
         <div class="ana-kart">
           <h2>CANLI TV</h2>
-          <p>Yalnızca televizyon kanallarını getiren ayrık arama, %100 sistem sesi, Küçük Pencere dönüşünde doğrudan ana ekrana geçiş, kayıt yeri seçimi ve sınırsız kaydırılabilir zamanlayıcı.</p>
+          <p>Yalnızca televizyon kanallarını getiren ayrık arama, %100 sistem sesi, Küçük Pencere dönüşünde doğrudan Ana Ekrana geçiş, kayıt yeri seçimi ve sınırsız kaydırılabilir zamanlayıcı.</p>
           <button class="yesil" onclick="ekranAc('tv')">CANLI TV'Yİ AÇ</button>
         </div>
 
         <div class="ana-kart">
           <h2>RADYO</h2>
-          <p>Doğrudan yatay liste görünümüyle açılan, sistem sesiyle uyumlu, ortam kaydı ve sınırsız kaydırılabilir zamanlayıcı destekli yerel radyo oynatıcı.</p>
+          <p>Açılışta doğrudan yatay liste görünümü, %100 sistem sesi uyumu, ortam kaydı, kayıt yeri seçimi ve sınırsız kaydırılabilir zamanlayıcı.</p>
           <button class="sari" onclick="ekranAc('radyo')">RADYOYU AÇ</button>
+        </div>
+
+        <div class="ana-kart">
+          <h2>KKS – GÖÇEBE</h2>
+          <p>Türk Gündizimi içinde tam yerel harita ve yön bulma: Google Uydu/Hibrit/Rölyef, çevrim dışı bölge indirme, 7 araç modu, yüzde ve derece eğim, 3B arazi, rota videosu ve özel yerler.</p>
+          <button class="birincil" onclick="ekranAc('gocebe')">KKS – GÖÇEBE'Yİ AÇ</button>
         </div>
       </div>
     </section>
 
-    <!-- 2. CANLI TV EKRANI -->
+    <!-- 2. TAKVİM & PUSULA EKRANI -->
+    <section id="ekran-takvim" class="ekran">
+      <div class="medya-ust-serit">
+        <button class="birincil" onclick="ekranAc('ana')">ANA EKRANA DÖN</button>
+        <strong style="font-size:13px;">TÜRK GÜNDİZİMİ ÇEVİRİCİ VE PUSULA</strong>
+      </div>
+      <div class="takvim-kapsayici">
+        <div class="bolum-kutu">
+          <h3>MİLADİ ↔ 12 HAYVANLI TÜRK GÜNDİZİMİ</h3>
+          <label>TARİH SEÇİN
+            <input type="date" id="takvim-tarih-sec" style="width:100%;margin-top:4px;" onchange="TakvimModulu.hesapla()" />
+          </label>
+          <div class="satir">
+            <button class="birincil" onclick="TakvimModulu.buguneAyarla()">BUGÜN</button>
+            <button onclick="TakvimModulu.hesapla()">HESAPLA</button>
+          </div>
+          <div id="takvim-sonuc" class="liste-kart" style="line-height:1.65;"></div>
+        </div>
+
+        <div class="bolum-kutu" style="align-items:center;text-align:center;">
+          <h3>YEREL PUSULA VE KALİBRASYON</h3>
+          <div class="pusula-daire">
+            <span class="pusula-yon k">K</span>
+            <span class="pusula-yon g">G</span>
+            <span class="pusula-yon d">D</span>
+            <span class="pusula-yon b">B</span>
+            <div id="buyuk-pusula-ibresi"></div>
+          </div>
+          <div id="buyuk-pusula-yazi" style="font-size:16px;font-weight:800;">KUZEY 0°</div>
+          <div style="font-size:12px;color:#9fb2c5;">KALİBRASYON: TELEFONU HAVADA 8 ÇİZEREK DÖNDÜRÜN.</div>
+          <button onclick="TakvimModulu.pusulaSifirla()">İBREYİ SIFIRLA</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CANLI TV EKRANI -->
     <section id="ekran-tv" class="ekran">
       <div class="medya-ust-serit">
-        <button class="birincil" onclick="ekranAc('ana')">ANA EKRANA DÖN (TÜRK GÜNDİZİMİ)</button>
+        <button class="birincil" onclick="ekranAc('ana')">ANA EKRANA DÖN</button>
         <input id="tv-arama" class="medya-arama" type="text" placeholder="YALNIZCA TELEVİZYON KANALI ARA..." oninput="MedyaModulu.tvListele()" />
         <button onclick="MedyaModulu.kucukPencereAc()">KÜÇÜK PENCERE</button>
       </div>
@@ -68,18 +371,17 @@
           <button class="yesil" onclick="MedyaModulu.oynat('tv')">BAŞLAT</button>
           <button class="kirmizi" onclick="MedyaModulu.durdur('tv')">DURDUR</button>
           <button onclick="MedyaModulu.susturSureli()">GEÇİCİ SUSTUR (60 SN)</button>
-          <span class="ses-bilgi" id="tv-ses-durum">SES: %100 (SİSTEM SESİ İLE EŞİTLİ)</span>
+          <span class="ses-bilgi" id="tv-ses-durum">SES: %100 (SİSTEM SESİYLE EŞİTLİ)</span>
         </div>
         <div id="tv-secili-bilgi" style="font-size:12px;color:#9fb2c5;">SEÇİLİ KANAL: YOK</div>
       </div>
 
       <div class="tv-izgara" id="tv-liste"></div>
 
-      <!-- Ortam Kaydı ve Kaydırılabilir Zamanlayıcı (TV) -->
       <div class="kayit-paneli">
         <h3>ORTAM KAYDI VE SINIRSIZ ZAMANLAYICI (CANLI TV)</h3>
         <div class="kayit-yol-kutu">
-          KAYIT YERİ: <strong id="tv-kayit-yolu">BELİRLENMEDİ (VARSAYILAN İNDİRİLENLER)</strong>
+          KAYIT YERİ: <strong id="tv-kayit-yolu">BELİRLENMEDİ (VARSAYILAN İNDİRİLENLER / TurkGundizimi)</strong>
         </div>
         <div class="satir">
           <button onclick="MedyaModulu.kayitYeriSec()">KAYIT YERİ SEÇ</button>
@@ -95,7 +397,7 @@
       </div>
     </section>
 
-    <!-- 3. RADYO EKRANI (AÇILIŞTA DOĞRUDAN YATAY LİSTE) -->
+    <!-- 4. RADYO EKRANI (AÇILIŞTA DOĞRUDAN YATAY LİSTE) -->
     <section id="ekran-radyo" class="ekran">
       <div class="medya-ust-serit">
         <button class="birincil" onclick="ekranAc('ana')">ANA EKRANA DÖN</button>
@@ -108,20 +410,20 @@
         <div class="oynatici-denetimler">
           <button class="yesil" onclick="MedyaModulu.oynat('radyo')">BAŞLAT</button>
           <button class="kirmizi" onclick="MedyaModulu.durdur('radyo')">DURDUR</button>
-          <span class="ses-bilgi" id="radyo-ses-durum">SES: %100 (SİSTEM SESİ İLE EŞİTLİ)</span>
+          <span class="ses-bilgi" id="radyo-ses-durum">SES: %100 (SİSTEM SESİYLE EŞİTLİ)</span>
         </div>
         <div id="radyo-secili-bilgi" style="font-size:12px;color:#9fb2c5;">SEÇİLİ RADYO: YOK</div>
       </div>
 
       <div class="radyo-liste-kapsayici">
-        <div style="font-size:12px;font-weight:700;color:#9fb2c5;">RADYO KANALLARI (SAĞA-SOLA KAYDIRILABİLİR YATAY LİSTE)</div>
+        <div style="font-size:12px;font-weight:700;color:#9fb2c5;">RADYO KANALLARI (YATAY LİSTE)</div>
         <div class="radyo-liste yatay" id="radyo-liste"></div>
       </div>
 
       <div class="kayit-paneli">
         <h3>ORTAM KAYDI VE SINIRSIZ ZAMANLAYICI (RADYO)</h3>
         <div class="kayit-yol-kutu">
-          KAYIT YERİ: <strong id="radyo-kayit-yolu">BELİRLENMEDİ (VARSAYILAN İNDİRİLENLER)</strong>
+          KAYIT YERİ: <strong id="radyo-kayit-yolu">BELİRLENMEDİ (VARSAYILAN İNDİRİLENLER / TurkGundizimi)</strong>
         </div>
         <div class="satir">
           <button onclick="MedyaModulu.kayitYeriSec()">KAYIT YERİ SEÇ</button>
@@ -137,9 +439,8 @@
       </div>
     </section>
 
-    <!-- 4. KKS – GÖÇEBE EKRANI -->
+    <!-- 5. KKS – GÖÇEBE EKRANI (TÜRK GÜNDİZİMİ İÇİNDE BÜTÜNLEŞİK) -->
     <section id="ekran-gocebe" class="ekran">
-      <!-- Üst Arama ve Temel Eylemler -->
       <div class="gocebe-ust-arac">
         <div class="gocebe-arama-kutu">
           <input id="gocebe-arama" type="text" placeholder="GİDECEĞİN NOKTA, ŞEHİR, DAĞ VEYA ADRES ARA..." />
@@ -154,7 +455,6 @@
         <button onclick="Gocebe.cekmeceAc('yerler')">YERLER / AYAR</button>
       </div>
 
-      <!-- Harita Gövdesi -->
       <div class="gocebe-govde">
         <div id="harita-tuval-alan">
           <div id="harita"></div>
@@ -183,7 +483,6 @@
           <div id="olcek-cubugu">ÖLÇEK: 1 KM</div>
         </div>
 
-        <!-- Sağ Çekmece (Tüm Gelişmiş KKS - Göçebe Araçları) -->
         <aside id="gocebe-cekmece">
           <div class="cekmece-ust">
             <strong id="cekmece-baslik">KKS – GÖÇEBE ARAÇLARI</strong>
@@ -200,7 +499,6 @@
         </aside>
       </div>
 
-      <!-- Alt Eğim ve Yükseklik Profili -->
       <div class="egim-alt-serit" id="egim-alt-serit">
         <div class="egim-ozet">
           <span>MESAFE: <strong id="ozet-mesafe">0,00 KM</strong></span>
@@ -220,6 +518,9 @@
     <button class="sekme-dugme etkin" data-ekran="ana" onclick="ekranAc('ana')">
       <span class="sekme-simge">⌂</span><span>ANA EKRAN</span>
     </button>
+    <button class="sekme-dugme" data-ekran="takvim" onclick="ekranAc('takvim')">
+      <span class="sekme-simge">☽</span><span>TAKVİM</span>
+    </button>
     <button class="sekme-dugme" data-ekran="tv" onclick="ekranAc('tv')">
       <span class="sekme-simge">▣</span><span>CANLI TV</span>
     </button>
@@ -227,7 +528,7 @@
       <span class="sekme-simge">◉</span><span>RADYO</span>
     </button>
     <button class="sekme-dugme" data-ekran="gocebe" onclick="ekranAc('gocebe')">
-      <span class="sekme-simge">◈</span><span>KKS GÖÇEBE</span>
+      <span class="sekme-simge">◈</span><span>GÖÇEBE</span>
     </button>
   </nav>
 </div>
@@ -237,14 +538,1831 @@
 <div id="bildirim-kutu"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/kopru.js"></script>
-<script src="./js/depolama.js"></script>
-<script src="./js/teker_zamanlayici.js"></script>
-<script src="./js/medya.js"></script>
-<script src="./js/egim_ve_arac.js"></script>
-<script src="./js/cevrimdisi_harita.js"></script>
-<script src="./js/ucboyut_ve_video.js"></script>
-<script src="./js/disa_aktar.js"></script>
-<script src="./js/gocebe.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+<script>
+/* ========================================================================
+   1. ANDROID APK <-> HTML KÖPRÜSÜ
+   ======================================================================== */
+let AKTIF_EKRAN = "ana";
+
+const Kopru = {
+  androidMi() {
+    return typeof window.AndroidKopru !== "undefined" && window.AndroidKopru !== null;
+  },
+
+  bildir(yazi) {
+    const kutu = document.getElementById("bildirim-kutu");
+    if (!kutu) return;
+    kutu.textContent = yazi;
+    kutu.classList.add("gorunur");
+    clearTimeout(this._zamanlayici);
+    this._zamanlayici = setTimeout(() => kutu.classList.remove("gorunur"), 3200);
+  },
+
+  sistemiTamSesYap() {
+    if (this.androidMi() && typeof window.AndroidKopru.sistemiTamSesYap === "function") {
+      try { window.AndroidKopru.sistemiTamSesYap(); } catch (e) {}
+    }
+  },
+
+  kucukPencereAc() {
+    if (this.androidMi() && typeof window.AndroidKopru.kucukPencereAc === "function") {
+      window.AndroidKopru.kucukPencereAc();
+      return true;
+    }
+    const video = document.getElementById("tv-video");
+    if (video && document.pictureInPictureEnabled && video.requestPictureInPicture) {
+      video.requestPictureInPicture().catch(() => {
+        this.bildir("KÜÇÜK PENCERE İÇİN ÖNCE YAYINI BAŞLATIN.");
+      });
+      return true;
+    }
+    this.bildir("BU TARAYICI KÜÇÜK PENCERE DESTEĞİ SUNMUYOR (APK İÇİNDE AÇILIR).");
+    return false;
+  },
+
+  async kayitYeriSec(geriCagirim) {
+    if (this.androidMi() && typeof window.AndroidKopru.kayitKlasoruSec === "function") {
+      window._androidKayitYeriSecildi = (yol) => { if (geriCagirim) geriCagirim(yol); };
+      window.AndroidKopru.kayitKlasoruSec();
+      return;
+    }
+    if (typeof window.showDirectoryPicker === "function") {
+      try {
+        const klasor = await window.showDirectoryPicker({ mode: "readwrite" });
+        window._webKayitKlasoru = klasor;
+        if (geriCagirim) geriCagirim("YEREL KLASÖR / " + klasor.name);
+        return;
+      } catch (e) {
+        this.bildir("KLASÖR SEÇİMİ İPTAL EDİLDİ.");
+        return;
+      }
+    }
+    const ozelAd = prompt("KAYIT KLASÖRÜ ADINI YAZIN:", "TurkGundizimi_Kayitlar");
+    if (ozelAd && geriCagirim) geriCagirim("İNDİRİLENLER / " + ozelAd.trim());
+  },
+
+  arkaPlanKonumBaslat() {
+    if (this.androidMi() && typeof window.AndroidKopru.arkaPlanKonumBaslat === "function") {
+      window.AndroidKopru.arkaPlanKonumBaslat();
+    } else if ("wakeLock" in navigator) {
+      navigator.wakeLock.request("screen").then((k) => { this._uyanikKilit = k; }).catch(() => {});
+    }
+  },
+
+  arkaPlanKonumDurdur() {
+    if (this.androidMi() && typeof window.AndroidKopru.arkaPlanKonumDurdur === "function") {
+      window.AndroidKopru.arkaPlanKonumDurdur();
+    }
+    if (this._uyanikKilit) {
+      this._uyanikKilit.release().catch(() => {});
+      this._uyanikKilit = null;
+    }
+  },
+
+  pilAyariniAc(marka) {
+    if (this.androidMi() && typeof window.AndroidKopru.pilAyariniAc === "function") {
+      window.AndroidKopru.pilAyariniAc(marka || "GENEL");
+      return;
+    }
+    const bilgi = marka === "HONOR"
+      ? "HONOR (MagicOS): Ayarlar > Pil > Uygulama Başlatma > Türk Gündizimi > Elle Yönet (Otomatik Başlat + Arka Planda Çalıştır açık)."
+      : marka === "SAMSUNG"
+      ? "SAMSUNG (One UI): Ayarlar > Uygulamalar > Türk Gündizimi > Pil > Kısıtlanmamış seçin."
+      : "Cihaz Ayarları > Pil > Kısıtlanmamış seçeneğini açın.";
+    alert(bilgi);
+  },
+
+  dosyaIndirBlob(blob, dosyaAdi, mime) {
+    if (this.androidMi() && typeof window.AndroidKopru.dosyaKaydet === "function") {
+      const okuyucu = new FileReader();
+      okuyucu.onloadend = () => {
+        const b64 = (okuyucu.result || "").split(",")[1] || "";
+        const ok = window.AndroidKopru.dosyaKaydet(dosyaAdi, b64, mime || blob.type || "application/octet-stream");
+        this.bildir(ok ? "İNDİRİLENLER/TurkGundizimi KLASÖRÜNE KAYDEDİLDİ: " + dosyaAdi : "KAYIT BAŞARISIZ.");
+      };
+      okuyucu.readAsDataURL(blob);
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = dosyaAdi;
+    a.click();
+  },
+
+  paylas(baslik, metin, dosyaBlob, dosyaAdi) {
+    if (navigator.share) {
+      const veri = { title: baslik, text: metin };
+      if (dosyaBlob && navigator.canShare) {
+        const dosya = new File([dosyaBlob], dosyaAdi || "rapor.png", { type: dosyaBlob.type });
+        if (navigator.canShare({ files: [dosya] })) veri.files = [dosya];
+      }
+      navigator.share(veri).catch(() => {});
+      return;
+    }
+    if (dosyaBlob) this.dosyaIndirBlob(dosyaBlob, dosyaAdi || "rapor.png", dosyaBlob.type);
+    else this.bildir("PAYLAŞIM DESTEKLENMİYOR.");
+  }
+};
+
+window.androidAnaEkranaDon = function () {
+  ekranAc("ana");
+  Kopru.bildir("TÜRK GÜNDİZİMİ ANA EKRANINA DÖNÜLDÜ.");
+};
+
+window.androidGeriTusu = function () {
+  const cekmece = document.getElementById("gocebe-cekmece");
+  if (cekmece && cekmece.classList.contains("acik")) {
+    Gocebe.cekmeceKapat();
+    return "KAL";
+  }
+  if (AKTIF_EKRAN !== "ana") {
+    ekranAc("ana");
+    return "KAL";
+  }
+  return "CIK";
+};
+
+window.androidKonumGuncelle = function (enlem, boylam, rakim, hizKms, yon) {
+  if (window.Gocebe && typeof window.Gocebe.canliNoktaIsle === "function") {
+    window.Gocebe.canliNoktaIsle({
+      lat: Number(enlem), lng: Number(boylam), ele: Number(rakim) || 0,
+      hiz: Number(hizKms) || 0, yon: Number(yon) || 0, zaman: Date.now()
+    });
+  }
+};
+
+/* ========================================================================
+   2. YEREL VERİTABANI (IndexedDB)
+   ======================================================================== */
+const Depolama = {
+  db: null,
+  DB_ADI: "TurkGundizimi_KKS_Gocebe_DB",
+  SURUM: 1,
+
+  ac() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((resolve, reject) => {
+      const istek = indexedDB.open(this.DB_ADI, this.SURUM);
+      istek.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        ["rotalar", "ozel_yerler", "kara_noktalar", "fotograflar", "cevrimdisi_bolgeler", "harita_karolari", "ayarlar"]
+          .forEach((ad) => { if (!db.objectStoreNames.contains(ad)) db.createObjectStore(ad, { keyPath: "id" }); });
+      };
+      istek.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+      istek.onerror = () => reject(istek.error);
+    });
+  },
+
+  async koy(tablo, kayit) {
+    const db = await this.ac();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(tablo, "readwrite");
+      tx.objectStore(tablo).put(kayit);
+      tx.oncomplete = () => res(kayit);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+
+  async al(tablo, id) {
+    const db = await this.ac();
+    return new Promise((res, rej) => {
+      const req = db.transaction(tablo, "readonly").objectStore(tablo).get(id);
+      req.onsuccess = () => res(req.result || null);
+      req.onerror = () => rej(req.error);
+    });
+  },
+
+  async hepsiniAl(tablo) {
+    const db = await this.ac();
+    return new Promise((res, rej) => {
+      const req = db.transaction(tablo, "readonly").objectStore(tablo).getAll();
+      req.onsuccess = () => res(req.result || []);
+      req.onerror = () => rej(req.error);
+    });
+  },
+
+  async sil(tablo, id) {
+    const db = await this.ac();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(tablo, "readwrite");
+      tx.objectStore(tablo).delete(id);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+
+  async tabloyuTemizle(tablo) {
+    const db = await this.ac();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(tablo, "readwrite");
+      tx.objectStore(tablo).clear();
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+
+  async ayarAl(anahtar, varsayilan) {
+    const k = await this.al("ayarlar", anahtar);
+    return k ? k.deger : varsayilan;
+  },
+
+  async ayarKaydet(anahtar, deger) {
+    return this.koy("ayarlar", { id: anahtar, deger, guncellendi: Date.now() });
+  },
+
+  async tumYedegiAl() {
+    return {
+      uygulama: "TÜRK GÜNDİZİMİ",
+      tarih: new Date().toISOString(),
+      rotalar: await this.hepsiniAl("rotalar"),
+      ozel_yerler: await this.hepsiniAl("ozel_yerler"),
+      kara_noktalar: await this.hepsiniAl("kara_noktalar"),
+      fotograflar: await this.hepsiniAl("fotograflar"),
+      ayarlar: await this.hepsiniAl("ayarlar")
+    };
+  },
+
+  async yedektenYukle(paket) {
+    for (const tablo of ["rotalar", "ozel_yerler", "kara_noktalar", "fotograflar", "ayarlar"]) {
+      if (Array.isArray(paket[tablo])) {
+        for (const oge of paket[tablo]) {
+          if (oge && oge.id) await this.koy(tablo, oge);
+        }
+      }
+    }
+  }
+};
+
+/* ========================================================================
+   3. TÜRK GÜNDİZİMİ TAKVİM VE PUSULA MODÜLÜ
+   ======================================================================== */
+const TakvimModulu = {
+  HAYVANLAR: [
+    { ad: "SIÇAN (KÜSKÜ)", damga: "𐰚𐰇𐰾𐰚𐰇" },
+    { ad: "SIĞIR (UD)", damga: "𐰆𐰑" },
+    { ad: "PARS (BARS)", damga: "𐰉𐰺𐰽" },
+    { ad: "TAVŞAN (TAVİŞGAN)", damga: "𐱃𐰉𐰃𐱁𐰍𐰣" },
+    { ad: "EJDER (LU / BALIK)", damga: "𐰞𐰆" },
+    { ad: "YILAN (YILAN)", damga: "𐰘𐰃𐰞𐰣" },
+    { ad: "AT (YUNT)", damga: "𐰖𐰆𐰣𐱃" },
+    { ad: "KOYUN (KOY)", damga: "𐰴𐰆𐰖" },
+    { ad: "MAYMUN (BİÇİN)", damga: "𐰋𐰃𐰲𐰃𐰤" },
+    { ad: "TAVUK (TAKAGU)", damga: "𐱃𐰴𐰍𐰆" },
+    { ad: "KÖPEK (İT)", damga: "𐰃𐱅" },
+    { ad: "DOMUZ (LAGZIN)", damga: "𐰞𐰍𐰔𐰣" }
+  ],
+  AYLAR_OZ: ["OCAK (BÜYÜK AY)", "ŞUBAT (KÜÇÜK AY)", "MART (YILBAŞI / YENİGÜN)", "NİSAN (YAĞMUR AYI)", "MAYIS (ÇİÇEK AYI)", "HAZİRAN (OT AYI)", "TEMMUZ (ORAK AYI)", "AĞUSTOS (HARMAN AYI)", "EYLÜL (BÖĞÜRTLEN AYI)", "EKİM (GÜZ AYI)", "KASIM (KOÇ AYI)", "ARALIK (KARA KIŞ)"],
+  GUNLER_OZ: ["PAZAR", "PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA", "CUMARTESİ"],
+
+  bilgiUret(tarih) {
+    const yil = tarih.getFullYear();
+    const ay = tarih.getMonth();
+    const gun = tarih.getDate();
+    // 21 Mart (Yenigün / Nevruz) öncesi bir önceki Türk yılına sayılır
+    const turkYilReferans = (ay < 2 || (ay === 2 && gun < 21)) ? yil - 1 : yil;
+    const idx = ((turkYilReferans - 1900) % 12 + 12) % 12;
+    const hayvan = this.HAYVANLAR[idx];
+    const rumiYil = yil - 584;
+    const yilBasi = new Date(yil, 0, 1);
+    const yilinGunu = Math.floor((tarih - yilBasi) / 86400000) + 1;
+    const simdi = new Date();
+    const farkGun = Math.floor((simdi - tarih) / 86400000);
+    return { yil, ayAd: this.AYLAR_OZ[ay], gun, gunAd: this.GUNLER_OZ[tarih.getDay()], hayvan, rumiYil, yilinGunu, farkGun };
+  },
+
+  baslat() {
+    this.buguneAyarla();
+    const bugun = this.bilgiUret(new Date());
+    const yilEl = document.getElementById("ana-turk-yili");
+    const ozetEl = document.getElementById("ana-bugun-ozet");
+    if (yilEl) yilEl.textContent = `${bugun.hayvan.ad} YILI`;
+    if (ozetEl) {
+      ozetEl.textContent = `${bugun.gun} ${bugun.ayAd} ${bugun.yil} (${bugun.gunAd}) • ${bugun.hayvan.ad} YILI ${bugun.hayvan.damga} • YILIN ${bugun.yilinGunu}. GÜNÜ`;
+    }
+    window.addEventListener("deviceorientation", (e) => {
+      if (typeof e.alpha === "number") {
+        const yon = Math.round((360 - e.alpha) % 360);
+        const ibre = document.getElementById("buyuk-pusula-ibresi");
+        const yazi = document.getElementById("buyuk-pusula-yazi");
+        if (ibre) ibre.style.transform = `rotate(${yon}deg)`;
+        if (yazi) yazi.textContent = `${this.yonAdi(yon)} ${yon}°`;
+      }
+    });
+  },
+
+  yonAdi(d) {
+    if (d >= 338 || d < 23) return "KUZEY";
+    if (d < 68) return "KUZEYDOĞU";
+    if (d < 113) return "DOĞU";
+    if (d < 158) return "GÜNEYDOĞU";
+    if (d < 203) return "GÜNEY";
+    if (d < 248) return "GÜNEYBATI";
+    if (d < 293) return "BATI";
+    return "KUZEYBATI";
+  },
+
+  buguneAyarla() {
+    const inp = document.getElementById("takvim-tarih-sec");
+    if (inp) {
+      const d = new Date();
+      inp.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    this.hesapla();
+  },
+
+  hesapla() {
+    const val = document.getElementById("takvim-tarih-sec")?.value;
+    if (!val) return;
+    const [y, m, g] = val.split("-").map(Number);
+    const b = this.bilgiUret(new Date(y, m - 1, g));
+    const kutu = document.getElementById("takvim-sonuc");
+    if (!kutu) return;
+    kutu.innerHTML = `
+      <div><strong>MİLADİ:</strong> ${b.gun}.${String(m).padStart(2, "0")}.${b.yil} (${b.gunAd})</div>
+      <div><strong>12 HAYVANLI TÜRK YILI:</strong> ${b.hayvan.ad} — <span style="color:#7cc4ff;font-size:15px;">${b.hayvan.damga}</span></div>
+      <div><strong>ÖZ TÜRKÇE AY:</strong> ${b.ayAd}</div>
+      <div><strong>RUMİ YIL:</strong> ${b.rumiYil}</div>
+      <div><strong>YILIN KAÇINCI GÜNÜ:</strong> ${b.yilinGunu}. GÜN</div>
+      <div><strong>BUGÜNE GÖRE GÜN FARKI:</strong> ${b.farkGun >= 0 ? b.farkGun + " GÜN ÖNCE (" + Math.floor(b.farkGun / 365.25) + " YAŞ)" : Math.abs(b.farkGun) + " GÜN SONRA"}</div>
+    `;
+  },
+
+  pusulaSifirla() {
+    const ibre = document.getElementById("buyuk-pusula-ibresi");
+    const yazi = document.getElementById("buyuk-pusula-yazi");
+    if (ibre) ibre.style.transform = "rotate(0deg)";
+    if (yazi) yazi.textContent = "KUZEY 0°";
+    Kopru.bildir("PUSULA KUZEYE HİZALANDI.");
+  }
+};
+
+/* ========================================================================
+   4. SINIRSIZ KAYDIRILABİLİR SAAT / DAKİKA TEKERİ
+   ======================================================================== */
+class TekerZamanlayici {
+  constructor(kapsayiciId, varsayilanSaat = 0, varsayilanDakika = 30) {
+    this.kapsayici = document.getElementById(kapsayiciId);
+    this.saat = varsayilanSaat;
+    this.dakika = varsayilanDakika;
+    if (this.kapsayici) this.olustur();
+  }
+
+  olustur() {
+    const saatOgeleri = [];
+    for (let s = 0; s <= 99; s++) {
+      saatOgeleri.push(`<div class="teker-oge${s === this.saat ? " etkin" : ""}" data-deger="${s}">${String(s).padStart(2, "0")}</div>`);
+    }
+    const dkOgeleri = [];
+    for (let d = 0; d <= 59; d++) {
+      dkOgeleri.push(`<div class="teker-oge${d === this.dakika ? " etkin" : ""}" data-deger="${d}">${String(d).padStart(2, "0")}</div>`);
+    }
+    this.kapsayici.innerHTML = `
+      <div class="teker-kapsayici">
+        <div class="teker-sutun">
+          <div class="teker-baslik">SAAT (KAYDIR)</div>
+          <div class="teker-liste" data-tur="saat">
+            <div class="teker-oge" style="visibility:hidden">00</div>
+            ${saatOgeleri.join("")}
+            <div class="teker-oge" style="visibility:hidden">00</div>
+          </div>
+        </div>
+        <div class="teker-ayirac">:</div>
+        <div class="teker-sutun">
+          <div class="teker-baslik">DAKİKA (KAYDIR)</div>
+          <div class="teker-liste" data-tur="dakika">
+            <div class="teker-oge" style="visibility:hidden">00</div>
+            ${dkOgeleri.join("")}
+            <div class="teker-oge" style="visibility:hidden">00</div>
+          </div>
+        </div>
+      </div>`;
+    this.saatListe = this.kapsayici.querySelector('[data-tur="saat"]');
+    this.dkListe = this.kapsayici.querySelector('[data-tur="dakika"]');
+    this._bagla(this.saatListe, "saat");
+    this._bagla(this.dkListe, "dakika");
+    this.konumlan();
+  }
+
+  _bagla(liste, alan) {
+    const h = 38;
+    liste.addEventListener("scroll", () => {
+      const yeni = Math.max(0, Math.min(alan === "saat" ? 99 : 59, Math.round(liste.scrollTop / h)));
+      this[alan] = yeni;
+      liste.querySelectorAll(".teker-oge[data-deger]").forEach((el) => el.classList.toggle("etkin", Number(el.dataset.deger) === yeni));
+    });
+    liste.addEventListener("click", (e) => {
+      const oge = e.target.closest(".teker-oge[data-deger]");
+      if (!oge) return;
+      this[alan] = Number(oge.dataset.deger);
+      liste.scrollTo({ top: this[alan] * h, behavior: "smooth" });
+    });
+  }
+
+  konumlan() {
+    if (this.saatListe) this.saatListe.scrollTop = this.saat * 38;
+    if (this.dkListe) this.dkListe.scrollTop = this.dakika * 38;
+  }
+
+  toplamSaniye() { return (this.saat * 3600) + (this.dakika * 60); }
+}
+
+/* ========================================================================
+   5. CANLI TV VE RADYO OYNATICI (HLS.js + %100 SES + YATAY RADYO + AYRIK ARAMA)
+   ======================================================================== */
+const KANALLAR = {
+  tv: [
+    { id: "tv_trt1", ad: "TRT 1", tur: "tv", kume: "ULUSAL", yayin: "https://tv-trt1.medya.trt.com.tr/master.m3u8" },
+    { id: "tv_trtavaz", ad: "TRT AVAZ", tur: "tv", kume: "TÜRK DÜNYASI", yayin: "https://tv-trtavaz.medya.trt.com.tr/master.m3u8" },
+    { id: "tv_trthaber", ad: "TRT HABER", tur: "tv", kume: "HABER", yayin: "https://tv-trthaber.medya.trt.com.tr/master.m3u8" },
+    { id: "tv_trtbelgesel", ad: "TRT BELGESEL", tur: "tv", kume: "BELGESEL", yayin: "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8" },
+    { id: "tv_trtspor", ad: "TRT SPOR", tur: "tv", kume: "SPOR", yayin: "https://tv-trtspor1.medya.trt.com.tr/master.m3u8" },
+    { id: "tv_trtmuzik", ad: "TRT MÜZİK", tur: "tv", kume: "EZGİ", yayin: "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8" },
+    { id: "tv_trtturk", ad: "TRT TÜRK", tur: "tv", kume: "ULUSAL", yayin: "https://tv-trtturk.medya.trt.com.tr/master.m3u8" }
+  ],
+  radyo: [
+    { id: "rd_trtturku", ad: "TRT TÜRKÜ", tur: "radyo", kume: "HALK EZGİLERİ", yayin: "https://radio-trtturku.medya.trt.com.tr/master.m3u8" },
+    { id: "rd_trtnagme", ad: "TRT NAĞME", tur: "radyo", kume: "SANAT EZGİLERİ", yayin: "https://radio-trtnagme.medya.trt.com.tr/master.m3u8" },
+    { id: "rd_trtfm", ad: "TRT FM", tur: "radyo", kume: "GENEL", yayin: "https://radio-trtfm.medya.trt.com.tr/master.m3u8" },
+    { id: "rd_trtradyo1", ad: "TRT RADYO 1", tur: "radyo", kume: "HABER VE KÜLTÜR", yayin: "https://radio-trtradyo1.medya.trt.com.tr/master.m3u8" },
+    { id: "rd_trtradyo3", ad: "TRT RADYO 3", tur: "radyo", kume: "ÇOKSESLİ", yayin: "https://radio-trtradyo3.medya.trt.com.tr/master.m3u8" },
+    { id: "rd_trthaber", ad: "TRT RADYO HABER", tur: "radyo", kume: "HABER", yayin: "https://radio-trtradyohaber.medya.trt.com.tr/master.m3u8" }
+  ]
+};
+
+const MedyaModulu = {
+  seciliTv: null,
+  seciliRadyo: null,
+  radyoDuzen: "yatay",
+  kayitYolu: "İNDİRİLENLER / TurkGundizimi",
+  kaydediciler: { tv: null, radyo: null },
+  kayitParcalari: { tv: [], radyo: [] },
+  zamanlayicilar: { tv: null, radyo: null },
+  hlsNesneleri: { tv: null, radyo: null },
+  tekerler: {},
+
+  async baslat() {
+    const kayitliYol = await Depolama.ayarAl("medya_kayit_yolu", null);
+    if (kayitliYol) this.kayitYolunuUygula(kayitliYol);
+
+    this.sesleriTamYap();
+    this.tekerler.tv = new TekerZamanlayici("tv-teker-alani", 0, 45);
+    this.tekerler.radyo = new TekerZamanlayici("radyo-teker-alani", 1, 0);
+
+    const video = document.getElementById("tv-video");
+    if (video) {
+      video.addEventListener("leavepictureinpicture", () => {
+        ekranAc("ana");
+        Kopru.bildir("KÜÇÜK PENCEREDEN TÜRK GÜNDİZİMİ ANA EKRANINA DÖNÜLDÜ.");
+      });
+    }
+    this.tvListele();
+    this.radyoListele();
+  },
+
+  sesleriTamYap() {
+    [document.getElementById("tv-video"), document.getElementById("radyo-ses")].forEach((el) => {
+      if (!el) return;
+      el.volume = 1.0;
+      el.muted = false;
+      el.addEventListener("volumechange", () => {
+        if (!el.muted && el.volume < 0.99) el.volume = 1.0;
+      });
+    });
+    Kopru.sistemiTamSesYap();
+  },
+
+  akisYukle(tur, el, url) {
+    if (this.hlsNesneleri[tur]) {
+      this.hlsNesneleri[tur].destroy();
+      this.hlsNesneleri[tur] = null;
+    }
+    if (typeof Hls !== "undefined" && Hls.isSupported() && url.endsWith(".m3u8")) {
+      const hls = new Hls();
+      hls.loadSource(url);
+      hls.attachMedia(el);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        el.volume = 1.0;
+        el.muted = false;
+        el.play().catch(() => {});
+      });
+      this.hlsNesneleri[tur] = hls;
+    } else {
+      el.src = url;
+      el.volume = 1.0;
+      el.muted = false;
+      el.play().catch(() => {});
+    }
+  },
+
+  tvListele() {
+    const aranan = (document.getElementById("tv-arama")?.value || "").trim().toLocaleUpperCase("tr");
+    const kapsayici = document.getElementById("tv-liste");
+    if (!kapsayici) return;
+    // Yalnızca TV kanalları (radyo asla karışmaz)
+    const suzulen = KANALLAR.tv.filter((k) =>
+      k.tur === "tv" && (!aranan || k.ad.toLocaleUpperCase("tr").includes(aranan) || k.kume.toLocaleUpperCase("tr").includes(aranan))
+    );
+    kapsayici.innerHTML = suzulen.length
+      ? suzulen.map((k) => `<div class="kanal-kart ${this.seciliTv?.id === k.id ? "secili" : ""}" onclick="MedyaModulu.kanalSec('tv','${k.id}')"><div class="kanal-ad">${k.ad}</div><div class="kanal-kume">TV • ${k.kume}</div></div>`).join("")
+      : `<div class="liste-kart">ARANAN TELEVİZYON KANALI BULUNAMADI.</div>`;
+  },
+
+  radyoListele() {
+    const aranan = (document.getElementById("radyo-arama")?.value || "").trim().toLocaleUpperCase("tr");
+    const kapsayici = document.getElementById("radyo-liste");
+    if (!kapsayici) return;
+    kapsayici.className = "radyo-liste " + this.radyoDuzen;
+    const suzulen = KANALLAR.radyo.filter((k) =>
+      k.tur === "radyo" && (!aranan || k.ad.toLocaleUpperCase("tr").includes(aranan) || k.kume.toLocaleUpperCase("tr").includes(aranan))
+    );
+    kapsayici.innerHTML = suzulen.length
+      ? suzulen.map((k) => `<div class="kanal-kart ${this.seciliRadyo?.id === k.id ? "secili" : ""}" onclick="MedyaModulu.kanalSec('radyo','${k.id}')"><div class="kanal-ad">${k.ad}</div><div class="kanal-kume">RADYO • ${k.kume}</div></div>`).join("")
+      : `<div class="liste-kart">ARANAN RADYO KANALI BULUNAMADI.</div>`;
+  },
+
+  radyoDuzenDegistir() {
+    this.radyoDuzen = this.radyoDuzen === "yatay" ? "dikey" : "yatay";
+    const d = document.getElementById("btn-radyo-duzen");
+    if (d) d.textContent = this.radyoDuzen === "yatay" ? "GÖRÜNÜM: YATAY LİSTE" : "GÖRÜNÜM: DİKEY LİSTE";
+    this.radyoListele();
+  },
+
+  kanalSec(tur, id) {
+    if (tur === "tv") {
+      const k = KANALLAR.tv.find((x) => x.id === id);
+      if (!k) return;
+      this.seciliTv = k;
+      this.durdur("radyo");
+      this.akisYukle("tv", document.getElementById("tv-video"), k.yayin);
+      document.getElementById("tv-secili-bilgi").textContent = "SEÇİLİ KANAL: " + k.ad + " (" + k.kume + ")";
+      this.tvListele();
+      Kopru.sistemiTamSesYap();
+    } else {
+      const k = KANALLAR.radyo.find((x) => x.id === id);
+      if (!k) return;
+      this.seciliRadyo = k;
+      this.durdur("tv");
+      this.akisYukle("radyo", document.getElementById("radyo-ses"), k.yayin);
+      document.getElementById("radyo-secili-bilgi").textContent = "SEÇİLİ RADYO: " + k.ad + " (" + k.kume + ")";
+      this.radyoListele();
+      Kopru.sistemiTamSesYap();
+    }
+  },
+
+  oynat(tur) {
+    const el = document.getElementById(tur === "tv" ? "tv-video" : "radyo-ses");
+    if (!el || (!el.src && !this.hlsNesneleri[tur])) { Kopru.bildir("ÖNCE BİR KANAL SEÇİN."); return; }
+    el.volume = 1.0; el.muted = false;
+    el.play().catch(() => Kopru.bildir("YAYIN BAŞLATILAMADI."));
+  },
+
+  durdur(tur) {
+    const el = document.getElementById(tur === "tv" ? "tv-video" : "radyo-ses");
+    if (el) el.pause();
+  },
+
+  susturSureli() {
+    const v = document.getElementById("tv-video");
+    if (!v) return;
+    v.muted = true;
+    Kopru.bildir("SES 60 SANİYE SUSTURULDU.");
+    clearTimeout(this._susturId);
+    this._susturId = setTimeout(() => { v.muted = false; v.volume = 1.0; Kopru.bildir("SES YENİDEN AÇILDI (%100)."); }, 60000);
+  },
+
+  kucukPencereAc() { Kopru.kucukPencereAc(); },
+
+  kayitYeriSec() {
+    Kopru.kayitYeriSec(async (yol) => {
+      await Depolama.ayarKaydet("medya_kayit_yolu", yol);
+      this.kayitYolunuUygula(yol);
+      Kopru.bildir("KAYIT YERİ: " + yol);
+    });
+  },
+
+  kayitYolunuUygula(yol) {
+    this.kayitYolu = yol;
+    const t = document.getElementById("tv-kayit-yolu");
+    const r = document.getElementById("radyo-kayit-yolu");
+    if (t) t.textContent = yol;
+    if (r) r.textContent = yol;
+  },
+
+  async ortamKayitDegistir(tur) {
+    const dugme = document.getElementById(tur === "tv" ? "btn-tv-kayit" : "btn-radyo-kayit");
+    const durum = document.getElementById(tur === "tv" ? "tv-kayit-durum" : "radyo-kayit-durum");
+    if (this.kaydediciler[tur]) {
+      this.kaydediciler[tur].stop();
+      this.kaydediciler[tur] = null;
+      dugme.textContent = "KAYDI BAŞLAT";
+      durum.textContent = "TAMAMLANDI";
+      return;
+    }
+    const el = document.getElementById(tur === "tv" ? "tv-video" : "radyo-ses");
+    if (!el || (!el.src && !this.hlsNesneleri[tur])) { Kopru.bildir("ÖNCE BİR YAYIN AÇIN."); return; }
+    const akisFn = el.captureStream || el.mozCaptureStream;
+    if (!akisFn || typeof MediaRecorder === "undefined") { Kopru.bildir("BU ORTAMDA AKIŞ KAYDI DESTEKLENMİYOR."); return; }
+    try {
+      const mr = new MediaRecorder(akisFn.call(el));
+      this.kayitParcalari[tur] = [];
+      mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.kayitParcalari[tur].push(e.data); };
+      mr.onstop = async () => {
+        const uz = tur === "tv" ? "webm" : "ogg";
+        const ad = ((tur === "tv" ? this.seciliTv?.ad : this.seciliRadyo?.ad) || tur).replace(/\s+/g, "_");
+        const dosyaAdi = `${ad}_${Date.now()}.${uz}`;
+        const mime = tur === "tv" ? "video/webm" : "audio/ogg";
+        const blob = new Blob(this.kayitParcalari[tur], { type: mime });
+        if (window._webKayitKlasoru) {
+          try {
+            const fh = await window._webKayitKlasoru.getFileHandle(dosyaAdi, { create: true });
+            const wr = await fh.createWritable();
+            await wr.write(blob); await wr.close();
+            Kopru.bildir("SEÇİLİ KLASÖRE KAYDEDİLDİ: " + dosyaAdi);
+            return;
+          } catch (e) {}
+        }
+        Kopru.dosyaIndirBlob(blob, dosyaAdi, mime);
+      };
+      mr.start(1000);
+      this.kaydediciler[tur] = mr;
+      dugme.textContent = "KAYDI DURDUR";
+      durum.textContent = "KAYDEDİLİYOR...";
+    } catch (e) {
+      Kopru.bildir("YAYIN KAYNAĞI KAYIT İÇİN YAKALANAMADI.");
+    }
+  },
+
+  zamanlayiciKur(tur) {
+    const teker = this.tekerler[tur];
+    if (!teker) return;
+    let kalan = teker.toplamSaniye();
+    if (kalan <= 0) { Kopru.bildir("EN AZ 1 DAKİKA SEÇİN."); return; }
+    this.zamanlayiciIptal(tur);
+    const etiket = document.getElementById(tur === "tv" ? "tv-zamanlayici-kalan" : "radyo-zamanlayici-kalan");
+    const yaz = () => {
+      const sa = Math.floor(kalan / 3600), dk = Math.floor((kalan % 3600) / 60), sn = kalan % 60;
+      etiket.textContent = `KALAN: ${String(sa).padStart(2, "0")}:${String(dk).padStart(2, "0")}:${String(sn).padStart(2, "0")}`;
+    };
+    yaz();
+    this.zamanlayicilar[tur] = setInterval(() => {
+      kalan--;
+      if (kalan <= 0) {
+        this.zamanlayiciIptal(tur);
+        this.durdur(tur);
+        if (this.kaydediciler[tur]) this.ortamKayitDegistir(tur);
+        etiket.textContent = "SÜRE DOLDU";
+        Kopru.bildir("ZAMANLAYICI DOLDU; OYNATICI DURDURULDU.");
+      } else yaz();
+    }, 1000);
+  },
+
+  zamanlayiciIptal(tur) {
+    if (this.zamanlayicilar[tur]) { clearInterval(this.zamanlayicilar[tur]); this.zamanlayicilar[tur] = null; }
+    const etiket = document.getElementById(tur === "tv" ? "tv-zamanlayici-kalan" : "radyo-zamanlayici-kalan");
+    if (etiket) etiket.textContent = "KAPALI";
+  }
+};
+
+/* ========================================================================
+   6. EĞİM (% VE °), YÜKSEKLİK PROFİLİ VE 7 ARAÇ MODU
+   ======================================================================== */
+const ARAC_MODLARI = {
+  yuruyus:    { ad: "YÜRÜYÜŞ",         osrm: "foot",    varsayilanHiz: 5,  boyutGerekli: false, maksEgim: 35 },
+  bisiklet:   { ad: "BİSİKLET",        osrm: "bike",    varsayilanHiz: 18, boyutGerekli: false, maksEgim: 18 },
+  motosiklet: { ad: "MOTOSİKLET",      osrm: "driving", varsayilanHiz: 75, boyutGerekli: false, maksEgim: 22 },
+  binek:      { ad: "BİNEK ARAÇ",      osrm: "driving", varsayilanHiz: 85, boyutGerekli: false, maksEgim: 20 },
+  otobus:     { ad: "OTOBÜS",          osrm: "driving", varsayilanHiz: 70, boyutGerekli: true,  maksEgim: 12 },
+  kamyon:     { ad: "KAMYON",          osrm: "driving", varsayilanHiz: 65, boyutGerekli: true,  maksEgim: 10 },
+  tir:        { ad: "TIR (AĞIR ARAÇ)", osrm: "driving", varsayilanHiz: 60, boyutGerekli: true,  maksEgim: 8 }
+};
+
+const EgimVeArac = {
+  haversineMetre(a, b) {
+    const R = 6371000;
+    const dLat = (b.lat - a.lat) * Math.PI / 180;
+    const dLng = (b.lng - a.lng) * Math.PI / 180;
+    const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  },
+
+  egimHesapla(dh, d) {
+    if (!d || d < 1) return { yuzde: 0, derece: 0 };
+    const oran = dh / d;
+    return { yuzde: Number((oran * 100).toFixed(1)), derece: Number((Math.atan(oran) * 180 / Math.PI).toFixed(1)) };
+  },
+
+  rotaCozumle(noktalar) {
+    if (!noktalar || !noktalar.length) return { mesafeM: 0, tirmanisM: 0, inisM: 0, maksEgimYuzde: 0, profiller: [] };
+    let mesafeM = 0, tirmanisM = 0, inisM = 0, maksEgimYuzde = 0;
+    const profiller = [];
+    for (let i = 0; i < noktalar.length; i++) {
+      const n = noktalar[i];
+      let egim = { yuzde: 0, derece: 0 };
+      if (i > 0) {
+        const o = noktalar[i - 1];
+        const d = this.haversineMetre(o, n);
+        mesafeM += d;
+        const dh = (n.ele || 0) - (o.ele || 0);
+        if (dh > 0) tirmanisM += dh; else inisM += Math.abs(dh);
+        egim = this.egimHesapla(dh, d);
+        if (Math.abs(egim.yuzde) > maksEgimYuzde) maksEgimYuzde = Math.abs(egim.yuzde);
+      }
+      profiller.push({
+        indeks: i, lat: n.lat, lng: n.lng, ele: Number((n.ele || 0).toFixed(1)),
+        hiz: Number((n.hiz || 0).toFixed(1)), kumulatifM: mesafeM,
+        egimYuzde: egim.yuzde, egimDerece: egim.derece
+      });
+    }
+    return { mesafeM, tirmanisM, inisM, maksEgimYuzde, profiller };
+  },
+
+  aracUygunlukDenetle(modAnahtar, aracBoyut, ozet) {
+    const mod = ARAC_MODLARI[modAnahtar] || ARAC_MODLARI.binek;
+    const uyarilar = [];
+    if (ozet.maksEgimYuzde > mod.maksEgim) uyarilar.push(`DİKKAT: %${ozet.maksEgimYuzde.toFixed(1)} EĞİM VAR (${mod.ad} SINIRI %${mod.maksEgim}).`);
+    if (mod.boyutGerekli && aracBoyut) {
+      if (Number(aracBoyut.yukseklik) > 4.0) uyarilar.push(`YÜKSEKLİK UYARISI (${aracBoyut.yukseklik} M): ALÇAK GEÇİTLERE DİKKAT.`);
+      if (Number(aracBoyut.agirlik) > 20) uyarilar.push(`AĞIRLIK UYARISI (${aracBoyut.agirlik} TON): AĞIR TAŞIT KISITLI YOLLARA DİKKAT.`);
+    }
+    return uyarilar;
+  },
+
+  renkOlcegi(deger, minD, maxD) {
+    const oran = maxD === minD ? 0.5 : Math.max(0, Math.min(1, (deger - minD) / (maxD - minD)));
+    if (oran < 0.5) {
+      const t = oran * 2;
+      return `rgb(${Math.round(25 + 205 * t)},${Math.round(169 - 2 * t)},${Math.round(116 - 116 * t)})`;
+    }
+    const t = (oran - 0.5) * 2;
+    return `rgb(${Math.round(230 - 6 * t)},${Math.round(167 - 88 * t)},${Math.round(95 * t)})`;
+  },
+
+  grafikCiz(tuval, profiller, seciliIndeks, tiklamaGeriCagirim) {
+    if (!tuval) return;
+    const dpr = window.devicePixelRatio || 1;
+    const gen = tuval.clientWidth || 320, yuk = tuval.clientHeight || 74;
+    tuval.width = gen * dpr; tuval.height = yuk * dpr;
+    const ctx = tuval.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, gen, yuk);
+    if (!profiller || profiller.length < 2) {
+      ctx.fillStyle = "#9fb2c5"; ctx.font = "11px sans-serif";
+      ctx.fillText("EĞİM VE YÜKSEKLİK GRAFİĞİ İÇİN ROTA ÇİZİN VEYA KAYIT BAŞLATIN", 10, yuk / 2 + 4);
+      return;
+    }
+    const minEle = Math.min(...profiller.map((p) => p.ele));
+    const maxEle = Math.max(...profiller.map((p) => p.ele));
+    const aralikEle = Math.max(10, maxEle - minEle);
+    const toplamM = Math.max(1, profiller[profiller.length - 1].kumulatifM);
+    const padX = 8, padY = 10;
+
+    ctx.beginPath();
+    profiller.forEach((p, i) => {
+      const x = padX + (p.kumulatifM / toplamM) * (gen - padX * 2);
+      const y = yuk - padY - ((p.ele - minEle) / aralikEle) * (yuk - padY * 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(gen - padX, yuk - padY); ctx.lineTo(padX, yuk - padY); ctx.closePath();
+    ctx.fillStyle = "rgba(31, 142, 241, 0.22)"; ctx.fill();
+
+    for (let i = 1; i < profiller.length; i++) {
+      const p0 = profiller[i - 1], p1 = profiller[i];
+      const x0 = padX + (p0.kumulatifM / toplamM) * (gen - padX * 2);
+      const y0 = yuk - padY - ((p0.ele - minEle) / aralikEle) * (yuk - padY * 2);
+      const x1 = padX + (p1.kumulatifM / toplamM) * (gen - padX * 2);
+      const y1 = yuk - padY - ((p1.ele - minEle) / aralikEle) * (yuk - padY * 2);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.lineWidth = 2.4; ctx.strokeStyle = this.renkOlcegi(Math.abs(p1.egimYuzde), 0, 15); ctx.stroke();
+    }
+
+    if (typeof seciliIndeks === "number" && profiller[seciliIndeks]) {
+      const p = profiller[seciliIndeks];
+      const x = padX + (p.kumulatifM / toplamM) * (gen - padX * 2);
+      const y = yuk - padY - ((p.ele - minEle) / aralikEle) * (yuk - padY * 2);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, yuk); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fillStyle = "#e6a700"; ctx.fill();
+    }
+
+    if (!tuval._bagli) {
+      tuval._bagli = true;
+      const sec = (clientX) => {
+        if (!tuval._sonProfiller || tuval._sonProfiller.length < 2) return;
+        const rect = tuval.getBoundingClientRect();
+        const oran = Math.max(0, Math.min(1, (clientX - rect.left - padX) / (rect.width - padX * 2)));
+        const idx = Math.round(oran * (tuval._sonProfiller.length - 1));
+        if (tuval._geriCagirim) tuval._geriCagirim(idx, tuval._sonProfiller[idx]);
+      };
+      tuval.addEventListener("mousemove", (e) => sec(e.clientX));
+      tuval.addEventListener("touchmove", (e) => { if (e.touches[0]) sec(e.touches[0].clientX); }, { passive: true });
+      tuval.addEventListener("click", (e) => sec(e.clientX));
+    }
+    tuval._sonProfiller = profiller;
+    tuval._geriCagirim = tiklamaGeriCagirim;
+  }
+};
+
+/* ========================================================================
+   7. ÇEVRİM DIŞI BÖLGE HARİTA YÖNETİMİ
+   ======================================================================== */
+const BOLGELER = [
+  { id: "tr_ankara", ulke: "TÜRKİYE", ad: "ANKARA İLİ", tip: "BÖLGE", sinir: [39.40, 32.10, 40.35, 33.40], tahminiMb: 28 },
+  { id: "tr_izmir", ulke: "TÜRKİYE", ad: "İZMİR İLİ", tip: "BÖLGE", sinir: [38.05, 26.55, 38.85, 27.60], tahminiMb: 24 },
+  { id: "tr_istanbul", ulke: "TÜRKİYE", ad: "İSTANBUL İLİ", tip: "BÖLGE", sinir: [40.80, 28.45, 41.35, 29.55], tahminiMb: 35 },
+  { id: "tr_ege_ic", ulke: "TÜRKİYE", ad: "ANKARA – İZMİR GEÇİŞ YOLU", tip: "KORİDOR", sinir: [38.20, 26.90, 40.10, 33.10], tahminiMb: 64 },
+  { id: "az_tam", ulke: "AZERBAYCAN", ad: "AZERBAYCAN (TEK PARÇA)", tip: "ÜLKE", sinir: [38.39, 44.76, 41.91, 50.62], tahminiMb: 52 },
+  { id: "kz_bat", ulke: "KAZAKİSTAN", ad: "KAZAKİSTAN – BATI BÖLGESİ", tip: "BÖLGE", sinir: [45.00, 46.50, 51.80, 58.00], tahminiMb: 48 },
+  { id: "kz_dogu", ulke: "KAZAKİSTAN", ad: "KAZAKİSTAN – ALMATI VE DOĞU", tip: "BÖLGE", sinir: [42.00, 74.00, 50.50, 87.30], tahminiMb: 56 },
+  { id: "ru_tataristan", ulke: "RUSYA", ad: "RUSYA – TATARİSTAN BÖLGESİ", tip: "BÖLGE", sinir: [54.00, 47.20, 56.70, 54.30], tahminiMb: 44 },
+  { id: "ru_baskurdistan", ulke: "RUSYA", ad: "RUSYA – BAŞKURDİSTAN BÖLGESİ", tip: "BÖLGE", sinir: [51.60, 53.20, 56.50, 60.00], tahminiMb: 49 },
+  { id: "ru_altay", ulke: "RUSYA", ad: "RUSYA – ALTAY BÖLGESİ", tip: "BÖLGE", sinir: [49.10, 84.00, 53.80, 89.90], tahminiMb: 41 }
+];
+
+const CevrimdisiHarita = {
+  bolgeler: BOLGELER,
+  sadeceWifi: true,
+
+  async baslat() { this.sadeceWifi = await Depolama.ayarAl("cevrimdisi_wifi", true); },
+  lon2tile(lon, z) { return Math.floor((lon + 180) / 360 * Math.pow(2, z)); },
+  lat2tile(lat, z) { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z)); },
+
+  karolariHesapla(sinir, minZ = 7, maxZ = 10) {
+    const [g, b, k, d] = sinir, liste = [];
+    for (let z = minZ; z <= maxZ; z++) {
+      for (let x = this.lon2tile(b, z); x <= this.lon2tile(d, z); x++) {
+        for (let y = this.lat2tile(k, z); y <= this.lat2tile(g, z); y++) liste.push({ z, x, y });
+      }
+    }
+    return liste;
+  },
+
+  wifiKontrol() {
+    if (!this.sadeceWifi) return true;
+    const bag = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (bag && bag.type && bag.type !== "wifi" && bag.type !== "ethernet") {
+      Kopru.bildir("YALNIZCA WI-FI AÇIK; MOBİL VERİDE İNDİRME ENGELLENDİ.");
+      return false;
+    }
+    return true;
+  },
+
+  async bolgeIndir(bolgeId, guncellemeMi, ilerlemeFn) {
+    if (!this.wifiKontrol()) return;
+    const bolge = this.bolgeler.find((b) => b.id === bolgeId);
+    if (!bolge) return;
+    const karolar = this.karolariHesapla(bolge.sinir, 7, 10);
+    let indirilen = 0, atlanan = 0, toplamBayt = 0;
+    const anahtarlar = [], tazelik = Date.now() - 7 * 86400000;
+
+    for (let i = 0; i < karolar.length; i++) {
+      const k = karolar[i], anahtar = `yerel_${k.z}_${k.x}_${k.y}`;
+      anahtarlar.push(anahtar);
+      if (guncellemeMi) {
+        const mevcut = await Depolama.al("harita_karolari", anahtar);
+        if (mevcut && mevcut.tarih > tazelik) {
+          atlanan++; toplamBayt += mevcut.boyut || 0;
+          if (ilerlemeFn) ilerlemeFn(i + 1, karolar.length);
+          continue;
+        }
+      }
+      try {
+        const y = await fetch(`https://tile.openstreetmap.org/${k.z}/${k.x}/${k.y}.png`);
+        if (y.ok) {
+          const blob = await y.blob();
+          toplamBayt += blob.size;
+          await Depolama.koy("harita_karolari", { id: anahtar, bolgeId, blob, boyut: blob.size, tarih: Date.now() });
+          indirilen++;
+        }
+      } catch (e) {}
+      if (ilerlemeFn) ilerlemeFn(i + 1, karolar.length);
+    }
+
+    await Depolama.koy("cevrimdisi_bolgeler", {
+      id: bolge.id, ad: bolge.ad, ulke: bolge.ulke, sinir: bolge.sinir,
+      karoAnahtarlari: anahtarlar, boyutMb: Number((toplamBayt / 1048576).toFixed(2)),
+      sonGuncelleme: new Date().toLocaleString("tr-TR")
+    });
+    Kopru.bildir(guncellemeMi ? `${bolge.ad} GÜNCELLENDİ (${indirilen} YENİ, ${atlanan} GÜNCEL).` : `${bolge.ad} KAYDEDİLDİ (${indirilen} KARO).`);
+  },
+
+  async bolgeSil(id) {
+    const k = await Depolama.al("cevrimdisi_bolgeler", id);
+    if (k && Array.isArray(k.karoAnahtarlari)) {
+      for (const a of k.karoAnahtarlari) await Depolama.sil("harita_karolari", a);
+    }
+    await Depolama.sil("cevrimdisi_bolgeler", id);
+    Kopru.bildir("BÖLGE BELLEKTEN SİLİNDİ.");
+  },
+
+  async tumunuSil() {
+    await Depolama.tabloyuTemizle("harita_karolari");
+    await Depolama.tabloyuTemizle("cevrimdisi_bolgeler");
+    Kopru.bildir("TÜM ÇEVRİM DIŞI HARİTALAR SİLİNDİ.");
+  },
+
+  async indirilenleriAl() { return Depolama.hepsiniAl("cevrimdisi_bolgeler"); }
+};
+
+/* ========================================================================
+   8. 3B (3D) ARAZİ, ROTA KIYASLAMA VE ROTA VİDEOSU (.WEBM)
+   ======================================================================== */
+const UcBoyutVeVideo = {
+  aciYatay: 0.65, aciDikey: 0.55, yakinlik: 1.0,
+  mesafeGoster: true, yukseklikGoster: true,
+  surukleniyor: false, sonX: 0, sonY: 0,
+  anaRota: [], kiyasRota: null, videoKaydediyor: false,
+
+  tuvaliBagla(tuvalId) {
+    const t = document.getElementById(tuvalId);
+    if (!t || t._3bBagli) return;
+    t._3bBagli = true;
+    t.addEventListener("mousedown", (e) => { this.surukleniyor = true; this.sonX = e.clientX; this.sonY = e.clientY; });
+    window.addEventListener("mouseup", () => { this.surukleniyor = false; });
+    window.addEventListener("mousemove", (e) => {
+      if (!this.surukleniyor) return;
+      this.aciYatay += (e.clientX - this.sonX) * 0.01;
+      this.aciDikey = Math.max(0.15, Math.min(1.4, this.aciDikey + (e.clientY - this.sonY) * 0.01));
+      this.sonX = e.clientX; this.sonY = e.clientY; this.ciz(t);
+    });
+    t.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      this.yakinlik = Math.max(0.5, Math.min(2.5, this.yakinlik - e.deltaY * 0.001));
+      this.ciz(t);
+    }, { passive: false });
+    t.addEventListener("touchstart", (e) => { if (e.touches[0]) { this.surukleniyor = true; this.sonX = e.touches[0].clientX; this.sonY = e.touches[0].clientY; } }, { passive: true });
+    t.addEventListener("touchmove", (e) => {
+      if (!this.surukleniyor || !e.touches[0]) return;
+      this.aciYatay += (e.touches[0].clientX - this.sonX) * 0.012;
+      this.aciDikey = Math.max(0.15, Math.min(1.4, this.aciDikey + (e.touches[0].clientY - this.sonY) * 0.012));
+      this.sonX = e.touches[0].clientX; this.sonY = e.touches[0].clientY; this.ciz(t);
+    }, { passive: true });
+    t.addEventListener("touchend", () => { this.surukleniyor = false; });
+  },
+
+  izdusum(x, y, z, gen, yuk) {
+    const cY = Math.cos(this.aciYatay), sY = Math.sin(this.aciYatay), cX = Math.cos(this.aciDikey), sX = Math.sin(this.aciDikey);
+    const rx = x * cY - y * sY, ry = x * sY + y * cY;
+    const py = ry * cX - z * sX, pz = ry * sX + z * cX;
+    const olcek = (Math.min(gen, yuk) * 0.58 * this.yakinlik) / (3.2 + py * 0.35);
+    return { sx: gen / 2 + rx * olcek, sy: yuk * 0.58 - pz * olcek };
+  },
+
+  ciz(tuval, animasyonOrani = 1.0) {
+    if (!tuval) return;
+    const gen = tuval.clientWidth || 340, yuk = tuval.clientHeight || 240;
+    if (tuval.width !== gen || tuval.height !== yuk) { tuval.width = gen; tuval.height = yuk; }
+    const ctx = tuval.getContext("2d");
+    ctx.fillStyle = "#070d12"; ctx.fillRect(0, 0, gen, yuk);
+
+    ctx.strokeStyle = "rgba(42,60,77,0.55)"; ctx.lineWidth = 1;
+    for (let i = -8; i <= 8; i += 2) {
+      const a = this.izdusum(i / 8, -1, 0, gen, yuk), b = this.izdusum(i / 8, 1, 0, gen, yuk);
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      const c = this.izdusum(-1, i / 8, 0, gen, yuk), d = this.izdusum(1, i / 8, 0, gen, yuk);
+      ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
+    }
+
+    const tum = [...(this.anaRota || []), ...((this.kiyasRota && this.kiyasRota.noktalar) || [])];
+    if (tum.length < 2) {
+      ctx.fillStyle = "#9fb2c5"; ctx.font = "12px sans-serif";
+      ctx.fillText("3B GÖRÜNÜM İÇİN ROTA OLUŞTURUN VEYA SEÇİN", 14, yuk / 2);
+      return;
+    }
+    const minLat = Math.min(...tum.map((n) => n.lat)), maxLat = Math.max(...tum.map((n) => n.lat));
+    const minLng = Math.min(...tum.map((n) => n.lng)), maxLng = Math.max(...tum.map((n) => n.lng));
+    const minEle = Math.min(...tum.map((n) => n.ele || 0)), maxEle = Math.max(...tum.map((n) => n.ele || 0));
+    const spanXY = Math.max(0.0005, maxLat - minLat, maxLng - minLng), spanZ = Math.max(20, maxEle - minEle);
+
+    const rotaCiz = (noktalar, renk, oran, baslik) => {
+      if (!noktalar || noktalar.length < 2) return;
+      const son = Math.max(2, Math.floor(noktalar.length * oran));
+      if (this.yukseklikGoster) {
+        ctx.strokeStyle = "rgba(255,255,255,0.13)"; ctx.lineWidth = 1;
+        const adim = Math.max(1, Math.floor(son / 14));
+        for (let i = 0; i < son; i += adim) {
+          const n = noktalar[i];
+          const nx = ((n.lng - (minLng + maxLng) / 2) / spanXY) * 1.6;
+          const ny = ((n.lat - (minLat + maxLat) / 2) / spanXY) * 1.6;
+          const nz = ((n.ele || 0) - minEle) / spanZ * 0.9;
+          const t1 = this.izdusum(nx, ny, 0, gen, yuk), t2 = this.izdusum(nx, ny, nz, gen, yuk);
+          ctx.beginPath(); ctx.moveTo(t1.sx, t1.sy); ctx.lineTo(t2.sx, t2.sy); ctx.stroke();
+        }
+      }
+      ctx.beginPath();
+      let sonEk = null;
+      for (let i = 0; i < son; i++) {
+        const n = noktalar[i];
+        const nx = ((n.lng - (minLng + maxLng) / 2) / spanXY) * 1.6;
+        const ny = ((n.lat - (minLat + maxLat) / 2) / spanXY) * 1.6;
+        const nz = ((n.ele || 0) - minEle) / spanZ * 0.9;
+        const p = this.izdusum(nx, ny, nz, gen, yuk);
+        if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+        sonEk = { p, n };
+      }
+      ctx.strokeStyle = renk; ctx.lineWidth = 3; ctx.stroke();
+      if (sonEk) {
+        ctx.beginPath(); ctx.arc(sonEk.p.sx, sonEk.p.sy, 5, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+        if (this.yukseklikGoster) {
+          ctx.fillStyle = renk; ctx.font = "bold 11px sans-serif";
+          ctx.fillText(`${baslik}: ${Math.round(sonEk.n.ele || 0)} M`, sonEk.p.sx + 7, sonEk.p.sy - 4);
+        }
+      }
+    };
+
+    rotaCiz(this.anaRota, "#1f8ef1", animasyonOrani, "ANA");
+    if (this.kiyasRota && this.kiyasRota.noktalar) rotaCiz(this.kiyasRota.noktalar, "#e6a700", animasyonOrani, "KIYAS");
+
+    ctx.fillStyle = "rgba(12,18,24,0.8)"; ctx.fillRect(8, 8, gen - 16, 26);
+    ctx.fillStyle = "#edf3f8"; ctx.font = "bold 11px sans-serif";
+    const oz = EgimVeArac.rotaCozumle(this.anaRota);
+    const parca = ["KKS – GÖÇEBE 3B"];
+    if (this.mesafeGoster) parca.push(`MESAFE: ${(oz.mesafeM / 1000).toFixed(2)} KM`);
+    if (this.yukseklikGoster) parca.push(`TIRMANIŞ: +${Math.round(oz.tirmanisM)} M`);
+    ctx.fillText(parca.join(" • "), 14, 25);
+  },
+
+  rotaVideosuUret(tuvalId) {
+    const tuval = document.getElementById(tuvalId);
+    if (!tuval || !this.anaRota || this.anaRota.length < 2) { Kopru.bildir("VİDEO İÇİN EN AZ 2 NOKTALI ROTA GEREKLİ."); return; }
+    if (typeof MediaRecorder === "undefined" || !tuval.captureStream) { Kopru.bildir("BU ORTAMDA VİDEO KAYDI DESTEKLENMİYOR."); return; }
+    if (this.videoKaydediyor) return;
+    this.videoKaydediyor = true;
+    Kopru.bildir("ROTA VİDEOSU OLUŞTURULUYOR...");
+    const parcalar = [];
+    const mr = new MediaRecorder(tuval.captureStream(30), { mimeType: "video/webm" });
+    mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) parcalar.push(e.data); };
+    mr.onstop = () => {
+      const blob = new Blob(parcalar, { type: "video/webm" });
+      Kopru.dosyaIndirBlob(blob, `TurkGundizimi_Gocebe_Video_${Date.now()}.webm`, "video/webm");
+      this.videoKaydediyor = false;
+      Kopru.bildir("ROTA VİDEOSU HAZIR.");
+    };
+    mr.start();
+    const bas = this.aciYatay; let k = 0;
+    const adim = () => {
+      k++; const o = k / 120;
+      this.aciYatay = bas + o * Math.PI * 1.2;
+      this.ciz(tuval, o);
+      if (k < 120) requestAnimationFrame(adim); else mr.stop();
+    };
+    requestAnimationFrame(adim);
+  }
+};
+
+/* ========================================================================
+   9. DIŞA AKTARMA, DOSYA AÇMA VE PNG RAPOR
+   ======================================================================== */
+const DisaAktar = {
+  indir(metin, dosyaAdi, mime) {
+    const blob = new Blob([metin], { type: mime || "application/octet-stream" });
+    Kopru.dosyaIndirBlob(blob, dosyaAdi, mime);
+  },
+
+  gpxUret(rota) {
+    const ad = (rota.ad || "KKS_GOCEBE_ROTA").replace(/[<>&]/g, "");
+    const n = (rota.noktalar || []).map((x) =>
+      `      <trkpt lat="${x.lat}" lon="${x.lng}"><ele>${x.ele || 0}</ele><time>${new Date(x.zaman || Date.now()).toISOString()}</time></trkpt>`
+    ).join("\n");
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="TÜRK GÜNDİZİMİ - KKS GÖÇEBE">\n  <metadata><name>${ad}</name></metadata>\n  <trk><name>${ad}</name><trkseg>\n${n}\n  </trkseg></trk>\n</gpx>`;
+  },
+
+  kmlUret(rota) {
+    const ad = (rota.ad || "KKS_GOCEBE_ROTA").replace(/[<>&]/g, "");
+    const k = (rota.noktalar || []).map((x) => `${x.lng},${x.lat},${x.ele || 0}`).join(" ");
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n  <Document><name>${ad}</name><Placemark><name>${ad}</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>${k}</coordinates></LineString></Placemark></Document>\n</kml>`;
+  },
+
+  geojsonUret(rota) {
+    return JSON.stringify({
+      type: "FeatureCollection",
+      features: [{ type: "Feature", properties: { ad: rota.ad, aracModu: rota.aracModu, tarih: rota.tarih }, geometry: { type: "LineString", coordinates: (rota.noktalar || []).map((n) => [n.lng, n.lat, n.ele || 0]) } }]
+    }, null, 2);
+  },
+
+  dosyaCozumle(dosyaAdi, icerik) {
+    const k = dosyaAdi.toLowerCase(), noktalar = [];
+    if (k.endsWith(".gpx")) {
+      [...icerik.matchAll(/<trkpt[^>]*lat="([^"]+)"[^>]*lon="([^"]+)"[^>]*>([\s\S]*?)<\/trkpt>/gi)].forEach((m) => {
+        const em = m[3].match(/<ele>([^<]+)<\/ele>/i);
+        noktalar.push({ lat: Number(m[1]), lng: Number(m[2]), ele: em ? Number(em[1]) : 0, hiz: 0, zaman: Date.now() });
+      });
+    } else if (k.endsWith(".kml")) {
+      const m = icerik.match(/<coordinates>([\s\S]*?)<\/coordinates>/i);
+      if (m) m[1].trim().split(/\s+/).forEach((s) => {
+        const [lng, lat, ele] = s.split(",").map(Number);
+        if (!isNaN(lat) && !isNaN(lng)) noktalar.push({ lat, lng, ele: ele || 0, hiz: 0, zaman: Date.now() });
+      });
+    } else {
+      const j = JSON.parse(icerik);
+      if (j.rotalar && j.uygulama) return { yedekPaketi: j };
+      const g = j.features ? j.features[0]?.geometry : j.geometry;
+      if (g && Array.isArray(g.coordinates)) g.coordinates.forEach(([lng, lat, ele]) => noktalar.push({ lat, lng, ele: ele || 0, hiz: 0, zaman: Date.now() }));
+    }
+    return { ad: dosyaAdi.replace(/\.[^.]+$/, "").toLocaleUpperCase("tr"), noktalar };
+  },
+
+  raporPngUret(rotaAdi, noktalar, aracModuAd, paylas = false) {
+    const oz = EgimVeArac.rotaCozumle(noktalar);
+    const t = document.createElement("canvas"); t.width = 960; t.height = 540;
+    const ctx = t.getContext("2d");
+    ctx.fillStyle = "#0c1218"; ctx.fillRect(0, 0, 960, 540);
+    ctx.fillStyle = "#141e27"; ctx.fillRect(24, 24, 912, 492);
+    ctx.strokeStyle = "#1f8ef1"; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 912, 492);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 26px sans-serif";
+    ctx.fillText("TÜRK GÜNDİZİMİ • KKS – GÖÇEBE RAPORU", 48, 72);
+    ctx.fillStyle = "#9fb2c5"; ctx.font = "bold 17px sans-serif";
+    ctx.fillText(`ROTA: ${rotaAdi}   •   ARAÇ: ${aracModuAd}`, 48, 108);
+    ctx.fillText(`TARİH: ${new Date().toLocaleString("tr-TR")}`, 48, 136);
+    [
+      ["TOPLAM MESAFE", `${(oz.mesafeM / 1000).toFixed(2)} KM`],
+      ["TOPLAM TIRMANIŞ", `+${Math.round(oz.tirmanisM)} M`],
+      ["TOPLAM İNİŞ", `-${Math.round(oz.inisM)} M`],
+      ["EN DİK EĞİM", `%${oz.maksEgimYuzde.toFixed(1)}`]
+    ].forEach(([b, d], i) => {
+      const x = 48 + i * 218;
+      ctx.fillStyle = "#0e161d"; ctx.fillRect(x, 160, 204, 82);
+      ctx.strokeStyle = "#2a3c4d"; ctx.lineWidth = 1.5; ctx.strokeRect(x, 160, 204, 82);
+      ctx.fillStyle = "#9fb2c5"; ctx.font = "bold 13px sans-serif"; ctx.fillText(b, x + 14, 188);
+      ctx.fillStyle = "#19a974"; ctx.font = "bold 24px sans-serif"; ctx.fillText(d, x + 14, 224);
+    });
+    ctx.fillStyle = "#090f15"; ctx.fillRect(48, 266, 864, 210);
+    if (oz.profiller.length >= 2) {
+      const minE = Math.min(...oz.profiller.map((p) => p.ele)), maxE = Math.max(...oz.profiller.map((p) => p.ele));
+      const ar = Math.max(10, maxE - minE), topM = Math.max(1, oz.profiller[oz.profiller.length - 1].kumulatifM);
+      for (let i = 1; i < oz.profiller.length; i++) {
+        const p0 = oz.profiller[i - 1], p1 = oz.profiller[i];
+        ctx.beginPath();
+        ctx.moveTo(64 + (p0.kumulatifM / topM) * 832, 456 - ((p0.ele - minE) / ar) * 165);
+        ctx.lineTo(64 + (p1.kumulatifM / topM) * 832, 456 - ((p1.ele - minE) / ar) * 165);
+        ctx.lineWidth = 3.5; ctx.strokeStyle = EgimVeArac.renkOlcegi(Math.abs(p1.egimYuzde), 0, 15); ctx.stroke();
+      }
+    }
+    t.toBlob((blob) => {
+      if (!blob) return;
+      const ad = `TurkGundizimi_Gocebe_Rapor_${Date.now()}.png`;
+      if (paylas) Kopru.paylas("TÜRK GÜNDİZİMİ – KKS GÖÇEBE RAPORU", `${rotaAdi} - ${(oz.mesafeM / 1000).toFixed(2)} KM`, blob, ad);
+      else { Kopru.dosyaIndirBlob(blob, ad, "image/png"); Kopru.bildir("RAPOR GÖRSELİ (PNG) KAYDEDİLDİ."); }
+    }, "image/png");
+  }
+};
+
+/* ========================================================================
+   10. EKRAN GEÇİŞİ VE KKS – GÖÇEBE DENETLEYİCİSİ
+   ======================================================================== */
+function ekranAc(ad) {
+  AKTIF_EKRAN = ad;
+  document.querySelectorAll(".ekran").forEach((s) => s.classList.remove("etkin"));
+  document.querySelectorAll(".sekme-dugme").forEach((b) => b.classList.toggle("etkin", b.dataset.ekran === ad));
+  const hedef = document.getElementById("ekran-" + ad);
+  if (hedef) hedef.classList.add("etkin");
+
+  const baslik = document.getElementById("ust-baslik");
+  const anaBtn = document.getElementById("btn-ana-ekrana-don");
+  const basliklar = {
+    ana: "TÜRK GÜNDİZİMİ",
+    takvim: "TÜRK GÜNDİZİMİ • TAKVİM VE PUSULA",
+    tv: "TÜRK GÜNDİZİMİ • CANLI TV",
+    radyo: "TÜRK GÜNDİZİMİ • RADYO",
+    gocebe: "TÜRK GÜNDİZİMİ • KKS – GÖÇEBE"
+  };
+  if (baslik) baslik.textContent = basliklar[ad] || "TÜRK GÜNDİZİMİ";
+  if (anaBtn) anaBtn.style.display = ad === "ana" ? "none" : "inline-block";
+
+  if (ad === "gocebe" && window.Gocebe && window.Gocebe.harita) {
+    setTimeout(() => { window.Gocebe.harita.invalidateSize(); window.Gocebe.egimProfiliniGuncelle(); }, 120);
+  }
+}
+
+const Gocebe = {
+  harita: null, aktifKatmanAdi: "google_hibrit", haritaKatmanlari: {},
+  katmanGorunur: { arama: true, yerler: true, karaNoktalar: true, fotograflar: true },
+  katmanGruplari: {}, aktifRotaNoktalari: [], araNoktalar: [],
+  rotaCizgiKatmani: null, seciliNoktaIsaretci: null, izlemeAcik: false, konumIzleyiciId: null,
+  aracModu: "binek", aracBoyut: { uzunluk: 4.6, genislik: 1.8, yukseklik: 1.5, agirlik: 1.6 },
+  cizgiKalinlik: 5, renklendirmeTuru: "egim", kksMetinRengi: "#19a974",
+  izlemeZamanlayici: null, yerAramaFiltre: "", yerSirala: "yeni",
+
+  async baslat() {
+    await CevrimdisiHarita.baslat();
+    this.aracModu = await Depolama.ayarAl("arac_modu", "binek");
+    this.aracBoyut = await Depolama.ayarAl("arac_boyut", this.aracBoyut);
+    this.cizgiKalinlik = await Depolama.ayarAl("cizgi_kalinlik", 5);
+    this.renklendirmeTuru = await Depolama.ayarAl("renklendirme_turu", "egim");
+    this.kksMetinRengi = await Depolama.ayarAl("kks_metin_rengi", "#19a974");
+
+    this.haritayiKur();
+    this.olaylariBagla();
+    await this.kayitliKatmanlariCiz();
+
+    if (this.aktifRotaNoktalari.length === 0) {
+      this.aktifRotaNoktalari = [
+        { lat: 39.9850, lng: 32.8615, ele: 915, hiz: 18, zaman: Date.now() - 1200000 },
+        { lat: 39.9680, lng: 32.8580, ele: 880, hiz: 24, zaman: Date.now() - 900000 },
+        { lat: 39.9420, lng: 32.8555, ele: 860, hiz: 32, zaman: Date.now() - 600000 },
+        { lat: 39.9208, lng: 32.8541, ele: 905, hiz: 21, zaman: Date.now() - 300000 },
+        { lat: 39.8985, lng: 32.8612, ele: 1018, hiz: 14, zaman: Date.now() }
+      ];
+      this.rotayiCiz();
+    }
+    this.aracGostergesiniGuncelle();
+  },
+
+  haritayiKur() {
+    if (typeof L === "undefined") {
+      document.getElementById("harita").innerHTML = "<div style='padding:20px;color:#9fb2c5;'>HARİTA ALTYAPISI ÇEVRİMİÇİ BAĞLANTI BEKLİYOR.</div>";
+      return;
+    }
+    const YerelKaro = L.TileLayer.extend({
+      createTile: function (coords, done) {
+        const img = document.createElement("img"); img.alt = "";
+        Depolama.al("harita_karolari", `yerel_${coords.z}_${coords.x}_${coords.y}`).then((k) => {
+          if (k && k.blob) { img.src = URL.createObjectURL(k.blob); done(null, img); }
+          else { img.onload = () => done(null, img); img.onerror = (e) => done(e, img); img.src = this.getTileUrl(coords); }
+        }).catch(() => { img.onload = () => done(null, img); img.src = this.getTileUrl(coords); });
+        return img;
+      }
+    });
+
+    this.haritaKatmanlari = {
+      google_hibrit: new YerelKaro("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", { maxZoom: 20, attribution: "KKS – GÖÇEBE • GOOGLE HİBRİT" }),
+      google_uydu:   new YerelKaro("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", { maxZoom: 20, attribution: "KKS – GÖÇEBE • GOOGLE UYDU" }),
+      google_rolyef: new YerelKaro("https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}", { maxZoom: 18, attribution: "KKS – GÖÇEBE • YER ŞEKİLLERİ" }),
+      google_yol:    new YerelKaro("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", { maxZoom: 20, attribution: "KKS – GÖÇEBE • GOOGLE YOL" }),
+      yerel_topo:    new YerelKaro("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "KKS – GÖÇEBE • ÇEVRİM DIŞI YEREL" })
+    };
+
+    this.harita = L.map("harita", { center: [39.9334, 32.8597], zoom: 12, zoomControl: false, layers: [this.haritaKatmanlari[this.aktifKatmanAdi]] });
+    this.katmanGruplari = {
+      arama: L.layerGroup().addTo(this.harita),
+      yerler: L.layerGroup().addTo(this.harita),
+      karaNoktalar: L.layerGroup().addTo(this.harita),
+      fotograflar: L.layerGroup().addTo(this.harita),
+      araNoktalar: L.layerGroup().addTo(this.harita)
+    };
+    this.rotaCizgiKatmani = L.layerGroup().addTo(this.harita);
+    this.harita.on("move zoom", () => this.merkezVeOlcekGuncelle());
+    this.harita.on("click", (e) => { if (this._araNoktaEklemeModu) this.araNoktaEkle(e.latlng.lat, e.latlng.lng); });
+    this.merkezVeOlcekGuncelle();
+  },
+
+  olaylariBagla() {
+    window.addEventListener("deviceorientation", (e) => {
+      if (typeof e.alpha === "number") {
+        const y = Math.round((360 - e.alpha) % 360);
+        const i = document.getElementById("pusula-ibresi"), d = document.getElementById("pusula-derece");
+        if (i) i.style.transform = `rotate(${y}deg)`;
+        if (d) d.textContent = `K ${y}°`;
+      }
+    });
+
+    document.getElementById("gizli-foto-giris")?.addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
+        const ad = prompt("FOTOĞRAF ADI:", "KONUM FOTOĞRAFI") || "KONUM FOTOĞRAFI";
+        await Depolama.koy("fotograflar", { id: "foto_" + Date.now(), ad: ad.toLocaleUpperCase("tr"), lat: m.lat, lng: m.lng, veriUrl: r.result, tarih: new Date().toLocaleString("tr-TR") });
+        await this.kayitliKatmanlariCiz();
+        Kopru.bildir("FOTOĞRAF KONUMA EKLENDİ.");
+      };
+      r.readAsDataURL(f); e.target.value = "";
+    });
+
+    document.getElementById("gizli-dosya-ac")?.addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const s = DisaAktar.dosyaCozumle(f.name, r.result);
+          if (s.yedekPaketi) { await Depolama.yedektenYukle(s.yedekPaketi); await this.kayitliKatmanlariCiz(); Kopru.bildir("YEDEK GERİ YÜKLENDİ."); return; }
+          if (s.noktalar && s.noktalar.length >= 2) {
+            this.aktifRotaNoktalari = s.noktalar; this.rotayiCiz();
+            if (this.harita) this.harita.fitBounds(L.latLngBounds(s.noktalar.map((n) => [n.lat, n.lng])), { padding: [30, 30] });
+            Kopru.bildir(`DOSYA AÇILDI: ${s.ad}`);
+          } else Kopru.bildir("GEÇERLİ ROTA BULUNAMADI.");
+        } catch (err) { Kopru.bildir("DOSYA OKUNAMADI."); }
+      };
+      r.readAsText(f); e.target.value = "";
+    });
+
+    document.getElementById("gocebe-arama")?.addEventListener("keydown", (e) => { if (e.key === "Enter") this.ara(); });
+  },
+
+  merkezVeOlcekGuncelle() {
+    if (!this.harita) return;
+    const c = this.harita.getCenter();
+    const k = document.getElementById("gosterge-konum");
+    if (k) { k.style.color = this.kksMetinRengi; k.textContent = `MERKEZ: ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`; }
+    const olcekM = Math.round((156543.03392 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, this.harita.getZoom())) * 100);
+    const o = document.getElementById("olcek-cubugu");
+    if (o) o.textContent = olcekM >= 1000 ? `ÖLÇEK: ${(olcekM / 1000).toFixed(1)} KM` : `ÖLÇEK: ${olcekM} M`;
+  },
+
+  kuzeyeHizala() {
+    const i = document.getElementById("pusula-ibresi"), d = document.getElementById("pusula-derece");
+    if (i) i.style.transform = "rotate(0deg)"; if (d) d.textContent = "K 0°";
+    Kopru.bildir("HARİTA KUZEYE HİZALANDI.");
+  },
+
+  konumumaGit() {
+    if (!navigator.geolocation) { Kopru.bildir("KONUM ALGILAYICI DESTEKLENMİYOR."); return; }
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        if (this.harita) this.harita.setView([p.coords.latitude, p.coords.longitude], 16);
+        this.canliNoktaIsle({ lat: p.coords.latitude, lng: p.coords.longitude, ele: p.coords.altitude || 0, hiz: p.coords.speed ? p.coords.speed * 3.6 : 0, zaman: Date.now() }, false);
+      },
+      () => Kopru.bildir("KONUM ALINAMADI; İZİNLERİ DENETLEYİN."),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  },
+
+  canliNoktaIsle(n, ekle = true) {
+    const h = document.getElementById("gosterge-hiz");
+    if (h) { h.style.color = this.kksMetinRengi; h.textContent = `HIZ: ${Math.round(n.hiz || 0)} KM/S • RAKIM: ${Math.round(n.ele || 0)} M`; }
+    if (this.izlemeAcik && ekle) {
+      this.aktifRotaNoktalari.push(n); this.rotayiCiz();
+      if (this.harita) this.harita.panTo([n.lat, n.lng]);
+    }
+  },
+
+  izlemeDegistir() {
+    const btn = document.getElementById("btn-izleme");
+    if (!this.izlemeAcik) {
+      this.izlemeAcik = true; this.aktifRotaNoktalari = [];
+      Kopru.arkaPlanKonumBaslat();
+      if (btn) { btn.textContent = "DURDUR"; btn.className = "kirmizi"; }
+      if (navigator.geolocation) {
+        this.konumIzleyiciId = navigator.geolocation.watchPosition(
+          (p) => this.canliNoktaIsle({ lat: p.coords.latitude, lng: p.coords.longitude, ele: p.coords.altitude || 0, hiz: p.coords.speed ? p.coords.speed * 3.6 : 0, zaman: Date.now() }),
+          () => {}, { enableHighAccuracy: true, maximumAge: 2000 }
+        );
+      }
+      Kopru.bildir("ARKA PLAN KONUM KAYDI BAŞLADI.");
+    } else {
+      this.izlemeAcik = false; Kopru.arkaPlanKonumDurdur();
+      if (this.konumIzleyiciId !== null) { navigator.geolocation.clearWatch(this.konumIzleyiciId); this.konumIzleyiciId = null; }
+      if (btn) { btn.textContent = "KAYDET"; btn.className = "yesil"; }
+      if (this.aktifRotaNoktalari.length >= 2) this.mevcutRotayiKaydet(); else Kopru.bildir("KAYIT DURDURULDU.");
+    }
+  },
+
+  async mevcutRotayiKaydet() {
+    const ad = prompt("ROTA İÇİN ÖZEL AD YAZIN (ÖR: EV - İŞ):", "YENİ ROTA");
+    if (!ad) return;
+    await Depolama.koy("rotalar", { id: "rota_" + Date.now(), ad: ad.trim().toLocaleUpperCase("tr"), aracModu: this.aracModu, tarih: new Date().toLocaleString("tr-TR"), zaman: Date.now(), noktalar: this.aktifRotaNoktalari });
+    Kopru.bildir(`ROTA KAYDEDİLDİ: ${ad.toLocaleUpperCase("tr")}`);
+  },
+
+  haritaKatmaniSec(ad) {
+    if (!this.harita || !this.haritaKatmanlari[ad]) return;
+    Object.values(this.haritaKatmanlari).forEach((k) => { if (this.harita.hasLayer(k)) this.harita.removeLayer(k); });
+    this.haritaKatmanlari[ad].addTo(this.harita);
+    this.aktifKatmanAdi = ad;
+    Kopru.bildir("HARİTA GÖRÜNÜMÜ GÜNCELLENDİ.");
+  },
+
+  async ara() {
+    const sorgu = (document.getElementById("gocebe-arama")?.value || "").trim();
+    const l = document.getElementById("arama-sonuclari");
+    if (!sorgu || !l) return;
+    l.style.display = "block"; l.innerHTML = `<div class="arama-satir">ARANIYOR...</div>`;
+    try {
+      const s = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=8&accept-language=tr&q=${encodeURIComponent(sorgu)}`)).json();
+      l.innerHTML = (s.length ? s.map((x) => `
+        <div class="arama-satir" onclick="Gocebe.aramaSonucuSec(${x.lat},${x.lon},'${(x.display_name || "").replace(/'/g, "")}')">
+          <strong>${(x.name || sorgu).toLocaleUpperCase("tr")}</strong><br/><span style="color:#9fb2c5;">${x.display_name}</span>
+        </div>`).join("") : `<div class="arama-satir">SONUÇ BULUNAMADI.</div>`) +
+        `<div class="arama-satir" style="background:#15283a;" onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sorgu)}','_blank')">GOOGLE HARİTALAR'DA DOĞRUDAN AÇ ↗</div>`;
+    } catch (e) { l.innerHTML = `<div class="arama-satir">ÇEVRİM DIŞI: KAYITLI YERLERİ KULLANIN.</div>`; }
+  },
+
+  aramaSonucuSec(lat, lng, ad) {
+    const l = document.getElementById("arama-sonuclari"); if (l) l.style.display = "none";
+    if (this.harita) {
+      this.harita.setView([lat, lng], 14);
+      L.marker([lat, lng]).bindPopup(`<strong>${ad}</strong><br/><button onclick="Gocebe.gideceginNoktaYap(${lat},${lng})">GİDECEĞİN NOKTA YAP</button>`).addTo(this.katmanGruplari.arama).openPopup();
+    }
+  },
+
+  async gideceginNoktaYap(hLat, hLng) {
+    const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
+    await this.rotaHesapla([[m.lng, m.lat], ...this.araNoktalar.map((a) => [a.lng, a.lat]), [hLng, hLat]]);
+  },
+
+  araNoktaEkle(lat, lng) {
+    this.araNoktalar.push({ lat, lng });
+    if (this.harita) L.circleMarker([lat, lng], { radius: 6, color: "#e6a700", fillOpacity: 0.9 }).bindPopup(`ARA NOKTA #${this.araNoktalar.length}`).addTo(this.katmanGruplari.araNoktalar);
+    Kopru.bildir(`ARA NOKTA EKLENDİ (#${this.araNoktalar.length}).`);
+  },
+
+  async rotaHesapla(koord) {
+    const profil = (ARAC_MODLARI[this.aracModu] || ARAC_MODLARI.binek).osrm;
+    Kopru.bildir("ROTA VE EĞİM HESAPLANIYOR...");
+    try {
+      const v = await (await fetch(`https://router.project-osrm.org/route/v1/${profil}/${koord.map(([ln, lt]) => `${ln},${lt}`).join(";")}?overview=full&geometries=geojson`)).json();
+      const ham = v.routes?.[0]?.geometry?.coordinates || [];
+      if (ham.length < 2) throw new Error();
+      const adim = Math.max(1, Math.floor(ham.length / 60));
+      const sec = ham.filter((_, i) => i % adim === 0 || i === ham.length - 1);
+      let rakimlar = sec.map(() => 850);
+      try {
+        const ev = await (await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${sec.map((c) => c[1].toFixed(5)).join(",")}&longitude=${sec.map((c) => c[0].toFixed(5)).join(",")}`)).json();
+        if (Array.isArray(ev.elevation)) rakimlar = ev.elevation;
+      } catch (e) {}
+      this.aktifRotaNoktalari = sec.map((c, idx) => ({ lat: c[1], lng: c[0], ele: rakimlar[idx] || 0, hiz: (ARAC_MODLARI[this.aracModu] || ARAC_MODLARI.binek).varsayilanHiz, zaman: Date.now() }));
+      this.rotayiCiz();
+      if (this.harita) this.harita.fitBounds(L.latLngBounds(this.aktifRotaNoktalari.map((n) => [n.lat, n.lng])), { padding: [30, 30] });
+      const oz = EgimVeArac.rotaCozumle(this.aktifRotaNoktalari);
+      const uy = EgimVeArac.aracUygunlukDenetle(this.aracModu, this.aracBoyut, oz);
+      Kopru.bildir(uy[0] || `ROTA HAZIR: ${(oz.mesafeM / 1000).toFixed(2)} KM • EN DİK EĞİM %${oz.maksEgimYuzde}`);
+    } catch (e) {
+      this.aktifRotaNoktalari = koord.map(([lng, lat]) => ({ lat, lng, ele: 900, hiz: 20, zaman: Date.now() }));
+      this.rotayiCiz();
+      Kopru.bildir("ÇEVRİM DIŞI DOĞRUDAN ROTA ÇİZİLDİ.");
+    }
+  },
+
+  rotayiCiz() {
+    if (this.rotaCizgiKatmani) this.rotaCizgiKatmani.clearLayers();
+    const oz = EgimVeArac.rotaCozumle(this.aktifRotaNoktalari);
+    if (this.harita && oz.profiller.length >= 2) {
+      const minE = Math.min(...oz.profiller.map((p) => p.ele)), maxE = Math.max(...oz.profiller.map((p) => p.ele));
+      const maxH = Math.max(10, ...oz.profiller.map((p) => p.hiz));
+      for (let i = 1; i < oz.profiller.length; i++) {
+        const p0 = oz.profiller[i - 1], p1 = oz.profiller[i];
+        let renk = "#1f8ef1";
+        if (this.renklendirmeTuru === "egim") renk = EgimVeArac.renkOlcegi(Math.abs(p1.egimYuzde), 0, 15);
+        else if (this.renklendirmeTuru === "yukseklik") renk = EgimVeArac.renkOlcegi(p1.ele, minE, maxE);
+        else if (this.renklendirmeTuru === "hiz") renk = EgimVeArac.renkOlcegi(p1.hiz, 0, maxH);
+        L.polyline([[p0.lat, p0.lng], [p1.lat, p1.lng]], { color: renk, weight: Number(this.cizgiKalinlik) || 5, opacity: 0.95 }).addTo(this.rotaCizgiKatmani);
+      }
+    }
+    document.getElementById("ozet-mesafe").textContent = `${(oz.mesafeM / 1000).toFixed(2)} KM`;
+    document.getElementById("ozet-tirmanis").textContent = `+${Math.round(oz.tirmanisM)} M`;
+    document.getElementById("ozet-inis").textContent = `-${Math.round(oz.inisM)} M`;
+    const son = oz.profiller[oz.profiller.length - 1];
+    if (son) document.getElementById("gosterge-egim").textContent = `ANLIK EĞİM: %${son.egimYuzde} / ${son.egimDerece}°`;
+    this.egimProfiliniGuncelle();
+  },
+
+  egimProfiliniGuncelle(secili = null) {
+    const oz = EgimVeArac.rotaCozumle(this.aktifRotaNoktalari);
+    EgimVeArac.grafikCiz(document.getElementById("egim-grafik-tuval"), oz.profiller, secili, (idx, p) => {
+      document.getElementById("ozet-nokta").textContent = `${(p.kumulatifM / 1000).toFixed(2)} KM • ${p.ele} M • EĞİM: %${p.egimYuzde} / ${p.egimDerece}°`;
+      document.getElementById("gosterge-egim").textContent = `SEÇİLİ EĞİM: %${p.egimYuzde} / ${p.egimDerece}°`;
+      if (this.harita) {
+        if (this.seciliNoktaIsaretci) this.harita.removeLayer(this.seciliNoktaIsaretci);
+        this.seciliNoktaIsaretci = L.circleMarker([p.lat, p.lng], { radius: 7, color: "#fff", fillColor: "#e6a700", fillOpacity: 1 }).addTo(this.harita);
+      }
+      this.egimProfiliniGuncelle(idx);
+    });
+  },
+
+  profilGizleGoster() {
+    const t = document.getElementById("egim-grafik-tuval");
+    if (t) t.style.display = t.style.display === "none" ? "block" : "none";
+  },
+
+  sonNoktayiSil() {
+    if (this.aktifRotaNoktalari.length <= 2) { Kopru.bildir("ROTADA EN AZ 2 NOKTA KALMALIDIR."); return; }
+    this.aktifRotaNoktalari.pop();
+    this.rotayiCiz();
+    UcBoyutVeVideo.anaRota = this.aktifRotaNoktalari;
+    UcBoyutVeVideo.ciz(document.getElementById("tuval-3b"));
+    Kopru.bildir("SON ROTA NOKTASI SİLİNDİ.");
+  },
+
+  async ozelYerEkleMerkez() {
+    const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
+    const ad = prompt("ÖZEL YER ADI (ÖR: EV, İŞ, YAYLA):", "EV");
+    if (!ad) return;
+    await Depolama.koy("ozel_yerler", { id: "yer_" + Date.now(), ad: ad.trim().toLocaleUpperCase("tr"), lat: m.lat, lng: m.lng, tarih: new Date().toLocaleString("tr-TR"), zaman: Date.now() });
+    await this.kayitliKatmanlariCiz();
+    Kopru.bildir(`YER KAYDEDİLDİ: ${ad.toLocaleUpperCase("tr")}`);
+  },
+
+  async karaNoktaEkleMerkez() {
+    const m = this.harita ? this.harita.getCenter() : { lat: 39.9334, lng: 32.8597 };
+    const ad = prompt("KARA NOKTA AÇIKLAMASI:", "DİK YOKUŞ / DİKKAT");
+    if (!ad) return;
+    await Depolama.koy("kara_noktalar", { id: "kara_" + Date.now(), ad: ad.trim().toLocaleUpperCase("tr"), lat: m.lat, lng: m.lng, tarih: new Date().toLocaleString("tr-TR") });
+    await this.kayitliKatmanlariCiz();
+    Kopru.bildir("KARA NOKTA EKLENDİ.");
+  },
+
+  fotografTetikle() { document.getElementById("gizli-foto-giris")?.click(); },
+  gorselRaporIndir(paylas = false) { DisaAktar.raporPngUret("AKTİF ROTA", this.aktifRotaNoktalari, (ARAC_MODLARI[this.aracModu] || ARAC_MODLARI.binek).ad, paylas); },
+
+  async kayitliKatmanlariCiz() {
+    if (!this.harita) return;
+    this.katmanGruplari.yerler.clearLayers();
+    this.katmanGruplari.karaNoktalar.clearLayers();
+    this.katmanGruplari.fotograflar.clearLayers();
+    (await Depolama.hepsiniAl("ozel_yerler")).forEach((y) => {
+      L.circleMarker([y.lat, y.lng], { radius: 8, color: "#19a974", fillColor: "#19a974", fillOpacity: 0.85 })
+        .bindPopup(`<strong>${y.ad}</strong><br/>${y.lat.toFixed(5)}, ${y.lng.toFixed(5)}<br/><button onclick="Gocebe.gideceginNoktaYap(${y.lat},${y.lng})">GİDECEĞİN NOKTA YAP</button>`)
+        .addTo(this.katmanGruplari.yerler);
+    });
+    (await Depolama.hepsiniAl("kara_noktalar")).forEach((k) => {
+      L.circleMarker([k.lat, k.lng], { radius: 8, color: "#e04f5f", fillColor: "#000", fillOpacity: 0.95, weight: 3 })
+        .bindPopup(`<strong>KARA NOKTA: ${k.ad}</strong><br/>${k.tarih}`).addTo(this.katmanGruplari.karaNoktalar);
+    });
+    (await Depolama.hepsiniAl("fotograflar")).forEach((f) => {
+      L.circleMarker([f.lat, f.lng], { radius: 7, color: "#1f8ef1", fillColor: "#fff", fillOpacity: 0.9 })
+        .bindPopup(`<strong>${f.ad}</strong><br/><img src="${f.veriUrl}" style="width:160px;border-radius:6px;margin-top:4px;"/>`).addTo(this.katmanGruplari.fotograflar);
+    });
+  },
+
+  katmanAcKapa(ad, acik) {
+    this.katmanGorunur[ad] = acik;
+    const g = this.katmanGruplari[ad];
+    if (!this.harita || !g) return;
+    if (acik) g.addTo(this.harita); else this.harita.removeLayer(g);
+  },
+
+  tumKatmanlarDurum(acik) {
+    ["arama", "yerler", "karaNoktalar", "fotograflar"].forEach((k) => this.katmanAcKapa(k, acik));
+    this.cekmeceAc("katman");
+    Kopru.bildir(acik ? "TÜM KATMANLAR AÇILDI." : "TÜM KATMANLAR GİZLENDİ.");
+  },
+
+  aracGostergesiniGuncelle() {
+    const el = document.getElementById("gosterge-arac");
+    if (el) el.textContent = `ARAÇ: ${(ARAC_MODLARI[this.aracModu] || ARAC_MODLARI.binek).ad}`;
+  },
+
+  cekmeceKapat() { document.getElementById("gocebe-cekmece")?.classList.remove("acik"); },
+
+  async cekmeceAc(sekme) {
+    const c = document.getElementById("gocebe-cekmece"), ic = document.getElementById("cekmece-icerik");
+    if (!c || !ic) return;
+    c.classList.add("acik");
+    document.querySelectorAll(".cekmece-sekmeler button").forEach((b) => b.classList.toggle("etkin", b.dataset.sekme === sekme));
+    if (sekme === "rota") this.panelRota(ic);
+    else if (sekme === "katman") this.panelKatman(ic);
+    else if (sekme === "cevrimdisi") await this.panelCevrimdisi(ic);
+    else if (sekme === "ucboyut") await this.panelUcBoyut(ic);
+    else if (sekme === "yerler") await this.panelYerlerVeSistem(ic);
+  },
+
+  panelRota(ic) {
+    const modlar = Object.entries(ARAC_MODLARI).map(([k, v]) => `<option value="${k}" ${this.aracModu === k ? "selected" : ""}>${v.ad}</option>`).join("");
+    ic.innerHTML = `
+      <div class="bolum-kutu">
+        <h3>ARAÇ VE ETKİNLİK MODU (7 TÜR)</h3>
+        <select onchange="Gocebe.aracModuSec(this.value)">${modlar}</select>
+        <div class="satir-iki">
+          <label>UZUNLUK (M)<input type="number" step="0.1" id="inp-uz" value="${this.aracBoyut.uzunluk}" /></label>
+          <label>GENİŞLİK (M)<input type="number" step="0.1" id="inp-gen" value="${this.aracBoyut.genislik}" /></label>
+          <label>YÜKSEKLİK (M)<input type="number" step="0.1" id="inp-yuk" value="${this.aracBoyut.yukseklik}" /></label>
+          <label>AĞIRLIK (TON)<input type="number" step="0.5" id="inp-ag" value="${this.aracBoyut.agirlik}" /></label>
+        </div>
+        <button class="birincil" onclick="Gocebe.aracBoyutKaydet()">ARAÇ KISITLARINI KAYDET</button>
+      </div>
+      <div class="bolum-kutu">
+        <h3>ARA NOKTALAR VE ROTA</h3>
+        <div class="satir">
+          <button onclick="Gocebe.araNoktaModuDegistir()">${this._araNoktaEklemeModu ? "ARA NOKTA: AÇIK" : "HARİTADAN ARA NOKTA EKLE"}</button>
+          <button class="kirmizi" onclick="Gocebe.araNoktalariTemizle()">TEMİZLE (${this.araNoktalar.length})</button>
+        </div>
+      </div>
+      <div class="bolum-kutu">
+        <h3>ROTA GÖRÜNÜMÜ VE KKS RENGİ</h3>
+        <label>RENKLENDİRME
+          <select onchange="Gocebe.renklendirmeSec(this.value)">
+            <option value="egim" ${this.renklendirmeTuru === "egim" ? "selected" : ""}>EĞİME GÖRE</option>
+            <option value="yukseklik" ${this.renklendirmeTuru === "yukseklik" ? "selected" : ""}>YÜKSEKLİĞE GÖRE</option>
+            <option value="hiz" ${this.renklendirmeTuru === "hiz" ? "selected" : ""}>HIZA GÖRE</option>
+            <option value="sabit" ${this.renklendirmeTuru === "sabit" ? "selected" : ""}>SABİT MAVİ</option>
+          </select>
+        </label>
+        <div class="renk-olcek"></div>
+        <label>ÇİZGİ KALINLIĞI (${this.cizgiKalinlik} PX)
+          <input type="range" min="1" max="12" value="${this.cizgiKalinlik}" oninput="Gocebe.cizgiKalinlikDegistir(this.value)" style="width:100%;" />
+        </label>
+        <label>KKS / KMS METİN RENGİ <input type="color" value="${this.kksMetinRengi}" onchange="Gocebe.kksRenkDegistir(this.value)" /></label>
+      </div>
+      <div class="bolum-kutu">
+        <h3>SINIRSIZ İZLEME ZAMANLAYICISI</h3>
+        <div id="gocebe-teker-alani"></div>
+        <div class="satir">
+          <button class="yesil" onclick="Gocebe.izlemeZamanlayiciKur()">ZAMANLI KAYDI BAŞLAT</button>
+          <button class="kirmizi" onclick="Gocebe.izlemeZamanlayiciIptal()">DURDUR</button>
+        </div>
+      </div>`;
+    this._gocebeTeker = new TekerZamanlayici("gocebe-teker-alani", 1, 0);
+  },
+
+  async aracModuSec(m) { this.aracModu = m; await Depolama.ayarKaydet("arac_modu", m); this.aracGostergesiniGuncelle(); Kopru.bildir("ARAÇ: " + ARAC_MODLARI[m].ad); },
+  async aracBoyutKaydet() {
+    this.aracBoyut = { uzunluk: Number(document.getElementById("inp-uz").value), genislik: Number(document.getElementById("inp-gen").value), yukseklik: Number(document.getElementById("inp-yuk").value), agirlik: Number(document.getElementById("inp-ag").value) };
+    await Depolama.ayarKaydet("arac_boyut", this.aracBoyut); Kopru.bildir("ARAÇ BOYUTLARI KAYDEDİLDİ.");
+  },
+  araNoktaModuDegistir() { this._araNoktaEklemeModu = !this._araNoktaEklemeModu; this.cekmeceAc("rota"); },
+  araNoktalariTemizle() { this.araNoktalar = []; this.katmanGruplari.araNoktalar?.clearLayers(); this.cekmeceAc("rota"); },
+  async renklendirmeSec(t) { this.renklendirmeTuru = t; await Depolama.ayarKaydet("renklendirme_turu", t); this.rotayiCiz(); },
+  async cizgiKalinlikDegistir(v) { this.cizgiKalinlik = Number(v); await Depolama.ayarKaydet("cizgi_kalinlik", this.cizgiKalinlik); this.rotayiCiz(); },
+  async kksRenkDegistir(r) { this.kksMetinRengi = r; await Depolama.ayarKaydet("kks_metin_rengi", r); this.merkezVeOlcekGuncelle(); },
+
+  izlemeZamanlayiciKur() {
+    const sn = this._gocebeTeker ? this._gocebeTeker.toplamSaniye() : 0;
+    if (sn <= 0) { Kopru.bildir("EN AZ 1 DAKİKA SEÇİN."); return; }
+    if (!this.izlemeAcik) this.izlemeDegistir();
+    clearTimeout(this.izlemeZamanlayici);
+    this.izlemeZamanlayici = setTimeout(() => { if (this.izlemeAcik) this.izlemeDegistir(); Kopru.bildir("İZLEME SÜRESİ DOLDU."); }, sn * 1000);
+    Kopru.bildir(`İZLEME ZAMANLAYICISI KURULDU (${Math.round(sn / 60)} DK).`);
+  },
+  izlemeZamanlayiciIptal() { clearTimeout(this.izlemeZamanlayici); Kopru.bildir("ZAMANLAYICI İPTAL EDİLDİ."); },
+
+  panelKatman(ic) {
+    ic.innerHTML = `
+      <div class="bolum-kutu">
+        <h3>HARİTA ALTYAPISI (GOOGLE & YEREL)</h3>
+        <div class="satir">
+          <button class="${this.aktifKatmanAdi === "google_hibrit" ? "birincil" : ""}" onclick="Gocebe.haritaKatmaniSec('google_hibrit');Gocebe.cekmeceAc('katman')">GOOGLE HİBRİT</button>
+          <button class="${this.aktifKatmanAdi === "google_uydu" ? "birincil" : ""}" onclick="Gocebe.haritaKatmaniSec('google_uydu');Gocebe.cekmeceAc('katman')">GOOGLE UYDU</button>
+          <button class="${this.aktifKatmanAdi === "google_rolyef" ? "birincil" : ""}" onclick="Gocebe.haritaKatmaniSec('google_rolyef');Gocebe.cekmeceAc('katman')">YER ŞEKİLLERİ (RÖLYEF)</button>
+          <button class="${this.aktifKatmanAdi === "google_yol" ? "birincil" : ""}" onclick="Gocebe.haritaKatmaniSec('google_yol');Gocebe.cekmeceAc('katman')">GOOGLE YOL</button>
+          <button class="${this.aktifKatmanAdi === "yerel_topo" ? "birincil" : ""}" onclick="Gocebe.haritaKatmaniSec('yerel_topo');Gocebe.cekmeceAc('katman')">ÇEVRİM DIŞI YEREL</button>
+        </div>
+      </div>
+      <div class="bolum-kutu">
+        <h3>KATMAN SEÇENEKLERİ</h3>
+        <div class="satir">
+          <button class="yesil" onclick="Gocebe.tumKatmanlarDurum(true)">TÜMÜNÜ GÖSTER</button>
+          <button class="kirmizi" onclick="Gocebe.tumKatmanlarDurum(false)">TÜMÜNÜ GİZLE</button>
+        </div>
+        <label><input type="checkbox" ${this.katmanGorunur.arama ? "checked" : ""} onchange="Gocebe.katmanAcKapa('arama',this.checked)" /> TÜM ARAMA NOKTALARI</label>
+        <label><input type="checkbox" ${this.katmanGorunur.yerler ? "checked" : ""} onchange="Gocebe.katmanAcKapa('yerler',this.checked)" /> ÖZEL KAYITLI YERLER (EV, İŞ VB.)</label>
+        <label><input type="checkbox" ${this.katmanGorunur.karaNoktalar ? "checked" : ""} onchange="Gocebe.katmanAcKapa('karaNoktalar',this.checked)" /> KARA NOKTALAR</label>
+        <label><input type="checkbox" ${this.katmanGorunur.fotograflar ? "checked" : ""} onchange="Gocebe.katmanAcKapa('fotograflar',this.checked)" /> KONUM FOTOĞRAFLARI</label>
+      </div>`;
+  },
+
+  async panelCevrimdisi(ic) {
+    const map = Object.fromEntries((await CevrimdisiHarita.indirilenleriAl()).map((x) => [x.id, x]));
+    ic.innerHTML = `
+      <div class="bolum-kutu">
+        <h3>BELLEK VE WI-FI GÜNCELLEME</h3>
+        <label><input type="checkbox" ${CevrimdisiHarita.sadeceWifi ? "checked" : ""} onchange="Gocebe.wifiAyariDegistir(this.checked)" /> YALNIZCA WI-FI İLE İNDİR / GÜNCELLE</label>
+        <button class="kirmizi" onclick="Gocebe.tumCevrimdisiSil()">TÜM BÖLGELERİ TOPLU SİL</button>
+        <div id="indirme-ilerleme" style="font-size:12px;color:#19a974;"></div>
+      </div>
+      <div class="bolum-kutu">
+        <h3>BÖLGE VE ÜLKE HARİTALARI</h3>
+        ${CevrimdisiHarita.bolgeler.map((b) => {
+          const k = map[b.id];
+          return `<div class="liste-kart">
+            <div><strong>${b.ad}</strong> <span class="etiket">${b.tip}</span></div>
+            <div style="color:#9fb2c5;">${b.ulke} • ${k ? `İNDİRİLDİ (${k.boyutMb} MB • ${k.sonGuncelleme})` : `~${b.tahminiMb} MB`}</div>
+            <div class="satir">${k
+              ? `<button class="birincil" onclick="Gocebe.bolgeIndirBaslat('${b.id}',true)">SİLMEDEN GÜNCELLE</button><button class="kirmizi" onclick="Gocebe.bolgeSilBaslat('${b.id}')">SİL</button>`
+              : `<button class="yesil" onclick="Gocebe.bolgeIndirBaslat('${b.id}',false)">İNDİR</button>`}</div>
+          </div>`;
+        }).join("")}
+      </div>`;
+  },
+
+  async wifiAyariDegistir(a) { CevrimdisiHarita.sadeceWifi = a; await Depolama.ayarKaydet("cevrimdisi_wifi", a); },
+  async bolgeIndirBaslat(id, g) {
+    const el = document.getElementById("indirme-ilerleme");
+    await CevrimdisiHarita.bolgeIndir(id, g, (y, t) => { if (el) el.textContent = `İŞLENİYOR: ${y}/${t} (%${Math.round(y / t * 100)})`; });
+    await this.cekmeceAc("cevrimdisi");
+  },
+  async bolgeSilBaslat(id) { await CevrimdisiHarita.bolgeSil(id); await this.cekmeceAc("cevrimdisi"); },
+  async tumCevrimdisiSil() { await CevrimdisiHarita.tumunuSil(); await this.cekmeceAc("cevrimdisi"); },
+
+  async panelUcBoyut(ic) {
+    const rotalar = await Depolama.hepsiniAl("rotalar");
+    const sec = `<option value="">KIYASLAMA YOK</option>` + rotalar.map((r) => `<option value="${r.id}">${r.ad}</option>`).join("");
+    ic.innerHTML = `
+      <div class="bolum-kutu">
+        <h3>3B ARAZİ, DÜZENLEME, KIYASLAMA VE VİDEO</h3>
+        <canvas id="tuval-3b"></canvas>
+        <div style="font-size:11px;color:#9fb2c5;">PARMAKLA SÜRÜKLEYEREK 3B DÖNDÜRÜN / EĞİN</div>
+        <div class="satir">
+          <label><input type="checkbox" ${UcBoyutVeVideo.mesafeGoster ? "checked" : ""} onchange="UcBoyutVeVideo.mesafeGoster=this.checked;UcBoyutVeVideo.ciz(document.getElementById('tuval-3b'))" /> MESAFE GÖSTERGESİ</label>
+          <label><input type="checkbox" ${UcBoyutVeVideo.yukseklikGoster ? "checked" : ""} onchange="UcBoyutVeVideo.yukseklikGoster=this.checked;UcBoyutVeVideo.ciz(document.getElementById('tuval-3b'))" /> YÜKSEKLİK GÖSTERGESİ</label>
+        </div>
+        <label>KIYASLANACAK KAYITLI ROTA <select onchange="Gocebe.kiyasRotaSec(this.value)">${sec}</select></label>
+        <div class="satir">
+          <button class="birincil" onclick="UcBoyutVeVideo.rotaVideosuUret('tuval-3b')">ROTA VİDEOSU OLUŞTUR</button>
+          <button class="yesil" onclick="Gocebe.mevcutRotayiKaydet()">ROTAYI KAYDET</button>
+          <button class="kirmizi" onclick="Gocebe.sonNoktayiSil()">SON NOKTAYI SİL</button>
+        </div>
+      </div>`;
+    UcBoyutVeVideo.anaRota = this.aktifRotaNoktalari;
+    UcBoyutVeVideo.tuvaliBagla("tuval-3b");
+    UcBoyutVeVideo.ciz(document.getElementById("tuval-3b"));
+  },
+
+  async kiyasRotaSec(id) { UcBoyutVeVideo.kiyasRota = id ? await Depolama.al("rotalar", id) : null; UcBoyutVeVideo.ciz(document.getElementById("tuval-3b")); },
+
+  async panelYerlerVeSistem(ic) {
+    let yerler = await Depolama.hepsiniAl("ozel_yerler");
+    let rotalar = await Depolama.hepsiniAl("rotalar");
+    const f = this.yerAramaFiltre.toLocaleUpperCase("tr");
+    if (f) {
+      yerler = yerler.filter((y) => y.ad.toLocaleUpperCase("tr").includes(f));
+      rotalar = rotalar.filter((r) => r.ad.toLocaleUpperCase("tr").includes(f));
+    }
+    if (this.yerSirala === "ad") {
+      yerler.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+      rotalar.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+    } else {
+      yerler.sort((a, b) => (b.zaman || 0) - (a.zaman || 0));
+      rotalar.sort((a, b) => (b.zaman || 0) - (a.zaman || 0));
+    }
+
+    ic.innerHTML = `
+      <div class="bolum-kutu">
+        <h3>PİL YÖNETİMİ VE ARKA PLAN İZNİ</h3>
+        <div class="satir">
+          <button class="sari" onclick="Kopru.pilAyariniAc('HONOR')">HONOR PİL AYARI</button>
+          <button class="birincil" onclick="Kopru.pilAyariniAc('SAMSUNG')">SAMSUNG PİL AYARI</button>
+        </div>
+      </div>
+      <div class="bolum-kutu">
+        <h3>DIŞA AKTARMA, DOSYA AÇMA VE YEDEKLEME</h3>
+        <div class="satir">
+          <button onclick="Gocebe.disaAktarFormat('gpx')">GPX</button>
+          <button onclick="Gocebe.disaAktarFormat('kml')">KML</button>
+          <button onclick="Gocebe.disaAktarFormat('geojson')">GEOJSON</button>
+          <button onclick="Gocebe.gorselRaporIndir(false)">RAPOR PNG</button>
+          <button onclick="Gocebe.gorselRaporIndir(true)">PAYLAŞ</button>
+        </div>
+        <div class="satir">
+          <button class="yesil" onclick="document.getElementById('gizli-dosya-ac').click()">DOSYA AÇ (GPX/KML/JSON)</button>
+          <button class="birincil" onclick="Gocebe.tamYedekAl()">GOOGLE / KLASÖR YEDEĞİ</button>
+          <button class="kirmizi" onclick="Gocebe.onbellekTemizle()">ÖNBELLEĞİ TEMİZLE</button>
+        </div>
+      </div>
+      <div class="bolum-kutu">
+        <h3>ARAMA VE SIRALAMA</h3>
+        <div class="satir">
+          <input type="text" style="flex:1;" placeholder="YER VEYA ROTA ARA..." value="${this.yerAramaFiltre}" oninput="Gocebe.yerAramaFiltre=this.value;Gocebe.cekmeceAc('yerler')" />
+          <select onchange="Gocebe.yerSirala=this.value;Gocebe.cekmeceAc('yerler')">
+            <option value="yeni" ${this.yerSirala === "yeni" ? "selected" : ""}>EN YENİ</option>
+            <option value="ad" ${this.yerSirala === "ad" ? "selected" : ""}>ADA GÖRE (A-Z)</option>
+          </select>
+        </div>
+      </div>
+      <div class="bolum-kutu">
+        <h3>ÖZEL KAYITLI YERLER (${yerler.length})</h3>
+        ${yerler.length ? yerler.map((y) => `<div class="liste-kart"><strong>${y.ad}</strong><span style="color:#9fb2c5;">${y.lat.toFixed(5)}, ${y.lng.toFixed(5)}</span><div class="satir"><button onclick="Gocebe.harita&&Gocebe.harita.setView([${y.lat},${y.lng}],16)">GİT</button><button class="kirmizi" onclick="Depolama.sil('ozel_yerler','${y.id}').then(()=>{Gocebe.kayitliKatmanlariCiz();Gocebe.cekmeceAc('yerler');})">SİL</button></div></div>`).join("") : `<div style="color:#9fb2c5;font-size:12px;">KAYITLI YER YOK.</div>`}
+      </div>
+      <div class="bolum-kutu">
+        <h3>KAYITLI ROTALAR (${rotalar.length})</h3>
+        ${rotalar.length ? rotalar.map((r) => `<div class="liste-kart"><strong>${r.ad}</strong><span style="color:#9fb2c5;">${r.tarih} • ${(r.noktalar || []).length} NOKTA</span><div class="satir"><button class="birincil" onclick="Gocebe.kayitliRotaYukle('${r.id}')">AÇ</button><button class="kirmizi" onclick="Depolama.sil('rotalar','${r.id}').then(()=>Gocebe.cekmeceAc('yerler'))">SİL</button></div></div>`).join("") : `<div style="color:#9fb2c5;font-size:12px;">KAYITLI ROTA YOK.</div>`}
+      </div>`;
+  },
+
+  async kayitliRotaYukle(id) {
+    const r = await Depolama.al("rotalar", id);
+    if (!r) return;
+    this.aktifRotaNoktalari = r.noktalar || []; this.rotayiCiz();
+    if (this.harita && this.aktifRotaNoktalari.length >= 2) this.harita.fitBounds(L.latLngBounds(this.aktifRotaNoktalari.map((n) => [n.lat, n.lng])), { padding: [30, 30] });
+    Kopru.bildir(`ROTA AÇILDI: ${r.ad}`);
+  },
+
+  disaAktarFormat(b) {
+    const r = { ad: "TURK_GUNDIZIMI_GOCEBE", aracModu: this.aracModu, tarih: new Date().toISOString(), noktalar: this.aktifRotaNoktalari };
+    if (b === "gpx") DisaAktar.indir(DisaAktar.gpxUret(r), "TurkGundizimi_Rota.gpx", "application/gpx+xml");
+    else if (b === "kml") DisaAktar.indir(DisaAktar.kmlUret(r), "TurkGundizimi_Rota.kml", "application/vnd.google-earth.kml+xml");
+    else DisaAktar.indir(DisaAktar.geojsonUret(r), "TurkGundizimi_Rota.geojson", "application/geo+json");
+    Kopru.bildir(`${b.toUpperCase()} İNDİRİLDİ.`);
+  },
+
+  async tamYedekAl() {
+    DisaAktar.indir(JSON.stringify(await Depolama.tumYedegiAl(), null, 2), `TurkGundizimi_Tam_Yedek_${Date.now()}.json`, "application/json");
+    Kopru.bildir("TAM YEDEK ALINDI (GOOGLE DRIVE'A YÜKLENEBİLİR).");
+  },
+
+  async onbellekTemizle() {
+    if ("caches" in window) { const adlar = await caches.keys(); await Promise.all(adlar.map((a) => caches.delete(a))); }
+    Kopru.bildir("ÖNBELLEK TEMİZLENDİ.");
+  }
+};
+
+window.addEventListener("DOMContentLoaded", async () => {
+  await Depolama.ac();
+  TakvimModulu.baslat();
+  await MedyaModulu.baslat();
+  await Gocebe.baslat();
+
+  const saat = () => {
+    const el = document.getElementById("ana-saat-tarih");
+    if (el) el.textContent = new Date().toLocaleString("tr-TR", { dateStyle: "full", timeStyle: "medium" }).toLocaleUpperCase("tr");
+  };
+  saat(); setInterval(saat, 1000);
+
+  const ag = () => { const b = document.getElementById("baglanti-durum"); if (b) b.textContent = navigator.onLine ? "ÇEVRİMİÇİ" : "ÇEVRİM DIŞI"; };
+  window.addEventListener("online", ag); window.addEventListener("offline", ag); ag();
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+});
+</script>
 </body>
 </html>

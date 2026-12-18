@@ -17,7 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 public class GocebeKonumHizmeti extends Service implements LocationListener {
-    private static final String KANAL_ID = "kks_gocebe_konum";
+    private static final String KANAL_ID = "turk_gundizimi_gocebe";
     private LocationManager konumYonetici;
 
     @Override
@@ -25,7 +25,7 @@ public class GocebeKonumHizmeti extends Service implements LocationListener {
         super.onCreate();
         bildirimKanaliKur();
         Notification bildirim = new Notification.Builder(this, KANAL_ID)
-            .setContentTitle("KKS – GÖÇEBE ARKA PLAN KAYDI")
+            .setContentTitle("TÜRK GÜNDİZİMİ • KKS GÖÇEBE")
             .setContentText("EKRAN KAPALIYKEN KONUM VE EĞİM KAYDEDİLİYOR")
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .build();
@@ -48,7 +48,7 @@ public class GocebeKonumHizmeti extends Service implements LocationListener {
     private void bildirimKanaliKur() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel kanal = new NotificationChannel(
-                KANAL_ID, "KKS Göçebe Konum Kaydı", NotificationManager.IMPORTANCE_LOW
+                KANAL_ID, "Türk Gündizimi Konum Kaydı", NotificationManager.IMPORTANCE_LOW
             );
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(kanal);

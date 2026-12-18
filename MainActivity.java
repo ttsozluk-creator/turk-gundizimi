@@ -2,6 +2,7 @@ package com.turkgundizimi.uygulama;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -15,11 +16,13 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Rational;
 import android.webkit.GeolocationPermissions;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -33,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private boolean pipModundaydi = false;
+    private ValueCallback<Uri[]> dosyaSecimGeriCagirim;
 
     private final BroadcastReceiver konumAlici = new BroadcastReceiver() {
         @Override
@@ -67,6 +71,20 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+    private final ActivityResultLauncher<Intent> dosyaSecici =
+        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (dosyaSecimGeriCagirim == null) return;
+            Uri[] sonuclar = null;
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                Uri dataUri = result.getData().getData();
+                if (dataUri != null) {
+                    sonuclar = new Uri[]{ dataUri };
+                }
+            }
+            dosyaSecimGeriCagirim.onReceiveValue(sonuclar);
+            dosyaSecimGeriCagirim = null;
+        });
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +112,22 @@ public class MainActivity extends AppCompatActivity {
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 callback.invoke(origin, true, false);
             }
+
+            @Override
+            public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> filePathCallback, FileChooserParams params) {
+                if (dosyaSecimGeriCagirim != null) {
+                    dosyaSecimGeriCagirim.onReceiveValue(null);
+                }
+                dosyaSecimGeriCagirim = filePathCallback;
+                try {
+                    Intent i = params.createIntent();
+                    dosyaSecici.launch(i);
+                    return true;
+                } catch (Exception e) {
+                    dosyaSecimGeriCagirim = null;
+                    return false;
+                }
+            }
         });
 
         webView.addJavascriptInterface(new AndroidKopru(this, webView), "AndroidKopru");
@@ -105,6 +139,24 @@ public class MainActivity extends AppCompatActivity {
         } else {
             registerReceiver(konumAlici, filtre);
         }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "(function(){return window.androidGeriTusu ? window.androidGeriTusu() : 'CIK';})()",
+                        deger -> {
+                            if (deger != null && deger.contains("CIK")) {
+                                finish();
+                            }
+                        }
+                    );
+                } else {
+                    finish();
+                }
+            }
+        });
     }
 
     private void gerekliIzinleriIste() {
