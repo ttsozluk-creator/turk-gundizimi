@@ -1,21 +1,55 @@
-const ONBELLEK_ADI = "turk-gundizimi-v3";
-const TEMEL = ["./index.html", "./manifest.json"];
+// Türk Gündizimi — Yama 28.10 Çevrimdışı PWA & Paylaşım Hizmet Çalışanı (Service Worker)
+const CACHE_NAME = 'turk-gundizimi-v28.10';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(ONBELLEK_ADI).then((c) => c.addAll(TEMEL)).catch(() => {}));
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((adlar) =>
-      Promise.all(adlar.filter((a) => a !== ONBELLEK_ADI).map((a) => caches.delete(a)))
-    )
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u))))
+      .then(() => self.skipWaiting())
   );
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).catch(() => r)));
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  if (/version\.json/i.test(req.url)) return;
+  const url = new URL(req.url);
+
+  if (url.origin !== self.location.origin) {
+    if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(url.hostname)) {
+      event.respondWith(
+        caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+          return res;
+        }).catch(() => cached))
+      );
+    }
+    return;
+  }
+
+  event.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.status === 200) {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+  );
 });

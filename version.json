@@ -1,9 +1,8 @@
 {
-  "version": "27.27",
-  "tgdVersion": "v2254.06.01",
-  "releasedAt": "2026-12-18T00:35:00+03:00",
-  "notes": "🚀 Google Media3 ExoPlayer 1.4.1 + HLS Radyo Motoru • 🔇 Kapatınca Kendi Kendine Açılma Kesin Son • 🧭 Jeomanyetik Pusula + Sabit Nişan Üçgeni (▼) & Canlı Kalibrasyon.",
+  "version": "28.10",
+  "tgdVersion": "v2254.06.03",
+  "releasedAt": "2026-12-19T00:25:00+03:00",
+  "notes": "3. Adım (Yama 28.10): 45 Dil & Göktürk Damga Koruması, Arı Türk Eşit Boy Kutular & 45 Dil TTS, 44 Sorulu 40+ Bölge Eğlence & Bilgi, 7 Android Widget/Hash Köprü Eşitlemesi ve Radyo/TV/TRT ince ayarları.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
-  "introUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/tanitim-45-dil.html",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
