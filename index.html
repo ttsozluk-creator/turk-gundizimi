@@ -51617,3 +51617,1245 @@ body[data-y28-sec="cal"] #p7-compact-bar.show {
   }
 })();
 </script>
+<style id="CSS_YAMA_28_05_MASTER">
+/* 1) 28 İNÇ TAM GENİŞLİK + DİZÜSTÜ + MOBİL ANA MERKEZ */
+#y28-launch-hub .y28-hub-shell { max-width: min(1460px, 96vw) !important; gap: 11px !important; }
+#y28-launch-hub .y28-stage-wrap { min-height: 310px !important; }
+#y28-launch-hub .y28-stage-wrap.mode-flat .y28-deck {
+  height: auto !important; display: flex !important; flex-wrap: wrap !important;
+  justify-content: center !important; gap: 12px !important;
+}
+#y28-launch-hub .y28-stage-wrap.mode-flat .y28-mcard {
+  position: static !important; width: 205px !important; height: 180px !important;
+  transform: none !important; opacity: 1 !important;
+}
+#y28-launch-hub .y28-stage-wrap.mode-flat .y28-stage-nav { display: none !important; }
+.y28-mico svg { width: 44px; height: 44px; display: block; }
+
+/* 2) DİL MENÜSÜ HER BÖLÜMDE EN ÜSTTE AÇILIR */
+#p11-lang-menu {
+  position: fixed !important; top: 54px !important; left: 12px !important; right: auto !important;
+  z-index: 10390 !important;
+}
+
+/* 3) TAKVİM: YALNIZCA 5 SEKME + ÜST KART BOYUT & CANLI VAKİT ŞERİDİ */
+body[data-y28-sec="cal"] #t-diyanet,
+body[data-y28-sec="cal"] #t-ariturk,
+body[data-y28-sec="cal"] #t-tpl,
+body[data-y28-sec="cal"] #t-upd,
+body[data-y28-sec="cal"] #t-guide,
+body[data-y28-sec="cal"] #t-klavuz,
+body[data-y28-sec="cal"] [id*="guide"][class*="tab"],
+body[data-y28-sec="cal"] [id*="klavuz"][class*="tab"] { display: none !important; }
+
+#y28-cal-quickbar {
+  display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--card); border: 1.5px solid var(--turq-b); border-left: 5px solid #F1C40F;
+  border-radius: 11px; padding: 7px 11px; margin-bottom: 10px;
+}
+body[data-y28-sec="cal"] #y28-cal-quickbar { display: flex !important; }
+body[data-y28-sec="cal"] #p7-compact-bar.show { overflow-x: auto !important; scrollbar-width: thin !important; }
+.y28-cal-vakit-pill {
+  background: linear-gradient(135deg, #14532D, #0B2545); color: #F8FAFC;
+  border: 1.5px solid #2ECC71; border-radius: 99px; padding: 5px 12px;
+  font-size: .77rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+
+/* TÜM PENCERELERDE BELİRGİN KAPAT DÜĞMESİ (Sağlık/İlaç dahil) */
+#y26-health-modal .btn-o.btn-sm, .y26-hlth-hdr button, #y26-life-modal .y26-life-hdr button {
+  background: #D93848 !important; color: #fff !important; border: 1.5px solid #fff !important;
+  padding: 5px 12px !important; font-size: .82rem !important; font-weight: 900 !important; border-radius: 8px !important;
+}
+
+/* 4) RADYO & CANLI TV: TAM EKRAN + TEK ARAMA + SADE BAŞLIK + YÜZEN MİNİ RADYO */
+#y26-media-modal.open { padding: 0 !important; background: var(--bg) !important; }
+#y26-media-modal.open .y26-med-card {
+  width: 100vw !important; max-width: 100vw !important;
+  height: 100dvh !important; max-height: 100dvh !important;
+  border-radius: 0 !important; border: 0 !important;
+}
+/* Tekrarlayan eski arama ve fazlalık TRT kutusunu gizle (tek arama + kıta/ülke + TRT hızlı çipi kalır) */
+#y27-rb-bar, #y28-trt-hub, #y26-med-who-box, #y26-med-min-btn { display: none !important; }
+.y28-trt-inline {
+  display: flex; gap: 5px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin;
+}
+.y28-trt-chip {
+  flex: 0 0 auto; background: #0E2A47; color: #F8FAFC;
+  border: 1px solid rgba(241, 196, 15, .7); border-radius: 99px;
+  padding: 4px 10px; font-size: .72rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.y28-trt-chip:hover { background: #0099CC; border-color: #fff; }
+.y28-fold-media {
+  margin-top: 6px; border: 1px solid rgba(241, 196, 15, .55);
+  border-radius: 9px; background: rgba(6, 14, 26, .65);
+}
+.y28-fold-media summary {
+  cursor: pointer; padding: 6px 10px; font-size: .76rem; font-weight: 800; color: #F1C40F; list-style: none;
+}
+
+/* Sürüklenebilir Yüzen Mini Radyo Çubuğu (Radyo açıkken başka bölüme geçince görünür) */
+#y28-float-radio {
+  position: fixed; right: 14px; bottom: 16px; z-index: 10340;
+  background: linear-gradient(135deg, #0B2545, #123A5A); color: #fff;
+  border: 2px solid #F1C40F; border-radius: 16px; padding: 8px 12px;
+  display: none; align-items: center; gap: 8px; max-width: min(350px, 92vw);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55); cursor: grab; user-select: none; touch-action: none;
+}
+#y28-float-radio.show { display: flex; }
+
+/* 5) KKS – GÖÇEBE: MOBİL 100% HARİTA + YAN EĞİM PROFİLİ + KAPAT DÜĞMESİ */
+#y28-kks-modal .y28-kks-stage {
+  position: relative !important; flex: 1 1 auto !important; width: 100% !important; min-height: 46dvh !important;
+}
+#y28-kks-iframe {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+}
+#y28-kks-stop-draw {
+  display: none; position: absolute; top: 8px; right: 58px; z-index: 12;
+  background: #D93848; color: #fff; border: 1.5px solid #fff; border-radius: 99px;
+  padding: 5px 11px; font-size: .75rem; font-weight: 900; cursor: pointer;
+}
+#y28-kks-stop-draw.show { display: inline-flex; align-items: center; gap: 4px; }
+#y28-kks-elev-wrap {
+  display: none; background: #071222; border: 1px solid #2A4A6F;
+  border-radius: 9px; padding: 5px 8px;
+}
+#y28-kks-elev-wrap.show { display: block; }
+#y28-kks-elev-svg { width: 100%; height: 64px; display: block; }
+
+/* 6) ARI TÜRK ÜST ŞERİDİ (SÖZLÜK & ÜNİVERSİTELER) */
+#y28-ari-extra-bar {
+  display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+  background: var(--bg); border: 1px solid var(--border); border-left: 4px solid #F1C40F;
+  border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
+}
+</style>
+
+<script id="JS_YAMA_28_05_MASTER">
+(function () {
+  'use strict';
+  if (window.__YAMA_28_05_LOADED__) return;
+  window.__YAMA_28_05_LOADED__ = true;
+
+  var SELJUK_SVG = '<svg width="24" height="24" viewBox="0 0 100 100"><polygon points="50,4 61,24 84,16 76,39 96,50 76,61 84,84 61,76 50,96 39,76 16,84 24,61 4,50 24,39 16,16 39,24" fill="#0095C8" stroke="#FFFFFF" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="#0B2545" stroke="#F1C40F" stroke-width="3"/><circle cx="46" cy="50" r="13.5" fill="#FFFFFF"/><circle cx="50.8" cy="50" r="10.8" fill="#0B2545"/><polygon points="60,50 63.2,51.1 64.4,54.4 65.6,51.1 68.8,50 65.6,48.9 64.4,45.6 63.2,48.9" fill="#FFFFFF"/></svg>';
+
+  var CUSTOM_SVGS = {
+    ibadet: '<svg viewBox="0 0 64 64" fill="none"><path d="M16 54V32h32v22H16z" fill="#E6F7FC" stroke="#F1C40F" stroke-width="2"/><path d="M22 32c0-7 4.5-13 10-13s10 6 10 13" fill="#0095C8" stroke="#F1C40F" stroke-width="2"/><path d="M10 54V22l2-8 2 8v32M50 54V22l2-8 2 8v32" stroke="#F1C40F" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="14" r="3" fill="#F1C40F"/><path d="M28 54V42a4 4 0 0 1 8 0v12" fill="#0B2545"/></svg>',
+    ariturk: '<svg viewBox="0 0 64 64" fill="none"><rect x="13" y="53" width="38" height="6" rx="2" fill="#D4AF37"/><path d="M20 53V15c0-4 5-8 12-8s12 4 12 8v38H20z" fill="#0B2545" stroke="#F1C40F" stroke-width="2.4"/><text x="32" y="23" text-anchor="middle" fill="#7FE4FF" font-size="11" font-weight="900">𐱅</text><text x="32" y="33" text-anchor="middle" fill="#F1C40F" font-size="11" font-weight="900">𐰇</text><text x="32" y="42" text-anchor="middle" fill="#7FE4FF" font-size="11" font-weight="900">𐰼</text><text x="32" y="50" text-anchor="middle" fill="#F1C40F" font-size="10" font-weight="900">𐰚</text></svg>',
+    media: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="16" width="48" height="32" rx="6" fill="#0B2545" stroke="#F1C40F" stroke-width="2.5"/><polygon points="27,25 27,39 39,32" fill="#7FE4FF"/><path d="M22 10l10 6 10-6" stroke="#F1C40F" stroke-width="2.4" stroke-linecap="round"/><path d="M20 53h24" stroke="#F1C40F" stroke-width="3" stroke-linecap="round"/></svg>',
+    games: '<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="30" r="18" fill="#0B2545" stroke="#F1C40F" stroke-width="2.5"/><path d="M26 26c0-3.3 2.7-6 6-6s6 2.7 6 6c0 3-3 4-4.5 6-.8 1-1.5 2-1.5 3.5" stroke="#7FE4FF" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="41.5" r="2" fill="#F1C40F"/><path d="M24 53h16" stroke="#F1C40F" stroke-width="3" stroke-linecap="round"/></svg>'
+  };
+
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function toast5(m) { if (typeof window.toast === 'function') window.toast(m); }
+
+  /* ==================== 1) DİL SEÇİCİSİ HER BÖLÜMDE KESİN AÇILIR (BUBBLE FIX!) ==================== */
+  function rescueLangMenu() {
+    var menu = document.getElementById('p11-lang-menu');
+    if (menu && menu.parentNode !== document.body) document.body.appendChild(menu);
+    return menu;
+  }
+  window.y28OpenLangPicker = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var menu = rescueLangMenu();
+    if (!menu) {
+      var lb = document.getElementById('p11-lang-btn');
+      if (lb) lb.click();
+      return;
+    }
+    var willOpen = !menu.classList.contains('open');
+    setTimeout(function () {
+      rescueLangMenu();
+      menu.classList.toggle('open', willOpen);
+      if (willOpen) {
+        var inp = menu.querySelector('input');
+        if (inp) try { inp.focus(); } catch (e) {}
+      }
+    }, 15);
+  };
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest && e.target.closest('[onclick*="y28OpenLangPicker"]');
+    if (btn) { e.stopPropagation(); }
+  }, true);
+
+  /* ==================== 2) ÖZEL ADLAR KORUMASI ==================== */
+  var PROTECTED = ['TRT','TRT 1','TRT 2','TRT Haber','TRT Spor','TRT Avaz','TRT Türk','TRT Belgesel','TRT Müzik','TRT Çocuk','TRT World','TRT Türkü','TRT Nağme','TRT FM','ATV','Kanal D','Show TV','Star TV','NOW TV','TV8','Kanal 7','CNN Türk','NTV','Habertürk','A Haber','A Spor','Halk TV','Sözcü TV','TV100','Bloomberg HT','KKS','Göçebe','Orhun','Bilge Kağan','Kul Şerif'];
+  if (typeof window.y26TranslateText === 'function' && !window.y26TranslateText.__y2805) {
+    var oTr = window.y26TranslateText;
+    var wTr = function (t) {
+      if (!t || typeof t !== 'string') return oTr.apply(this, arguments);
+      var map = [], m = t;
+      PROTECTED.forEach(function (nm, i) { if (m.indexOf(nm) !== -1) { var k = '@@N' + i + '@@'; m = m.split(nm).join(k); map.push([k, nm]); } });
+      var out = oTr.call(this, m);
+      map.forEach(function (p) { out = String(out).split(p[0]).join(p[1]); });
+      return out;
+    };
+    wTr.__y2805 = true; window.y26TranslateText = wTr;
+  }
+
+  /* ==================== 3) ANA MERKEZ, BÖLÜM ÇUBUĞU, TAKVİM BOYUT + VAKİT + KIBLE SADE HARİTA ==================== */
+  function getTgdVer() {
+    try {
+      if (typeof jdnToTgd === 'function' && typeof todayJdn === 'function') {
+        var t = jdnToTgd(todayJdn());
+        return 'v' + t.y + '.' + String(t.m).padStart(2,'0') + '.' + String(t.d).padStart(2,'0');
+      }
+    } catch (e) {}
+    return 'v2254.06.02';
+  }
+
+  function enhanceGlobalUI() {
+    rescueLangMenu();
+    /* Ana Merkez sürüm + vektör simgeler + Düz geçiş + Hesap girişi */
+    var sub = document.querySelector('#y28-launch-hub .y28-hub-sub');
+    if (sub) sub.textContent = getTgdVer() + ' • Türk Gündizimi';
+    document.querySelectorAll('#y28-hub-deck .y28-mcard').forEach(function (c) {
+      var mod = c.dataset.mod, ico = c.querySelector('.y28-mico');
+      if (ico && CUSTOM_SVGS[mod]) ico.innerHTML = CUSTOM_SVGS[mod];
+      if (mod === 'games') {
+        var mt = c.querySelector('.y28-mt');
+        if (mt && /OYUN/i.test(mt.textContent)) mt.textContent = 'EĞLENCE & BİLGİ';
+      }
+    });
+    var fx = document.getElementById('y28-fx-chips');
+    if (fx && !fx.querySelector('[data-fx="flat"]')) {
+      var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'y28-fx-chip'; fb.dataset.fx = 'flat';
+      fb.textContent = '▭ Düz';
+      fb.onclick = function () { if (typeof window.y28SetHubFx === 'function') window.y28SetHubFx('flat'); };
+      fx.insertBefore(fb, fx.firstChild);
+    }
+    var hfoot = document.querySelector('#y28-launch-hub .y28-hub-foot > div:first-child');
+    if (hfoot && !document.getElementById('y28-hub-acct-btn')) {
+      var ab = document.createElement('button'); ab.type = 'button'; ab.id = 'y28-hub-acct-btn'; ab.className = 'y28-hub-mini-btn';
+      ab.textContent = '☁️ Hesap & Yedek';
+      ab.onclick = function () { if (typeof window.openP22CloudModal === 'function') window.openP22CloudModal(); else window.y28EnterSection('mgmt'); };
+      hfoot.appendChild(ab);
+    }
+
+    /* Sol üst bölüm çubuğunda gerçek Selçuklu Yıldızı (Hakkında) + Hesap + Dil düzeltmesi */
+    var sbL = document.querySelector('#y28-sec-bar .y28-sb-left');
+    if (sbL) {
+      var oldStar = document.getElementById('y28-sb-about');
+      if (oldStar) oldStar.innerHTML = SELJUK_SVG;
+      else {
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'y28-sb-about'; b.className = 'y28-sb-ico';
+        b.title = 'Türk Gündizimi • Hakkında & Sürüm'; b.innerHTML = SELJUK_SVG;
+        b.onclick = function () { if (typeof openAboutModal === 'function') openAboutModal(); };
+        sbL.insertBefore(b, sbL.firstChild);
+      }
+      var lBtn = sbL.querySelector('[onclick*="y28OpenLangPicker"]');
+      if (lBtn) lBtn.onclick = function (e) { window.y28OpenLangPicker(e); };
+    }
+
+    /* Takvim içine Tam / Orta / Küçük + Yatay/Dikey + Canlı Vakit Geçişi */
+    var mainEl = document.querySelector('main');
+    if (mainEl && !document.getElementById('y28-cal-quickbar')) {
+      var qb = document.createElement('div'); qb.id = 'y28-cal-quickbar';
+      qb.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">' +
+          '<strong style="font-size:.74rem;color:var(--muted)">Üst Kart:</strong>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof setTopSize===\'function\')setTopSize(\'full\')">Tam</button>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof setTopSize===\'function\')setTopSize(\'medium\')">Orta</button>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof setTopSize===\'function\')setTopSize(\'compact\')">Küçük</button>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof toggleHeroDir===\'function\')toggleHeroDir()">↕️ Yatay/Dikey</button>' +
+        '</div>' +
+        '<button type="button" id="y28-cal-vakit-btn" class="y28-cal-vakit-pill" onclick="window.y28EnterSection(\'ibadet\')">🕌 Vakitler, Kıble &amp; Kur\'an ▸</button>';
+      mainEl.insertBefore(qb, mainEl.firstChild);
+    }
+
+    /* Kıble Haritasına Sade (Düz) Harita seçeneği ekle */
+    document.querySelectorAll('#y27-qibla-modal button, #p-diyanet button').forEach(function (btn) {
+      if (btn.textContent && /Hibrit/i.test(btn.textContent) && btn.parentNode && !btn.parentNode.querySelector('.y28-q-road-btn')) {
+        var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn-o btn-sm y28-q-road-btn';
+        rb.textContent = '🗺️ Harita';
+        rb.onclick = function () {
+          if (typeof window.y27SetQiblaMapType === 'function') window.y27SetQiblaMapType('m');
+          var ifr = document.querySelector('#y27-qibla-modal iframe, #p-diyanet iframe');
+          if (ifr && ifr.src) ifr.src = ifr.src.replace(/([?&])t=[a-z]/i, '$1t=m');
+        };
+        btn.parentNode.insertBefore(rb, btn);
+      }
+    });
+
+    /* Arı Türk ekranına Sözlük & 25 Üniversite üst şeridi */
+    var pAri = document.getElementById('p-ariturk');
+    if (pAri && !document.getElementById('y28-ari-extra-bar')) {
+      var ab2 = document.createElement('div'); ab2.id = 'y28-ari-extra-bar';
+      ab2.innerHTML =
+        '<strong style="font-size:.78rem;color:var(--turq)">📚 Dil &amp; Akademi Araçları:</strong>' +
+        '<button type="button" class="btn btn-sm" onclick="if(typeof window.openY26DictModal===\'function\')window.openY26DictModal()">📖 45 Dil 100 Sözlük</button>' +
+        '<button type="button" class="btn-g btn-sm" onclick="if(typeof window.openY26MediaModal===\'function\')window.openY26MediaModal(\'uni\')">🎓 Türk Dünyası 25 Üniversite</button>' +
+        '<button type="button" class="btn-o btn-sm" onclick="if(typeof window.openY26MediaModal===\'function\')window.openY26MediaModal(\'portals\')">🏛️ Kültür &amp; Bilim Portalları</button>';
+      pAri.insertBefore(ab2, pAri.firstChild);
+    }
+
+    /* Yönetim & Ayarlar: Teknik terimleri sadeleştir + ham yama ID'lerini okunaklı yap */
+    var stCss = document.getElementById('st-css'); if (stCss) stCss.textContent = '🎨 Görünüm Stili (İleri)';
+    var stJson = document.getElementById('st-json-ai'); if (stJson) stJson.textContent = '🤖 Otomatik Paket Hazırla (İleri)';
+    var stBak = document.getElementById('st-backup'); if (stBak) stBak.textContent = '📊 Yedekler, Hesap & Raporlar';
+    var PKG_LABELS = {
+      'yama_03_13_ay_ozel_gunler_sablonlar': '13 Ay & Özel Günler',
+      'yama_04_turk_dunyasi_resmi_tatiller': 'Türk Dünyası Tatilleri',
+      'yama_26_turk_mevsim_gunleri': 'Mevsim & Kültür Günleri',
+      'yama_26_turk_tarih_dil_anma': 'Dil & Tarih Günleri'
+    };
+    document.querySelectorAll('#upd-ev-tbody td').forEach(function (td) {
+      var t = (td.textContent || '').trim();
+      if (PKG_LABELS[t]) td.textContent = PKG_LABELS[t];
+    });
+  }
+
+  /* Yönetim açılınca doğrudan Yedekler & Hesap sekmesiyle başlasın */
+  if (typeof window.y28EnterSection === 'function' && !window.y28EnterSection.__y2805) {
+    var origEnt = window.y28EnterSection;
+    var wEnt = function (mod) {
+      var r = origEnt.apply(this, arguments);
+      if (mod === 'mgmt') {
+        setTimeout(function () {
+          var sb = document.getElementById('st-backup');
+          if (sb && typeof openSubTab === 'function') openSubTab('su-backup', sb);
+          enhanceGlobalUI();
+        }, 60);
+      } else {
+        setTimeout(enhanceGlobalUI, 80);
+      }
+      return r;
+    };
+    wEnt.__y2805 = true; window.y28EnterSection = wEnt;
+  }
+
+  /* ==================== 4) RADYO & CANLI TV TEK ARAMA + SADE BAŞLIK + YÜZEN MİNİ RADYO ==================== */
+  var TRT_QUICK = [
+    { id: 'tv_trt_1', l: '📺 TRT 1' }, { id: 'tv_trt_haber', l: '📺 TRT Haber' }, { id: 'tv_trt_spor', l: '⚽ TRT Spor' },
+    { id: 'tv_trt_avaz', l: '🌍 TRT Avaz' }, { id: 'tv_trt_belg', l: '🌿 TRT Belgesel' }, { id: 'tv_trt_muzik', l: '🎵 TRT Müzik' },
+    { id: 'r_trt_turku', l: '📻 TRT Türkü' }, { id: 'r_trt_nagme', l: '📻 TRT Nağme' }, { id: 'r_trt_fm', l: '📻 TRT FM' }
+  ];
+
+  function ensureFloatRadio() {
+    var fr = document.getElementById('y28-float-radio');
+    if (fr) return fr;
+    fr = document.createElement('div'); fr.id = 'y28-float-radio';
+    fr.innerHTML =
+      '<span style="font-size:1.1rem">📻</span>' +
+      '<div style="flex:1;min-width:0"><strong id="y28-fr-name" style="display:block;font-size:.78rem;color:#F1C40F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Canlı Yayın</strong><small style="font-size:.66rem;opacity:.8">Sürükle • Arka planda çalıyor</small></div>' +
+      '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="if(typeof window.y26TogglePlayPause===\'function\')window.y26TogglePlayPause()">⏯</button>' +
+      '<button type="button" class="btn btn-sm" onclick="if(typeof window.openY26MediaModal===\'function\')window.openY26MediaModal()">↗</button>' +
+      '<button type="button" class="btn-d btn-sm" onclick="window.y28HardStopAllMedia()">✕</button>';
+    document.body.appendChild(fr);
+    /* Sürükleme */
+    var dr = false, ox = 0, oy = 0, sx = 0, sy = 0;
+    var st = function (x, y, t) { if (t && t.closest('button')) return; dr = true; var r = fr.getBoundingClientRect(); ox = r.left; oy = r.top; sx = x; sy = y; fr.style.right = 'auto'; fr.style.bottom = 'auto'; fr.style.left = ox + 'px'; fr.style.top = oy + 'px'; };
+    var mv = function (x, y) { if (!dr) return; fr.style.left = Math.max(4, Math.min(window.innerWidth - fr.offsetWidth - 4, ox + (x - sx))) + 'px'; fr.style.top = Math.max(4, Math.min(window.innerHeight - fr.offsetHeight - 4, oy + (y - sy))) + 'px'; };
+    fr.addEventListener('mousedown', function (e) { st(e.clientX, e.clientY, e.target); });
+    window.addEventListener('mousemove', function (e) { mv(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', function () { dr = false; });
+    fr.addEventListener('touchstart', function (e) { if (e.touches[0]) st(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+    window.addEventListener('touchmove', function (e) { if (dr && e.touches[0]) mv(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', function () { dr = false; });
+    return fr;
+  }
+
+  window.y28HardStopAllMedia = function () {
+    try { if (typeof window.y26StopPlayback === 'function') window.y26StopPlayback(); } catch (e) {}
+    try { if (typeof window.y26DismissMedia === 'function') window.y26DismissMedia(); } catch (e) {}
+    document.querySelectorAll('audio, video').forEach(function (el) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} });
+    var fr = document.getElementById('y28-float-radio'); if (fr) fr.classList.remove('show');
+    toast5('⏹ Yayın durduruldu');
+  };
+
+  function showFloatRadioIfPlaying() {
+    var playing = false;
+    document.querySelectorAll('audio, video').forEach(function (el) { if (!el.paused && !el.ended) playing = true; });
+    var fr = ensureFloatRadio();
+    if (playing) {
+      var nm = document.getElementById('y26-med-cur-title')?.textContent || 'Canlı Yayın';
+      var elN = document.getElementById('y28-fr-name'); if (elN) elN.textContent = nm.slice(0, 34);
+      fr.classList.add('show');
+    } else {
+      fr.classList.remove('show');
+    }
+  }
+
+  function cleanMediaModal() {
+    var modal = document.getElementById('y26-media-modal');
+    if (!modal) return;
+    /* Kısa, temiz başlık */
+    var hTitle = modal.querySelector('.y26-med-hdr strong');
+    if (hTitle) hTitle.textContent = 'TÜRK GÜNDİZİMİ — RADYO & CANLI TV';
+    var hSub = modal.querySelector('.y26-med-hdr .muted, .y26-med-hdr small, .y26-med-hdr div > div');
+    if (hSub && /Boncuk|SVG/i.test(hSub.textContent)) hSub.style.display = 'none';
+
+    /* Durdur düğmesini kesin çalışan y28HardStopAllMedia'ya bağla */
+    var stp = document.getElementById('y26-med-stop-btn');
+    if (stp) stp.onclick = window.y28HardStopAllMedia;
+
+    /* Tekleştirilmiş Arama + Kıta/Ülke + TRT Hızlı Çipleri */
+    var geoBar = document.getElementById('y28-geo-bar');
+    if (geoBar && !document.getElementById('y28-one-search-row')) {
+      var r1 = document.createElement('div'); r1.id = 'y28-one-search-row'; r1.className = 'y28-geo-row';
+      r1.innerHTML =
+        '<input id="y28-one-q" type="text" placeholder="🔍 Tek Arama: TRT, ATV, Kanal D, Tatar, Bolgar..." style="flex:1;min-width:160px;background:#071222;color:#fff;border:1px solid #F1C40F;border-radius:8px;padding:5px 9px;font-size:.78rem" onkeydown="if(event.key===\'Enter\')window.y28RunOneSearch()">' +
+        '<button type="button" class="btn-ok btn-sm" onclick="window.y28RunOneSearch()">🔍 Ara</button>';
+      geoBar.insertBefore(r1, geoBar.firstChild);
+
+      var trtRow = document.createElement('div'); trtRow.className = 'y28-trt-inline';
+      trtRow.innerHTML = TRT_QUICK.map(function (c) {
+        return '<button type="button" class="y28-trt-chip" onclick="if(typeof window.y26PlayChannel===\'function\')window.y26PlayChannel(\'' + c.id + '\')">' + c.l + '</button>';
+      }).join('');
+      geoBar.appendChild(trtRow);
+    }
+
+    /* Hızlı bölüm geçişi (arka planda radyo sürsün!) */
+    var hdr = modal.querySelector('.y26-med-hdr');
+    if (hdr && !document.getElementById('y28-med-qnav5')) {
+      var qn = document.createElement('div'); qn.id = 'y28-med-qnav5'; qn.style.cssText = 'display:inline-flex;gap:4px;flex-wrap:wrap';
+      qn.innerHTML =
+        '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="document.getElementById(\'y26-media-modal\').classList.remove(\'open\');window.y28ShowFrIfPlay();window.y28EnterSection(\'cal\')">🗓️ Takvim</button>' +
+        '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="document.getElementById(\'y26-media-modal\').classList.remove(\'open\');window.y28ShowFrIfPlay();window.y28EnterSection(\'ibadet\')">🕌 Vakitler</button>' +
+        '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="document.getElementById(\'y26-media-modal\').classList.remove(\'open\');window.y28ShowFrIfPlay();window.openKKSGocebe()">🗺️ KKS</button>';
+      hdr.appendChild(qn);
+    }
+
+    /* Zamanlayıcı & Kayıt Yeri katlanabilir */
+    var recP = document.getElementById('y28-rec-panel'), slpP = document.getElementById('y28-sleep-wheel-box');
+    if ((recP || slpP) && !document.getElementById('y28-media-extra-fold')) {
+      var det = document.createElement('details'); det.id = 'y28-media-extra-fold'; det.className = 'y28-fold-media';
+      det.innerHTML = '<summary>⏳ Zamanlayıcı &amp; 📁 Kayıt Yeri (Aç / Kapat ▼)</summary>';
+      (recP || slpP).parentNode.appendChild(det);
+      if (recP) det.appendChild(recP);
+      if (slpP) det.appendChild(slpP);
+    }
+    var fr = document.getElementById('y28-float-radio'); if (fr) fr.classList.remove('show');
+  }
+  window.y28ShowFrIfPlay = showFloatRadioIfPlaying;
+
+  window.y28RunOneSearch = function () {
+    var q = (document.getElementById('y28-one-q')?.value || '').trim().toLowerCase();
+    var out = document.getElementById('y28-geo-results'); if (!out) return;
+    var isTv = !!(document.getElementById('y26-mt-tv')?.classList.contains('active'));
+    var list = (typeof window.y26GetAllChannels === 'function') ? window.y26GetAllChannels() : [];
+    var hits = list.filter(function (c) {
+      if (c.type !== (isTv ? 'tv' : 'radio')) return false;
+      return !q || ((c.name || '') + ' ' + (c.country || '') + ' ' + (c.sub || '')).toLowerCase().indexOf(q) !== -1;
+    });
+    out.innerHTML = hits.length
+      ? hits.slice(0, 30).map(function (c) {
+          return '<div class="y27-rb-hit"><div><strong>' + (isTv ? '📺 ' : '📻 ') + esc(c.name) + '</strong><div class="muted" style="font-size:.68rem">' + esc(c.country || '') + '</div></div><button type="button" class="btn-ok btn-sm" onclick="window.y26PlayChannel(\'' + c.id + '\')">▶ ' + (isTv ? 'İzle' : 'Çal') + '</button></div>';
+        }).join('')
+      : '<div class="muted" style="font-size:.75rem">❌ Yerel listede eşleşme yok — aşağıdan Kıta/Ülke seçip tüm dünya kanallarını getirebilirsiniz.</div>';
+  };
+
+  /* ==================== 5) KKS – GÖÇEBE: KAYITLI ROTALAR + DÖNGÜ/GİDİŞ-DÖNÜŞ + YAN EĞİM PROFİLİ + FOTOĞRAF ==================== */
+  var LS_ROUTES = 'tg_y28_kks_routes_v1';
+  function loadKksRoutes() { try { return JSON.parse(localStorage.getItem(LS_ROUTES) || '[]'); } catch (e) { return []; } }
+  function saveKksRoutes(arr) { try { localStorage.setItem(LS_ROUTES, JSON.stringify(arr)); } catch (e) {} }
+  function getKksState() { try { return JSON.parse(localStorage.getItem('tg_y28_kks_state_v1') || '{}'); } catch (e) { return {}; } }
+
+  function renderKksElevationProfile() {
+    var wrap = document.getElementById('y28-kks-elev-wrap'), svg = document.getElementById('y28-kks-elev-svg');
+    if (!wrap || !svg) return;
+    var st = getKksState(), pts = Array.isArray(st.points) ? st.points : [];
+    var valid = pts.filter(function (p) { return typeof p.ele === 'number'; });
+    if (pts.length < 2) { wrap.classList.remove('show'); return; }
+    wrap.classList.add('show');
+    var eles = pts.map(function (p, i) { return typeof p.ele === 'number' ? p.ele : (valid[0] ? valid[0].ele : 900); });
+    var mn = Math.min.apply(null, eles), mx = Math.max.apply(null, eles), span = Math.max(10, mx - mn);
+    var climb = 0, desc = 0;
+    for (var i = 1; i < eles.length; i++) { var d = eles[i] - eles[i - 1]; if (d > 0) climb += d; else desc += (-d); }
+    var W = 500, H = 56, pad = 6;
+    var coords = eles.map(function (e, idx) {
+      var x = pad + (idx / Math.max(1, eles.length - 1)) * (W - pad * 2);
+      var y = H - pad - ((e - mn) / span) * (H - pad * 2 - 12);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    var areaPts = pad + ',' + (H - pad) + ' ' + coords.join(' ') + ' ' + (W - pad) + ',' + (H - pad);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML =
+      '<polygon points="' + areaPts + '" fill="rgba(0,180,229,0.28)" />' +
+      '<polyline points="' + coords.join(' ') + '" fill="none" stroke="#F1C40F" stroke-width="2.6" stroke-linejoin="round" />' +
+      '<text x="8" y="13" fill="#7FE4FF" font-size="10.5" font-weight="800">En Yüksek: ' + Math.round(mx) + ' m • En Düşük: ' + Math.round(mn) + ' m</text>' +
+      '<text x="' + (W - 8) + '" y="13" text-anchor="end" fill="#2ECC71" font-size="10.5" font-weight="800">↑ ' + Math.round(climb) + ' m   ↓ ' + Math.round(desc) + ' m</text>';
+  }
+
+  window.y28KksSaveNamedRoute = function () {
+    var st = getKksState(), pts = Array.isArray(st.points) ? st.points : [];
+    if (pts.length < 2) { toast5('Önce en az 2 nokta çizin'); return; }
+    var nmInp = document.getElementById('y28-kks-rname');
+    var nm = (nmInp && nmInp.value.trim()) ? nmInp.value.trim() : ('Rota ' + new Date().toLocaleDateString('tr-TR'));
+    var list = loadKksRoutes();
+    list.unshift({
+      id: 'rt_' + Date.now(), name: nm, date: new Date().toLocaleString('tr-TR'),
+      vehicle: st.vehicle || 'Yürüyüş', points: pts, photos: window._y28KksTempPhotos || []
+    });
+    saveKksRoutes(list);
+    window._y28KksTempPhotos = [];
+    toast5('💾 Rota kitaplığa kaydedildi: ' + nm);
+    window.y28KksOpenRoutes();
+  };
+
+  window.y28KksOpenRoutes = function () {
+    var dr = document.getElementById('y28-kks-drawer');
+    if (!dr) { dr = document.createElement('div'); dr.id = 'y28-kks-drawer'; dr.onclick = function (e) { if (e.target === dr) dr.classList.remove('open'); }; document.body.appendChild(dr); }
+    var list = loadKksRoutes();
+    dr.innerHTML = '<div class="y28-ov-card"><div class="y28-ov-hdr"><strong>📂 Kayıtlı Rotalarım (Kitaplık)</strong><button type="button" class="btn-d btn-sm" onclick="document.getElementById(\'y28-kks-drawer\').classList.remove(\'open\')">✕ Kapat</button></div><div class="y28-ov-body">' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="y28-kks-rname" type="text" placeholder="Örn: Akpınar Köyü Yürüyüşü..." style="flex:1;min-width:160px"><button type="button" class="btn-ok btn-sm" onclick="window.y28KksSaveNamedRoute()">💾 Şu Anki Rotayı Kaydet</button></div>' +
+      (list.length ? list.map(function (rt, i) {
+        return '<div style="background:var(--bg);border:1px solid var(--border);border-left:4px solid #F1C40F;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<div style="flex:1;cursor:pointer" onclick="window.y28KksLoadSavedRoute(' + i + ')"><strong>🗺️ ' + esc(rt.name) + '</strong><div class="muted" style="font-size:.7rem">' + esc(rt.vehicle) + ' • ' + rt.points.length + ' nokta • ' + esc(rt.date) + (rt.photos && rt.photos.length ? (' • 📷 ' + rt.photos.length) : '') + '</div></div>' +
+          '<button type="button" class="btn-d btn-sm" onclick="window.y28KksDelRoute(' + i + ')">🗑️</button></div>';
+      }).join('') : '<div class="muted" style="font-size:.8rem">Henüz kayıtlı rota yok. Haritada çizip yukarıdan ad vererek kaydedin.</div>') +
+      '</div></div>';
+    dr.classList.add('open');
+  };
+
+  window.y28KksLoadSavedRoute = function (idx) {
+    var rt = loadKksRoutes()[idx]; if (!rt || !rt.points || !rt.points.length) return;
+    var st = getKksState(); st.points = rt.points; st.lat = rt.points[0].lat; st.lon = rt.points[0].lon; st.zoom = 15;
+    localStorage.setItem('tg_y28_kks_state_v1', JSON.stringify(st));
+    document.getElementById('y28-kks-drawer')?.classList.remove('open');
+    if (typeof window.openKKSGocebe === 'function') window.openKKSGocebe();
+    toast5('📂 Yüklendi: ' + rt.name);
+  };
+  window.y28KksDelRoute = function (idx) { var l = loadKksRoutes(); l.splice(idx, 1); saveKksRoutes(l); window.y28KksOpenRoutes(); };
+
+  window.y28KksRouteOp = function (op) {
+    var st = getKksState(), pts = Array.isArray(st.points) ? st.points : [];
+    if (pts.length < 2) { toast5('En az 2 nokta çizin'); return; }
+    if (op === 'loop') pts.push({ lat: pts[0].lat, lon: pts[0].lon, ele: pts[0].ele });
+    else if (op === 'round') pts = pts.concat(pts.slice(0, -1).reverse().map(function (p) { return { lat: p.lat, lon: p.lon, ele: p.ele }; }));
+    else if (op === 'rev') pts.reverse();
+    st.points = pts;
+    localStorage.setItem('tg_y28_kks_state_v1', JSON.stringify(st));
+    if (typeof window.openKKSGocebe === 'function') window.openKKSGocebe();
+    toast5(op === 'loop' ? '🔁 Döngü (Tur) tamamlandı' : (op === 'round' ? '⇄ Gidiş-Dönüş eklendi' : '🔄 Rota tersine çevrildi'));
+  };
+
+  function enhanceKksUI() {
+    var m = document.getElementById('y28-kks-modal'); if (!m) return;
+    /* Top bar: Selçuklu Yıldızı + Kayıtlı Rotalarım */
+    var top = m.querySelector('.y28-kks-top');
+    if (top && !document.getElementById('y28-kks-seljuk')) {
+      var sb = document.createElement('button'); sb.type = 'button'; sb.id = 'y28-kks-seljuk'; sb.className = 'y28-sb-ico';
+      sb.innerHTML = SELJUK_SVG; sb.title = 'Hakkında';
+      sb.onclick = function () { if (typeof openAboutModal === 'function') openAboutModal(); };
+      top.insertBefore(sb, top.firstChild);
+
+      var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn-ok btn-sm';
+      rb.textContent = '📂 Rotalarım'; rb.onclick = window.y28KksOpenRoutes;
+      top.appendChild(rb);
+    }
+    /* Araç çubuğu: Döngü / Gidiş-Dönüş / Ters Çevir / Fotoğraf */
+    var tools = m.querySelector('.y28-kks-tools');
+    if (tools && !document.getElementById('y28-kks-adv-ops')) {
+      var ops = document.createElement('div'); ops.id = 'y28-kks-adv-ops'; ops.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;align-items:center';
+      ops.innerHTML =
+        '<button type="button" class="y28-kks-chip" onclick="window.y28KksRouteOp(\'loop\')" title="Başlangıca kapat">🔁 Döngü</button>' +
+        '<button type="button" class="y28-kks-chip" onclick="window.y28KksRouteOp(\'round\')" title="Aynı yoldan geri dön">⇄ Gidiş-Dönüş</button>' +
+        '<button type="button" class="y28-kks-chip" onclick="window.y28KksRouteOp(\'rev\')" title="Yönü ters çevir">🔄 Ters Çevir</button>' +
+        '<button type="button" class="y28-kks-chip" onclick="document.getElementById(\'y28-kks-photo-in\').click()">📷 Fotoğraf Ekle</button>' +
+        '<input id="y28-kks-photo-in" type="file" accept="image/*" style="display:none" onchange="window._y28KksTempPhotos=window._y28KksTempPhotos||[];if(this.files[0]){window._y28KksTempPhotos.push(this.files[0].name);if(typeof toast===\'function\')toast(\'📷 Fotoğraf rotaya eklendi: \'+this.files[0].name);}">';
+      tools.appendChild(ops);
+    }
+    /* Alt bara Canlı Yan Yükseklik & Eğim Profili ekle */
+    var bot = m.querySelector('.y28-kks-bot');
+    if (bot && !document.getElementById('y28-kks-elev-wrap')) {
+      var ew = document.createElement('div'); ew.id = 'y28-kks-elev-wrap';
+      ew.innerHTML = '<svg id="y28-kks-elev-svg"></svg>';
+      bot.insertBefore(ew, bot.firstChild);
+    }
+    /* Çizim katmanında fare tekerleği ile doğrudan yakınlaştırma */
+    var svg = document.getElementById('y28-kks-svg');
+    if (svg && !svg._y28Wheel) {
+      svg._y28Wheel = true;
+      svg.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        if (typeof window.y28KksZoom === 'function') window.y28KksZoom(e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+      svg.addEventListener('click', function () { setTimeout(renderKksElevationProfile, 900); setTimeout(renderKksElevationProfile, 120); });
+    }
+    renderKksElevationProfile();
+  }
+
+  if (typeof window.openKKSGocebe === 'function' && !window.openKKSGocebe.__y2805) {
+    var oKks = window.openKKSGocebe;
+    var wKks = function () { var r = oKks.apply(this, arguments); setTimeout(enhanceKksUI, 50); return r; };
+    wKks.__y2805 = true; window.openKKSGocebe = wKks;
+  }
+
+  /* ==================== 6) YAŞAM MERKEZİ TEKRARLARINI TEMİZLE ==================== */
+  var LIFE_KEEP = ['Sağlık', 'İlaç', 'Notlar', 'Gün Kartı', 'Hesap', 'Ölçü', 'Sesle', 'Kontrol', 'Paylaş'];
+  if (typeof window.openY26LifeHubModal === 'function' && !window.openY26LifeHubModal.__y2805) {
+    var oLife = window.openY26LifeHubModal;
+    var wLife = function () {
+      var r = oLife.apply(this, arguments);
+      setTimeout(function () {
+        document.querySelectorAll('#y26-life-modal .y26-life-tile').forEach(function (tile) {
+          var t = (tile.querySelector('.lt-t')?.textContent || tile.textContent || '');
+          var keep = LIFE_KEEP.some(function (k) { return t.indexOf(k) !== -1; });
+          if (!keep) tile.style.display = 'none';
+        });
+      }, 40);
+      return r;
+    };
+    wLife.__y2805 = true; window.openY26LifeHubModal = wLife;
+  }
+
+  /* Başlat & Kancala */
+  if (typeof window.openY26MediaModal === 'function' && !window.openY26MediaModal.__y2805) {
+    var oMed = window.openY26MediaModal;
+    var wMed = function () { var r = oMed.apply(this, arguments); setTimeout(cleanMediaModal, 60); setTimeout(cleanMediaModal, 220); return r; };
+    wMed.__y2805 = true; window.openY26MediaModal = wMed;
+  }
+  if (typeof window.y28OpenLaunchHub === 'function' && !window.y28OpenLaunchHub.__y2805) {
+    var oHub = window.y28OpenLaunchHub;
+    var wHub = function () { var r = oHub.apply(this, arguments); setTimeout(enhanceGlobalUI, 60); return r; };
+    wHub.__y2805 = true; window.y28OpenLaunchHub = wHub;
+  }
+
+  function boot2805() { enhanceGlobalUI(); cleanMediaModal(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2805);
+  else boot2805();
+  [450, 1400, 2800].forEach(function (ms) { setTimeout(boot2805, ms); });
+})();
+</script>
+<style id="CSS_YAMA_28_06_ARCH">
+/* ==================== 1) TAM BAĞIMSIZ TAM EKRAN BÖLÜMLER (TAKVİME ATMAYA KESİN SON) ==================== */
+body[data-y28-sec] #y27-today-strip,
+body[data-y28-sec] #y27-psz-center,
+body[data-y28-sec] #y26-perm-size-bar,
+body[data-y28-sec] header,
+body[data-y28-sec] #p4-fab,
+body[data-y28-sec] .y26-e60-bugwrap,
+body[data-y28-sec] #mini-widget-bar,
+body[data-y28-sec] #y26-mob-nav { display: none !important; }
+
+/* Takvim dışı tam ekran bölümlerde <main> (Takvim) TAMAMEN gizlenir — arkada kalmaz! */
+body[data-y28-sec="media"] main,
+body[data-y28-sec="life"] main,
+body[data-y28-sec="games"] main,
+body[data-y28-sec="urgent"] main,
+body[data-y28-sec="kks"] main { display: none !important; }
+
+/* Takvimde yalnızca 5 takvim sekmesi kalır */
+body[data-y28-sec="cal"] #t-diyanet,
+body[data-y28-sec="cal"] #t-ariturk,
+body[data-y28-sec="cal"] #t-tpl,
+body[data-y28-sec="cal"] #t-upd,
+body[data-y28-sec="cal"] #t-guide,
+body[data-y28-sec="cal"] #t-klavuz,
+body[data-y28-sec="cal"] [id*="guide"][class*="tab"],
+body[data-y28-sec="cal"] [id*="klavuz"][class*="tab"] { display: none !important; }
+
+/* Üst çubuk her bölümün üzerinde tek sabit gezinti çubuğu olarak kalır */
+#y28-sec-bar {
+  position: fixed !important; top: 0; left: 0; right: 0; z-index: 10320 !important;
+  min-height: 48px;
+}
+body[data-y28-sec] { padding-top: 52px !important; }
+
+/* Hızlı Bölüm Değiştirici ("Şak Diye" Açılan Menü — PC + Mobil + APK) */
+#y28-quick-switcher {
+  position: fixed; top: 52px; left: 10px; z-index: 10380;
+  width: min(440px, 94vw); background: #0B192C; color: #F0F6FC;
+  border: 2px solid #F1C40F; border-radius: 14px; padding: 10px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .72);
+  display: none; flex-direction: column; gap: 8px;
+}
+[data-theme="light"] #y28-quick-switcher { background: #FFFFFF; color: #102033; }
+#y28-quick-switcher.open { display: flex; }
+.y28-qs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.y28-qs-item {
+  display: flex; align-items: center; gap: 7px; padding: 8px 9px;
+  border-radius: 10px; border: 1px solid #234268; background: #10243E; color: #F0F6FC;
+  font-size: .78rem; font-weight: 800; cursor: pointer; text-align: left;
+}
+[data-theme="light"] .y28-qs-item { background: #F0F7FC; color: #102033; border-color: #C7DCEB; }
+.y28-qs-item:hover, .y28-qs-item.active { background: #0099CC; color: #fff; border-color: #F1C40F; }
+.y28-qs-item.parked { border-style: dashed; opacity: .88; }
+
+/* Dil menüsü her bölümde en üstte */
+#p11-lang-menu {
+  position: fixed !important; top: 54px !important; left: 12px !important;
+  right: auto !important; z-index: 10395 !important;
+}
+
+/* Tam ekran bağımsız sayfa panelleri (Üst çubuğun hemen altında %100 ekran) */
+.y28-standalone-page {
+  position: fixed; top: 50px; left: 0; right: 0; bottom: 0; z-index: 10230;
+  background: var(--bg); color: var(--text);
+  display: none; flex-direction: column; overflow-y: auto;
+  padding: 14px 14px max(22px, env(safe-area-inset-bottom, 16px)) 14px;
+}
+.y28-standalone-page.open { display: flex; }
+.y28-sp-wrap { width: 100%; max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+/* Radyo & Canlı TV: Tam ekran (üst çubuğun altında), Kültür/Üniversite tamamen gizli! */
+#y26-media-modal.open {
+  top: 50px !important; padding: 0 !important; background: var(--bg) !important; z-index: 10235 !important;
+}
+#y26-media-modal.open .y26-med-card {
+  width: 100% !important; max-width: 100% !important; height: calc(100dvh - 50px) !important;
+  max-height: calc(100dvh - 50px) !important; border-radius: 0 !important; border: 0 !important;
+}
+#y26-mt-portals, #y26-mt-uni, #y26-med-portals-sec, #y26-med-uni-sec,
+#y27-rb-bar, #y26-med-who-box, #y26-med-min-btn { display: none !important; }
+
+/* Ayrı TRT Bölümü Şeridi */
+#y28-trt-section {
+  background: linear-gradient(135deg, #0B2545, #0D3A61);
+  border: 1.5px solid #F1C40F; border-radius: 11px; padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px;
+}
+.y28-trt-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
+.y28-trt-btn {
+  flex: 0 0 auto; background: rgba(6, 14, 26, .84); color: #F8FAFC;
+  border: 1px solid rgba(241, 196, 15, .7); border-radius: 99px;
+  padding: 5px 11px; font-size: .73rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.y28-trt-btn:hover { background: #0099CC; border-color: #fff; }
+
+/* Arı Türk, Kültür, Teknoloji & Türk Dünyası Üniversiteleri Birleşik Sekmeleri */
+#y28-ari-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+  background: var(--card); border: 1.5px solid var(--turq-b); border-left: 5px solid #F1C40F;
+  border-radius: 11px; padding: 8px 10px;
+}
+.y28-atab {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 9px; padding: 7px 12px; font-size: .8rem; font-weight: 800; cursor: pointer;
+}
+.y28-atab.active { background: var(--turq); color: #fff; border-color: #F1C40F; }
+.y28-ari-subgrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;
+}
+.y28-link-card {
+  background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--turq);
+  border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 5px;
+  text-decoration: none; color: var(--text);
+}
+.y28-link-card.gold { border-left-color: #F1C40F; }
+.y28-link-card.ok { border-left-color: #2ECC71; }
+.y28-link-card:hover { border-color: #F1C40F; background: var(--turq-l); }
+.y28-link-card strong { font-size: .86rem; color: var(--turq); }
+.y28-link-card small { font-size: .74rem; color: var(--muted); line-height: 1.4; }
+
+/* Yaşam Merkezi Bölmeli Kartlar */
+.y28-life-sec {
+  background: var(--card); border: 1px solid var(--border); border-left: 5px solid #F1C40F;
+  border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+}
+.y28-life-sec h3 { font-size: .92rem; color: var(--turq); margin: 0; }
+.y28-life-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 9px; }
+.y28-life-btn {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 12px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.y28-life-btn:hover { border-color: #F1C40F; background: var(--turq-l); }
+.y28-life-btn strong { font-size: .86rem; }
+.y28-life-btn span { font-size: .75rem; color: var(--muted); line-height: 1.38; }
+
+/* 28 inç Ana Merkez & Takvim Üst Kart + Canlı Vakit Şeridi */
+#y28-launch-hub .y28-hub-shell { max-width: min(1460px, 96vw) !important; }
+.y28-mico svg { width: 44px; height: 44px; display: block; }
+#y28-cal-quickbar {
+  display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--card); border: 1.5px solid var(--turq-b); border-left: 5px solid #F1C40F;
+  border-radius: 11px; padding: 7px 11px; margin-bottom: 10px;
+}
+body[data-y28-sec="cal"] #y28-cal-quickbar { display: flex !important; }
+.y28-cal-vakit-pill {
+  background: linear-gradient(135deg, #14532D, #0B2545); color: #F8FAFC;
+  border: 1.5px solid #2ECC71; border-radius: 99px; padding: 5px 12px;
+  font-size: .77rem; font-weight: 800; cursor: pointer;
+}
+#y28-kks-modal.open { top: 50px !important; height: calc(100dvh - 50px) !important; }
+</style>
+
+<script id="JS_YAMA_28_06_ARCH">
+(function () {
+  'use strict';
+  if (window.__YAMA_28_06_LOADED__) return;
+  window.__YAMA_28_06_LOADED__ = true;
+
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function toast6(m) { if (typeof window.toast === 'function') window.toast(m); }
+
+  var SELJUK_SVG = '<svg width="24" height="24" viewBox="0 0 100 100"><polygon points="50,4 61,24 84,16 76,39 96,50 76,61 84,84 61,76 50,96 39,76 16,84 24,61 4,50 24,39 16,16 39,24" fill="#0095C8" stroke="#FFFFFF" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="#0B2545" stroke="#F1C40F" stroke-width="3"/><circle cx="46" cy="50" r="13.5" fill="#FFFFFF"/><circle cx="50.8" cy="50" r="10.8" fill="#0B2545"/><polygon points="60,50 63.2,51.1 64.4,54.4 65.6,51.1 68.8,50 65.6,48.9 64.4,45.6 63.2,48.9" fill="#FFFFFF"/></svg>';
+
+  /* Özgün Vektör Simgeler:
+     - Arı Türk & Orhun: Gönderdiğin fotoğraftaki gibi aşağıdan yukarıya dikey 𐱅 𐰇 𐰼 𐰜 (Türk) Bengü Taşı
+     - Eğlence & Bilgi: Selçuklu Yıldızlı Bilgelik/Zeka Amblemi
+     - Vakitler: Kul Şerif Camii
+     - Radyo & TV: Birleşik Ekran + Yayın */
+  var ICONS = {
+    ibadet: '<svg viewBox="0 0 64 64" fill="none"><path d="M16 54V32h32v22H16z" fill="#E6F7FC" stroke="#F1C40F" stroke-width="2"/><path d="M22 32c0-7 4.5-13 10-13s10 6 10 13" fill="#0095C8" stroke="#F1C40F" stroke-width="2"/><path d="M10 54V22l2-8 2 8v32M50 54V22l2-8 2 8v32" stroke="#F1C40F" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="14" r="3" fill="#F1C40F"/><path d="M28 54V42a4 4 0 0 1 8 0v12" fill="#0B2545"/></svg>',
+    ariturk: '<svg viewBox="0 0 64 64" fill="none"><rect x="14" y="54" width="36" height="5" rx="2" fill="#D4AF37"/><path d="M21 54V13c0-3.5 4.8-7 11-7s11 3.5 11 7v41H21z" fill="#1E293B" stroke="#F1C40F" stroke-width="2.2"/><line x1="26" y1="11" x2="26" y2="52" stroke="rgba(241,196,15,.35)" stroke-width="1"/><line x1="38" y1="11" x2="38" y2="52" stroke="rgba(241,196,15,.35)" stroke-width="1"/><text x="32" y="21" text-anchor="middle" fill="#F1C40F" font-size="11" font-weight="900">𐰜</text><text x="32" y="31" text-anchor="middle" fill="#7FE4FF" font-size="11" font-weight="900">𐰼</text><text x="32" y="41" text-anchor="middle" fill="#F1C40F" font-size="11" font-weight="900">𐰇</text><text x="32" y="51" text-anchor="middle" fill="#7FE4FF" font-size="11" font-weight="900">𐱅</text></svg>',
+    media: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="16" width="48" height="32" rx="6" fill="#0B2545" stroke="#F1C40F" stroke-width="2.5"/><polygon points="27,25 27,39 39,32" fill="#7FE4FF"/><path d="M22 10l10 6 10-6" stroke="#F1C40F" stroke-width="2.4" stroke-linecap="round"/><path d="M20 53h24" stroke="#F1C40F" stroke-width="3" stroke-linecap="round"/></svg>',
+    games: '<svg viewBox="0 0 64 64" fill="none"><polygon points="32,6 39,20 54,15 49,30 60,38 46,44 48,58 32,50 16,58 18,44 4,38 15,30 10,15 25,20" fill="#0B2545" stroke="#F1C40F" stroke-width="2.2"/><circle cx="32" cy="34" r="12" fill="#0095C8" stroke="#FFFFFF" stroke-width="2"/><path d="M27 34l3.5 3.5L38 29" stroke="#F1C40F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  /* ==================== 1) DİL MENÜSÜ HER BÖLÜMDE AÇILIR (STOP PROPAGATION FIX) ==================== */
+  function rescueLangMenu() {
+    var m = document.getElementById('p11-lang-menu');
+    if (m && m.parentNode !== document.body) document.body.appendChild(m);
+    return m;
+  }
+  window.y28OpenLangPicker = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var sw = document.getElementById('y28-quick-switcher'); if (sw) sw.classList.remove('open');
+    var m = rescueLangMenu();
+    if (!m) { var lb = document.getElementById('p11-lang-btn'); if (lb) lb.click(); return; }
+    var willOpen = !m.classList.contains('open');
+    setTimeout(function () { rescueLangMenu(); m.classList.toggle('open', willOpen); }, 15);
+  };
+
+  /* ==================== 2) ŞAK DİYE AÇILAN HIZLI BÖLÜM GEÇİŞ MENÜSÜ (ANA MERKEZ'E DÖNMEDEN!) ==================== */
+  var SECTIONS = [
+    { id: 'cal',     ico: '🗓️', t: 'Takvim' },
+    { id: 'ibadet',  ico: '🕌', t: 'Vakitler, Kıble & Kur\'an' },
+    { id: 'media',   ico: '📺', t: 'Radyo & Canlı TV' },
+    { id: 'ariturk', ico: '🪨', t: 'Arı Türk, Kültür & Ünv.' },
+    { id: 'life',    ico: '🧭', t: 'Yaşam Merkezi' },
+    { id: 'games',   ico: '⭐', t: 'Eğlence & Bilgi' },
+    { id: 'urgent',  ico: '🚨', t: 'Acil & Resmî Yerler' },
+    { id: 'mgmt',    ico: '🧰', t: 'Yönetim & Ayarlar' },
+    { id: 'kks',     ico: '🗺️', t: 'KKS – Göçebe (Kenarda)', parked: true }
+  ];
+  var _curSec = '';
+
+  window.y28ToggleQuickSwitcher = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var m = document.getElementById('p11-lang-menu'); if (m) m.classList.remove('open');
+    var sw = document.getElementById('y28-quick-switcher');
+    if (!sw) {
+      sw = document.createElement('div'); sw.id = 'y28-quick-switcher';
+      document.body.appendChild(sw);
+    }
+    if (sw.classList.contains('open')) { sw.classList.remove('open'); return; }
+    sw.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<strong style="font-size:.82rem;color:#F1C40F">⚡ Hızlı Bölüm Geçişi (Doğrudan Aktarım)</strong>' +
+        '<button type="button" class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="document.getElementById(\'y28-quick-switcher\').classList.remove(\'open\')">✕</button>' +
+      '</div>' +
+      '<div class="y28-qs-grid">' +
+        SECTIONS.map(function (s) {
+          return '<button type="button" class="y28-qs-item' + (_curSec === s.id ? ' active' : '') + (s.parked ? ' parked' : '') + '" onclick="document.getElementById(\'y28-quick-switcher\').classList.remove(\'open\');window.y28GoSection(\'' + s.id + '\')">' +
+            '<span>' + s.ico + '</span><span>' + esc(s.t) + '</span></button>';
+        }).join('') +
+      '</div>';
+    sw.classList.add('open');
+  };
+  document.addEventListener('click', function (e) {
+    var sw = document.getElementById('y28-quick-switcher');
+    if (sw && sw.classList.contains('open') && !sw.contains(e.target) && !(e.target.closest && e.target.closest('#y28-qs-btn'))) {
+      sw.classList.remove('open');
+    }
+  });
+
+  function renderUnifiedTopBar(secId) {
+    _curSec = secId || '';
+    var bar = document.getElementById('y28-sec-bar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'y28-sec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
+    var secObj = SECTIONS.find(function (x) { return x.id === secId; }) || { ico: '🏠', t: 'Ana Merkez' };
+    bar.innerHTML =
+      '<div class="y28-sb-left">' +
+        '<button type="button" class="y28-sb-ico" onclick="if(typeof openAboutModal===\'function\')openAboutModal()" title="Türk Gündizimi • Hakkında">' + SELJUK_SVG + '</button>' +
+        '<button type="button" class="y28-sb-ico home" onclick="window.y28GoHome()" title="Ana Merkez">🏠</button>' +
+        '<button type="button" id="y28-qs-btn" class="y28-sb-pill" style="background:#0099CC;border-color:#fff" onclick="window.y28ToggleQuickSwitcher(event)">⚡ Bölümler ▾</button>' +
+        '<button type="button" class="y28-sb-ico" onclick="window.y28OpenLangPicker(event)" title="45 Dil Seç">🌐</button>' +
+        '<span class="y28-sb-title">' + secObj.ico + ' ' + esc(secObj.t) + '</span>' +
+      '</div>' +
+      '<div class="y28-sb-right">' +
+        '<button type="button" class="y28-sb-pill" onclick="if(typeof window.y28OpenSectionGuide===\'function\')window.y28OpenSectionGuide(\'' + esc(secId) + '\')">📖 Kılavuz</button>' +
+        '<button type="button" class="y28-sb-ico" onclick="if(typeof toggleTheme===\'function\')toggleTheme()" title="Tema">🌓</button>' +
+      '</div>';
+  }
+
+  function closeAllStandalonePages() {
+    document.querySelectorAll('.y28-standalone-page').forEach(function (p) { p.classList.remove('open'); });
+    var med = document.getElementById('y26-media-modal'); if (med) med.classList.remove('open');
+    var kks = document.getElementById('y28-kks-modal'); if (kks) kks.classList.remove('open');
+    var lm = document.getElementById('y26-life-modal'); if (lm) lm.classList.remove('open');
+    var gm = document.getElementById('y28-games-modal'); if (gm) gm.classList.remove('open');
+    var um = document.getElementById('y28-urgent-v2'); if (um) um.classList.remove('open');
+  }
+
+  window.y28GoHome = function () {
+    closeAllStandalonePages();
+    document.body.removeAttribute('data-y28-sec');
+    if (typeof window.y28OpenLaunchHub === 'function') window.y28OpenLaunchHub();
+  };
+
+  /* ==================== 3) BÖLMELİ TAM EKRAN YAŞAM MERKEZİ ==================== */
+  function openStandaloneLifePage() {
+    var pg = document.getElementById('y28-page-life');
+    if (!pg) { pg = document.createElement('div'); pg.id = 'y28-page-life'; pg.className = 'y28-standalone-page'; document.body.appendChild(pg); }
+    pg.innerHTML =
+      '<div class="y28-sp-wrap">' +
+        '<div class="y28-life-sec">' +
+          '<h3>🩺 Sağlık &amp; Günlük Düzen</h3>' +
+          '<div class="y28-life-grid">' +
+            '<button type="button" class="y28-life-btn" onclick="if(typeof window.openY26HealthModal===\'function\')window.openY26HealthModal()"><strong>💊 Sağlık &amp; İlaç Takibi</strong><span>İlaç saatleri, doktor randevuları ve sağlık notlarınızı düzenler.</span></button>' +
+            '<button type="button" class="y28-life-btn" onclick="if(typeof window.y27OpenChecklistModal===\'function\')window.y27OpenChecklistModal()"><strong>✅ Kontrol Listeleri</strong><span>Uçuş, seyahat, ilaç, araç ve günlük hazırlık maddelerini işaretleyin.</span></button>' +
+            '<button type="button" class="y28-life-btn" onclick="if(typeof window.y27OpenVoiceModal===\'function\')window.y27OpenVoiceModal()"><strong>🎤 Sesle Hızlı Ekle</strong><span>Konuşarak tarih, saat ve hatırlatma notu oluşturur.</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="y28-life-sec">' +
+          '<h3>📐 Ölçü, Hesap &amp; Paylaşım</h3>' +
+          '<div class="y28-life-grid">' +
+            '<button type="button" class="y28-life-btn" onclick="if(typeof window.y27OpenToolsModal===\'function\')window.y27OpenToolsModal()"><strong>📐 Hesap &amp; Ölçü Araçları</strong><span>Su terazisi, ekran cetveli, birim çevirici, yüzde/KDV ve kur notları.</span></button>' +
+            '<button type="button" class="y28-life-btn" onclick="if(typeof window.y27OpenDayCardModal===\'function\')window.y27OpenDayCardModal()"><strong>🖼️ Görsel Gün Kartı</strong><span>Göktürk damgalı günlük tarih ve bilge sözü kartı üretip paylaşır.</span></button>' +
+            '<button type="button" class="y28-life-btn" onclick="if(typeof window.y2713OpenShareQrModal===\'function\')window.y2713OpenShareQrModal();else if(typeof window.openY26IntegrationsModal===\'function\')window.openY26IntegrationsModal()"><strong>📤 Ortak Paylaş &amp; QR Aktarım</strong><span>İnternetsiz QR kod veya dosya ile not ve verilerinizi diğer cihaza aktarır.</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    pg.classList.add('open');
+  }
+
+  /* ==================== 4) TAM EKRAN EĞLENCE & BİLGİ ==================== */
+  var QUIZ_BANK = [
+    { cat: 'Coğrafya', q: 'Kazakistan\'ın başkenti hangisidir?', opts: ['Almatı', 'Astana', 'Çimkent', 'Türkistan'], a: 1 },
+    { cat: 'Coğrafya', q: 'Tataristan\'ın başkenti hangi şehirdir?', opts: ['Ufa', 'Kazan', 'Samara', 'Tümen'], a: 1 },
+    { cat: 'Coğrafya', q: 'Kırgızistan\'ın ünlü dağ gölü hangisidir?', opts: ['Issık Göl', 'Baykal', 'Aral', 'Balkaş'], a: 0 },
+    { cat: 'Coğrafya', q: 'Başkurdistan\'ın başkenti hangisidir?', opts: ['Kazan', 'Ufa', 'Abakan', 'Kızıl'], a: 1 },
+    { cat: 'Coğrafya', q: 'Gagavuzya\'nın merkezi hangi şehirdir?', opts: ['Komrat', 'Bahçesaray', 'Prizren', 'Üsküp'], a: 0 },
+    { cat: 'Tarih', q: 'Orhun Yazıtları hangi kağanlık döneminde dikilmiştir?', opts: ['Uygur', 'II. Göktürk', 'Selçuklu', 'Karahanlı'], a: 1 },
+    { cat: 'Tarih', q: 'Divânü Lugâti\'t-Türk\'ün yazarı kimdir?', opts: ['Yusuf Has Hacib', 'Kaşgarlı Mahmud', 'Ali Şir Nevai', 'Ahmet Yesevi'], a: 1 },
+    { cat: 'Tarih', q: 'Türk Gündizimi hangi başlangıç tarihine dayanır?', opts: ['21 Mart M.Ö. 220 (Büyük Hun)', '29 Ekim 1923', '26 Ağustos 1071', '21 Mart M.S. 552'], a: 0 },
+    { cat: 'Kültür', q: 'Tatar ve Başkurtların bahar şenliği hangisidir?', opts: ['Sabantuy', 'Isıah', 'Nardugan', 'Akatuy'], a: 0 },
+    { cat: 'Kültür', q: 'Saha Türklerinin büyük yaz bayramı nedir?', opts: ['Sabantuy', 'Isıah (Ysyakh)', 'Derviza', 'Uyav'], a: 1 },
+    { cat: 'Dil', q: 'Eski Türkçe "Sub" sözcüğü ne anlama gelir?', opts: ['Ateş', 'Rüzgâr', 'Su', 'Toprak'], a: 2 },
+    { cat: 'Bilim', q: 'Semerkant Rasathanesi\'ni kuran Türk gökbilimci kimdir?', opts: ['Uluğ Bey', 'İbn-i Sina', 'Farabi', 'Biruni'], a: 0 }
+  ];
+  var _qi = 0, _qs = 0, _ql = [];
+
+  function openStandaloneGamesPage() {
+    var pg = document.getElementById('y28-page-games');
+    if (!pg) { pg = document.createElement('div'); pg.id = 'y28-page-games'; pg.className = 'y28-standalone-page'; document.body.appendChild(pg); }
+    pg.innerHTML =
+      '<div class="y28-sp-wrap">' +
+        '<div class="y28-life-sec">' +
+          '<h3>⭐ Eğlence &amp; Bilgi Merkezi</h3>' +
+          '<div id="y28-pg-games-body" class="y28-life-grid">' +
+            '<button type="button" class="y28-life-btn" onclick="window.y28PgQuiz(\'ALL\')"><strong>🧠 Türk Dünyası Bilgi Yarışması</strong><span>Tarih, coğrafya, kültür, dil ve bilimden karışık sorular.</span></button>' +
+            '<button type="button" class="y28-life-btn" onclick="window.y28PgQuiz(\'Coğrafya\')"><strong>🌍 Coğrafya &amp; Bölgeler</strong><span>Türk dünyası başkentleri, gölleri ve bölgeleri.</span></button>' +
+            '<button type="button" class="y28-life-btn" onclick="window.y28PgMath()"><strong>🔢 Hızlı Zihin İşlemi</strong><span>Sonsuz rastgele çarpma ve toplama alıştırmaları.</span></button>' +
+            '<button type="button" class="y28-life-btn" onclick="if(typeof window.y27OpenFunModal===\'function\')window.y27OpenFunModal()"><strong>🎡 45 Dil Eşleştirme &amp; Bilgelik Çarkı</strong><span>Kelime eşleştirme, bilgelik çarkı ve odak nefesi.</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    pg.classList.add('open');
+  }
+  window.y28PgQuiz = function (cat) {
+    _ql = QUIZ_BANK.filter(function (x) { return cat === 'ALL' || x.cat === cat; }).sort(function () { return Math.random() - 0.5; });
+    _qi = 0; _qs = 0; drawPgQuiz();
+  };
+  function drawPgQuiz() {
+    var b = document.getElementById('y28-pg-games-body'); if (!b) return;
+    if (_qi >= _ql.length) {
+      b.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:18px"><h3>🏆 Tur Tamamlandı!</h3><p style="margin:8px 0">Puanınız: <strong>' + _qs + ' / ' + _ql.length + '</strong></p><button type="button" class="btn-ok" onclick="window.y28GoSection(\'games\')">◀ Oyun Seçimine Dön</button></div>';
+      return;
+    }
+    var it = _ql[_qi];
+    b.innerHTML = '<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>' + esc(it.cat) + ' • Soru ' + (_qi + 1) + '/' + _ql.length + '</span><strong>Puan: ' + _qs + '</strong></div>' +
+      '<div style="font-size:1.02rem;font-weight:800">' + esc(it.q) + '</div>' +
+      it.opts.map(function (o, i) { return '<button type="button" class="btn-o" style="width:100%;justify-content:flex-start;padding:10px 12px" onclick="window.y28PgAns(' + i + ')">' + esc(o) + '</button>'; }).join('') +
+      '<div id="y28-pg-fb" style="font-weight:800;min-height:22px"></div>' +
+      '<button type="button" class="btn-o btn-sm" style="align-self:flex-start" onclick="window.y28GoSection(\'games\')">◀ Geri</button></div>';
+  }
+  window.y28PgAns = function (i) {
+    var it = _ql[_qi], fb = document.getElementById('y28-pg-fb');
+    if (i === it.a) { _qs++; if (fb) { fb.style.color = '#2ECC71'; fb.textContent = '✅ Doğru!'; } }
+    else { if (fb) { fb.style.color = '#F87171'; fb.textContent = '❌ Doğrusu: ' + it.opts[it.a]; } }
+    _qi++; setTimeout(drawPgQuiz, 900);
+  };
+  window.y28PgMath = function () {
+    var a = Math.floor(Math.random() * 24) + 6, c = Math.floor(Math.random() * 19) + 3, op = Math.random() > 0.45 ? '+' : '×';
+    var ans = op === '+' ? (a + c) : (a * c);
+    var opts = [ans, ans + 3, ans - 2, ans + 7].sort(function () { return Math.random() - 0.5; });
+    var b = document.getElementById('y28-pg-games-body'); if (!b) return;
+    b.innerHTML = '<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:10px">' +
+      '<div style="font-size:1.5rem;font-weight:900;text-align:center;color:var(--turq)">' + a + ' ' + op + ' ' + c + ' = ?</div>' +
+      '<div class="y28-life-grid">' +
+        opts.map(function (v) { return '<button type="button" class="btn-o" style="padding:13px;font-size:1.05rem;font-weight:900;justify-content:center" onclick="if(' + v + '===' + ans + '){if(typeof toast===\'function\')toast(\'✅ Doğru!\');}else{if(typeof toast===\'function\')toast(\'❌ Doğrusu: ' + ans + '\');}setTimeout(window.y28PgMath,650)">' + v + '</button>'; }).join('') +
+      '</div><button type="button" class="btn-o btn-sm" style="align-self:flex-start" onclick="window.y28GoSection(\'games\')">◀ Geri</button></div>';
+  };
+
+  /* ==================== 5) TAM EKRAN ÇOK ÜLKELİ ACİL & RESMÎ YERLER ==================== */
+  var URG_DATA = {
+    TR: { ad: '🇹🇷 Türkiye', items: [
+      { ico: '🚑', t: '112 Acil Çağrı', s: 'Ambulans, polis, itfaiye ve AFAD tek acil numarası', href: 'tel:112' },
+      { ico: '🏥', t: '182 MHRS', s: 'Devlet hastaneleri randevu hattı', href: 'tel:182' },
+      { ico: '🌋', t: 'AFAD Son Depremler', s: 'Türkiye ve çevresi anlık deprem listesi', href: 'https://deprem.afad.gov.tr/last-earthquakes.html' },
+      { ico: '💊', t: 'Nöbetçi Eczane', s: 'Bulunduğunuz il ve ilçedeki açık nöbetçi eczaneler', href: 'https://www.turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama' },
+      { ico: '🏛️', t: 'e-Devlet Kapısı', s: 'Resmî belge, sorgulama ve kamu hizmetleri', href: 'https://www.turkiye.gov.tr/' },
+      { ico: '📋', t: 'e-Nabız', s: 'Tahlil, reçete, rapor ve hastane geçmişi', href: 'https://enabiz.gov.tr/' },
+      { ico: '⚖️', t: 'UYAP Vatandaş', s: 'Dava dosyası ve duruşma sorgulama', href: 'https://vatandas.uyap.gov.tr/' },
+      { ico: '🚗', t: 'TÜVTÜRK Muayene', s: 'Araç muayene randevusu alma', href: 'https://reservation.tuvturk.com.tr/' }
+    ]},
+    AZ: { ad: '🇦🇿 Azerbaycan', items: [
+      { ico: '🚑', t: '103 Təcili Tibbi Yardım', s: 'Acil ambulans hattı', href: 'tel:103' },
+      { ico: '🚔', t: '102 Polis • 112 FHN', s: 'Emniyet ve olağanüstü durumlar', href: 'tel:112' },
+      { ico: '🏛️', t: 'myGov / ASAN', s: 'Azerbaycan elektron hökumət portalı', href: 'https://my.gov.az/' }
+    ]},
+    KZ: { ad: '🇰🇿 Kazakistan', items: [
+      { ico: '🚨', t: '112 / 103 / 102', s: 'Acil çağrı, ambulans ve polis', href: 'tel:112' },
+      { ico: '🏛️', t: 'eGov.kz', s: 'Kazakistan resmî kamu hizmet portalı', href: 'https://egov.kz/' }
+    ]},
+    KG: { ad: '🇰🇬 Kırgızistan', items: [
+      { ico: '🚨', t: '112 / 103 / 102', s: 'Acil çağrı, ambulans ve polis', href: 'tel:112' },
+      { ico: '🏛️', t: 'Tunduk', s: 'Kırgızistan resmî e-Devlet kapısı', href: 'https://portal.tunduk.kg/' }
+    ]},
+    UZ: { ad: '🇺🇿 Özbekistan', items: [
+      { ico: '🚨', t: '103 / 102 / 101', s: 'Ambulans, polis ve itfaiye', href: 'tel:103' },
+      { ico: '🏛️', t: 'my.gov.uz', s: 'Özbekistan kamu hizmetleri portalı', href: 'https://my.gov.uz/' }
+    ]},
+    RU: { ad: '🇷🇺 Rusya / Tataristan / Başkurdistan', items: [
+      { ico: '🚨', t: '112 Tek Acil Hat', s: 'Ambulans (103), Polis (102), İtfaiye (101)', href: 'tel:112' },
+      { ico: '🏛️', t: 'Gosuslugi', s: 'Rusya resmî kamu hizmet portalı', href: 'https://www.gosuslugi.ru/' },
+      { ico: '🏛️', t: 'Tataristan Hizmet Portalı', s: 'Tataristan yerel kamu işlemleri', href: 'https://uslugi.tatarstan.ru/' }
+    ]},
+    DE: { ad: '🇩🇪 Almanya / Avrupa Birliği', items: [
+      { ico: '🚑', t: '112 Avrupa Acil', s: 'Tüm AB ülkelerinde ambulans ve itfaiye', href: 'tel:112' },
+      { ico: '🚔', t: '110 Polis', s: 'Almanya polis acil hattı', href: 'tel:110' },
+      { ico: '🏥', t: '116 117 Nöbetçi Doktor', s: 'Acil dışı tıbbi nöbet danışma', href: 'tel:116117' }
+    ]}
+  };
+  function openStandaloneUrgentPage(cc) {
+    cc = cc || (function () { try { return localStorage.getItem('tg_y28_urg_cc') || 'TR'; } catch (e) { return 'TR'; } })();
+    if (!URG_DATA[cc]) cc = 'TR';
+    try { localStorage.setItem('tg_y28_urg_cc', cc); } catch (e) {}
+    var pg = document.getElementById('y28-page-urgent');
+    if (!pg) { pg = document.createElement('div'); pg.id = 'y28-page-urgent'; pg.className = 'y28-standalone-page'; document.body.appendChild(pg); }
+    var cur = URG_DATA[cc];
+    pg.innerHTML =
+      '<div class="y28-sp-wrap">' +
+        '<div class="y28-life-sec">' +
+          '<h3>🚨 Acil &amp; Resmî Yerler (Ülke Seçimi — Arayüz Kendi Dilinizde Kalır)</h3>' +
+          '<select onchange="window.y28UrgSwitch(this.value)" style="max-width:380px;font-weight:800">' +
+            Object.entries(URG_DATA).map(function (kv) { return '<option value="' + kv[0] + '"' + (kv[0] === cc ? ' selected' : '') + '>' + esc(kv[1].ad) + '</option>'; }).join('') +
+          '</select>' +
+          '<div class="y28-ari-subgrid">' +
+            cur.items.map(function (it) {
+              var isTel = it.href.indexOf('tel:') === 0;
+              return '<a class="y28-link-card ' + (isTel ? 'gold' : '') + '" href="' + it.href + '"' + (isTel ? '' : ' target="_blank" rel="noopener noreferrer"') + '><strong>' + it.ico + ' ' + esc(it.t) + '</strong><small>' + esc(it.s) + '</small></a>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    pg.classList.add('open');
+  }
+  window.y28UrgSwitch = function (cc) { openStandaloneUrgentPage(cc); };
+
+  /* ==================== 6) ARI TÜRK & ORHUN + KÜLTÜR, TEKNOLOJİ & TÜRK DÜNYASI ÜNİVERSİTELERİ ==================== */
+  var KULTUR_TEK_LIST = [
+    { cat: 'Kültür', t: 'TÜRKSOY — Uluslararası Türk Kültürü Teşkilatı', s: 'Ortak Türk kültürü, sanat ve yayınlar', u: 'https://www.turksoy.org/' },
+    { cat: 'Kültür', t: 'Türk Devletleri Teşkilatı (TDT)', s: 'Türk Dünyası işbirliği ve ortak projeler', u: 'https://www.turkicstates.org/' },
+    { cat: 'Kültür', t: 'Tataristan Kültür & Kitap Portalı', s: 'Tatar dili, edebiyatı ve dijital kütüphane', u: 'https://kitap.tatar.ru/en/' },
+    { cat: 'Kültür', t: 'Başkurdistan Kültür Dünyası', s: 'Ural Batır destanı, kuray ve kültür arşivi', u: 'https://kulturarb.ru/ru/' },
+    { cat: 'Kültür', t: 'Ana Sözü — Gagavuz Kültür Portalı', s: 'Gagavuz dili, edebiyatı ve tarihi', u: 'https://anasozu.com/' },
+    { cat: 'Teknoloji', t: 'TÜBİTAK Bilim Genç & Bilim ve Teknik', s: 'Bilim, uzay, yazılım ve teknoloji yayınları', u: 'https://bilimgenc.tubitak.gov.tr/' },
+    { cat: 'Teknoloji', t: 'Türkiye Uzay Ajansı (TUA)', s: 'Gökbilim, uydu ve uzay çalışmaları', u: 'https://tua.gov.tr/' },
+    { cat: 'Teknoloji', t: 'BTK Akademi (Ücretsiz Eğitim)', s: 'Yazılım, yapay zekâ ve bilişim dersleri', u: 'https://www.btkakademi.gov.tr/' },
+    { cat: 'Teknoloji', t: 'Astana Hub Teknoloji Parkı (Kazakistan)', s: 'Orta Asya yazılım ve girişim merkezi', u: 'https://astanahub.com/' },
+    { cat: 'Teknoloji', t: 'İnnopolis Teknoloji Kenti (Tataristan)', s: 'Kazan bilişim, robotik ve yazılım merkezi', u: 'https://innopolis.com/' },
+    { cat: 'Teknoloji', t: 'IT Park Uzbekistan (Özbekistan)', s: 'Taşkent dijital teknoloji merkezi', u: 'https://www.it-park.uz/en/itpark' },
+    { cat: 'Teknoloji', t: 'Azerbaycan Dijital Gelişim (İDDA)', s: 'Azerbaycan bilim, uzay ve teknoloji projeleri', u: 'https://idda.az/en' }
+  ];
+  var UNI_LIST = [
+    { t: 'TÜRKÜNİB — Türk Üniversiteler Birliği', s: 'Orhun Değişim Programı ve ortak yükseköğretim ağı', u: 'https://turkunib.org/' },
+    { t: 'Hoca Ahmet Yesevi Türk-Kazak Üniversitesi', s: 'Türkistan, Kazakistan • Ortak Devlet Üniversitesi', u: 'https://www.ayu.edu.tr/' },
+    { t: 'Kırgızistan-Türkiye Manas Üniversitesi', s: 'Bişkek, Kırgızistan • Ortak Devlet Üniversitesi', u: 'https://www.manas.edu.kg/' },
+    { t: 'Kazan Federal Üniversitesi (KFU)', s: 'Kazan, Tataristan • 1804 • Türkoloji & Fen Bilimleri', u: 'https://kpfu.ru/' },
+    { t: 'Innopolis Üniversitesi', s: 'Tataristan • Yazılım ve Yapay Zekâ Üniversitesi', u: 'https://innopolis.university/' },
+    { t: 'Ankara Üniversitesi (DTCF)', s: 'Ankara • Çağdaş Türk Lehçeleri & Dil-Tarih', u: 'https://www.ankara.edu.tr/' },
+    { t: 'İstanbul Üniversitesi', s: 'İstanbul • 1453 • Türkiyat Araştırmaları Enstitüsü', u: 'https://www.istanbul.edu.tr/' },
+    { t: 'ODTÜ & İTÜ', s: 'Türkiye • Mühendislik, Bilim ve Teknoloji', u: 'https://www.metu.edu.tr/' },
+    { t: 'Ege Üniversitesi Türk Dünyası Enstitüsü', s: 'İzmir • Türk Dünyası Araştırmaları', u: 'https://www.ege.edu.tr/' },
+    { t: 'Bakü Devlet Üniversitesi (BDU)', s: 'Bakü, Azerbaycan • 1919', u: 'https://bsu.edu.az/' },
+    { t: 'Türkiye-Azerbaycan Üniversitesi (TAU)', s: 'Bakü • Ortak Mühendislik Üniversitesi', u: 'https://tau.edu.az/' },
+    { t: 'Al-Farabi Kazak Millî & Gumilyov Avrasya Ünv.', s: 'Almatı & Astana • Türkoloji ve Orhun Araştırmaları', u: 'https://enu.kz/' },
+    { t: 'Mirzo Uluğbek & Semerkant Devlet Ünv.', s: 'Taşkent & Semerkant • Gökbilim & Dil Mirası', u: 'https://www.samdu.uz/' },
+    { t: 'Mahtumkulu Türkmen Devlet Üniversitesi', s: 'Aşkabat, Türkmenistan', u: 'https://www.tdu.edu.tm/' },
+    { t: 'Ufa Bilim ve Teknoloji Üniversitesi', s: 'Ufa, Başkurdistan • Başkurt Dili & Havacılık', u: 'https://uust.ru/en/' },
+    { t: 'Çuvaş, Saha (NEFU), Tuva & Komrat Devlet Ünv.', s: 'Şupaşkar, Yakutsk, Kızıl, Gagavuzya', u: 'https://www.s-vfu.ru/' }
+  ];
+
+  function setupAriTurkMergedTabs() {
+    var pAri = document.getElementById('p-ariturk'); if (!pAri) return;
+    if (document.getElementById('y28-ari-tabs')) return;
+    var oldBar = document.getElementById('y28-ari-extra-bar'); if (oldBar) oldBar.remove();
+
+    var origChildren = Array.from(pAri.children);
+    var coreWrap = document.createElement('div'); coreWrap.id = 'y28-ari-core-wrap';
+    origChildren.forEach(function (ch) { coreWrap.appendChild(ch); });
+
+    var nav = document.createElement('div'); nav.id = 'y28-ari-tabs';
+    nav.innerHTML =
+      '<button type="button" class="y28-atab active" data-at="core" onclick="window.y28SwitchAriTab(\'core\')">🪨 Arı Türk &amp; Orhun</button>' +
+      '<button type="button" class="y28-atab" data-at="dict" onclick="if(typeof window.openY26DictModal===\'function\')window.openY26DictModal()">📖 45 Dil 100 Sözlük</button>' +
+      '<button type="button" class="y28-atab" data-at="kt" onclick="window.y28SwitchAriTab(\'kt\')">🏛️ Kültür &amp; Teknoloji</button>' +
+      '<button type="button" class="y28-atab" data-at="uni" onclick="window.y28SwitchAriTab(\'uni\')">🎓 Türk Dünyası Üniversiteleri</button>';
+
+    var ktWrap = document.createElement('div'); ktWrap.id = 'y28-ari-kt-wrap'; ktWrap.style.display = 'none';
+    ktWrap.innerHTML = '<div class="y28-ari-subgrid">' + KULTUR_TEK_LIST.map(function (x) {
+      return '<a class="y28-link-card ' + (x.cat === 'Teknoloji' ? 'gold' : 'ok') + '" href="' + x.u + '" target="_blank" rel="noopener noreferrer"><strong>' + (x.cat === 'Teknoloji' ? '🔬 ' : '🏛️ ') + esc(x.t) + '</strong><small>' + esc(x.s) + '</small></a>';
+    }).join('') + '</div>';
+
+    var uniWrap = document.createElement('div'); uniWrap.id = 'y28-ari-uni-wrap'; uniWrap.style.display = 'none';
+    uniWrap.innerHTML = '<div class="y28-ari-subgrid">' + UNI_LIST.map(function (x) {
+      return '<a class="y28-link-card gold" href="' + x.u + '" target="_blank" rel="noopener noreferrer"><strong>🎓 ' + esc(x.t) + '</strong><small>' + esc(x.s) + '</small></a>';
+    }).join('') + '</div>';
+
+    pAri.appendChild(nav);
+    pAri.appendChild(coreWrap);
+    pAri.appendChild(ktWrap);
+    pAri.appendChild(uniWrap);
+  }
+  window.y28SwitchAriTab = function (k) {
+    document.querySelectorAll('#y28-ari-tabs .y28-atab').forEach(function (b) { b.classList.toggle('active', b.dataset.at === k); });
+    var c = document.getElementById('y28-ari-core-wrap'), kt = document.getElementById('y28-ari-kt-wrap'), u = document.getElementById('y28-ari-uni-wrap');
+    if (c) c.style.display = (k === 'core') ? 'block' : 'none';
+    if (kt) kt.style.display = (k === 'kt') ? 'block' : 'none';
+    if (u) u.style.display = (k === 'uni') ? 'block' : 'none';
+  };
+
+  /* ==================== 7) RADYO & CANLI TV: SAF YAPI + AYRI TRT ŞERİDİ ==================== */
+  var TRT_TV = [
+    { id: 'tv_trt_1', l: '📺 TRT 1' }, { id: 'tv_trt_haber', l: '📺 TRT Haber' }, { id: 'tv_trt_spor', l: '⚽ TRT Spor' },
+    { id: 'tv_trt_avaz', l: '🌍 TRT Avaz' }, { id: 'tv_trt_turk', l: '📺 TRT Türk' }, { id: 'tv_trt_belg', l: '🌿 TRT Belgesel' },
+    { id: 'tv_trt_muzik', l: '🎵 TRT Müzik' }, { id: 'tv_trt_2', l: '🎭 TRT 2' }, { id: 'tv_trt_cocuk', l: '🧸 TRT Çocuk' }
+  ];
+  var TRT_RAD = [
+    { id: 'r_trt_turku', l: '📻 TRT Türkü' }, { id: 'r_trt_nagme', l: '📻 TRT Nağme' }, { id: 'r_trt_fm', l: '📻 TRT FM' },
+    { id: 'r_trt_1', l: '📻 TRT Radyo 1' }, { id: 'r_trt_3', l: '📻 TRT Radyo 3' }, { id: 'r_trt_mem', l: '📻 Memleketim FM' }
+  ];
+  function enhancePureMedia() {
+    var modal = document.getElementById('y26-media-modal'); if (!modal) return;
+    var hTitle = modal.querySelector('.y26-med-hdr strong');
+    if (hTitle) hTitle.textContent = 'RADYO & CANLI TV';
+    var geoBar = document.getElementById('y28-geo-bar');
+    if (geoBar && !document.getElementById('y28-trt-section')) {
+      var trt = document.createElement('div'); trt.id = 'y28-trt-section';
+      trt.innerHTML =
+        '<div style="font-size:.74rem;font-weight:900;color:#F1C40F">⭐ TRT BÖLÜMÜ (AYRI HIZLI ERİŞİM — TV &amp; RADYO)</div>' +
+        '<div class="y28-trt-row">' + TRT_TV.concat(TRT_RAD).map(function (c) {
+          return '<button type="button" class="y28-trt-btn" onclick="if(typeof window.y26PlayChannel===\'function\')window.y26PlayChannel(\'' + c.id + '\')">' + c.l + '</button>';
+        }).join('') + '</div>';
+      geoBar.parentNode.insertBefore(trt, geoBar);
+    }
+  }
+
+  /* ==================== 8) TEK MERKEZİ BÖLÜM YÖNLENDİRİCİ (TAKVİME ATMA YOK!) ==================== */
+  window.y28GoSection = function (mod) {
+    if (typeof window.y28CloseLaunchHub === 'function') window.y28CloseLaunchHub();
+    closeAllStandalonePages();
+    var target = (mod === 'gocebe') ? 'kks' : mod;
+    document.body.setAttribute('data-y28-sec', target);
+    renderUnifiedTopBar(target);
+
+    if (target === 'cal') {
+      if (typeof window.openTab === 'function') window.openTab('p-cal', document.getElementById('t-cal'));
+      ensureCalQuickBar();
+    } else if (target === 'ibadet') {
+      if (typeof window.openTab === 'function') window.openTab('p-diyanet', document.getElementById('t-diyanet'));
+      setTimeout(bindVakitDateToCal, 120);
+    } else if (target === 'ariturk') {
+      if (typeof window.openTab === 'function') window.openTab('p-ariturk', document.getElementById('t-ariturk'));
+      setTimeout(setupAriTurkMergedTabs, 60);
+    } else if (target === 'media') {
+      if (typeof window.openY26MediaModal === 'function') window.openY26MediaModal('tv');
+      setTimeout(enhancePureMedia, 100);
+    } else if (target === 'life') {
+      openStandaloneLifePage();
+    } else if (target === 'games') {
+      openStandaloneGamesPage();
+    } else if (target === 'urgent') {
+      openStandaloneUrgentPage();
+    } else if (target === 'mgmt') {
+      if (typeof window.openTab === 'function') window.openTab('p-upd', document.getElementById('t-upd'));
+      setTimeout(function () {
+        var sb = document.getElementById('st-backup');
+        if (sb && typeof openSubTab === 'function') openSubTab('su-backup', sb);
+      }, 60);
+    } else if (target === 'kks') {
+      if (typeof window.openKKSGocebe === 'function') window.openKKSGocebe();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  window.y28EnterSection = window.y28GoSection;
+
+  function ensureCalQuickBar() {
+    var mainEl = document.querySelector('main');
+    if (mainEl && !document.getElementById('y28-cal-quickbar')) {
+      var qb = document.createElement('div'); qb.id = 'y28-cal-quickbar';
+      qb.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">' +
+          '<strong style="font-size:.74rem;color:var(--muted)">Üst Kart:</strong>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof setTopSize===\'function\')setTopSize(\'full\')">Tam</button>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof setTopSize===\'function\')setTopSize(\'medium\')">Orta</button>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof setTopSize===\'function\')setTopSize(\'compact\')">Küçük</button>' +
+          '<button type="button" class="btn-o btn-sm" onclick="if(typeof toggleHeroDir===\'function\')toggleHeroDir()">↕️ Yatay/Dikey</button>' +
+        '</div>' +
+        '<button type="button" class="y28-cal-vakit-pill" onclick="window.y28GoSection(\'ibadet\')">🕌 Vakitler &amp; Kıble\'ye Geç ▸</button>';
+      mainEl.insertBefore(qb, mainEl.firstChild);
+    }
+  }
+
+  /* Vakitler içindeki tarih satırına basınca doğrudan Takvim'e geç */
+  function bindVakitDateToCal() {
+    var sub = document.querySelector('#y27-diy-shell .y27-diy-topbar .muted');
+    if (sub && !sub._y28CalLink) {
+      sub._y28CalLink = true;
+      sub.style.cursor = 'pointer';
+      sub.style.textDecoration = 'underline';
+      sub.title = 'Takvim bölümüne doğrudan geç';
+      sub.onclick = function () { window.y28GoSection('cal'); };
+    }
+  }
+
+  /* Ana Merkez simgelerini ve fare sürüklemesini (mouse drag) bağla */
+  function upgradeHub() {
+    rescueLangMenu();
+    document.querySelectorAll('#y28-hub-deck .y28-mcard').forEach(function (c) {
+      var mod = c.dataset.mod, ico = c.querySelector('.y28-mico');
+      if (ico && ICONS[mod]) ico.innerHTML = ICONS[mod];
+      if (mod === 'games') {
+        var mt = c.querySelector('.y28-mt'); if (mt) mt.textContent = 'EĞLENCE & BİLGİ';
+      }
+      if (mod === 'ariturk') {
+        var ms = c.querySelector('.y28-ms'); if (ms) ms.textContent = 'Göktürk • Sözlük • Kültür • Üniversiteler';
+      }
+      if (mod === 'media') {
+        var ms2 = c.querySelector('.y28-ms'); if (ms2) ms2.textContent = 'Radyo • Canlı TV • Ayrı TRT • PiP';
+      }
+    });
+    var stage = document.getElementById('y28-hub-stage');
+    if (stage && !stage._y28MouseDrag) {
+      stage._y28MouseDrag = true;
+      var md = false, sx = 0, sy = 0;
+      stage.addEventListener('mousedown', function (e) { md = true; sx = e.clientX; sy = e.clientY; });
+      window.addEventListener('mouseup', function (e) {
+        if (!md) return; md = false;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) > 42 && typeof window.y28StepHub === 'function') window.y28StepHub(dx < 0 ? 1 : -1);
+        else if (Math.abs(dy) > 42 && typeof window.y28StepHub === 'function') window.y28StepHub(dy < 0 ? 1 : -1);
+      });
+    }
+  }
+
+  if (typeof window.y28OpenLaunchHub === 'function' && !window.y28OpenLaunchHub.__y2806) {
+    var oh = window.y28OpenLaunchHub;
+    var wh = function () { var r = oh.apply(this, arguments); setTimeout(upgradeHub, 50); return r; };
+    wh.__y2806 = true; window.y28OpenLaunchHub = wh;
+  }
+  function boot2806() { upgradeHub(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2806);
+  else boot2806();
+  [450, 1400].forEach(function (ms) { setTimeout(boot2806, ms); });
+})();
+</script>
