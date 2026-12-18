@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Türk Gündizimi — Yama 28.13 (Giriş Dil &amp; Adres Tespit Kapısı • Kesin 45 Dil Seçici • Mobil Tarayıcı Düzeni • Tam Sistem)</title>
+<title>Türk Gündizimi — Yama 28.14 (KKS – Göçebe Gerçek Çevrim Dışı Harita &amp; Bölge İndirici • Canlı GPS İz Kaydı &amp; Eğim Alarmı)</title>
 <meta name="theme-color" content="#0082B3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -51212,8 +51212,8 @@ body[data-y28-sec] #y28-sec-bar { display: flex; }
 })();
 </script>
 
-<!-- PATCH_START: YAMA_28_13_MASTER -->
-<style id="CSS_YAMA_28_13_MASTER">
+<!-- PATCH_START: YAMA_28_14_MASTER -->
+<style id="CSS_YAMA_28_14_MASTER">
 /* ==================== YAMA 28.10 TEK TEMİZ MİMARİ (ADIM 1 + 2 + 3 + APK KÖPRÜSÜ) ==================== */
 :root { --y28-bar-h: 54px; }
 
@@ -52190,15 +52190,148 @@ html, body {
   #y28-kks-modal .y28-kks-search-wrap { order: 10; flex: 1 1 100% !important; min-width: 100% !important; }
   #y28-kks-modal .y28-kks-fab { width: 34px !important; height: 34px !important; font-size: .92rem !important; }
 }
+
+/* ==================== 14) YAMA 28.14: KKS – GÖÇEBE GERÇEK ÇEVRİM DIŞI HARİTA (INDEXEDDB TILE) + CANLI GPS İZ KAYDI & EĞİM ALARMI ==================== */
+#y28-kks-tile-cv {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: none;
+  background: #0B192C;
+  touch-action: none;
+  cursor: grab;
+  z-index: 2;
+}
+#y28-kks-tile-cv:active { cursor: grabbing; }
+#y28-kks-modal.kks-tile-mode #y28-kks-tile-cv { display: block !important; }
+#y28-kks-modal.kks-tile-mode #y28-kks-iframe { display: none !important; }
+#y28-kks-modal.kks-tile-mode #y28-kks-svg { z-index: 4 !important; pointer-events: none !important; }
+#y28-kks-modal.kks-tile-mode #y28-kks-svg.draw-active { pointer-events: auto !important; }
+
+.y28-kks-eng-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #10243E;
+  color: #7FE4FF;
+  border: 1.5px solid #2ECC71;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: .73rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.y28-kks-eng-pill.off-on {
+  background: linear-gradient(135deg, #14532D, #0B2545);
+  color: #FFFFFF;
+  border-color: #F1C40F;
+}
+
+/* Canlı GPS İz Kaydı Telemetri Paneli */
+#y28-kks-rec-hud {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  background: linear-gradient(135deg, rgba(10, 22, 40, .95), rgba(11, 37, 69, .95));
+  border-top: 2px solid #EF4444;
+  border-bottom: 1px solid #234268;
+  padding: 7px 10px;
+  color: #F8FAFC;
+  flex-shrink: 0;
+}
+#y28-kks-rec-hud.show { display: flex !important; }
+.y28-kks-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.y28-kks-rec-box {
+  background: rgba(6, 14, 26, .78);
+  border: 1px solid #234268;
+  border-radius: 8px;
+  padding: 5px 6px;
+  text-align: center;
+}
+.y28-kks-rec-box strong {
+  display: block;
+  font-size: .9rem;
+  color: #7FE4FF;
+  font-variant-numeric: tabular-nums;
+}
+.y28-kks-rec-box small {
+  font-size: .64rem;
+  color: #93A8C1;
+}
+.y28-kks-rec-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Dik Eğim Alarm Şeridi (%14+ vb.) */
+#y28-kks-slope-alert {
+  display: none;
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  background: linear-gradient(135deg, #B91C1C, #991B1B);
+  color: #FFFFFF;
+  border: 2px solid #F1C40F;
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: .78rem;
+  font-weight: 900;
+  box-shadow: 0 8px 26px rgba(185, 28, 28, .65);
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#y28-kks-slope-alert.show { display: inline-flex; align-items: center; gap: 6px; }
+
+.y28-kks-rec-btn-live {
+  background: #B91C1C !important;
+  color: #FFFFFF !important;
+  border-color: #F1C40F !important;
+  font-weight: 900 !important;
+}
+
+.y28-kks-prog-bar {
+  width: 100%;
+  height: 8px;
+  background: #0A1626;
+  border: 1px solid #234268;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.y28-kks-prog-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00B4E5, #2ECC71);
+  transition: width .15s linear;
+}
+
+@media (max-width: 680px) {
+  .y28-kks-rec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .y28-kks-rec-box strong { font-size: .82rem; }
+}
 </style>
-<script id="JS_YAMA_28_13_MASTER">
+<script id="JS_YAMA_28_14_MASTER">
+
 
 
 
 (function () {
   'use strict';
-  if (window.__YAMA_28_13_LOADED__) return;
-  window.__YAMA_28_13_LOADED__ = true;
+  if (window.__YAMA_28_14_LOADED__) return;
+  window.__YAMA_28_14_LOADED__ = true;
 
   var LS_FX = 'tg_y28_hub_fx', LS_DIR = 'tg_y28_hub_dir', LS_ON = 'tg_y28_hub_on', LS_SZ = 'tg_y28_top_sz';
 
@@ -55359,8 +55492,872 @@ html, body {
   }, 450);
   setTimeout(syncHubLangAndAddrPills13, 1500);
 
+
+
+  /* ==================== 20) YAMA 28.14: KKS – GÖÇEBE GERÇEK ÇEVRİM DIŞI HARİTA (INDEXEDDB) + CANLI GPS İZ KAYDI & EĞİM ALARMI ==================== */
+  var LS_KKS_EXT14 = 'tg_y28_kks_ext14_v1';
+  var KKS_TILE_DB_NAME = 'TgdKksOfflineTilesDB_v1';
+  var KKS_TILE_STORE = 'tiles';
+  var _kksTileDb = null;
+  var _kksTileMem = {};
+  var _kksTilePending = {};
+  var _kksTileCancelDl = false;
+
+  function kksReadExt14() {
+    var def = {
+      engine: 'google',   /* 'google' | 'tile' */
+      tileLayer: 'osm',   /* 'osm' | 'topo' | 'sat' */
+      slopeWarnPct: 14,   /* 0 = kapalı, varsayılan %14 (e-bisiklet / scooter dik yokuş eşiği) */
+      slopeSound: true
+    };
+    try { var r = JSON.parse(localStorage.getItem(LS_KKS_EXT14) || 'null'); if (r) Object.assign(def, r); } catch (e) {}
+    return def;
+  }
+  function kksWriteExt14(obj) { try { localStorage.setItem(LS_KKS_EXT14, JSON.stringify(obj)); } catch (e) {} }
+
+  /* IndexedDB Aç / Oku / Yaz / İstatistik / Temizle */
+  function openKksTileDb14() {
+    if (_kksTileDb) return Promise.resolve(_kksTileDb);
+    return new Promise(function (resolve) {
+      try {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        var req = indexedDB.open(KKS_TILE_DB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(KKS_TILE_STORE)) {
+            db.createObjectStore(KKS_TILE_STORE, { keyPath: 'k' });
+          }
+        };
+        req.onsuccess = function (e) { _kksTileDb = e.target.result; resolve(_kksTileDb); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+  function idbGetTile14(key) {
+    return openKksTileDb14().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(KKS_TILE_STORE, 'readonly');
+          var rq = tx.objectStore(KKS_TILE_STORE).get(key);
+          rq.onsuccess = function () { resolve(rq.result || null); };
+          rq.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    });
+  }
+  function idbPutTile14(key, blob) {
+    return openKksTileDb14().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(KKS_TILE_STORE, 'readwrite');
+          tx.objectStore(KKS_TILE_STORE).put({ k: key, blob: blob, sz: blob ? blob.size : 0, ts: Date.now() });
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+  function idbTileStats14() {
+    return openKksTileDb14().then(function (db) {
+      if (!db) return { count: 0, bytes: 0 };
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(KKS_TILE_STORE, 'readonly');
+          var st = tx.objectStore(KKS_TILE_STORE);
+          var rq = st.openCursor();
+          var cnt = 0, bytes = 0;
+          rq.onsuccess = function (e) {
+            var cur = e.target.result;
+            if (cur) {
+              cnt++;
+              bytes += Number((cur.value && cur.value.sz) || (cur.value && cur.value.blob && cur.value.blob.size) || 0);
+              cur.continue();
+            } else { resolve({ count: cnt, bytes: bytes }); }
+          };
+          rq.onerror = function () { resolve({ count: 0, bytes: 0 }); };
+        } catch (e) { resolve({ count: 0, bytes: 0 }); }
+      });
+    });
+  }
+  window.y28KksClearTileCache14 = function () {
+    openKksTileDb14().then(function (db) {
+      if (!db) return;
+      var tx = db.transaction(KKS_TILE_STORE, 'readwrite');
+      tx.objectStore(KKS_TILE_STORE).clear();
+      tx.oncomplete = function () {
+        _kksTileMem = {};
+        toast10('🧹 Çevrim dışı harita önbelleği temizlendi');
+        renderKksSideBody12();
+        if (kksReadExt14().engine === 'tile') renderKksTileMap14();
+      };
+    });
+  };
+
+  /* Mercator Yardımcıları */
+  function kksLatLonToPx14(lat, lon, z) {
+    var s = 256 * Math.pow(2, z);
+    var x = ((lon + 180) / 360) * s;
+    var sinL = Math.sin(lat * Math.PI / 180);
+    var y = (0.5 - Math.log((1 + sinL) / (1 - sinL)) / (4 * Math.PI)) * s;
+    return { x: x, y: y };
+  }
+  function kksPxToLatLon14(wx, wy, z) {
+    var s = 256 * Math.pow(2, z);
+    var lon = (wx / s) * 360 - 180;
+    var n = Math.PI - (2 * Math.PI * wy) / s;
+    var lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { lat: Math.max(-85, Math.min(85, lat)), lon: Math.max(-180, Math.min(180, lon)) };
+  }
+  function kksTileUrl14(layer, z, x, y) {
+    if (layer === 'topo') return 'https://tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png';
+    if (layer === 'sat')  return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x;
+    return 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+  }
+
+  function loadTileBitmap14(layer, z, x, y, onReady) {
+    var key = layer + '/' + z + '/' + x + '/' + y;
+    if (_kksTileMem[key]) return _kksTileMem[key];
+    if (_kksTilePending[key]) return null;
+    _kksTilePending[key] = true;
+
+    idbGetTile14(key).then(function (hit) {
+      if (hit && hit.blob) {
+        var u = URL.createObjectURL(hit.blob);
+        var img = new Image();
+        img.onload = function () { _kksTileMem[key] = img; delete _kksTilePending[key]; if (onReady) onReady(); };
+        img.onerror = function () { delete _kksTilePending[key]; };
+        img.src = u;
+        return;
+      }
+      if (!navigator.onLine) { delete _kksTilePending[key]; return; }
+      fetch(kksTileUrl14(layer, z, x, y), { mode: 'cors' }).then(function (resp) {
+        if (!resp.ok) throw new Error('tile');
+        return resp.blob();
+      }).then(function (blob) {
+        idbPutTile14(key, blob);
+        var u2 = URL.createObjectURL(blob);
+        var img2 = new Image();
+        img2.onload = function () { _kksTileMem[key] = img2; delete _kksTilePending[key]; if (onReady) onReady(); };
+        img2.onerror = function () { delete _kksTilePending[key]; };
+        img2.src = u2;
+      }).catch(function () {
+        /* CORS engelli sunucu için doğrudan Image yedek yükleme (çevrimiçi çizim) */
+        var img3 = new Image();
+        img3.onload = function () { _kksTileMem[key] = img3; delete _kksTilePending[key]; if (onReady) onReady(); };
+        img3.onerror = function () { delete _kksTilePending[key]; };
+        img3.src = kksTileUrl14(layer, z, x, y);
+      });
+    });
+    return null;
+  }
+
+  /* Canlı GPS İz Kaydı Durumu */
+  var _rec14 = {
+    active: false, paused: false, watchId: null, pollTmr: null, tickTmr: null,
+    startTs: 0, elapsedMs: 0, lastTickTs: 0,
+    pts: [], distM: 0, climbM: 0, descM: 0, speedKmh: 0, maxSpeedKmh: 0,
+    curEle: null, curSlopePct: 0, maxSlopePct: 0, lastBeepTs: 0,
+    curLat: null, curLon: null
+  };
+
+  function playSteepBeep14() {
+    var ext = kksReadExt14();
+    if (!ext.slopeSound) return;
+    var now = Date.now();
+    if (now - _rec14.lastBeepTs < 14000) return;
+    _rec14.lastBeepTs = now;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.16, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.35);
+      setTimeout(function () { try { ctx.close(); } catch (e) {} }, 500);
+    } catch (e) {}
+  }
+
+  function showSlopeAlert14(pct) {
+    var el = document.getElementById('y28-kks-slope-alert');
+    var ext = kksReadExt14();
+    if (!el) return;
+    if (!ext.slopeWarnPct || Math.abs(pct) < ext.slopeWarnPct) {
+      el.classList.remove('show');
+      return;
+    }
+    var deg = Math.atan(Math.abs(pct) / 100) * 180 / Math.PI;
+    el.textContent = '⚠️ DİK EĞİM UYARISI: %' + Math.abs(pct).toFixed(1) + ' (' + deg.toFixed(1) + '°) — Eşik: %' + ext.slopeWarnPct;
+    el.classList.add('show');
+    playSteepBeep14();
+  }
+
+  /* Tile Haritası + Üstündeki SVG Rota & Canlı GPS Noktasını Çiz */
+  function renderKksTileMap14() {
+    var cv = document.getElementById('y28-kks-tile-cv');
+    var st = kksReadState(), ext = kksReadExt14();
+    if (!cv || ext.engine !== 'tile') return;
+    var rect = cv.getBoundingClientRect();
+    var w = Math.max(200, Math.round(rect.width)), h = Math.max(200, Math.round(rect.height));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0B192C';
+    ctx.fillRect(0, 0, w, h);
+
+    var z = Math.max(3, Math.min(18, Math.round(st.zoom || 14)));
+    var maxT = Math.pow(2, z);
+    var cPx = kksLatLonToPx14(st.lat, st.lon, z);
+    var topLeftX = cPx.x - w / 2, topLeftY = cPx.y - h / 2;
+    var startTx = Math.floor(topLeftX / 256), endTx = Math.floor((topLeftX + w) / 256);
+    var startTy = Math.floor(topLeftY / 256), endTy = Math.floor((topLeftY + h) / 256);
+
+    for (var tx = startTx; tx <= endTx; tx++) {
+      for (var ty = startTy; ty <= endTy; ty++) {
+        if (ty < 0 || ty >= maxT) continue;
+        var wrapX = ((tx % maxT) + maxT) % maxT;
+        var dx = Math.floor(tx * 256 - topLeftX);
+        var dy = Math.floor(ty * 256 - topLeftY);
+        var img = loadTileBitmap14(ext.tileLayer, z, wrapX, ty, renderKksTileMap14);
+        if (img) {
+          ctx.drawImage(img, dx, dy, 256, 256);
+        } else {
+          /* Çevrim dışı eksiksiz koordinat ızgara yedeği */
+          ctx.fillStyle = '#0E2238';
+          ctx.fillRect(dx, dy, 256, 256);
+          ctx.strokeStyle = 'rgba(127,228,255,0.16)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(dx + 0.5, dy + 0.5, 256, 256);
+          ctx.fillStyle = 'rgba(147,168,193,0.45)';
+          ctx.font = '10px sans-serif';
+          ctx.fillText(navigator.onLine ? '⏳ Yükleniyor...' : '📴 Çevrim Dışı Izgara', dx + 12, dy + 22);
+          ctx.fillText('Z' + z + ' • ' + wrapX + '/' + ty, dx + 12, dy + 38);
+        }
+      }
+    }
+    /* Sağ alt küçük açık kaynak harita etiketi */
+    ctx.fillStyle = 'rgba(7,18,34,0.72)';
+    ctx.fillRect(w - 178, h - 22, 174, 18);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '10px sans-serif';
+    ctx.fillText(ext.tileLayer === 'topo' ? '© OpenTopoMap • Çevrim Dışı' : (ext.tileLayer === 'sat' ? '© Esri Uydu • Çevrim Dışı' : '© OpenStreetMap • Çevrim Dışı'), w - 172, h - 9);
+
+    renderKksOverlaySynced14();
+  }
+
+  /* Hem Tile hem Google modunda SVG çizimini ve canlı GPS izini birebir senkronize çiz */
+  function renderKksOverlaySynced14() {
+    var svg = document.getElementById('y28-kks-svg');
+    if (!svg) return;
+    var st = kksReadState(), prefs = kksReadPrefs();
+    var rect = svg.getBoundingClientRect();
+    var w = rect.width || 600, h = rect.height || 400;
+    var z = Math.max(3, Math.min(20, Math.round(st.zoom || 14)));
+    var cPx = kksLatLonToPx14(st.lat, st.lon, z);
+
+    var pts = Array.isArray(st.points) ? st.points : [];
+    var sPts = pts.map(function (p) {
+      var wp = kksLatLonToPx14(p.lat, p.lon, z);
+      return { x: w / 2 + (wp.x - cPx.x), y: h / 2 + (wp.y - cPx.y) };
+    });
+
+    var out = '';
+    if (st.tool === 'area' && sPts.length >= 3) {
+      out += '<polygon points="' + sPts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '" fill="rgba(46,204,113,0.28)" stroke="#2ECC71" stroke-width="3"/>';
+    }
+    if (sPts.length >= 2) {
+      out += '<polyline points="' + sPts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '" fill="none" stroke="' + esc(prefs.lineColor || '#F1C40F') + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    sPts.forEach(function (p, i) {
+      var fill = i === 0 ? '#2ECC71' : (i === sPts.length - 1 ? '#EF4444' : '#00B4E5');
+      out += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="8" fill="' + fill + '" stroke="#fff" stroke-width="2"/>';
+      out += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 3.5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">' + (i + 1) + '</text>';
+    });
+
+    /* Canlı GPS Kayıt İzi (Parlak Kırmızı-Turuncu) + Anlık Mavi Konum Noktası */
+    if (_rec14.pts.length >= 2) {
+      var rPts = _rec14.pts.map(function (p) {
+        var wp = kksLatLonToPx14(p.lat, p.lon, z);
+        return (w / 2 + (wp.x - cPx.x)).toFixed(1) + ',' + (h / 2 + (wp.y - cPx.y)).toFixed(1);
+      }).join(' ');
+      out += '<polyline points="' + rPts + '" fill="none" stroke="#EF4444" stroke-width="4.5" stroke-dasharray="8,4" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    if (typeof _rec14.curLat === 'number' && typeof _rec14.curLon === 'number') {
+      var gp = kksLatLonToPx14(_rec14.curLat, _rec14.curLon, z);
+      var gx = w / 2 + (gp.x - cPx.x), gy = h / 2 + (gp.y - cPx.y);
+      out += '<circle cx="' + gx.toFixed(1) + '" cy="' + gy.toFixed(1) + '" r="14" fill="rgba(0,180,229,0.28)" stroke="#7FE4FF" stroke-width="1.5"/>';
+      out += '<circle cx="' + gx.toFixed(1) + '" cy="' + gy.toFixed(1) + '" r="6.5" fill="#00B4E5" stroke="#fff" stroke-width="2.5"/>';
+    }
+    svg.innerHTML = out;
+
+    /* Alt istatistik haplarını güncelle */
+    var met = kksCalcRouteMetrics(pts, st.vehicle);
+    var elD = document.getElementById('y28-kks-st-dist'); if (elD) elD.textContent = '📏 ' + fmtDist12(met.distM) + ' (' + pts.length + ' nokta)';
+    var elS = document.getElementById('y28-kks-st-slope');
+    if (elS) {
+      var sTxt = st.slopeUnit === 'pct' ? ('%' + met.maxPct.toFixed(1)) : (st.slopeUnit === 'deg' ? (met.maxDeg.toFixed(1) + '°') : ('%' + met.maxPct.toFixed(1) + ' / ' + met.maxDeg.toFixed(1) + '°'));
+      elS.textContent = '⛰️ Eğim: ' + sTxt + ' • ↑' + Math.round(met.climb) + ' m';
+    }
+    var elC = document.getElementById('y28-kks-coord');
+    if (elC) elC.textContent = st.lat.toFixed(5) + ', ' + st.lon.toFixed(5) + ' (Z' + z + (kksReadExt14().engine === 'tile' ? ' • Açık/Çevrim Dışı' : '') + ')';
+    renderKksElevGraph12();
+  }
+
+  /* Harita Motoru Değiştir: Google ↔ Çevrim Dışı / Açık Harita */
+  window.y28KksToggleEngine14 = function (targetEng) {
+    var ext = kksReadExt14();
+    ext.engine = targetEng || (ext.engine === 'tile' ? 'google' : 'tile');
+    kksWriteExt14(ext);
+    var m = document.getElementById('y28-kks-modal');
+    if (m) m.classList.toggle('kks-tile-mode', ext.engine === 'tile');
+    var btn = document.getElementById('y28-kks-eng-btn');
+    if (btn) {
+      btn.classList.toggle('off-on', ext.engine === 'tile');
+      btn.textContent = ext.engine === 'tile' ? '📴 Çevrim Dışı / Açık Harita ✓' : '🌐 Google Harita (Çevrim Dışına Geç)';
+    }
+    if (ext.engine === 'tile') {
+      renderKksTileMap14();
+      toast10('📴 Açık / Çevrim Dışı Harita motoru açıldı (sürükleyip gezebilir, bölge indirebilirsiniz)');
+    } else {
+      var st = kksReadState();
+      var ifr = document.getElementById('y28-kks-iframe');
+      if (ifr) ifr.src = 'https://maps.google.com/maps?q=' + st.lat.toFixed(6) + ',' + st.lon.toFixed(6) + '&t=' + (st.mapType || 'm') + '&z=' + (st.zoom || 14) + '&hl=tr&output=embed';
+      renderKksOverlaySynced14();
+      toast10('🌐 Google Harita motoruna geçildi');
+    }
+  };
+
+  window.y28KksSetTileLayer14 = function (lyr) {
+    var ext = kksReadExt14();
+    ext.tileLayer = lyr;
+    ext.engine = 'tile';
+    kksWriteExt14(ext);
+    window.y28KksToggleEngine14('tile');
+  };
+
+  /* Gerçek Çevrim Dışı Bölge İndirici (IndexedDB'ye Toplu Kare Kaydı) */
+  window.y28KksDownloadRegion14 = async function (zSpan) {
+    if (!navigator.onLine) { toast10('⚠️ Bölge indirmek için önce 1 kez internet bağlantısı gerekir'); return; }
+    var st = kksReadState(), ext = kksReadExt14();
+    var layer = ext.tileLayer || 'osm';
+    var baseZ = Math.max(11, Math.min(15, Math.round(st.zoom || 13)));
+    var zooms = (zSpan === 'wide') ? [Math.max(11, baseZ - 1), baseZ, Math.min(15, baseZ + 1)] : [baseZ, Math.min(15, baseZ + 1)];
+    var tasks = [];
+    zooms.forEach(function (z) {
+      var cp = kksLatLonToPx14(st.lat, st.lon, z);
+      var cx = Math.floor(cp.x / 256), cy = Math.floor(cp.y / 256);
+      var rad = (z === zooms[zooms.length - 1]) ? 2 : 1;
+      var maxT = Math.pow(2, z);
+      for (var dx = -rad; dx <= rad; dx++) {
+        for (var dy = -rad; dy <= rad; dy++) {
+          var tx = ((cx + dx) % maxT + maxT) % maxT;
+          var ty = cy + dy;
+          if (ty >= 0 && ty < maxT) tasks.push({ z: z, x: tx, y: ty });
+        }
+      }
+    });
+    if (tasks.length > 140) tasks = tasks.slice(0, 140);
+    _kksTileCancelDl = false;
+
+    var stLbl = document.getElementById('y28-ks-dl-st');
+    var fill = document.getElementById('y28-ks-dl-fill');
+    var done = 0, saved = 0, totalB = 0;
+    if (stLbl) stLbl.textContent = '⏳ İndiriliyor: 0 / ' + tasks.length + ' harita karesi...';
+
+    for (var i = 0; i < tasks.length; i += 4) {
+      if (_kksTileCancelDl) break;
+      var batch = tasks.slice(i, i + 4);
+      await Promise.all(batch.map(function (t) {
+        var key = layer + '/' + t.z + '/' + t.x + '/' + t.y;
+        return idbGetTile14(key).then(function (hit) {
+          if (hit && hit.blob) { saved++; totalB += hit.blob.size; done++; return; }
+          return fetch(kksTileUrl14(layer, t.z, t.x, t.y), { mode: 'cors' })
+            .then(function (r) { if (!r.ok) throw new Error('err'); return r.blob(); })
+            .then(function (b) { totalB += b.size; saved++; return idbPutTile14(key, b); })
+            .catch(function () {})
+            .finally(function () { done++; });
+        });
+      }));
+      if (fill) fill.style.width = Math.round((done / Math.max(1, tasks.length)) * 100) + '%';
+      if (stLbl) stLbl.textContent = '📥 İndirildi: ' + saved + ' / ' + tasks.length + ' kare (' + (totalB / 1048576).toFixed(2) + ' MB)';
+    }
+
+    /* İndirilen bölgeyi Çevrim Dışı Bölge listesine de otomatik kaydet */
+    var nmEl = document.getElementById('y28-ks-offname');
+    var nm = (nmEl && nmEl.value.trim()) ? nmEl.value.trim() : ('İndirilen Bölge (' + st.lat.toFixed(3) + ', ' + st.lon.toFixed(3) + ')');
+    var list = kksReadOffline();
+    list.unshift({ id: 'off_' + Date.now(), name: nm + ' [' + saved + ' kare]', lat: st.lat, lon: st.lon, zoom: baseZ, savedAt: new Date().toLocaleDateString('tr-TR') });
+    kksWriteOffline(list);
+    toast10('✅ Çevrim dışı indirme bitti: ' + saved + ' kare cihaz hafızasına alındı');
+    renderKksSideBody12();
+    if (kksReadExt14().engine === 'tile') renderKksTileMap14();
+  };
+
+  /* ==================== CANLI GPS İZ KAYDI & %14+ DİK EĞİM ALARMI ==================== */
+  function fmtTimer14(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+  function updateRecHud14() {
+    var hud = document.getElementById('y28-kks-rec-hud');
+    if (!hud) return;
+    hud.classList.toggle('show', _rec14.active);
+    var rb = document.getElementById('y28-kks-rec-btn');
+    if (rb) {
+      rb.classList.toggle('y28-kks-rec-btn-live', _rec14.active);
+      rb.textContent = _rec14.active ? (_rec14.paused ? '⏸ Kayıt Duraklatıldı' : '🔴 Kaydediyor...') : '🔴 Canlı İz Kaydet';
+    }
+    if (!_rec14.active) return;
+    var elSp = document.getElementById('y28-rk-spd'); if (elSp) elSp.textContent = _rec14.speedKmh.toFixed(1) + ' km/s';
+    var elDi = document.getElementById('y28-rk-dst'); if (elDi) elDi.textContent = fmtDist12(_rec14.distM);
+    var elTm = document.getElementById('y28-rk-tm');  if (elTm) elTm.textContent = fmtTimer14(_rec14.elapsedMs);
+    var elCl = document.getElementById('y28-rk-clm'); if (elCl) elCl.textContent = '↑' + Math.round(_rec14.climbM) + ' m' + (typeof _rec14.curEle === 'number' ? (' (' + Math.round(_rec14.curEle) + 'm)') : '');
+    var deg = Math.atan(Math.abs(_rec14.curSlopePct) / 100) * 180 / Math.PI;
+    var elSl = document.getElementById('y28-rk-slp');
+    if (elSl) {
+      elSl.textContent = '%' + _rec14.curSlopePct.toFixed(1) + ' / ' + deg.toFixed(1) + '°';
+      var warnPct = kksReadExt14().slopeWarnPct || 14;
+      elSl.style.color = (warnPct > 0 && Math.abs(_rec14.curSlopePct) >= warnPct) ? '#EF4444' : (Math.abs(_rec14.curSlopePct) >= 7 ? '#F59E0B' : '#2ECC71');
+    }
+    var pb = document.getElementById('y28-rk-pause-btn');
+    if (pb) pb.textContent = _rec14.paused ? '▶ Devam Et' : '⏸ Duraklat';
+  }
+
+  function ingestLiveGpsSample14(lat, lon, alt, speedMs, acc) {
+    if (!_rec14.active || _rec14.paused) return;
+    if (typeof lat !== 'number' || typeof lon !== 'number' || isNaN(lat) || isNaN(lon)) return;
+    if (typeof acc === 'number' && acc > 65 && _rec14.pts.length > 0) return;
+
+    var now = Date.now();
+    _rec14.curLat = lat; _rec14.curLon = lon;
+    var prev = _rec14.pts.length ? _rec14.pts[_rec14.pts.length - 1] : null;
+    var d = prev ? kksHavM(prev.lat, prev.lon, lat, lon) : 0;
+
+    if (!prev || d >= 4) {
+      var pt = { lat: lat, lon: lon, ts: now };
+      if (typeof alt === 'number' && !isNaN(alt)) { pt.ele = alt; _rec14.curEle = alt; }
+      _rec14.pts.push(pt);
+      if (prev && d > 0) {
+        _rec14.distM += d;
+        var dtSec = Math.max(1, (now - (prev.ts || now)) / 1000);
+        var calcSpd = (typeof speedMs === 'number' && speedMs >= 0) ? (speedMs * 3.6) : ((d / dtSec) * 3.6);
+        _rec14.speedKmh = Math.min(180, Math.max(0, calcSpd));
+        if (_rec14.speedKmh > _rec14.maxSpeedKmh) _rec14.maxSpeedKmh = _rec14.speedKmh;
+        if (typeof pt.ele === 'number' && typeof prev.ele === 'number' && d >= 5) {
+          var de = pt.ele - prev.ele;
+          if (de > 0) _rec14.climbM += de; else _rec14.descM += (-de);
+          var sl = (de / d) * 100;
+          _rec14.curSlopePct = Math.max(-45, Math.min(45, sl));
+          if (Math.abs(_rec14.curSlopePct) > _rec14.maxSlopePct) _rec14.maxSlopePct = Math.abs(_rec14.curSlopePct);
+          showSlopeAlert14(_rec14.curSlopePct);
+        } else if (navigator.onLine) {
+          /* GPS yükseklik vermiyorsa Open-Meteo'dan gerçek rakım alıp eğimi hesapla */
+          fetch('https://api.open-meteo.com/v1/elevation?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              if (j && Array.isArray(j.elevation) && typeof j.elevation[0] === 'number') {
+                pt.ele = j.elevation[0]; _rec14.curEle = pt.ele;
+                if (prev && typeof prev.ele === 'number' && d >= 5) {
+                  var de2 = pt.ele - prev.ele;
+                  if (de2 > 0) _rec14.climbM += de2; else _rec14.descM += (-de2);
+                  _rec14.curSlopePct = Math.max(-45, Math.min(45, (de2 / d) * 100));
+                  if (Math.abs(_rec14.curSlopePct) > _rec14.maxSlopePct) _rec14.maxSlopePct = Math.abs(_rec14.curSlopePct);
+                  showSlopeAlert14(_rec14.curSlopePct);
+                  updateRecHud14();
+                }
+              }
+            }).catch(function () {});
+        }
+      }
+      /* Harita merkezini canlı konuma odakla (Çevrim Dışı/Açık Harita modunda akıcı takip) */
+      var st = kksReadState();
+      st.lat = lat; st.lon = lon;
+      kksWriteState(st);
+      if (kksReadExt14().engine === 'tile') renderKksTileMap14();
+      else renderKksOverlaySynced14();
+    }
+    updateRecHud14();
+  }
+
+  window.y28KksStartLiveRec14 = function () {
+    if (_rec14.active) { window.y28KksTogglePauseRec14(); return; }
+    _rec14.active = true; _rec14.paused = false;
+    _rec14.startTs = Date.now(); _rec14.lastTickTs = Date.now(); _rec14.elapsedMs = 0;
+    _rec14.pts = []; _rec14.distM = 0; _rec14.climbM = 0; _rec14.descM = 0;
+    _rec14.speedKmh = 0; _rec14.maxSpeedKmh = 0; _rec14.curSlopePct = 0; _rec14.maxSlopePct = 0;
+
+    if (navigator.geolocation) {
+      _rec14.watchId = navigator.geolocation.watchPosition(
+        function (pos) {
+          var c = pos.coords;
+          ingestLiveGpsSample14(c.latitude, c.longitude, c.altitude, c.speed, c.accuracy);
+        },
+        function () {},
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      );
+    }
+    if (hasNative10()) {
+      _rec14.pollTmr = setInterval(function () {
+        if (!_rec14.active || _rec14.paused) return;
+        try {
+          if (typeof window.TgdNative.requestFreshNativeLocation === 'function') window.TgdNative.requestFreshNativeLocation();
+          var raw = (typeof window.TgdNative.getFreshNativeLocation === 'function' ? window.TgdNative.getFreshNativeLocation() : '') ||
+                    (typeof window.TgdNative.getNativeLocation === 'function' ? window.TgdNative.getNativeLocation() : '');
+          if (raw) {
+            var j = JSON.parse(raw);
+            if (typeof j.lat === 'number' && typeof j.lon === 'number' && (j.lat !== 0 || j.lon !== 0)) {
+              ingestLiveGpsSample14(j.lat, j.lon, j.alt, j.speed, j.acc);
+            }
+          }
+        } catch (e) {}
+      }, 3500);
+    }
+    _rec14.tickTmr = setInterval(function () {
+      var now = Date.now();
+      if (_rec14.active && !_rec14.paused) _rec14.elapsedMs += (now - _rec14.lastTickTs);
+      _rec14.lastTickTs = now;
+      updateRecHud14();
+    }, 1000);
+
+    /* Canlı takip için Çevrim Dışı/Açık Harita akıcı görünümüne al */
+    if (kksReadExt14().engine !== 'tile') window.y28KksToggleEngine14('tile');
+    updateRecHud14();
+    toast10('🔴 Canlı GPS İz Kaydı başladı! (%' + (kksReadExt14().slopeWarnPct || 14) + '+ dik eğim uyarısı etkin)');
+  };
+
+  window.y28KksTogglePauseRec14 = function () {
+    if (!_rec14.active) return;
+    _rec14.paused = !_rec14.paused;
+    _rec14.lastTickTs = Date.now();
+    updateRecHud14();
+    toast10(_rec14.paused ? '⏸ Canlı kayıt duraklatıldı' : '▶ Canlı kayıt devam ediyor');
+  };
+
+  window.y28KksStopAndSaveRec14 = function (discard) {
+    if (_rec14.watchId !== null && navigator.geolocation) { try { navigator.geolocation.clearWatch(_rec14.watchId); } catch (e) {} }
+    if (_rec14.pollTmr) clearInterval(_rec14.pollTmr);
+    if (_rec14.tickTmr) clearInterval(_rec14.tickTmr);
+    _rec14.watchId = null; _rec14.pollTmr = null; _rec14.tickTmr = null;
+    _rec14.active = false; _rec14.paused = false;
+    var alertEl = document.getElementById('y28-kks-slope-alert'); if (alertEl) alertEl.classList.remove('show');
+
+    if (!discard && _rec14.pts.length >= 2) {
+      var st = kksReadState();
+      st.points = _rec14.pts.slice();
+      kksWriteState(st);
+      var hrs = Math.max(0.001, _rec14.elapsedMs / 3600000);
+      var avgSpd = (_rec14.distM / 1000) / hrs;
+      var list = kksReadRoutes();
+      var nm = 'Canlı İz (' + (st.vehicle || 'Yürüyüş') + ') • ' + new Date().toLocaleDateString('tr-TR');
+      list.unshift({
+        id: 'kks_live_' + Date.now(),
+        name: nm,
+        note: 'Süre: ' + fmtTimer14(_rec14.elapsedMs) + ' • Ort. Hız: ' + avgSpd.toFixed(1) + ' km/s • En Dik Eğim: %' + _rec14.maxSlopePct.toFixed(1),
+        date: new Date().toLocaleString('tr-TR'),
+        vehicle: st.vehicle || 'Yürüyüş',
+        distM: _rec14.distM,
+        climb: _rec14.climbM,
+        maxPct: _rec14.maxSlopePct,
+        points: _rec14.pts.slice(),
+        photos: []
+      });
+      kksWriteRoutes(list);
+      toast10('💾 Canlı iz İzler Kitaplığına kaydedildi: ' + fmtDist12(_rec14.distM));
+    } else if (!discard) {
+      toast10('⏹ Kayıt durduruldu (kaydetmek için en az 2 GPS noktası gerekir)');
+    } else {
+      toast10('🗑️ Canlı kayıt iptal edildi');
+    }
+    _rec14.pts = [];
+    updateRecHud14();
+    if (kksReadExt14().engine === 'tile') renderKksTileMap14();
+    else renderKksOverlaySynced14();
+  };
+
+  window.y28KksSetSlopeWarn14 = function (pct) {
+    var ext = kksReadExt14();
+    ext.slopeWarnPct = parseInt(pct, 10) || 0;
+    kksWriteExt14(ext);
+    renderKksSideBody12();
+    toast10(ext.slopeWarnPct > 0 ? ('⚠️ Dik eğim alarm eşiği: %' + ext.slopeWarnPct) : '🔕 Dik eğim alarmı kapatıldı');
+  };
+
+  /* Tile Canvas Sürükleme, Yakınlaştırma & Çizim Etkileşimi */
+  function bindTileCanvasInteraction14() {
+    var cv = document.getElementById('y28-kks-tile-cv');
+    if (!cv || cv._y2814Bound) return;
+    cv._y2814Bound = true;
+    var dragging = false, sx = 0, sy = 0, sLat = 0, sLon = 0;
+
+    function startDrag(x, y) {
+      var st = kksReadState();
+      if (st.tool !== 'pan') return;
+      dragging = true; sx = x; sy = y; sLat = st.lat; sLon = st.lon;
+    }
+    function moveDrag(x, y) {
+      if (!dragging) return;
+      var st = kksReadState();
+      var z = Math.max(3, Math.min(18, Math.round(st.zoom || 14)));
+      var sp = kksLatLonToPx14(sLat, sLon, z);
+      var ll = kksPxToLatLon14(sp.x - (x - sx), sp.y - (y - sy), z);
+      st.lat = ll.lat; st.lon = ll.lon;
+      kksWriteState(st);
+      renderKksTileMap14();
+    }
+    function endDrag() { dragging = false; }
+
+    cv.addEventListener('mousedown', function (e) { startDrag(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', function (e) { moveDrag(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', endDrag);
+    cv.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      window.y28KksZoom(e.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
+
+    var pinchDist0 = 0;
+    cv.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      else if (e.touches.length === 2) {
+        dragging = false;
+        pinchDist0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    cv.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 1 && dragging) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      else if (e.touches.length === 2 && pinchDist0 > 0) {
+        var dNow = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (Math.abs(dNow - pinchDist0) > 48) {
+          window.y28KksZoom(dNow > pinchDist0 ? 1 : -1);
+          pinchDist0 = dNow;
+        }
+      }
+    }, { passive: true });
+    cv.addEventListener('touchend', function () { endDrag(); pinchDist0 = 0; });
+  }
+
+  /* KKS Zoom / Pan / MapType / GPS / Clear / Undo fonksiyonlarını Tile Motoru ile 100% eşitle */
+  ['y28KksZoom', 'y28KksPan', 'y28KksUndo', 'y28KksClear', 'y28KksJumpFav', 'y28KksGoHit'].forEach(function (fnNm) {
+    if (typeof window[fnNm] === 'function' && !window[fnNm].__y2814Sync) {
+      var orig = window[fnNm];
+      var wrap = function () {
+        if (kksReadExt14().engine === 'tile' && (fnNm === 'y28KksZoom' || fnNm === 'y28KksPan')) {
+          var st = kksReadState();
+          if (fnNm === 'y28KksZoom') st.zoom = Math.max(3, Math.min(18, (st.zoom || 14) + arguments[0]));
+          else {
+            var step = (180 / Math.pow(2, st.zoom || 14)) * 0.45;
+            st.lat = Math.max(-85, Math.min(85, st.lat + arguments[0] * step));
+            st.lon = Math.max(-180, Math.min(180, st.lon + arguments[1] * step));
+          }
+          kksWriteState(st);
+          renderKksTileMap14();
+          return;
+        }
+        var r = orig.apply(this, arguments);
+        setTimeout(function () {
+          if (kksReadExt14().engine === 'tile') renderKksTileMap14();
+          else renderKksOverlaySynced14();
+        }, 40);
+        return r;
+      };
+      wrap.__y2814Sync = true;
+      window[fnNm] = wrap;
+    }
+  });
+
+  if (typeof window.y28KksSetMapType === 'function' && !window.y28KksSetMapType.__y2814Sync) {
+    var origMt14 = window.y28KksSetMapType;
+    var wrapMt14 = function (t) {
+      var ext = kksReadExt14();
+      if (ext.engine === 'tile') {
+        ext.tileLayer = (t === 'k' || t === 'h') ? 'sat' : (t === 'p' ? 'topo' : 'osm');
+        kksWriteExt14(ext);
+        document.querySelectorAll('[data-kks-mt]').forEach(function (b) { b.classList.toggle('active', b.dataset.kksMt === t); });
+        renderKksTileMap14();
+        return;
+      }
+      return origMt14.apply(this, arguments);
+    };
+    wrapMt14.__y2814Sync = true;
+    window.y28KksSetMapType = wrapMt14;
+  }
+
+  /* Sol Çekmece: Çevrim Dışı İndirici + Dik Eğim Alarm Eşiği Eklentisi */
+  var origSwitchSide14 = window.y28KksSwitchSide;
+  function enrichKksSide14() {
+    var body = document.getElementById('y28-ks-body');
+    if (!body) return;
+    var ext = kksReadExt14();
+    if (_kksSideTab === 'offline' && !document.getElementById('y28-ks-real-dl')) {
+      var dlCard = document.createElement('div');
+      dlCard.id = 'y28-ks-real-dl';
+      dlCard.className = 'y28-ks-card gold';
+      dlCard.innerHTML =
+        '<strong style="color:#F1C40F">📡 Gerçek Çevrim Dışı Harita Kare İndirici (0 KB İnternet)</strong>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+          '<button type="button" class="y28-lm-chip' + (ext.tileLayer === 'osm' ? ' active' : '') + '" onclick="window.y28KksSetTileLayer14(\'osm\');window.y28KksSwitchSide(\'offline\')">🗺️ Sokak (OSM)</button>' +
+          '<button type="button" class="y28-lm-chip' + (ext.tileLayer === 'topo' ? ' active' : '') + '" onclick="window.y28KksSetTileLayer14(\'topo\');window.y28KksSwitchSide(\'offline\')">⛰️ Arazi (Topo)</button>' +
+          '<button type="button" class="y28-lm-chip' + (ext.tileLayer === 'sat' ? ' active' : '') + '" onclick="window.y28KksSetTileLayer14(\'sat\');window.y28KksSwitchSide(\'offline\')">🛰️ Uydu (Esri)</button>' +
+        '</div>' +
+        '<div class="y28-kks-prog-bar"><div id="y28-ks-dl-fill" class="y28-kks-prog-fill"></div></div>' +
+        '<div id="y28-ks-dl-st" class="muted" style="font-size:.72rem">Önbellek durumu hesaplanıyor...</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="btn-ok btn-sm" onclick="window.y28KksDownloadRegion14(\'normal\')">📥 Görünen Bölgeyi İndir (~34 Kare)</button>' +
+          '<button type="button" class="btn btn-sm" onclick="window.y28KksDownloadRegion14(\'wide\')">📦 Geniş İndir (~60 Kare)</button>' +
+          '<button type="button" class="btn-d btn-sm" onclick="window.y28KksClearTileCache14()">🧹 Önbelleği Sil</button>' +
+        '</div>';
+      body.insertBefore(dlCard, body.firstChild);
+      idbTileStats14().then(function (s) {
+        var el = document.getElementById('y28-ks-dl-st');
+        if (el) el.textContent = '💾 Cihazda kayıtlı: ' + s.count + ' harita karesi (' + (s.bytes / 1048576).toFixed(2) + ' MB) — İnternet yokken otomatik açılır.';
+      });
+    } else if (_kksSideTab === 'prefs' && !document.getElementById('y28-ks-slope-cfg')) {
+      var sc = document.createElement('div');
+      sc.id = 'y28-ks-slope-cfg';
+      sc.className = 'y28-ks-card ok';
+      sc.innerHTML =
+        '<strong>⚠️ Canlı Sürüş Dik Eğim Alarm Eşiği</strong>' +
+        '<div class="muted" style="font-size:.72rem">Katlanır e-bisiklet, scooter veya yürüyüşte belirlediğiniz yokuş eğimine gelince sesli ve görsel uyarı verir.</div>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+          [0, 8, 10, 12, 14, 18].map(function (v) {
+            var on = ((ext.slopeWarnPct || 0) === v);
+            return '<button type="button" class="y28-lm-chip' + (on ? ' active' : '') + '" onclick="window.y28KksSetSlopeWarn14(' + v + ')">' + (v === 0 ? 'Kapalı' : ('%' + v + '+')) + (on ? ' ✓' : '') + '</button>';
+          }).join('') +
+        '</div>' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:.76rem;cursor:pointer">' +
+          '<input type="checkbox"' + (ext.slopeSound !== false ? ' checked' : '') + ' onchange="var e=JSON.parse(localStorage.getItem(\'' + LS_KKS_EXT14 + '\')||\'{\\\"slopeWarnPct\\\":14}\');e.slopeSound=this.checked;localStorage.setItem(\'' + LS_KKS_EXT14 + '\',JSON.stringify(e));"> Dik eğimde uyarı sesi çal' +
+        '</label>';
+      body.appendChild(sc);
+    }
+  }
+  window.y28KksSwitchSide = function (tab) {
+    if (typeof origSwitchSide14 === 'function') origSwitchSide14(tab);
+    setTimeout(enrichKksSide14, 15);
+  };
+  var origOpenSide14 = window.y28KksOpenSide;
+  window.y28KksOpenSide = function (tab) {
+    if (typeof origOpenSide14 === 'function') origOpenSide14(tab);
+    setTimeout(enrichKksSide14, 15);
+  };
+
+  /* KKS Açıldığında Tile Canvas + Canlı Kayıt HUD + Motor Seçiciyi Yerleştir */
+  function upgradeKksStage14() {
+    var m = document.getElementById('y28-kks-modal'); if (!m) return;
+    var ext = kksReadExt14();
+    m.classList.toggle('kks-tile-mode', ext.engine === 'tile');
+
+    var layer = document.getElementById('y28-kks-3d-layer') || m.querySelector('.y28-kks-stage');
+    if (layer && !document.getElementById('y28-kks-tile-cv')) {
+      var cv = document.createElement('canvas'); cv.id = 'y28-kks-tile-cv';
+      layer.insertBefore(cv, layer.firstChild);
+    }
+    var stage = m.querySelector('.y28-kks-stage');
+    if (stage && !document.getElementById('y28-kks-slope-alert')) {
+      var sa = document.createElement('div'); sa.id = 'y28-kks-slope-alert';
+      stage.appendChild(sa);
+    }
+
+    var tools = m.querySelector('.y28-kks-tools');
+    if (tools && !document.getElementById('y28-kks-eng-btn')) {
+      var engBtn = document.createElement('button');
+      engBtn.type = 'button'; engBtn.id = 'y28-kks-eng-btn';
+      engBtn.className = 'y28-kks-eng-pill' + (ext.engine === 'tile' ? ' off-on' : '');
+      engBtn.textContent = ext.engine === 'tile' ? '📴 Çevrim Dışı / Açık Harita ✓' : '🌐 Google Harita (Çevrim Dışına Geç)';
+      engBtn.onclick = function () { window.y28KksToggleEngine14(); };
+      tools.insertBefore(engBtn, tools.firstChild);
+
+      var recBtn = document.createElement('button');
+      recBtn.type = 'button'; recBtn.id = 'y28-kks-rec-btn'; recBtn.className = 'y28-kks-chip';
+      recBtn.textContent = '🔴 Canlı İz Kaydet';
+      recBtn.onclick = function () { window.y28KksStartLiveRec14(); };
+      tools.insertBefore(recBtn, engBtn.nextSibling);
+
+      var dlShortcut = document.createElement('button');
+      dlShortcut.type = 'button'; dlShortcut.className = 'y28-kks-chip';
+      dlShortcut.textContent = '📥 Bölge İndir';
+      dlShortcut.onclick = function () { window.y28KksOpenSide('offline'); };
+      tools.insertBefore(dlShortcut, recBtn.nextSibling);
+    }
+
+    var bot = m.querySelector('.y28-kks-bot');
+    if (bot && !document.getElementById('y28-kks-rec-hud')) {
+      var hud = document.createElement('div'); hud.id = 'y28-kks-rec-hud';
+      hud.innerHTML =
+        '<div class="y28-kks-rec-grid">' +
+          '<div class="y28-kks-rec-box"><strong id="y28-rk-spd">0.0 km/s</strong><small>Anlık Hız</small></div>' +
+          '<div class="y28-kks-rec-box"><strong id="y28-rk-dst">0 m</strong><small>Mesafe</small></div>' +
+          '<div class="y28-kks-rec-box"><strong id="y28-rk-tm">00:00:00</strong><small>Süre</small></div>' +
+          '<div class="y28-kks-rec-box"><strong id="y28-rk-clm">↑0 m</strong><small>Tırmanış / Rakım</small></div>' +
+          '<div class="y28-kks-rec-box"><strong id="y28-rk-slp">%0.0 / 0.0°</strong><small>Anlık Eğim</small></div>' +
+        '</div>' +
+        '<div class="y28-kks-rec-row">' +
+          '<span style="font-size:.72rem;color:#F1C40F">🔴 Canlı GPS İz Kaydı Etkin • Eşik: %' + (ext.slopeWarnPct || 14) + '+</span>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+            '<button type="button" id="y28-rk-pause-btn" class="btn-o btn-sm" style="color:#fff" onclick="window.y28KksTogglePauseRec14()">⏸ Duraklat</button>' +
+            '<button type="button" class="btn-ok btn-sm" onclick="window.y28KksStopAndSaveRec14(false)">💾 Bitir &amp; Kaydet</button>' +
+            '<button type="button" class="btn-d btn-sm" onclick="window.y28KksStopAndSaveRec14(true)">✕ İptal</button>' +
+          '</div>' +
+        '</div>';
+      bot.parentNode.insertBefore(hud, document.getElementById('y28-kks-elev-panel') || bot);
+    }
+
+    /* Tile modunda SVG tıklama noktalarını bizim canlı koordinata göre tam isabetli ekle */
+    var svg = document.getElementById('y28-kks-svg');
+    if (svg && !svg._y2814Click) {
+      svg._y2814Click = true;
+      svg.addEventListener('click', function (e) {
+        if (kksReadExt14().engine !== 'tile') return;
+        var st = kksReadState();
+        if (st.tool === 'pan') return;
+        e.stopImmediatePropagation();
+        var rect = svg.getBoundingClientRect();
+        var z = Math.max(3, Math.min(18, Math.round(st.zoom || 14)));
+        var cPx = kksLatLonToPx14(st.lat, st.lon, z);
+        var ll = kksPxToLatLon14(cPx.x + (e.clientX - rect.left - rect.width / 2), cPx.y + (e.clientY - rect.top - rect.height / 2), z);
+        var pt = { lat: ll.lat, lon: ll.lon };
+        st.points = Array.isArray(st.points) ? st.points : [];
+        st.points.push(pt);
+        kksWriteState(st);
+        renderKksOverlaySynced14();
+        if (navigator.onLine) {
+          fetch('https://api.open-meteo.com/v1/elevation?latitude=' + pt.lat.toFixed(5) + '&longitude=' + pt.lon.toFixed(5))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              if (j && Array.isArray(j.elevation) && typeof j.elevation[0] === 'number') {
+                var st2 = kksReadState();
+                var lastP = st2.points && st2.points[st2.points.length - 1];
+                if (lastP) { lastP.ele = j.elevation[0]; kksWriteState(st2); renderKksOverlaySynced14(); }
+              }
+            }).catch(function () {});
+        }
+      }, true);
+    }
+
+    bindTileCanvasInteraction14();
+    updateRecHud14();
+    if (ext.engine === 'tile') renderKksTileMap14();
+  }
+
+  var origOpenKks14 = window.openKKSGocebe;
+  window.openKKSGocebe = function () {
+    var r = origOpenKks14 ? origOpenKks14.apply(this, arguments) : undefined;
+    setTimeout(upgradeKksStage14, 80);
+    setTimeout(upgradeKksStage14, 260);
+    return r;
+  };
+  window.addEventListener('resize', function () {
+    if (document.getElementById('y28-kks-modal')?.classList.contains('open') && kksReadExt14().engine === 'tile') {
+      renderKksTileMap14();
+    }
+  });
+
 })();
 </script>
-<!-- PATCH_END: YAMA_28_13_MASTER -->
+<!-- PATCH_END: YAMA_28_14_MASTER -->
 </body>
 </html>

@@ -1,8 +1,8 @@
 {
-  "version": "28.13",
+  "version": "28.14",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T00:42:00+03:00",
-  "notes": "Yama 28.13: Giriş Dil & Adres Tespit Kapısı, Parça 11 Çakışmasız Bağımsız 45 Dil Seçici, 3 Motorlu GPS/Manuel Adres Tespit Merkezi ve Cep Telefonu İnternet Tarayıcısı (100dvh / tek sıra üst çubuk) Kesin Düzenlemesi.",
+  "releasedAt": "2026-12-19T00:52:00+03:00",
+  "notes": "Yama 28.14 (7 Maddelik Plan 1/3): KKS – Göçebe Gerçek Çevrim Dışı Harita Motoru (OSM / OpenTopoMap / Esri + IndexedDB Kare İndirici) ve Canlı GPS İz Kaydı + %14+ Dik Eğim Sesli/Görsel Alarmı.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
