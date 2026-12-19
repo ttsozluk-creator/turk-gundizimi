@@ -1,5 +1,5 @@
-// Türk Gündizimi — Yama 31.0 GökTamga Büyük Final Hizmet Çalışanı (Service Worker — Eski Önbellekleri Zorla Temizler)
-const CACHE_NAME = 'turk-gundizimi-v31.0';
+// Türk Gündizimi Çalışması — Yama 31.1 Hizmet Çalışanı (Eski Önbellek Kilidini Zorla Kırar)
+const CACHE_NAME = 'turk-gundizimi-v31.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ self.addEventListener('install', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => caches.open(CACHE_NAME))
-      .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u))))
+      .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => r.ok ? cache.put(u, r) : null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -45,8 +45,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isNav = req.mode === 'navigate' || /index\.html$/i.test(url.pathname) || url.pathname.endsWith('/');
   event.respondWith(
-    fetch(req).then((res) => {
+    fetch(isNav ? new Request(req, { cache: 'no-cache' }) : req).then((res) => {
       if (res && res.status === 200) {
         const clone = res.clone();
         caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});

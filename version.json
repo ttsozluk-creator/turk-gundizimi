@@ -1,8 +1,8 @@
 {
-  "version": "31.0",
+  "version": "31.1",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T16:25:00+03:00",
-  "notes": "Yama 31.0 GökTamga Büyük Final (6/6 Parça): Sıfır Çökme & Sıfır `?.`, 4.2sn Ay+Yıldız Açılışı, Sağa/Sola Kaydırarak Kapanan Bildirimler, 3–9 Özelleştirilebilir Widget, Sağ/Sol Kenar 🐞 Hata Bildiricisi (ttsozluk@gmail.com), 1/3 Ekran Uyumlu Takvim & 7 Günlük Çekmece, 40.000+ Çok Alfabeli Radyo/TV + Mini Radyo PiP, Arı Türk 2 Kutu & Tam Damga, Yaşam Ayrı Kapat, 5 Kuşaklı Harita & 5 Oyun (Sudoku/YZ Satranç/Tetris/2048/Damga Hafıza), 36 Ülke Acil & Resmî Süre Takipçisi ve GökTamga 6 Düzenlik Klavye (HTML + Android APK Sistem Klavyesi).",
+  "releasedAt": "2026-12-19T17:35:00+03:00",
+  "notes": "Yama 31.1: Türk Gündizimi Çalışması, 4 Bölümde Sürgülü/Tekerlek/Düz/Izgara Seçici, Tam Ekran Yaşam Merkezi Araçları, Ortak Eğlence Puanı, Büyütülmüş Takvim Tarihleri & Canlı Namaz Vakti, Tek Tık Radyo/TV Kartları + 3sn Süzgeç Bildirimi, KKS Tek Tuş Harita Döngüsü ve GökTamga 6 Düzenlik Klavye.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
