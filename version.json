@@ -1,8 +1,8 @@
 {
-  "version": "28.17",
+  "version": "28.18",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T10:00:00+03:00",
-  "notes": "Yama 28.17: Sol/Sağ Alt Ay-Yıldızlı Selçuklu Yıldızı Çarpışma Açılışı, Büyük Amblemli & Tam Tarih Hesaplı Hakkında (66 Kayıt), Eski Sarı Şerit & Mobil 5'li Alt Çubuk Kesin Temizliği, Tek TRT Radyo/TV, Tam Ekran KKS–Göçebe Harita ve PC/Mobil/APK Şekil Onarımı.",
+  "releasedAt": "2026-12-19T10:35:00+03:00",
+  "notes": "Yama 28.18 Final Tam Sürüm (Aşama 1–4): 45 Dil & Tam İngilizce Canlı Motoru, Yönetim Dil Aktifleştirme, Masaüstü 9'lu Üst Şerit & 3×3 Kare Bölümler, 20 Bölge Acil & Resmî Yerler, Android Telefonlar (Honor, Samsung, Xiaomi, Genel) Pil & Güvenlik Merkezi, Tek TRT Radyo/TV, Tam Ekran KKS – Göçebe ve Otomatik Eski Önbellek Temizliği.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
