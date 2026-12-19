@@ -1,7 +1,7 @@
 {
   "name": "Türk Gündizimi Çalışması — 13 Dünya Takvimi, Yaşam & GökTamga",
   "short_name": "Türk Gündizimi",
-  "description": "Yama 31.3 (4 Ortam Optimize): Hafif WebP/R8 APK, iPhone 180px İkon & Ses Kilidi, PC file:// Koruması, Dinamik theme-color, GökTamga Klavye, 11 Efektli 3B Sürgü, 45/45 Dil",
+  "description": "Yama 31.4 (Temiz Mimari & 4 Ortam Final): Sade Takvim, Gerçek 100vw Tam Ekran, Sağ Kenar İnce Ayar Çizgisi & Kaybolmayan Alt Widget, Ortalı Büyük 11 Efektli 3B Sürgü, 36/36 SVG Bayraklı Acil, Temiz Radyo/TV, GökTamga Klavye",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

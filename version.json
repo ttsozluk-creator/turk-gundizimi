@@ -1,8 +1,8 @@
 {
-  "version": "31.3",
+  "version": "31.4",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T19:50:00+03:00",
-  "notes": "Yama 31.3 — 4 Ortam Optimizasyonu & Hafif APK: Boyutlandırılmış WebP Mipmap İkonları, ProGuard -keep Korumalı R8 Sıkıştırma + DebugProbesKt.bin Temizliği, APK İçinde sw.js Dışlama, iPhone 180px Şeffafsız apple-touch-icon.png & Ses Kilidi, PC file:// CORS Koruması, Dinamik theme-color ve Doğru appId (com.iptes.turkgundizimi).",
+  "releasedAt": "2026-12-19T20:30:00+03:00",
+  "notes": "Yama 31.4 — Temiz Mimari & 4 Ortam Final: Sade Tek Başına Takvim (Eski .top-grid & .tabs Kapatıldı), Gerçek 100vw Tam Ekran, Sağ/Sol Kenar İnce Ayar Çizgisi & Kaybolmayan Alt Widget Kurtarma, Ortalı Büyük 11 Efektli 3B Sürgü, Yalnızca 8 Araçlı Temiz Yaşam Merkezi, 36/36 Gerçek SVG Bayraklı Acil & Temiz Radyo/TV.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
