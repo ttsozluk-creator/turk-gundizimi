@@ -1,23 +1,23 @@
 {
   "name": "Türk Gündizimi Çalışması — 13 Dünya Takvimi, Yaşam & GökTamga",
   "short_name": "Türk Gündizimi",
-  "description": "Yama 31.2 Kesin Toplu Final (5 Grup): Android Tam İzinler & Yerel TTS, GökTamga Rakam Satırlı & Büyük Tuşlu Klavye, 11 Efektli 3B Sürgü Motoru, 1 Adım Geri Tuşu, Minik Böcek İkonu, Takvim Tam/Orta/Küçük Onarımı, Radyo/TV Kilitlenme Sonu ve 45/45 Dil",
+  "description": "Yama 31.3 (4 Ortam Optimize): Hafif WebP/R8 APK, iPhone 180px İkon & Ses Kilidi, PC file:// Koruması, Dinamik theme-color, GökTamga Klavye, 11 Efektli 3B Sürgü, 45/45 Dil",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#091322",
-  "theme_color": "#0082B3",
+  "theme_color": "#091322",
   "lang": "tr",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
