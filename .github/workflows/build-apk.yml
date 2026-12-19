@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Web Dosyalarini Hazirla (Yama 31.4 Kesin Toplu Final)
+      - name: Web Dosyalarini Hazirla (Yama 31.5 Kesin Toplu Final)
         run: |
           mkdir -p www
           cp index.html www/
@@ -43,7 +43,7 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Android Tam Izinler, WebP Ikon Optimizasyonu, R8/ProGuard, Yerel TTS, PiP ve GokTamga v31.4
+      - name: Android Tam Izinler, WebP Ikon Optimizasyonu, R8/ProGuard, Yerel TTS, PiP ve GokTamga v31.5
         run: |
           python3 -m pip install --quiet pillow || pip3 install --quiet pillow || true
           python3 - << 'PYEOF'
@@ -98,7 +98,7 @@ jobs:
           # 0B) R8 Kod/Kaynak Sikistirma + DebugProbesKt.bin Temizligi + Guvenli ProGuard -keep Kurallari
           pg_path = "android/app/proguard-rules.pro"
           pg_lines = [
-              "# Turk Gundizimi Yama 31.4 - R8 Korumalari",
+              "# Turk Gundizimi Yama 31.5 - R8 Korumalari",
               "-keep class com.iptes.turkgundizimi.** { *; }",
               "-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }",
               "-keep class com.getcapacitor.** { *; }",
@@ -134,7 +134,7 @@ jobs:
           '''
           open(os.path.join(res_xml_dir, "goktamga_method.xml"), "w", encoding="utf-8").write(method_xml.strip() + "\n")
 
-          # 2) Ozgun GokTamga v31.4 Android InputMethodService (Ust 1-0 Rakam Satiri + Damga Altinda Okunus Ipucu + Kucuk/Orta/Buyuk Tus Yuksekligi + Sade Koyu Tema)
+          # 2) Ozgun GokTamga v31.5 Android InputMethodService (Ust 1-0 Rakam Satiri + Damga Altinda Okunus Ipucu + Kucuk/Orta/Buyuk Tus Yuksekligi + Sade Koyu Tema)
           ime_java = r'''package com.iptes.turkgundizimi;
 
           import android.content.Context;
@@ -160,7 +160,7 @@ jobs:
               private LinearLayout rootView;
 
               private static final String[] LAYOUT_NAMES = {
-                  "Eski Gök", "Yeni Gök", "TR Q", "Tatar Lat", "Tatar Kiril", "123"
+                  "Eski Gök", "Yeni Gök", "TR Q", "AZ", "KZ", "KG", "UZ", "Tatar Lat", "Tatar Kiril", "123"
               };
               private static final String[] SIZE_NAMES = { "K", "O", "B" };
               private static final int[] ROW_DP = { 38, 46, 54 };
@@ -192,7 +192,31 @@ jobs:
                       {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"\u015F",""},{"i",""}},
                       {{"z",""},{"x",""},{"c",""},{"v",""},{"b",""},{"n",""},{"m",""},{"\u00F6",""},{"\u00E7",""},{".",""}}
                   },
-                  // 3: Tatarca Latin (34'lu)
+                  // 3: Azerbaycan
+                  {
+                      {{"q",""},{"ü",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"i",""},{"o",""},{"p",""},{"ö",""},{"ğ",""}},
+                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"ı",""},{"ə",""}},
+                      {{"z",""},{"x",""},{"c",""},{"v",""},{"b",""},{"n",""},{"m",""},{"ç",""},{"ş",""},{".",""}}
+                  },
+                  // 4: Kazakca
+                  {
+                      {{"ә","ä"},{"і","i"},{"ң","ñ"},{"ғ","ğ"},{"ү","ü"},{"ұ","u"},{"қ","q"},{"ө","ö"},{"һ","h"},{"й","y"},{"у","u"}},
+                      {{"ф","f"},{"ы","ı"},{"в","v"},{"а","a"},{"п","p"},{"р","r"},{"о","o"},{"л","l"},{"д","d"},{"ж","j"},{"е","e"}},
+                      {{"я","ya"},{"ч","ç"},{"с","s"},{"м","m"},{"и","i"},{"т","t"},{"б","b"},{"к","k"},{"н","n"},{"г","g"},{"ш","ş"}}
+                  },
+                  // 5: Kirgizca
+                  {
+                      {{"й","y"},{"ц","ts"},{"у","u"},{"к","k"},{"е","e"},{"н","n"},{"г","g"},{"ш","ş"},{"з","z"},{"х","h"},{"ү","ü"}},
+                      {{"ф","f"},{"ы","ı"},{"в","v"},{"а","a"},{"п","p"},{"р","r"},{"о","o"},{"л","l"},{"д","d"},{"ж","c"},{"ө","ö"}},
+                      {{"я","ya"},{"ч","ç"},{"с","s"},{"м","m"},{"и","i"},{"т","t"},{"б","b"},{"ю","yu"},{"ң","ñ"},{"э","e"},{".",""}}
+                  },
+                  // 6: Ozbekce
+                  {
+                      {{"q",""},{"w",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"i",""},{"o",""},{"p",""},{"oʻ",""},{"gʻ",""}},
+                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"sh",""},{"ch",""}},
+                      {{"z",""},{"x",""},{"c",""},{"v",""},{"b",""},{"n",""},{"m",""},{"ng",""},{"ʼ",""},{".",""}}
+                  },
+                  // 7: Tatarca Latin (34'lu)
                   {
                       {{"q",""},{"w",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"i",""},{"o",""},{"p",""},{"\u00E4",""},{"\u00FC",""}},
                       {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"\u015F",""},{"\u0131",""},{"\u00F6",""}},
@@ -320,7 +344,7 @@ jobs:
                       for (final String[] pair : row) {
                           final String rawK = pair[0];
                           final String hint = pair[1];
-                          final String outK = (shiftOn && curLayout >= 2 && curLayout <= 4) ? rawK.toUpperCase() : rawK;
+                          final String outK = (shiftOn && curLayout >= 2 && curLayout <= 8) ? rawK.toUpperCase() : rawK;
                           final String disp = (showHints && hint != null && hint.length() > 0) ? (outK + "\n" + hint) : outK;
                           Button b = makeKey(disp, keyBg, keyFg, (showHints && hint.length() > 0) ? (fontSp - 2) : fontSp, stroke);
                           b.setLineSpacing(0f, 0.88f);
@@ -410,7 +434,7 @@ jobs:
           }
           '''
           open(os.path.join(pkg_dir, "GokTamgaImeService.java"), "w", encoding="utf-8").write(ime_java.strip() + "\n")
-          print("GokTamgaImeService.java v31.4 uretildi.")
+          print("GokTamgaImeService.java v31.5 uretildi.")
 
           # 3) AndroidManifest.xml: TUM GEREKLI IZINLER + PiP + Cleartext + GokTamga Sistem Klavyesi
           mf_path = "android/app/src/main/AndroidManifest.xml"
@@ -589,7 +613,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
           NEW_VC=$((1000 + ${{ github.run_number }}))
           sed -i "s/versionCode [0-9]*/versionCode ${NEW_VC}/g" android/app/build.gradle
-          sed -i "s/versionName \"[^\"]*\"/versionName \"31.4.${{ github.run_number }}\"/g" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"31.5.${{ github.run_number }}\"/g" android/app/build.gradle
 
       - name: Imzali Release APK Derle
         env:
@@ -612,6 +636,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Turk Gundizimi Calismasi (Yama 31.4 — Kesin Toplu Final)
+          name: Turk Gundizimi Calismasi (Yama 31.5 — Kesin Toplu Final)
           files: Turk_Gundizimi.apk
           make_latest: true
