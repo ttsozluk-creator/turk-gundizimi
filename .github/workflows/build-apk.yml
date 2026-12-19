@@ -132,3 +132,4 @@ jobs:
           name: Turk Gundizimi (Yama 30.0)
           files: Turk_Gundizimi.apk
           make_latest: true
+
