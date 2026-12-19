@@ -1,5 +1,5 @@
-// Türk Gündizimi — Yama 28.18 Final Çevrimdışı PWA & Paylaşım Hizmet Çalışanı (Service Worker)
-const CACHE_NAME = 'turk-gundizimi-v28.18';
+// Türk Gündizimi — Yama 31.0 GökTamga Büyük Final Hizmet Çalışanı (Service Worker — Eski Önbellekleri Zorla Temizler)
+const CACHE_NAME = 'turk-gundizimi-v31.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,9 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => caches.open(CACHE_NAME))
       .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u))))
       .then(() => self.skipWaiting())
   );
