@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Web Dosyalarini Hazirla (Yama 31.0 GokTamga Tam Paket)
+      - name: Web Dosyalarini Hazirla (Yama 31.2 Kesin Toplu Final)
         run: |
           mkdir -p www
           cp index.html www/
@@ -42,31 +42,42 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Android PiP, Medya User-Agent ve Ozgun GokTamga Sistem Klavyesi Yamasi (Yama 31.0)
+      - name: Android Tam Izinler, Yerel TTS, PiP, Uygulama Simgesi ve GokTamga v31.2 Sistem Klavyesi
         run: |
           python3 - << 'PYEOF'
-          import os, re
+          import os, re, shutil
 
           pkg_dir = "android/app/src/main/java/com/iptes/turkgundizimi"
-          res_xml_dir = "android/app/src/main/res/xml"
+          res_dir = "android/app/src/main/res"
+          res_xml_dir = os.path.join(res_dir, "xml")
           os.makedirs(pkg_dir, exist_ok=True)
           os.makedirs(res_xml_dir, exist_ok=True)
 
-          # 1) Ozgun GokTamga Sistem Klavyesi XML (goktamga_method.xml)
+          # 0) Guncel Selcuklu Yildizi Uygulama Simgesini Android mipmap klasorlerine esitle
+          src_ico = "icon-512.png" if os.path.exists("icon-512.png") else ("icon-192.png" if os.path.exists("icon-192.png") else "")
+          if src_ico:
+              for dens in ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
+                  dpath = os.path.join(res_dir, dens)
+                  if os.path.isdir(dpath):
+                      for target_nm in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                          tp = os.path.join(dpath, target_nm)
+                          if os.path.exists(tp):
+                              shutil.copyfile(src_ico, tp)
+              print("Uygulama simgesi mipmap klasorlerine esitlendi:", src_ico)
+
+          # 1) GokTamga Sistem Klavyesi XML (goktamga_method.xml — tam Turkce karakterli)
           method_xml = '''<?xml version="1.0" encoding="utf-8"?>
           <input-method xmlns:android="http://schemas.android.com/apk/res/android"
               android:isDefault="false">
               <subtype
-                  android:label="GokTamga (Gokturkce / Turkce / Tatarca)"
+                  android:label="GökTamga Klavye (Göktürkçe • Türkçe • Tatarca)"
                   android:imeSubtypeLocale="tr_TR"
                   android:imeSubtypeMode="keyboard" />
           </input-method>
           '''
           open(os.path.join(res_xml_dir, "goktamga_method.xml"), "w", encoding="utf-8").write(method_xml.strip() + "\n")
 
-          # 2) Ozgun GokTamga Android InputMethodService (GokTamgaImeService.java)
-          # 6 duzen: Eski Gokturk, Yeni Gokturk, Turkce Q, Tatarca Latin, Tatarca Kiril, 123/Sembol
-          # + Samsung / Gboard sistem klavye degistirme (🌐) tusu + Koyu/Mavi/Acik tema gecisi
+          # 2) Ozgun GokTamga v31.2 Android InputMethodService (Ust 1-0 Rakam Satiri + Damga Altinda Okunus Ipucu + Kucuk/Orta/Buyuk Tus Yuksekligi + Sade Koyu Tema)
           ime_java = r'''package com.iptes.turkgundizimi;
 
           import android.content.Context;
@@ -85,13 +96,18 @@ jobs:
 
           public class GokTamgaImeService extends InputMethodService {
               private int curLayout = 0; // 0:EskiGok, 1:YeniGok, 2:TR_Q, 3:TT_Lat, 4:TT_Cyr, 5:Sym
-              private int curTheme = 0;  // 0:KoyuMavi, 1:Koyu, 2:Acik, 3:TurkuazAltin
+              private int curTheme = 0;  // 0:KoyuMavi, 1:SafKoyu, 2:Acik, 3:TurkuazAltin
+              private int keySize = 1;   // 0:Kucuk(38dp), 1:Orta(46dp), 2:Buyuk(54dp)
               private boolean shiftOn = false;
+              private boolean showHints = true;
               private LinearLayout rootView;
 
               private static final String[] LAYOUT_NAMES = {
-                  "Eski Gok", "Yeni Gok", "TR Q", "Tatar Lat", "Tatar Kiril", "123"
+                  "Eski Gök", "Yeni Gök", "TR Q", "Tatar Lat", "Tatar Kiril", "123"
               };
+              private static final String[] SIZE_NAMES = { "K", "O", "B" };
+              private static final int[] ROW_DP = { 38, 46, 54 };
+              private static final String[] NUM_ROW = { "1","2","3","4","5","6","7","8","9","0" };
               private static final String[] READY_WORDS = {
                   "\uD803\uDC45\uD803\uDC07\uD803\uDC3C\uD803\uDC1A",
                   "\uD803\uDC00\uD803\uDC3E\uD803\uDC00\uD803\uDC24\uD803\uDC20\uD803\uDC03\uD803\uDC1A\uD803\uDC20\uD803\uDC00\uD803\uDC3C",
@@ -99,42 +115,43 @@ jobs:
                   "Esenlikler", "Kutlu olsun"
               };
 
-              private static final String[][][] ROWS = {
-                  // 0: Eski Gokturk
+              // Her tus: { karakter, alt okunus ipucu }
+              private static final String[][][][] ROWS = {
+                  // 0: Eski Gokturk (Damga + altinda okunus)
                   {
-                      {"\uD803\uDC00","\uD803\uDC03","\uD803\uDC06","\uD803\uDC07","\uD803\uDC09","\uD803\uDC0B","\uD803\uDC11","\uD803\uDC13","\uD803\uDC0D","\uD803\uDC0F"},
-                      {"\uD803\uDC34","\uD803\uDC1A","\uD803\uDC1E","\uD803\uDC20","\uD803\uDC22","\uD803\uDC23","\uD803\uDC24","\uD803\uDC2D","\uD803\uDC2F","\uD803\uDC32"},
-                      {"\uD803\uDC3A","\uD803\uDC3C","\uD803\uDC3D","\uD803\uDC3E","\uD803\uDC41","\uD803\uDC43","\uD803\uDC45","\uD803\uDC16","\uD803\uDC18","\uD803\uDC14"}
+                      {{"\uD803\uDC00","a/e"},{"\uD803\uDC03","\u0131/i"},{"\uD803\uDC06","o/u"},{"\uD803\uDC07","\u00F6/\u00FC"},{"\uD803\uDC09","ab"},{"\uD803\uDC0B","eb"},{"\uD803\uDC11","ad"},{"\uD803\uDC13","ed"},{"\uD803\uDC0D","a\u011F"},{"\uD803\uDC0F","eg"}},
+                      {{"\uD803\uDC34","ak"},{"\uD803\uDC1A","ek"},{"\uD803\uDC1E","al"},{"\uD803\uDC20","el"},{"\uD803\uDC22","m"},{"\uD803\uDC23","an"},{"\uD803\uDC24","en"},{"\uD803\uDC2D","\u00F1"},{"\uD803\uDC2F","p"},{"\uD803\uDC32","\u00E7"}},
+                      {{"\uD803\uDC3A","ar"},{"\uD803\uDC3C","er"},{"\uD803\uDC3D","as"},{"\uD803\uDC3E","es"},{"\uD803\uDC41","\u015F"},{"\uD803\uDC43","at"},{"\uD803\uDC45","et"},{"\uD803\uDC16","ay"},{"\uD803\uDC18","ey"},{"\uD803\uDC14","z"}}
                   },
-                  // 1: Yeni Gokturk (Ses Esasli)
+                  // 1: Yeni Gokturk (Ses Esasli + altinda harf)
                   {
-                      {"\uD803\uDC00","\uD803\uDC01","\uD803\uDC03","\uD803\uDC06","\uD803\uDC07","\uD803\uDC38","\uD803\uDC1C","\uD803\uDC36","\uD803\uDC21","\uD803\uDC26"},
-                      {"\uD803\uDC09","\uD803\uDC32","\uD803\uDC13","\uD803\uDC2F","\uD803\uDC0F","\uD803\uDC0D","\uD803\uDC34","\uD803\uDC1A","\uD803\uDC20","\uD803\uDC22"},
-                      {"\uD803\uDC24","\uD803\uDC2D","\uD803\uDC3C","\uD803\uDC3E","\uD803\uDC41","\uD803\uDC45","\uD803\uDC0B","\uD803\uDC18","\uD803\uDC14","\u205A"}
+                      {{"\uD803\uDC00","a"},{"\uD803\uDC01","e"},{"\uD803\uDC03","\u0131/i"},{"\uD803\uDC06","o/u"},{"\uD803\uDC07","\u00F6/\u00FC"},{"\uD803\uDC38","ok"},{"\uD803\uDC1C","\u00F6k"},{"\uD803\uDC36","\u0131k"},{"\uD803\uDC21","lt"},{"\uD803\uDC26","nt"}},
+                      {{"\uD803\uDC09","b"},{"\uD803\uDC32","c/\u00E7"},{"\uD803\uDC13","d"},{"\uD803\uDC2F","f/p"},{"\uD803\uDC0F","g"},{"\uD803\uDC0D","\u011F"},{"\uD803\uDC34","h/k"},{"\uD803\uDC1A","k"},{"\uD803\uDC20","l"},{"\uD803\uDC22","m"}},
+                      {{"\uD803\uDC24","n"},{"\uD803\uDC2D","\u00F1"},{"\uD803\uDC3C","r"},{"\uD803\uDC3E","s"},{"\uD803\uDC41","\u015F"},{"\uD803\uDC45","t"},{"\uD803\uDC0B","v"},{"\uD803\uDC18","y"},{"\uD803\uDC14","z"},{"\u205A",":"}}
                   },
                   // 2: Turkce Q
                   {
-                      {"q","w","e","r","t","y","u","\u0131","o","p","\u011F","\u00FC"},
-                      {"a","s","d","f","g","h","j","k","l","\u015F","i"},
-                      {"z","x","c","v","b","n","m","\u00F6","\u00E7","."}
+                      {{"q",""},{"w",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"\u0131",""},{"o",""},{"p",""},{"\u011F",""},{"\u00FC",""}},
+                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"\u015F",""},{"i",""}},
+                      {{"z",""},{"x",""},{"c",""},{"v",""},{"b",""},{"n",""},{"m",""},{"\u00F6",""},{"\u00E7",""},{".",""}}
                   },
                   // 3: Tatarca Latin (34'lu)
                   {
-                      {"q","w","e","r","t","y","u","i","o","p","\u00E4","\u00FC"},
-                      {"a","s","d","f","g","h","j","k","l","\u015F","\u0131","\u00F6"},
-                      {"z","x","c","\u00E7","v","b","n","\u00F1","m","\u011F"}
+                      {{"q",""},{"w",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"i",""},{"o",""},{"p",""},{"\u00E4",""},{"\u00FC",""}},
+                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"\u015F",""},{"\u0131",""},{"\u00F6",""}},
+                      {{"z",""},{"x",""},{"c",""},{"\u00E7",""},{"v",""},{"b",""},{"n",""},{"\u00F1",""},{"m",""},{"\u011F",""}}
                   },
-                  // 4: Tatarca Kiril
+                  // 4: Tatarca Kiril (altinda Latin okunus ipucu)
                   {
-                      {"\u0439","\u0446","\u0443","\u043A","\u0435","\u043D","\u0433","\u0448","\u0437","\u0445","\u04AF"},
-                      {"\u0444","\u044B","\u0432","\u0430","\u043F","\u0440","\u043E","\u043B","\u0434","\u04D9","\u04E9"},
-                      {"\u044F","\u0447","\u0441","\u043C","\u0438","\u0442","\u0431","\u044E","\u0497","\u04A3","\u04BB"}
+                      {{"\u0439","y"},{"\u0446","ts"},{"\u0443","u"},{"\u043A","k"},{"\u0435","e"},{"\u043D","n"},{"\u0433","g"},{"\u0448","\u015F"},{"\u0437","z"},{"\u0445","x"},{"\u04AF","\u00FC"}},
+                      {{"\u0444","f"},{"\u044B","\u0131"},{"\u0432","v"},{"\u0430","a"},{"\u043F","p"},{"\u0440","r"},{"\u043E","o"},{"\u043B","l"},{"\u0434","d"},{"\u04D9","\u00E4"},{"\u04E9","\u00F6"}},
+                      {{"\u044F","ya"},{"\u0447","\u00E7"},{"\u0441","s"},{"\u043C","m"},{"\u0438","i"},{"\u0442","t"},{"\u0431","b"},{"\u044E","yu"},{"\u0497","c"},{"\u04A3","\u00F1"},{"\u04BB","h"}}
                   },
                   // 5: 123 / Sembol
                   {
-                      {"1","2","3","4","5","6","7","8","9","0"},
-                      {"-","/",":",";","(",")","\u20BA","&","@","\""},
-                      {".",",","?","!","'","\u2726","\u263E","\u2605","\u205A","\u2022"}
+                      {{"1",""},{"2",""},{"3",""},{"4",""},{"5",""},{"6",""},{"7",""},{"8",""},{"9",""},{"0",""}},
+                      {{"-",""},{"/",""},{":",""},{";",""},{"(",""},{")",""},{"\u20BA",""},{"&",""},{"@",""},{"\"",""}},
+                      {{".",""},{",",""},{"?",""},{"!",""},{"'",""},{"\u2726",""},{"\u263E",""},{"\u2605",""},{"\u205A",""},{"\u2022",""}}
                   }
               };
 
@@ -142,7 +159,7 @@ jobs:
               public View onCreateInputView() {
                   rootView = new LinearLayout(this);
                   rootView.setOrientation(LinearLayout.VERTICAL);
-                  rootView.setPadding(dp(4), dp(6), dp(4), dp(8));
+                  rootView.setPadding(dp(4), dp(5), dp(4), dp(8));
                   rebuildBoard();
                   return rootView;
               }
@@ -154,13 +171,15 @@ jobs:
               private void rebuildBoard() {
                   if (rootView == null) return;
                   rootView.removeAllViews();
-                  int bgCol = (curTheme == 2) ? Color.parseColor("#E8F2FA") : (curTheme == 1 ? Color.parseColor("#080E16") : (curTheme == 3 ? Color.parseColor("#004B6B") : Color.parseColor("#07162A")));
-                  int keyBg = (curTheme == 2) ? Color.WHITE : (curTheme == 1 ? Color.parseColor("#1D2733") : (curTheme == 3 ? Color.parseColor("#007BA7") : Color.parseColor("#133052")));
-                  int keyFg = (curTheme == 2) ? Color.parseColor("#0B2545") : Color.WHITE;
-                  int gold = Color.parseColor("#F1C40F");
+                  int bgCol   = (curTheme == 2) ? Color.parseColor("#E8F2FA") : (curTheme == 1 ? Color.parseColor("#0B0F14") : (curTheme == 3 ? Color.parseColor("#00415C") : Color.parseColor("#081426")));
+                  int keyBg   = (curTheme == 2) ? Color.WHITE : (curTheme == 1 ? Color.parseColor("#1A222D") : (curTheme == 3 ? Color.parseColor("#0A668A") : Color.parseColor("#132845")));
+                  int ctrlBg  = (curTheme == 2) ? Color.parseColor("#D5E5F2") : (curTheme == 1 ? Color.parseColor("#141B24") : Color.parseColor("#0F2038"));
+                  int keyFg   = (curTheme == 2) ? Color.parseColor("#0B2545") : Color.parseColor("#F4F8FC");
+                  int accent  = Color.parseColor("#F1C40F");
+                  int stroke  = (curTheme == 2) ? Color.parseColor("#B8D4E6") : Color.parseColor("#243E5E");
                   rootView.setBackgroundColor(bgCol);
 
-                  // Ust hazir sozcuk + duzen seridi
+                  // 1) Ust serit: Duzenler + Boyut (K/O/B) + Tema + Ipucu + Hazir Sozcukler
                   HorizontalScrollView hsv = new HorizontalScrollView(this);
                   hsv.setHorizontalScrollBarEnabled(false);
                   LinearLayout topBar = new LinearLayout(this);
@@ -169,24 +188,41 @@ jobs:
 
                   for (int i = 0; i < LAYOUT_NAMES.length; i++) {
                       final int li = i;
-                      Button lb = makeKey(LAYOUT_NAMES[i], li == curLayout ? Color.parseColor("#0095C8") : keyBg, Color.WHITE, 11, li == curLayout ? gold : Color.TRANSPARENT);
-                      lb.setPadding(dp(8), dp(4), dp(8), dp(4));
+                      Button lb = makeKey(LAYOUT_NAMES[i], li == curLayout ? Color.parseColor("#007BA7") : ctrlBg, li == curLayout ? Color.WHITE : keyFg, 11, li == curLayout ? accent : stroke);
+                      lb.setPadding(dp(8), dp(2), dp(8), dp(2));
                       LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
                       lp.setMargins(dp(2), 0, dp(2), 0);
                       lb.setLayoutParams(lp);
                       lb.setOnClickListener(v -> { curLayout = li; rebuildBoard(); });
                       topBar.addView(lb);
                   }
-                  Button thmBtn = makeKey("Tema", keyBg, gold, 11, gold);
+                  Button szBtn = makeKey("Boyut:" + SIZE_NAMES[keySize], ctrlBg, accent, 11, stroke);
+                  szBtn.setPadding(dp(7), dp(2), dp(7), dp(2));
+                  LinearLayout.LayoutParams spLP = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+                  spLP.setMargins(dp(2), 0, dp(2), 0);
+                  szBtn.setLayoutParams(spLP);
+                  szBtn.setOnClickListener(v -> { keySize = (keySize + 1) % 3; rebuildBoard(); });
+                  topBar.addView(szBtn);
+
+                  Button thmBtn = makeKey("Tema", ctrlBg, accent, 11, stroke);
+                  thmBtn.setPadding(dp(7), dp(2), dp(7), dp(2));
                   LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
-                  tp.setMargins(dp(3), 0, dp(3), 0);
+                  tp.setMargins(dp(2), 0, dp(2), 0);
                   thmBtn.setLayoutParams(tp);
                   thmBtn.setOnClickListener(v -> { curTheme = (curTheme + 1) % 4; rebuildBoard(); });
                   topBar.addView(thmBtn);
 
+                  Button hBtn = makeKey(showHints ? "Ipucu:Acik" : "Ipucu:Kapali", ctrlBg, keyFg, 10, stroke);
+                  hBtn.setPadding(dp(7), dp(2), dp(7), dp(2));
+                  LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+                  hp.setMargins(dp(2), 0, dp(2), 0);
+                  hBtn.setLayoutParams(hp);
+                  hBtn.setOnClickListener(v -> { showHints = !showHints; rebuildBoard(); });
+                  topBar.addView(hBtn);
+
                   for (final String w : READY_WORDS) {
-                      Button wb = makeKey(w, Color.parseColor("#14532D"), Color.WHITE, 11, Color.parseColor("#2ECC71"));
-                      wb.setPadding(dp(8), dp(4), dp(8), dp(4));
+                      Button wb = makeKey(w, ctrlBg, accent, 11, stroke);
+                      wb.setPadding(dp(8), dp(2), dp(8), dp(2));
                       LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
                       wp.setMargins(dp(2), 0, dp(2), 0);
                       wb.setLayoutParams(wp);
@@ -196,39 +232,62 @@ jobs:
                   hsv.addView(topBar);
                   rootView.addView(hsv);
 
-                  // Harf / Damga satirlari
-                  String[][] lay = ROWS[curLayout];
-                  for (String[] row : lay) {
+                  // 2) Ust Sabit 1-0 Rakam Satiri (Gboard gibi)
+                  LinearLayout numLay = new LinearLayout(this);
+                  numLay.setOrientation(LinearLayout.HORIZONTAL);
+                  numLay.setWeightSum(10);
+                  LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32));
+                  np.setMargins(0, dp(1), 0, dp(2));
+                  numLay.setLayoutParams(np);
+                  for (final String d : NUM_ROW) {
+                      Button nb = makeKey(d, ctrlBg, Color.parseColor("#7FE4FF"), 13, stroke);
+                      LinearLayout.LayoutParams nbp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                      nbp.setMargins(dp(2), 0, dp(2), 0);
+                      nb.setLayoutParams(nbp);
+                      nb.setOnClickListener(v -> commitStr(d));
+                      numLay.addView(nb);
+                  }
+                  rootView.addView(numLay);
+
+                  // 3) Ana Harf / Damga Satirlari (2 satir: Damga + altinda okunus ipucu)
+                  int rH = dp(ROW_DP[keySize]);
+                  int fontSp = (keySize == 2) ? 17 : ((keySize == 0) ? 13 : 15);
+                  String[][][] lay = ROWS[curLayout];
+                  for (String[][] row : lay) {
                       LinearLayout rLay = new LinearLayout(this);
                       rLay.setOrientation(LinearLayout.HORIZONTAL);
                       rLay.setWeightSum(row.length);
-                      LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+                      LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rH);
                       rp.setMargins(0, dp(2), 0, dp(2));
                       rLay.setLayoutParams(rp);
-                      for (final String k : row) {
-                          final String disp = (shiftOn && curLayout >= 2 && curLayout <= 4) ? k.toUpperCase() : k;
-                          Button b = makeKey(disp, keyBg, keyFg, 16, Color.parseColor("#264B73"));
+                      for (final String[] pair : row) {
+                          final String rawK = pair[0];
+                          final String hint = pair[1];
+                          final String outK = (shiftOn && curLayout >= 2 && curLayout <= 4) ? rawK.toUpperCase() : rawK;
+                          final String disp = (showHints && hint != null && hint.length() > 0) ? (outK + "\n" + hint) : outK;
+                          Button b = makeKey(disp, keyBg, keyFg, (showHints && hint.length() > 0) ? (fontSp - 2) : fontSp, stroke);
+                          b.setLineSpacing(0f, 0.88f);
                           LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
                           bp.setMargins(dp(2), 0, dp(2), 0);
                           b.setLayoutParams(bp);
-                          b.setOnClickListener(v -> commitStr(disp));
+                          b.setOnClickListener(v -> commitStr(outK));
                           rLay.addView(b);
                       }
                       rootView.addView(rLay);
                   }
 
-                  // Alt kontrol satiri: [Shift] [Klavye Degistir (Samsung/Gboard)] [GokTamga Bosluk] [Enter] [Sil]
+                  // 4) Alt Sade Kontrol Satiri (Rengarenk degil — tek uyumlu koyu/tema rengi)
                   LinearLayout bot = new LinearLayout(this);
                   bot.setOrientation(LinearLayout.HORIZONTAL);
-                  LinearLayout.LayoutParams bpRow = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+                  LinearLayout.LayoutParams bpRow = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
                   bpRow.setMargins(0, dp(3), 0, 0);
                   bot.setLayoutParams(bpRow);
 
-                  Button bSh = makeKey(shiftOn ? "ABC" : "abc", shiftOn ? Color.parseColor("#0095C8") : keyBg, keyFg, 12, gold);
+                  Button bSh = makeKey(shiftOn ? "ABC" : "abc", shiftOn ? Color.parseColor("#007BA7") : ctrlBg, shiftOn ? Color.WHITE : keyFg, 12, stroke);
                   bSh.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.3f));
                   bSh.setOnClickListener(v -> { shiftOn = !shiftOn; rebuildBoard(); });
 
-                  Button bSw = makeKey("Klavye", Color.parseColor("#0B4F6C"), gold, 11, gold);
+                  Button bSw = makeKey("Klavye", ctrlBg, accent, 11, accent);
                   bSw.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.5f));
                   bSw.setOnClickListener(v -> {
                       try {
@@ -237,15 +296,15 @@ jobs:
                       } catch (Exception ignored) {}
                   });
 
-                  Button bSp = makeKey("GokTamga", keyBg, gold, 13, gold);
+                  Button bSp = makeKey("GökTamga", keyBg, keyFg, 13, stroke);
                   bSp.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 3.6f));
                   bSp.setOnClickListener(v -> commitStr(" "));
 
-                  Button bEn = makeKey("Enter", Color.parseColor("#15803D"), Color.WHITE, 12, gold);
-                  bEn.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.4f));
+                  Button bEn = makeKey("\u21B5", ctrlBg, accent, 16, stroke);
+                  bEn.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.3f));
                   bEn.setOnClickListener(v -> commitStr("\n"));
 
-                  Button bDel = makeKey("Sil", Color.parseColor("#991B1B"), Color.WHITE, 12, gold);
+                  Button bDel = makeKey("\u232B", ctrlBg, keyFg, 15, stroke);
                   bDel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.4f));
                   bDel.setOnClickListener(v -> deleteOneChar());
 
@@ -294,12 +353,30 @@ jobs:
           }
           '''
           open(os.path.join(pkg_dir, "GokTamgaImeService.java"), "w", encoding="utf-8").write(ime_java.strip() + "\n")
-          print("GokTamgaImeService.java ve goktamga_method.xml uretildi.")
+          print("GokTamgaImeService.java v31.2 uretildi.")
 
-          # 3) AndroidManifest.xml: PiP + cleartext + GokTamgaImeService sistem klavyesi kaydi
+          # 3) AndroidManifest.xml: TUM GEREKLI IZINLER + PiP + Cleartext + GokTamga Sistem Klavyesi
           mf_path = "android/app/src/main/AndroidManifest.xml"
           if os.path.exists(mf_path):
               txt = open(mf_path, "r", encoding="utf-8").read()
+              perms = [
+                  '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+                  '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+                  '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+                  '<uses-permission android:name="android.permission.CAMERA" />',
+                  '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+                  '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+                  '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
+                  '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
+                  '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
+                  '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />',
+                  '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+                  '<uses-permission android:name="android.permission.VIBRATE" />',
+                  '<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />'
+              ]
+              add_p = "\n    ".join([p for p in perms if p.split('"')[1] not in txt])
+              if add_p:
+                  txt = txt.replace("<application", "    " + add_p + "\n\n    <application", 1)
               if 'android:supportsPictureInPicture="true"' not in txt:
                   txt = re.sub(r'(<activity[^>]*MainActivity[^>]*)(>)', r'\1 android:supportsPictureInPicture="true"\2', txt, count=1)
               if 'android:usesCleartextTraffic="true"' not in txt:
@@ -308,7 +385,7 @@ jobs:
                   ime_decl = '''
               <service
                   android:name="com.iptes.turkgundizimi.GokTamgaImeService"
-                  android:label="GokTamga Klavye (Turk Gundizimi)"
+                  android:label="GökTamga Klavye (Türk Gündizimi)"
                   android:permission="android.permission.BIND_INPUT_METHOD"
                   android:exported="true">
                   <intent-filter>
@@ -321,7 +398,7 @@ jobs:
           '''
                   txt = txt.replace("</application>", ime_decl + "\n    </application>", 1)
               open(mf_path, "w", encoding="utf-8").write(txt)
-              print("AndroidManifest.xml: PiP + GokTamga sistem klavyesi kaydedildi.")
+              print("AndroidManifest.xml: Tum izinler (Konum/Mikrofon/Kamera/Bildirim/Depolama/Medya) + GokTamga eklendi.")
 
           # 4) TgdMediaService.java: Chrome User-Agent + yonlendirme destegi
           svc_path = os.path.join(pkg_dir, "TgdMediaService.java")
@@ -334,14 +411,14 @@ jobs:
                       1
                   )
                   open(svc_path, "w", encoding="utf-8").write(stxt)
-                  print("TgdMediaService.java guncellendi.")
 
-          # 5) TgdNativeBridge.java: openInputMethodPicker & openInputMethodSettings koprusu
+          # 5) TgdNativeBridge.java: openInputMethodPicker + openInputMethodSettings + Yerel Android TTS (speak)
           br_path = os.path.join(pkg_dir, "TgdNativeBridge.java")
           if os.path.exists(br_path):
               btxt = open(br_path, "r", encoding="utf-8").read()
+              add_code = ""
               if "openInputMethodPicker" not in btxt:
-                  ime_bridge = '''
+                  add_code += '''
               @android.webkit.JavascriptInterface
               public void openInputMethodPicker() {
                   try {
@@ -358,18 +435,42 @@ jobs:
                   } catch (Exception ignored) {}
               }
           '''
+              if "public void speak(" not in btxt:
+                  add_code += '''
+              private android.speech.tts.TextToSpeech tgdTts = null;
+              @android.webkit.JavascriptInterface
+              public void speak(final String text, final String langTag) {
+                  try {
+                      this.activity.runOnUiThread(() -> {
+                          if (tgdTts == null) {
+                              tgdTts = new android.speech.tts.TextToSpeech(this.activity.getApplicationContext(), status -> {
+                                  if (status == android.speech.tts.TextToSpeech.SUCCESS && tgdTts != null) {
+                                      try { tgdTts.setLanguage(java.util.Locale.forLanguageTag(langTag != null && !langTag.isEmpty() ? langTag : "tr-TR")); } catch (Exception ignored) {}
+                                      tgdTts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "tgd_tts_" + System.currentTimeMillis());
+                                  }
+                              });
+                          } else {
+                              try { tgdTts.setLanguage(java.util.Locale.forLanguageTag(langTag != null && !langTag.isEmpty() ? langTag : "tr-TR")); } catch (Exception ignored) {}
+                              tgdTts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "tgd_tts_" + System.currentTimeMillis());
+                          }
+                      });
+                  } catch (Exception ignored) {}
+              }
+          '''
+              if add_code:
                   idx = btxt.rfind("}")
                   if idx != -1:
-                      btxt = btxt[:idx] + ime_bridge + "\n}\n"
+                      btxt = btxt[:idx] + add_code + "\n}\n"
                       open(br_path, "w", encoding="utf-8").write(btxt)
-                      print("TgdNativeBridge.java: GokTamga sistem klavyesi secici koprusu eklendi.")
+                      print("TgdNativeBridge.java: Klavye secici + Yerel Android TTS koprusu eklendi.")
 
-          # 6) MainActivity.java: PiP donus kilidi -> window.y28OnApkPipChanged
+          # 6) MainActivity.java: PiP WebView koprusu + ilk acilista eksik calisma zamani izinlerini isteme
           ma_path = os.path.join(pkg_dir, "MainActivity.java")
           if os.path.exists(ma_path):
               mtxt = open(ma_path, "r", encoding="utf-8").read()
+              extra_ma = ""
               if "y28OnApkPipChanged" not in mtxt:
-                  hook_code = '''
+                  extra_ma += '''
               @Override
               public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, android.content.res.Configuration newConfig) {
                   super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
@@ -381,20 +482,57 @@ jobs:
                   } catch (Exception ignored) {}
               }
           '''
+              if "tgdRequestCorePermissions" not in mtxt:
+                  extra_ma += '''
+              @Override
+              public void onStart() {
+                  super.onStart();
+                  tgdRequestCorePermissions();
+              }
+              private boolean tgdPermAsked = false;
+              private void tgdRequestCorePermissions() {
+                  if (tgdPermAsked) return;
+                  tgdPermAsked = true;
+                  try {
+                      java.util.List<String> need = new java.util.ArrayList<>();
+                      String[] wanted = new String[]{
+                          android.Manifest.permission.ACCESS_FINE_LOCATION,
+                          android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                          android.Manifest.permission.RECORD_AUDIO,
+                          android.Manifest.permission.CAMERA
+                      };
+                      for (String p : wanted) {
+                          if (androidx.core.content.ContextCompat.checkSelfPermission(this, p) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                              need.add(p);
+                          }
+                      }
+                      if (android.os.Build.VERSION.SDK_INT >= 33) {
+                          if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                              need.add(android.Manifest.permission.POST_NOTIFICATIONS);
+                          }
+                      }
+                      if (!need.isEmpty()) {
+                          androidx.core.app.ActivityCompat.requestPermissions(this, need.toArray(new String[0]), 3120);
+                      }
+                  } catch (Exception ignored) {}
+              }
+          '''
+              if extra_ma:
                   idx = mtxt.rfind("}")
                   if idx != -1:
-                      mtxt = mtxt[:idx] + hook_code + "\n}\n"
+                      mtxt = mtxt[:idx] + extra_ma + "\n}\n"
                       open(ma_path, "w", encoding="utf-8").write(mtxt)
-                      print("MainActivity.java: PiP WebView koprusu eklendi.")
+                      print("MainActivity.java: PiP + Calisma Zamani Izinleri eklendi.")
           PYEOF
 
-      - name: Surum Kodunu Otomatik Artir ve Sabit Imzayi Hazirla
+      - name: Surum Kodunu Otomatik Artir (1000+ Silmeden Guncelleme) ve Sabit Imzayi Hazirla
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"31.0.${{ github.run_number }}\"/g" android/app/build.gradle
+          NEW_VC=$((1000 + ${{ github.run_number }}))
+          sed -i "s/versionCode [0-9]*/versionCode ${NEW_VC}/g" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"31.2.${{ github.run_number }}\"/g" android/app/build.gradle
 
       - name: Imzali Release APK Derle
         env:
@@ -417,6 +555,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Turk Gundizimi (Yama 31.0 — GokTamga)
+          name: Turk Gundizimi Calismasi (Yama 31.2 — Kesin Toplu Final)
           files: Turk_Gundizimi.apk
           make_latest: true
