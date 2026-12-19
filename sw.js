@@ -1,5 +1,5 @@
-// Türk Gündizimi Çalışması — Yama 31.5 Hizmet Çalışanı (Yalnızca Web Tarayıcıları — APK'ya Dahil Edilmez)
-const CACHE_NAME = 'turk-gundizimi-v31.5';
+// Türk Gündizimi Çalışması — Yama 31.6 Hizmet Çalışanı (Yalnızca Web Tarayıcıları — APK'ya Dahil Edilmez)
+const CACHE_NAME = 'turk-gundizimi-v31.6';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -1,8 +1,8 @@
 {
-  "version": "31.5",
+  "version": "31.6",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T21:40:00+03:00",
-  "notes": "Yama 31.5 — video_1.mp4 Kare Kare Denetim Finali: Kanalları En Üstte Radyo/TV + Kapalı Gelişmiş Çekmece, Resimli & Fareyle Sürüklenebilir 3B Kartlar (Ok Çakışmasız), 10 Düzenli GökTamga (+AZ/KZ/KG/UZ), KKS Çoklu Harita Sunucusu + Gizlenebilir Araçlar, Sade Takvim + Sağ Alt Widget Tutamağı, Diyanet 3'lü Alt Satır, Acil Tek Başlık ve Yönetim v31.5 Sürüm Düzeltmesi.",
+  "releasedAt": "2026-12-19T22:20:00+03:00",
+  "notes": "Yama 31.6: 3B Kart İncelme/Kayma Kesin Onarımı (position:absolute + translate(-50%,-50%)), Tek Tuş Efekt Döngüsü, Ana Merkez Kısa/Detaylı Hava + Göktürk Tamga + Bilge Sözü Paneli, Radyo/TV Kanallar En Üstte & Tek Satır Arama, 6'lı Tek Sıra Arı Türk + GökTamga 1-Tık Boyut ve KKS Çakışmasız Harita.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
