@@ -1,7 +1,7 @@
 {
   "name": "Türk Gündizimi — 13 Dünya Takvimi & Yaşam Merkezi",
   "short_name": "Türk Gündizimi",
-  "description": "45 Türk Dili, 13 Dünya Takvimi & 80 Yıllık Doğum Günü Üreteci, Vakitler Kıble & Kur'an, Radyo & Canlı TV + Ayrı TRT, Arı Türk & Türkçe–Tatarca Büyük Sözlük, Yaşam Merkezi, Eğlence & Bilgi, Acil & Resmî Yerler, KKS – Göçebe Çevrim Dışı Harita & Canlı GPS İz Kaydı (Yama 28.15)",
+  "description": "45 Türk Dili, Ay-Yıldızlı Selçuklu Yıldızı Açılışı, 13 Dünya Takvimi & 80 Yıllık Doğum Günü, Vakitler Kıble & Kur'an, Radyo & Canlı TV + Tek TRT, Arı Türk & Türkçe–Tatarca Büyük Sözlük, Yaşam, Eğlence & Bilgi, Acil & Resmî Yerler, KKS – Göçebe Çevrim Dışı Harita & Canlı GPS (Yama 28.17)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

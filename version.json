@@ -1,8 +1,8 @@
 {
-  "version": "28.15",
+  "version": "28.17",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T00:58:00+03:00",
-  "notes": "Yama 28.15 (7 Maddelik Plan 2/3): 13 Aylık Türk Gündizimi Doğum Günü & 80 Yıllık Özel Gün Üreteci (Takvim + .ics), Yerel APK/Web Güncelleme Denetleyicisi ve Türkçe–Tatarca Büyük Sözlük IndexedDB Motoru.",
+  "releasedAt": "2026-12-19T10:00:00+03:00",
+  "notes": "Yama 28.17: Sol/Sağ Alt Ay-Yıldızlı Selçuklu Yıldızı Çarpışma Açılışı, Büyük Amblemli & Tam Tarih Hesaplı Hakkında (66 Kayıt), Eski Sarı Şerit & Mobil 5'li Alt Çubuk Kesin Temizliği, Tek TRT Radyo/TV, Tam Ekran KKS–Göçebe Harita ve PC/Mobil/APK Şekil Onarımı.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
