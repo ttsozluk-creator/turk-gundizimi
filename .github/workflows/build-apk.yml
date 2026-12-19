@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Web Dosyalarini Hazirla (Yama 31.6 Kesin Toplu Final)
+      - name: Web Dosyalarini Hazirla (Yama 31.7 Kesin Toplu Final)
         run: |
           mkdir -p www
           cp index.html www/
@@ -43,7 +43,7 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Android Tam Izinler, WebP Ikon Optimizasyonu, R8/ProGuard, Yerel TTS, PiP ve GokTamga v31.6
+      - name: Android Tam Izinler, WebP Ikon Optimizasyonu, R8/ProGuard, Yerel TTS, PiP ve GokTamga v31.7
         run: |
           python3 -m pip install --quiet pillow || pip3 install --quiet pillow || true
           python3 - << 'PYEOF'
@@ -98,7 +98,7 @@ jobs:
           # 0B) R8 Kod/Kaynak Sikistirma + DebugProbesKt.bin Temizligi + Guvenli ProGuard -keep Kurallari
           pg_path = "android/app/proguard-rules.pro"
           pg_lines = [
-              "# Turk Gundizimi Yama 31.6 - R8 Korumalari",
+              "# Turk Gundizimi Yama 31.7 - R8 Korumalari",
               "-keep class com.iptes.turkgundizimi.** { *; }",
               "-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }",
               "-keep class com.getcapacitor.** { *; }",
@@ -134,7 +134,7 @@ jobs:
           '''
           open(os.path.join(res_xml_dir, "goktamga_method.xml"), "w", encoding="utf-8").write(method_xml.strip() + "\n")
 
-          # 2) Ozgun GokTamga v31.6 Android InputMethodService (Ust 1-0 Rakam Satiri + Damga Altinda Okunus Ipucu + Kucuk/Orta/Buyuk Tus Yuksekligi + Sade Koyu Tema)
+          # 2) Ozgun GokTamga v31.7 Android InputMethodService (Ust 1-0 Rakam Satiri + Damga Altinda Okunus Ipucu + Kucuk/Orta/Buyuk Tus Yuksekligi + Sade Koyu Tema)
           ime_java = r'''package com.iptes.turkgundizimi;
 
           import android.content.Context;
@@ -434,7 +434,7 @@ jobs:
           }
           '''
           open(os.path.join(pkg_dir, "GokTamgaImeService.java"), "w", encoding="utf-8").write(ime_java.strip() + "\n")
-          print("GokTamgaImeService.java v31.6 uretildi.")
+          print("GokTamgaImeService.java v31.7 uretildi.")
 
           # 3) AndroidManifest.xml: TUM GEREKLI IZINLER + PiP + Cleartext + GokTamga Sistem Klavyesi
           mf_path = "android/app/src/main/AndroidManifest.xml"
@@ -613,7 +613,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
           NEW_VC=$((1000 + ${{ github.run_number }}))
           sed -i "s/versionCode [0-9]*/versionCode ${NEW_VC}/g" android/app/build.gradle
-          sed -i "s/versionName \"[^\"]*\"/versionName \"31.6.${{ github.run_number }}\"/g" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"31.7.${{ github.run_number }}\"/g" android/app/build.gradle
 
       - name: Imzali Release APK Derle
         env:
@@ -636,6 +636,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Turk Gundizimi Calismasi (Yama 31.6 — Kesin Toplu Final)
+          name: Turk Gundizimi Calismasi (Yama 31.7 — Kesin Toplu Final)
           files: Turk_Gundizimi.apk
           make_latest: true
