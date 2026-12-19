@@ -1,5 +1,5 @@
-// Türk Gündizimi Çalışması — Yama 31.1 Hizmet Çalışanı (Eski Önbellek Kilidini Zorla Kırar)
-const CACHE_NAME = 'turk-gundizimi-v31.1';
+// Türk Gündizimi Çalışması — Yama 31.2 Kesin Toplu Final Hizmet Çalışanı
+const CACHE_NAME = 'turk-gundizimi-v31.2';
 const CORE_ASSETS = [
   './',
   './index.html',

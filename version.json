@@ -1,8 +1,8 @@
 {
-  "version": "31.1",
+  "version": "31.2",
   "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T17:35:00+03:00",
-  "notes": "Yama 31.1: Türk Gündizimi Çalışması, 4 Bölümde Sürgülü/Tekerlek/Düz/Izgara Seçici, Tam Ekran Yaşam Merkezi Araçları, Ortak Eğlence Puanı, Büyütülmüş Takvim Tarihleri & Canlı Namaz Vakti, Tek Tık Radyo/TV Kartları + 3sn Süzgeç Bildirimi, KKS Tek Tuş Harita Döngüsü ve GökTamga 6 Düzenlik Klavye.",
+  "releasedAt": "2026-12-19T19:05:00+03:00",
+  "notes": "Yama 31.2 — 5 Grup Kesin Toplu Final: Android Tam İzinler & Yerel TTS + Silmeden Güncelleme (versionCode 1000+), Radyo/TV Kilitlenme Sonu + 2 Simgeli Satır, 1 Adım Geri Tuşu, Minik 🐞 Böcek İkonu, 0–4sn Açılış Ayarı, Takvim Tam/Orta/Küçük Gerçek Düzeltmesi, 11 Efektli 3B Sürgü Motoru, Acil Temiz Seçici & Ayrı Süre Sekmesi, Yönetim SVG Bayrak Önizlemesi ve GökTamga Üst Rakam Satırlı + Küçük/Orta/Büyük Tuşlu Sistem Klavyesi.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
