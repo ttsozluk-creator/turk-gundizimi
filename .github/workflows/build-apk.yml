@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Web Dosyalarini Hazirla (Yama 28.17 Tam Paket)
+      - name: Web Dosyalarini Hazirla (Yama 28.18 Tam Paket)
         run: |
           mkdir -p www
           cp index.html www/
@@ -42,7 +42,7 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Android PiP, Medya User-Agent ve WebView Akicilik Yamasi (Yama 28.17)
+      - name: Android PiP, Medya User-Agent ve WebView Akicilik Yamasi (Yama 28.18)
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -106,7 +106,7 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"28.17.${{ github.run_number }}\"/g" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"28.18.${{ github.run_number }}\"/g" android/app/build.gradle
 
       - name: Imzali Release APK Derle
         env:
@@ -129,6 +129,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Turk Gundizimi (Yama 28.17)
+          name: Turk Gundizimi (Yama 28.18)
           files: Turk_Gundizimi.apk
           make_latest: true
