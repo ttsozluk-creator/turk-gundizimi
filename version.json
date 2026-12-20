@@ -1,8 +1,8 @@
 {
-  "version": "32.3",
-  "tgdVersion": "v2254.06.05",
-  "releasedAt": "2026-12-20T04:01:00+03:00",
-  "notes": "v32.3 Gerçek Veri & 15 Arı Türkçe Basamak: Sahte indirme kaldırıldı; en üstte tek tek kelime ekleme (Türkçe dahil 45 dil) ve çok biçimli JSON/CSV/TSV yükleyici eklendi; 15 Arı Türkçe basamak (ARI Yalın → ... → ARI Ulu) gerçek kelime/dil sayısına ve dinamik hedefe (15/45/60/100/170.000+) göre orantılı hesaplanır.",
+  "version": "2254.06.05_18.14.30",
+  "tgdVersion": "2254.06.05_18.14.30",
+  "releasedAt": "2026-12-20T18:14:30+03:00",
+  "notes": "Türk Gündizimi 2254.06.05_18.14.30: Türk kültürüne uygun simgeler (taç kaldırıldı), Türk Gündizimi tarih+saniye sürümleme, 440 MB+ akışlı sözlük yükleyici (.json/.jsonl/.gz/.csv), indeksli IDB arama, GitHub dict_manifest.json indiricisi ve 15 Arı Türkçe basamak.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
