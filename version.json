@@ -1,8 +1,8 @@
 {
-  "version": "32.0",
+  "version": "32.1",
   "tgdVersion": "v2254.06.05",
   "releasedAt": "2026-12-20T04:01:00+03:00",
-  "notes": "v32.0 Yamasız Temiz Mimari: ARI Yalın (1–4★) ↔ ARI Ulu (5–8★) dinamik 8 yıldızlı 3B sözlük, 45+ dil Latin/Kiril/Damga, 18 düzenli Çift Kipli GökDamga Android IME, GPX Atlas KKS–Göçebe, 3B Saat/Hesap/21-Kat./Cetvel/Leveler/Galeri, VLC Medya, 216 Soruluk Avrasya + 7×3B Oyun ve Hafif WebP/R8 APK.",
+  "notes": "v32.1 Kesin Klavye & APK Düzeltmesi: Tüm arama kutularında tek harfte klavye kapanması kesin olarak giderildi (kısmi DOM güncelleme + WebView odak kalkanı) ve build-apk.yml shortcuts.xml AAPT hatası düzeltildi.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
