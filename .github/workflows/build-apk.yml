@@ -1,15 +1,15 @@
-name: Reklamsiz Android APK Uret
+name: Türk Gündizimi v32.0 APK Derle
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build-apk:
+  build-android-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu Cek
@@ -18,624 +18,187 @@ jobs:
       - name: Node.js Kur
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
       - name: Java 21 Kur
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 21
+          distribution: 'temurin'
+          java-version: '21'
 
-      - name: Web Dosyalarini Hazirla (Yama 31.7 Kesin Toplu Final)
+      - name: Web Dosyalarini Hazirla (v32.0 — APK Icine sw.js Kopyalanmaz)
         run: |
           mkdir -p www
-          cp index.html www/
-          cp manifest.json www/ || true
-          # APK icinde Service Worker cakismasini onlemek icin sw.js www/ klasorune KOPYALANMAZ
-          cp apple-touch-icon.png www/ || true
-          cp version.json www/ || true
-          cp icon-192.png www/ || true
-          cp icon-512.png www/ || true
+          cp -f index.html www/
+          [ -f manifest.json ] && cp -f manifest.json www/ || true
+          [ -f version.json ] && cp -f version.json www/ || true
+          [ -f icon-192.png ] && cp -f icon-192.png www/ || true
+          [ -f icon-512.png ] && cp -f icon-512.png www/ || true
+          [ -f apple-touch-icon.png ] && cp -f apple-touch-icon.png www/ || true
+          rm -f www/sw.js
 
       - name: Capacitor Kur ve Android Ekle
         run: |
-          npm install
-          npx cap add android || true
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
           npx cap sync android
 
-      - name: Android Tam Izinler, WebP Ikon Optimizasyonu, R8/ProGuard, Yerel TTS, PiP ve GokTamga v31.7
+      - name: Android Tam Izinler, WebP Ikon, Splash Temizligi, R8, TTS ve 18 Duzenli GokDamga v32.0
         run: |
-          python3 -m pip install --quiet pillow || pip3 install --quiet pillow || true
+          python3 -m pip install --quiet Pillow || true
           python3 - << 'PYEOF'
-          import os, re, shutil
+          import os, re, base64, shutil
+          from PIL import Image
 
           pkg_dir = "android/app/src/main/java/com/iptes/turkgundizimi"
-          res_dir = "android/app/src/main/res"
-          res_xml_dir = os.path.join(res_dir, "xml")
           os.makedirs(pkg_dir, exist_ok=True)
-          os.makedirs(res_xml_dir, exist_ok=True)
 
-          # 0A) 12+ kopya 512px PNG sismesine son: Dogru boyutlu hafif WebP mipmap ikonlari + 180px iOS ikonu
-          src_ico = "icon-512.png" if os.path.exists("icon-512.png") else ("icon-192.png" if os.path.exists("icon-192.png") else "")
-          if src_ico:
-              try:
-                  from PIL import Image
-                  img = Image.open(src_ico).convert("RGBA")
-                  ios_bg = Image.new("RGB", (180, 180), (9, 19, 34))
-                  r_ios = img.resize((180, 180), Image.LANCZOS)
-                  ios_bg.paste(r_ios, (0, 0), r_ios)
-                  ios_bg.save("www/apple-touch-icon.png", "PNG", optimize=True)
-                  sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
-                  fg_sizes = {"mipmap-mdpi": 108, "mipmap-hdpi": 162, "mipmap-xhdpi": 216, "mipmap-xxhdpi": 324, "mipmap-xxxhdpi": 432}
-                  for folder, px in sizes.items():
-                      dpath = os.path.join(res_dir, folder)
-                      os.makedirs(dpath, exist_ok=True)
-                      for old_png in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                          op = os.path.join(dpath, old_png)
-                          if os.path.exists(op):
-                              os.remove(op)
-                      out = img.resize((px, px), Image.LANCZOS)
-                      out.save(os.path.join(dpath, "ic_launcher.webp"), "WEBP", quality=85)
-                      out.save(os.path.join(dpath, "ic_launcher_round.webp"), "WEBP", quality=85)
-                      fg_px = fg_sizes[folder]
-                      fg_canvas = Image.new("RGBA", (fg_px, fg_px), (0, 0, 0, 0))
-                      inner_px = int(fg_px * 0.68)
-                      inner_img = img.resize((inner_px, inner_px), Image.LANCZOS)
-                      off = (fg_px - inner_px) // 2
-                      fg_canvas.paste(inner_img, (off, off), inner_img)
-                      fg_canvas.save(os.path.join(dpath, "ic_launcher_foreground.webp"), "WEBP", quality=85)
-                  print("WebP mipmap ikonlari (48..192px + adaptive foreground) ve 180px iOS ikonu uretildi.")
-              except Exception as ie:
-                  print("Pillow WebP atlandi, yedek kopya kullaniliyor:", ie)
-                  for dens in ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
-                      dpath = os.path.join(res_dir, dens)
-                      if os.path.isdir(dpath):
-                          for target_nm in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
-                              tp = os.path.join(dpath, target_nm)
-                              if os.path.exists(tp):
-                                  shutil.copyfile(src_ico, tp)
+          # 1) WebP boyutlandirilmis mipmap ikonlari (48..192 px + adaptive foreground) ve eski .png temizligi
+          src_icon = "icon-512.png" if os.path.exists("icon-512.png") else "www/icon-512.png"
+          if os.path.exists(src_icon):
+              im = Image.open(src_icon).convert("RGBA")
+              dens = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
+              for dname, sz in dens.items():
+                  dpath = os.path.join("android/app/src/main/res", dname)
+                  os.makedirs(dpath, exist_ok=True)
+                  for old_png in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                      op = os.path.join(dpath, old_png)
+                      if os.path.exists(op): os.remove(op)
+                  out = im.resize((sz, sz), Image.LANCZOS)
+                  out.save(os.path.join(dpath, "ic_launcher.webp"), "WEBP", quality=86)
+                  out.save(os.path.join(dpath, "ic_launcher_round.webp"), "WEBP", quality=86)
+                  fg_sz = int(sz * 1.5)
+                  fg = Image.new("RGBA", (fg_sz, fg_sz), (0, 0, 0, 0))
+                  inner = im.resize((sz, sz), Image.LANCZOS)
+                  fg.paste(inner, ((fg_sz - sz) // 2, (fg_sz - sz) // 2), inner)
+                  fg.save(os.path.join(dpath, "ic_launcher_foreground.webp"), "WEBP", quality=86)
+              print("WebP mipmap ikonlari uretildi.")
 
-          # 0B) R8 Kod/Kaynak Sikistirma + DebugProbesKt.bin Temizligi + Guvenli ProGuard -keep Kurallari
-          pg_path = "android/app/proguard-rules.pro"
-          pg_lines = [
-              "# Turk Gundizimi Yama 31.7 - R8 Korumalari",
-              "-keep class com.iptes.turkgundizimi.** { *; }",
-              "-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }",
-              "-keep class com.getcapacitor.** { *; }",
-              "-keep class androidx.media3.** { *; }",
-              "-dontwarn org.apache.cordova.**",
-              "-dontwarn com.getcapacitor.**",
-              "-dontwarn androidx.media3.**"
-          ]
-          existing_pg = open(pg_path, "r", encoding="utf-8").read() if os.path.exists(pg_path) else ""
-          if "com.iptes.turkgundizimi.**" not in existing_pg:
-              open(pg_path, "w", encoding="utf-8").write(existing_pg.rstrip() + "\n" + "\n".join(pg_lines) + "\n")
-              print("proguard-rules.pro guvenli -keep kurallari eklendi.")
+          # 2) Eski Capacitor splash.png temizligi + temiz #091322 styles.xml
+          for root_d, _, fnames in os.walk("android/app/src/main/res"):
+              for fn in fnames:
+                  if fn.lower().startswith("splash") and fn.lower().endswith((".png", ".webp", ".jpg")):
+                      try: os.remove(os.path.join(root_d, fn))
+                      except Exception: pass
+          styles_p = "android/app/src/main/res/values/styles.xml"
+          if os.path.exists(styles_p):
+              stx = open(styles_p, "r", encoding="utf-8").read()
+              stx = re.sub(r"@drawable/splash", "#091322", stx)
+              open(styles_p, "w", encoding="utf-8").write(stx)
 
+          # 3) R8 minifyEnabled + shrinkResources + DebugProbesKt.bin dislama + ProGuard -keep
           bg_path = "android/app/build.gradle"
           if os.path.exists(bg_path):
               bg = open(bg_path, "r", encoding="utf-8").read()
-              bg = re.sub(r'minifyEnabled\s+false', 'minifyEnabled true\n            shrinkResources true', bg)
+              bg = re.sub(r"minifyEnabled\s+false", "minifyEnabled true\n            shrinkResources true", bg)
               if "DebugProbesKt.bin" not in bg:
-                  pkg_block = "    packagingOptions {\n        resources {\n            excludes += ['DebugProbesKt.bin', 'META-INF/*.kotlin_module', 'META-INF/AL2.0', 'META-INF/LGPL2.1']\n        }\n    }\n"
-                  bg = bg.replace("    buildTypes {", pkg_block + "    buildTypes {", 1)
+                  bg = bg.replace("android {", "android {\n    packagingOptions { resources { excludes += ['DebugProbesKt.bin', 'META-INF/*.kotlin_module'] } }", 1)
               open(bg_path, "w", encoding="utf-8").write(bg)
-              print("build.gradle: minifyEnabled true, shrinkResources true ve DebugProbesKt.bin dislamasi eklendi.")
 
-          # 1) GokTamga Sistem Klavyesi XML (goktamga_method.xml — tam Turkce karakterli)
-          method_xml = '''<?xml version="1.0" encoding="utf-8"?>
-          <input-method xmlns:android="http://schemas.android.com/apk/res/android"
-              android:isDefault="false">
-              <subtype
-                  android:label="GökTamga Klavye (Göktürkçe • Türkçe • Tatarca)"
-                  android:imeSubtypeLocale="tr_TR"
-                  android:imeSubtypeMode="keyboard" />
-          </input-method>
-          '''
-          open(os.path.join(res_xml_dir, "goktamga_method.xml"), "w", encoding="utf-8").write(method_xml.strip() + "\n")
+          pg_path = "android/app/proguard-rules.pro"
+          pg_keep = """
+          -keep class com.iptes.turkgundizimi.** { *; }
+          -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+          -dontwarn android.webkit.**
+          """
+          open(pg_path, "a", encoding="utf-8").write(pg_keep)
 
-          # 2) Ozgun GokTamga v31.7 Android InputMethodService (Ust 1-0 Rakam Satiri + Damga Altinda Okunus Ipucu + Kucuk/Orta/Buyuk Tus Yuksekligi + Sade Koyu Tema)
-          ime_java = r'''package com.iptes.turkgundizimi;
+          # 4) Java siniflari: 18 Duzenli Cift Kipli GokTamga IME, TgdNativeBridge (On-Isitmali TTS), MainActivity (PiP + Pusula + Geri)
+          open(os.path.join(pkg_dir, "GokTamgaImeService.java"), "wb").write(base64.b64decode("cGFja2FnZSBjb20uaXB0ZXMudHVya2d1bmRpemltaTsKCmltcG9ydCBhbmRyb2lkLmNvbnRlbnQuQ29udGV4dDsKaW1wb3J0IGFuZHJvaWQuZ3JhcGhpY3MuQ29sb3I7CmltcG9ydCBhbmRyb2lkLmdyYXBoaWNzLmRyYXdhYmxlLkdyYWRpZW50RHJhd2FibGU7CmltcG9ydCBhbmRyb2lkLmlucHV0bWV0aG9kc2VydmljZS5JbnB1dE1ldGhvZFNlcnZpY2U7CmltcG9ydCBhbmRyb2lkLnV0aWwuVHlwZWRWYWx1ZTsKaW1wb3J0IGFuZHJvaWQudmlldy5HcmF2aXR5OwppbXBvcnQgYW5kcm9pZC52aWV3LlZpZXc7CmltcG9ydCBhbmRyb2lkLnZpZXcuVmlld0dyb3VwOwppbXBvcnQgYW5kcm9pZC52aWV3LmlucHV0bWV0aG9kLklucHV0Q29ubmVjdGlvbjsKaW1wb3J0IGFuZHJvaWQudmlldy5pbnB1dG1ldGhvZC5JbnB1dE1ldGhvZE1hbmFnZXI7CmltcG9ydCBhbmRyb2lkLndpZGdldC5CdXR0b247CmltcG9ydCBhbmRyb2lkLndpZGdldC5Ib3Jpem9udGFsU2Nyb2xsVmlldzsKaW1wb3J0IGFuZHJvaWQud2lkZ2V0LkxpbmVhckxheW91dDsKaW1wb3J0IGphdmEudXRpbC5IYXNoTWFwOwppbXBvcnQgamF2YS51dGlsLk1hcDsKCnB1YmxpYyBjbGFzcyBHb2tUYW1nYUltZVNlcnZpY2UgZXh0ZW5kcyBJbnB1dE1ldGhvZFNlcnZpY2UgewogICAgcHJpdmF0ZSBpbnQgY3VyTGF5b3V0ID0gMjsgICAvLyBUUiBRIHZhcnNheWlsYW4gKE90byBEYW1nYSBhY2lrc2EgV2hhdHNBcHAvRS1wb3N0YSd5YSBkaXJla3QgZGFtZ2EgYmFzYXIpCiAgICBwcml2YXRlIGludCBhdXRvRGFtZ2EgPSAxOyAgIC8vIDA6Tm9ybWFsLCAxOk90byBFc2tpIEdva3R1cmssIDI6T3RvIFllbmkgR29rdHVyawogICAgcHJpdmF0ZSBpbnQgY3VyVGhlbWUgPSAwOyAgICAvLyAwOkdlY2UsIDE6U2FmS295dSwgMjpBY2lrLCAzOlR1cmt1YXpBbHRpbgogICAgcHJpdmF0ZSBpbnQga2V5U2l6ZSA9IDE7ICAgICAvLyAwOksoMzhkcCksIDE6Tyg0NmRwKSwgMjpCKDU0ZHApCiAgICBwcml2YXRlIGJvb2xlYW4gc2hpZnRPbiA9IGZhbHNlOwogICAgcHJpdmF0ZSBib29sZWFuIHNob3dIaW50cyA9IHRydWU7CiAgICBwcml2YXRlIExpbmVhckxheW91dCByb290VmlldzsKCiAgICBwcml2YXRlIHN0YXRpYyBmaW5hbCBTdHJpbmdbXSBMQVlPVVRfTkFNRVMgPSB7CiAgICAgICAgIkVza2kgR8O2ayIsICJZZW5pIEfDtmsiLCAiVFIgUSIsICJBWiIsICJUTSIsICJHYWciLCAiS0sgS2lyaWwiLCAiS0cgS2lyaWwiLAogICAgICAgICJUVCAzNCIsICJUVCBLaXJpbCIsICJCQSBLaXJpbCIsICJLQUEiLCAiVVoiLCAiVUciLCAiU0FIIiwgIlRZViIsICJDViIsICIxMjMiCiAgICB9OwogICAgcHJpdmF0ZSBzdGF0aWMgZmluYWwgU3RyaW5nW10gQVVUT19OQU1FUyA9IHsgIk5vcm1hbCIsICJPdG8gRXNraSIsICJPdG8gWWVuaSIgfTsKICAgIHByaXZhdGUgc3RhdGljIGZpbmFsIFN0cmluZ1tdIFNJWkVfTkFNRVMgPSB7ICJLIiwgIk8iLCAiQiIgfTsKICAgIHByaXZhdGUgc3RhdGljIGZpbmFsIGludFtdIFJPV19EUCA9IHsgMzgsIDQ2LCA1NCB9OwogICAgcHJpdmF0ZSBzdGF0aWMgZmluYWwgU3RyaW5nW10gTlVNX1JPVyA9IHsgIjEiLCIyIiwiMyIsIjQiLCI1IiwiNiIsIjciLCI4IiwiOSIsIjAiIH07CiAgICBwcml2YXRlIHN0YXRpYyBmaW5hbCBTdHJpbmdbXSBSRUFEWV9XT1JEUyA9IHsKICAgICAgICAiXHVEODAzXHVEQzQ1XHVEODAzXHVEQzA3XHVEODAzXHVEQzNDXHVEODAzXHVEQzFBIiwKICAgICAgICAiXHVEODAzXHVEQzAwXHVEODAzXHVEQzNFXHVEODAzXHVEQzAwXHVEODAzXHVEQzI0XHVEODAzXHVEQzIwXHVEODAzXHVEQzAzXHVEODAzXHVEQzFBXHVEODAzXHVEQzIwXHVEODAzXHVEQzAwXHVEODAzXHVEQzNDIiwKICAgICAgICAiXHVEODAzXHVEQzQ1XHVEODAzXHVEQzJEXHVEODAzXHVEQzNDXHVEODAzXHVEQzAzIiwKICAgICAgICAiRXNlbmxpa2xlciIsICJLdXRsdSBvbHN1biIKICAgIH07CgogICAgcHJpdmF0ZSBzdGF0aWMgZmluYWwgTWFwPENoYXJhY3RlciwgQ2hhcmFjdGVyPiBDWVJfVE9fTEFUID0gbmV3IEhhc2hNYXA8PigpOwogICAgcHJpdmF0ZSBzdGF0aWMgZmluYWwgTWFwPENoYXJhY3RlciwgU3RyaW5nPiBFU0tJX01BUCA9IG5ldyBIYXNoTWFwPD4oKTsKICAgIHByaXZhdGUgc3RhdGljIGZpbmFsIE1hcDxDaGFyYWN0ZXIsIFN0cmluZz4gWUVOSV9NQVAgPSBuZXcgSGFzaE1hcDw+KCk7CiAgICBzdGF0aWMgewogICAgICAgIFN0cmluZ1tdW10gY2wgPSB7CiAgICAgICAgICAgIHsi0LAiLCJhIn0seyLTmSIsImUifSx7IsSDIiwiYSJ9LHsi0LEiLCJiIn0seyLQsiIsInYifSx7ItCzIiwiZyJ9LHsi0pMiLCLEnyJ9LHsi0pUiLCLEnyJ9LHsi0LQiLCJkIn0seyLSmSIsInoifSwKICAgICAgICAgICAgeyLQtSIsImUifSx7IsSVIiwiZSJ9LHsi0ZEiLCJvIn0seyLQtiIsImoifSx7ItKXIiwiYyJ9LHsi0LciLCJ6In0seyLQuCIsImkifSx7ItGWIiwiaSJ9LHsi0LkiLCJ5In0seyLRmCIsImMifSwKICAgICAgICAgICAgeyLQuiIsImsifSx7ItKbIiwicSJ9LHsi0qEiLCJxIn0seyLQuyIsImwifSx7ItC8IiwibSJ9LHsi0L0iLCJuIn0seyLSoyIsIsOxIn0seyLSpSIsIsOxIn0seyLQviIsIm8ifSx7ItOpIiwiw7YifSwKICAgICAgICAgICAgeyLTpyIsIsO2In0seyLQvyIsInAifSx7ItGAIiwiciJ9LHsi0YEiLCJzIn0seyLSqyIsInMifSx7ItGCIiwidCJ9LHsi0YMiLCJ1In0seyLSryIsIsO8In0seyLSsSIsInUifSx7ItOxIiwiw7wifSwKICAgICAgICAgICAgeyLRniIsInYifSx7IsO/Iiwiw7wifSx7ItGEIiwiZiJ9LHsi0YUiLCJoIn0seyLSuyIsImgifSx7ItKzIiwiaCJ9LHsi0YYiLCJzIn0seyLRhyIsIsOnIn0seyLStyIsImMifSx7ItGIIiwixZ8ifSwKICAgICAgICAgICAgeyLRiSIsIsWfIn0seyLRiyIsIsSxIn0seyLRjSIsImUifSx7ItGOIiwidSJ9LHsi0Y8iLCJhIn0KICAgICAgICB9OwogICAgICAgIGZvciAoU3RyaW5nW10gcCA6IGNsKSBDWVJfVE9fTEFULnB1dChwWzBdLmNoYXJBdCgwKSwgcFsxXS5jaGFyQXQoMCkpOwoKICAgICAgICBTdHJpbmdbXVtdIGVtID0gewogICAgICAgICAgICB7ImEiLCJcdUQ4MDNcdURDMDAifSx7IsOkIiwiXHVEODAzXHVEQzAwIn0seyLJmSIsIlx1RDgwM1x1REMwMCJ9LHsiZSIsIlx1RDgwM1x1REMwMCJ9LAogICAgICAgICAgICB7IsSxIiwiXHVEODAzXHVEQzAzIn0seyJpIiwiXHVEODAzXHVEQzAzIn0seyJvIiwiXHVEODAzXHVEQzA2In0seyJ1IiwiXHVEODAzXHVEQzA2In0sCiAgICAgICAgICAgIHsiw7YiLCJcdUQ4MDNcdURDMDcifSx7IsO8IiwiXHVEODAzXHVEQzA3In0seyJiIiwiXHVEODAzXHVEQzA5In0seyJjIiwiXHVEODAzXHVEQzMyIn0sCiAgICAgICAgICAgIHsiw6ciLCJcdUQ4MDNcdURDMzIifSx7ImQiLCJcdUQ4MDNcdURDMTEifSx7ImYiLCJcdUQ4MDNcdURDMkYifSx7ImciLCJcdUQ4MDNcdURDMEYifSwKICAgICAgICAgICAgeyLEnyIsIlx1RDgwM1x1REMwRCJ9LHsiaCIsIlx1RDgwM1x1REMzNCJ9LHsiaiIsIlx1RDgwM1x1REMxNCJ9LHsiayIsIlx1RDgwM1x1REMxQSJ9LAogICAgICAgICAgICB7InEiLCJcdUQ4MDNcdURDMzQifSx7ImwiLCJcdUQ4MDNcdURDMUUifSx7Im0iLCJcdUQ4MDNcdURDMjIifSx7Im4iLCJcdUQ4MDNcdURDMjMifSwKICAgICAgICAgICAgeyLDsSIsIlx1RDgwM1x1REMyRCJ9LHsixYgiLCJcdUQ4MDNcdURDMkQifSx7InAiLCJcdUQ4MDNcdURDMkYifSx7InIiLCJcdUQ4MDNcdURDM0EifSwKICAgICAgICAgICAgeyJzIiwiXHVEODAzXHVEQzNEIn0seyLFnyIsIlx1RDgwM1x1REM0MSJ9LHsidCIsIlx1RDgwM1x1REM0MyJ9LHsidiIsIlx1RDgwM1x1REMwQiJ9LAogICAgICAgICAgICB7InciLCJcdUQ4MDNcdURDMEIifSx7IngiLCJcdUQ4MDNcdURDMzQifSx7InkiLCJcdUQ4MDNcdURDMTgifSx7IsO9IiwiXHVEODAzXHVEQzE4In0seyJ6IiwiXHVEODAzXHVEQzE0In0KICAgICAgICB9OwogICAgICAgIGZvciAoU3RyaW5nW10gcCA6IGVtKSB7CiAgICAgICAgICAgIEVTS0lfTUFQLnB1dChwWzBdLmNoYXJBdCgwKSwgcFsxXSk7CiAgICAgICAgICAgIFlFTklfTUFQLnB1dChwWzBdLmNoYXJBdCgwKSwgcFsxXSk7CiAgICAgICAgfQogICAgICAgIFlFTklfTUFQLnB1dCgnZScsICJcdUQ4MDNcdURDMDEiKTsKICAgICAgICBZRU5JX01BUC5wdXQoJ8OkJywgIlx1RDgwM1x1REMwMSIpOwogICAgICAgIFlFTklfTUFQLnB1dCgnyZknLCAiXHVEODAzXHVEQzAxIik7CiAgICAgICAgWUVOSV9NQVAucHV0KCdpJywgIlx1RDgwM1x1REMwNCIpOwogICAgICAgIFlFTklfTUFQLnB1dCgnw7wnLCAiXHVEODAzXHVEQzA4Iik7CiAgICAgICAgWUVOSV9NQVAucHV0KCdoJywgIlx1RDgwM1x1REMzNSIpOwogICAgICAgIFlFTklfTUFQLnB1dCgneCcsICJcdUQ4MDNcdURDMzUiKTsKICAgIH0KCiAgICBwcml2YXRlIFN0cmluZyB0b0RhbWdhKFN0cmluZyBpbikgewogICAgICAgIGlmIChhdXRvRGFtZ2EgPT0gMCB8fCBjdXJMYXlvdXQgPT0gMCB8fCBjdXJMYXlvdXQgPT0gMSB8fCBjdXJMYXlvdXQgPT0gMTcpIHJldHVybiBpbjsKICAgICAgICBNYXA8Q2hhcmFjdGVyLCBTdHJpbmc+IG0gPSAoYXV0b0RhbWdhID09IDIpID8gWUVOSV9NQVAgOiBFU0tJX01BUDsKICAgICAgICBTdHJpbmcgbG93ID0gaW4udG9Mb3dlckNhc2UoKTsKICAgICAgICBTdHJpbmdCdWlsZGVyIHNiID0gbmV3IFN0cmluZ0J1aWxkZXIoKTsKICAgICAgICBmb3IgKGludCBpID0gMDsgaSA8IGxvdy5sZW5ndGgoKTsgaSsrKSB7CiAgICAgICAgICAgIGNoYXIgYyA9IGxvdy5jaGFyQXQoaSk7CiAgICAgICAgICAgIGlmIChDWVJfVE9fTEFULmNvbnRhaW5zS2V5KGMpKSBjID0gQ1lSX1RPX0xBVC5nZXQoYyk7CiAgICAgICAgICAgIGlmIChtLmNvbnRhaW5zS2V5KGMpKSBzYi5hcHBlbmQobS5nZXQoYykpOwogICAgICAgICAgICBlbHNlIHNiLmFwcGVuZChpbi5jaGFyQXQoaSkpOwogICAgICAgIH0KICAgICAgICByZXR1cm4gc2IudG9TdHJpbmcoKTsKICAgIH0KCiAgICBwcml2YXRlIHN0YXRpYyBmaW5hbCBTdHJpbmdbXVtdIFJBV19ST1dTID0gewogICAgICAgIHsgIlx1RDgwM1x1REMwMCxcdUQ4MDNcdURDMDMsXHVEODAzXHVEQzA2LFx1RDgwM1x1REMwNyxcdUQ4MDNcdURDMDksXHVEODAzXHVEQzBCLFx1RDgwM1x1REMxMSxcdUQ4MDNcdURDMTMsXHVEODAzXHVEQzBELFx1RDgwM1x1REMwRiIsCiAgICAgICAgICAiXHVEODAzXHVEQzM0LFx1RDgwM1x1REMxQSxcdUQ4MDNcdURDMUUsXHVEODAzXHVEQzIwLFx1RDgwM1x1REMyMixcdUQ4MDNcdURDMjMsXHVEODAzXHVEQzI0LFx1RDgwM1x1REMyRCxcdUQ4MDNcdURDMkYsXHVEODAzXHVEQzMyIiwKICAgICAgICAgICJcdUQ4MDNcdURDM0EsXHVEODAzXHVEQzNDLFx1RDgwM1x1REMzRCxcdUQ4MDNcdURDM0UsXHVEODAzXHVEQzQxLFx1RDgwM1x1REM0MyxcdUQ4MDNcdURDNDUsXHVEODAzXHVEQzE4LFx1RDgwM1x1REMxNCxcdTIwNUEiIH0sCiAgICAgICAgeyAiXHVEODAzXHVEQzAwLFx1RDgwM1x1REMwMSxcdUQ4MDNcdURDMDMsXHVEODAzXHVEQzA0LFx1RDgwM1x1REMwNixcdUQ4MDNcdURDMDcsXHVEODAzXHVEQzA4LFx1RDgwM1x1REMwOSxcdUQ4MDNcdURDMzIsXHVEODAzXHVEQzExIiwKICAgICAgICAgICJcdUQ4MDNcdURDMkYsXHVEODAzXHVEQzBGLFx1RDgwM1x1REMwRCxcdUQ4MDNcdURDMzUsXHVEODAzXHVEQzE0LFx1RDgwM1x1REMxQSxcdUQ4MDNcdURDMzQsXHVEODAzXHVEQzFFLFx1RDgwM1x1REMyMixcdUQ4MDNcdURDMjMiLAogICAgICAgICAgIlx1RDgwM1x1REMyRCxcdUQ4MDNcdURDM0EsXHVEODAzXHVEQzNELFx1RDgwM1x1REM0MSxcdUQ4MDNcdURDNDMsXHVEODAzXHVEQzBCLFx1RDgwM1x1REMxOCxcdUQ4MDNcdURDMjgsXHVEODAzXHVEQzI2LFx1MjA1QSIgfSwKICAgICAgICB7ICJxLHcsZSxyLHQseSx1LMSxLG8scCzEnyzDvCIsICJhLHMsZCxmLGcsaCxqLGssbCzFnyxpIiwgInoseCxjLHYsYixuLG0sw7Ysw6csLiIgfSwKICAgICAgICB7ICJxLMO8LGUscix0LHksdSxpLG8scCzDtizEnyIsICJhLHMsZCxmLGcsaCxqLGssbCzEsSzJmSIsICJ6LHgsYyx2LGIsbixtLMOnLMWfLC4iIH0sCiAgICAgICAgeyAiw6QsdyxlLHIsdCx5LHUsaSxvLHAsxYgsw7wiLCAiYSxzLGQsZixnLGgsaixrLGwsxZ8sxb4iLCAieizDpyx2LGIsbixtLMO2LMO9LC4iIH0sCiAgICAgICAgeyAicSx3LGUscix0LHksdSzEsSxvLHAsw6Qsw7wiLCAiYSxzLGQsZixnLGgsaixrLGwsxZ8saSIsICJ6LHgsYyx2LGIsbixtLMO2LMOnLC4iIH0sCiAgICAgICAgeyAi05ks0ZYs0qMs0pMs0q8s0rEs0pss06ks0rss0Lks0YMiLCAi0YQs0Yss0LIs0LAs0L8s0YAs0L4s0Lss0LQs0LYs0LUiLCAi0Y8s0Ycs0YEs0Lws0Lgs0YIs0LEs0Los0L0s0LMs0YgiIH0sCiAgICAgICAgeyAi0Lks0YYs0YMs0Los0LUs0L0s0LMs0Ygs0Lcs0YUs0q8iLCAi0YQs0Yss0LIs0LAs0L8s0YAs0L4s0Lss0LQs0LYs06kiLCAi0Y8s0Ycs0YEs0Lws0Lgs0YIs0LEs0Y4s0qMs0Y0sLiIgfSwKICAgICAgICB7ICJxLMO8LGUscix0LHksdSzEsSxvLHAsxJ8sw6QiLCAiYSxzLGQsZixnLGgsaixrLGwsxZ8sw7EiLCAieix4LGMsdixiLG4sbSzDtizDpywuIiB9LAogICAgICAgIHsgItOZLNOpLNKvLNKXLNKjLNK7LNC5LNGGLNGDLNC6LNC1LNC9IiwgItGELNGLLNCyLNCwLNC/LNGALNC+LNC7LNC0LNC2LNGNIiwgItGPLNGHLNGBLNC8LNC4LNGCLNCxLNGOLNGILNGJIiB9LAogICAgICAgIHsgItOZLNOpLNKvLNKTLNKhLNKjLNKrLNKZLNK7LNC5LNGDIiwgItGELNGLLNCyLNCwLNC/LNGALNC+LNC7LNC0LNC2LNC1IiwgItGPLNGHLNGBLNC8LNC4LNGCLNCxLNC6LNC9LNCzLNGIIiB9LAogICAgICAgIHsgInEsdyxlLHIsdCx5LHUsxLEsbyxwLMSfLMOhIiwgImEscyxkLGYsZyxoLGosayxsLMWELMWfIiwgInoseCxjLHYsYixuLG0sw7Msw7osLiIgfSwKICAgICAgICB7ICJxLHcsZSxyLHQseSx1LGksbyxwLG/KuyxnyrsiLCAiYSxzLGQsZixnLGgsaixrLGwsc2gsY2giLCAieix4LGMsdixiLG4sbSxuZyzKvCwuIiB9LAogICAgICAgIHsgInEsdyxlLHIsdCx5LHUsaSxvLHAsw6ssw7wiLCAiYSxzLGQsZixnLGgsaixrLGwsw7YsxZ8iLCAieix4LGMsdixiLG4sbSzDpywuIiB9LAogICAgICAgIHsgItKVLNKlLNOpLNK7LNKvLNC5LNGGLNGDLNC6LNC1LNC9IiwgItGELNGLLNCyLNCwLNC/LNGALNC+LNC7LNC0LNC2LNGNIiwgItGPLNGHLNGBLNC8LNC4LNGCLNCxLNGOLNGILC4iIH0sCiAgICAgICAgeyAi06ks0q8s0qMs0Lks0YYs0YMs0Los0LUs0L0s0LMs0YgiLCAi0YQs0Yss0LIs0LAs0L8s0YAs0L4s0Lss0LQs0LYs0Y0iLCAi0Y8s0Ycs0YEs0Lws0Lgs0YIs0LEs0Y4sLiIgfSwKICAgICAgICB7ICLEgyzElSzDpyzDvyzQuSzRhizRgyzQuizQtSzQvSzQsyzRiCIsICLRhCzRiyzQsizQsCzQvyzRgCzQvizQuyzQtCzQtizRjSIsICLRjyzRhyzRgSzQvCzQuCzRgizQsSzRjiwuIiB9LAogICAgICAgIHsgIiEsQCwjLCQsJSxeLCYsKiwoLCksLSxfIiwgIissPSxbLF0seyx9LHwsOyw6LCcsXCIiLCAiLCwuLDwsPiwvLD8sfizLkCzigros4oKsIiB9CiAgICB9OwoKICAgIHByaXZhdGUgaW50IGRwKGludCB2KSB7IHJldHVybiBNYXRoLnJvdW5kKFR5cGVkVmFsdWUuYXBwbHlEaW1lbnNpb24oVHlwZWRWYWx1ZS5DT01QTEVYX1VOSVRfRElQLCB2LCBnZXRSZXNvdXJjZXMoKS5nZXREaXNwbGF5TWV0cmljcygpKSk7IH0KCiAgICBwcml2YXRlIEdyYWRpZW50RHJhd2FibGUgcm91bmRlZEJnKGludCBmaWxsLCBpbnQgc3Ryb2tlLCBpbnQgcmFkRHApIHsKICAgICAgICBHcmFkaWVudERyYXdhYmxlIGQgPSBuZXcgR3JhZGllbnREcmF3YWJsZSgpOwogICAgICAgIGQuc2V0Q29sb3IoZmlsbCk7CiAgICAgICAgZC5zZXRDb3JuZXJSYWRpdXMoZHAocmFkRHApKTsKICAgICAgICBpZiAoc3Ryb2tlICE9IDApIGQuc2V0U3Ryb2tlKGRwKDEpLCBzdHJva2UpOwogICAgICAgIHJldHVybiBkOwogICAgfQoKICAgIEBPdmVycmlkZQogICAgcHVibGljIFZpZXcgb25DcmVhdGVJbnB1dFZpZXcoKSB7CiAgICAgICAgcm9vdFZpZXcgPSBuZXcgTGluZWFyTGF5b3V0KHRoaXMpOwogICAgICAgIHJvb3RWaWV3LnNldE9yaWVudGF0aW9uKExpbmVhckxheW91dC5WRVJUSUNBTCk7CiAgICAgICAgYnVpbGRLZXlib2FyZCgpOwogICAgICAgIHJldHVybiByb290VmlldzsKICAgIH0KCiAgICBwcml2YXRlIHZvaWQgYnVpbGRLZXlib2FyZCgpIHsKICAgICAgICBpZiAocm9vdFZpZXcgPT0gbnVsbCkgcmV0dXJuOwogICAgICAgIHJvb3RWaWV3LnJlbW92ZUFsbFZpZXdzKCk7CiAgICAgICAgaW50IGJnQ29sICAgPSAoY3VyVGhlbWUgPT0gMikgPyBDb2xvci5wYXJzZUNvbG9yKCIjRTJFREY2IikgOiAoY3VyVGhlbWUgPT0gMSA/IENvbG9yLnBhcnNlQ29sb3IoIiMwODBCMTAiKSA6IChjdXJUaGVtZSA9PSAzID8gQ29sb3IucGFyc2VDb2xvcigiIzA2MjYzQSIpIDogQ29sb3IucGFyc2VDb2xvcigiIzBBMTYyOCIpKSk7CiAgICAgICAgaW50IGtleUNvbCAgPSAoY3VyVGhlbWUgPT0gMikgPyBDb2xvci5wYXJzZUNvbG9yKCIjRkZGRkZGIikgOiAoY3VyVGhlbWUgPT0gMSA/IENvbG9yLnBhcnNlQ29sb3IoIiMxQjIyMzAiKSA6IChjdXJUaGVtZSA9PSAzID8gQ29sb3IucGFyc2VDb2xvcigiIzBFNEE2RCIpIDogQ29sb3IucGFyc2VDb2xvcigiIzE2MkI0NyIpKSk7CiAgICAgICAgaW50IGN0cmxDb2wgPSAoY3VyVGhlbWUgPT0gMikgPyBDb2xvci5wYXJzZUNvbG9yKCIjQzdEOUU4IikgOiBDb2xvci5wYXJzZUNvbG9yKCIjMEQxRTM1Iik7CiAgICAgICAgaW50IHR4dENvbCAgPSAoY3VyVGhlbWUgPT0gMikgPyBDb2xvci5wYXJzZUNvbG9yKCIjMEIyNTQ1IikgOiBDb2xvci5wYXJzZUNvbG9yKCIjRjhGQUZDIik7CiAgICAgICAgaW50IGdvbGRDb2wgPSBDb2xvci5wYXJzZUNvbG9yKCIjRjFDNDBGIik7CgogICAgICAgIHJvb3RWaWV3LnNldEJhY2tncm91bmRDb2xvcihiZ0NvbCk7CiAgICAgICAgcm9vdFZpZXcuc2V0UGFkZGluZyhkcCg0KSwgZHAoNCksIGRwKDQpLCBkcCg2KSk7CgogICAgICAgIEhvcml6b250YWxTY3JvbGxWaWV3IGhzdiA9IG5ldyBIb3Jpem9udGFsU2Nyb2xsVmlldyh0aGlzKTsKICAgICAgICBoc3Yuc2V0SG9yaXpvbnRhbFNjcm9sbEJhckVuYWJsZWQoZmFsc2UpOwogICAgICAgIExpbmVhckxheW91dCB0b3BTdHJpcCA9IG5ldyBMaW5lYXJMYXlvdXQodGhpcyk7CiAgICAgICAgdG9wU3RyaXAuc2V0T3JpZW50YXRpb24oTGluZWFyTGF5b3V0LkhPUklaT05UQUwpOwogICAgICAgIHRvcFN0cmlwLnNldEdyYXZpdHkoR3Jhdml0eS5DRU5URVJfVkVSVElDQUwpOwoKICAgICAgICBCdXR0b24gYXV0b0J0biA9IG1rTWluaUJ0bihBVVRPX05BTUVTW2F1dG9EYW1nYV0sIGF1dG9EYW1nYSA+IDAgPyBDb2xvci5wYXJzZUNvbG9yKCIjQjQ1MzA5IikgOiBjdHJsQ29sLCBnb2xkQ29sKTsKICAgICAgICBhdXRvQnRuLnNldE9uQ2xpY2tMaXN0ZW5lcih2IC0+IHsgYXV0b0RhbWdhID0gKGF1dG9EYW1nYSArIDEpICUgMzsgYnVpbGRLZXlib2FyZCgpOyB9KTsKICAgICAgICB0b3BTdHJpcC5hZGRWaWV3KGF1dG9CdG4pOwoKICAgICAgICBCdXR0b24gbGF5QnRuID0gbWtNaW5pQnRuKExBWU9VVF9OQU1FU1tjdXJMYXlvdXRdICsgIiBcdTI1QkUiLCBDb2xvci5wYXJzZUNvbG9yKCIjMDA3N0EzIiksIENvbG9yLldISVRFKTsKICAgICAgICBsYXlCdG4uc2V0T25DbGlja0xpc3RlbmVyKHYgLT4geyBjdXJMYXlvdXQgPSAoY3VyTGF5b3V0ICsgMSkgJSBMQVlPVVRfTkFNRVMubGVuZ3RoOyBidWlsZEtleWJvYXJkKCk7IH0pOwogICAgICAgIHRvcFN0cmlwLmFkZFZpZXcobGF5QnRuKTsKCiAgICAgICAgQnV0dG9uIHN6QnRuID0gbWtNaW5pQnRuKFNJWkVfTkFNRVNba2V5U2l6ZV0sIGN0cmxDb2wsIGdvbGRDb2wpOwogICAgICAgIHN6QnRuLnNldE9uQ2xpY2tMaXN0ZW5lcih2IC0+IHsga2V5U2l6ZSA9IChrZXlTaXplICsgMSkgJSAzOyBidWlsZEtleWJvYXJkKCk7IH0pOwogICAgICAgIHRvcFN0cmlwLmFkZFZpZXcoc3pCdG4pOwoKICAgICAgICBCdXR0b24gdGhCdG4gPSBta01pbmlCdG4oIlx1RDgzQ1x1REZBOCIsIGN0cmxDb2wsIHR4dENvbCk7CiAgICAgICAgdGhCdG4uc2V0T25DbGlja0xpc3RlbmVyKHYgLT4geyBjdXJUaGVtZSA9IChjdXJUaGVtZSArIDEpICUgNDsgYnVpbGRLZXlib2FyZCgpOyB9KTsKICAgICAgICB0b3BTdHJpcC5hZGRWaWV3KHRoQnRuKTsKCiAgICAgICAgZm9yIChmaW5hbCBTdHJpbmcgcncgOiBSRUFEWV9XT1JEUykgewogICAgICAgICAgICBCdXR0b24gd2IgPSBta01pbmlCdG4ocncsIGtleUNvbCwgdHh0Q29sKTsKICAgICAgICAgICAgd2Iuc2V0T25DbGlja0xpc3RlbmVyKHYgLT4gewogICAgICAgICAgICAgICAgSW5wdXRDb25uZWN0aW9uIGljID0gZ2V0Q3VycmVudElucHV0Q29ubmVjdGlvbigpOwogICAgICAgICAgICAgICAgaWYgKGljICE9IG51bGwpIGljLmNvbW1pdFRleHQocncgKyAiICIsIDEpOwogICAgICAgICAgICB9KTsKICAgICAgICAgICAgdG9wU3RyaXAuYWRkVmlldyh3Yik7CiAgICAgICAgfQogICAgICAgIGhzdi5hZGRWaWV3KHRvcFN0cmlwKTsKICAgICAgICByb290Vmlldy5hZGRWaWV3KGhzdik7CgogICAgICAgIExpbmVhckxheW91dCBudW1Sb3cgPSBuZXcgTGluZWFyTGF5b3V0KHRoaXMpOwogICAgICAgIG51bVJvdy5zZXRPcmllbnRhdGlvbihMaW5lYXJMYXlvdXQuSE9SSVpPTlRBTCk7CiAgICAgICAgZm9yIChmaW5hbCBTdHJpbmcgZCA6IE5VTV9ST1cpIHsKICAgICAgICAgICAgQnV0dG9uIG5iID0gbWtLZXlCdG4oZCwgY3RybENvbCwgdHh0Q29sLCBkcCgzMCksIDFmKTsKICAgICAgICAgICAgbmIuc2V0T25DbGlja0xpc3RlbmVyKHYgLT4gewogICAgICAgICAgICAgICAgSW5wdXRDb25uZWN0aW9uIGljID0gZ2V0Q3VycmVudElucHV0Q29ubmVjdGlvbigpOwogICAgICAgICAgICAgICAgaWYgKGljICE9IG51bGwpIGljLmNvbW1pdFRleHQoZCwgMSk7CiAgICAgICAgICAgIH0pOwogICAgICAgICAgICBudW1Sb3cuYWRkVmlldyhuYik7CiAgICAgICAgfQogICAgICAgIHJvb3RWaWV3LmFkZFZpZXcobnVtUm93KTsKCiAgICAgICAgaW50IHJvd0ggPSBkcChST1dfRFBba2V5U2l6ZV0pOwogICAgICAgIFN0cmluZ1tdIHJvd3MgPSBSQVdfUk9XU1tjdXJMYXlvdXRdOwogICAgICAgIGZvciAoaW50IHIgPSAwOyByIDwgcm93cy5sZW5ndGg7IHIrKykgewogICAgICAgICAgICBMaW5lYXJMYXlvdXQgcm93TCA9IG5ldyBMaW5lYXJMYXlvdXQodGhpcyk7CiAgICAgICAgICAgIHJvd0wuc2V0T3JpZW50YXRpb24oTGluZWFyTGF5b3V0LkhPUklaT05UQUwpOwogICAgICAgICAgICBTdHJpbmdbXSBrZXlzID0gcm93c1tyXS5zcGxpdCgiLCIpOwogICAgICAgICAgICBmb3IgKGZpbmFsIFN0cmluZyByYXdLIDoga2V5cykgewogICAgICAgICAgICAgICAgZmluYWwgU3RyaW5nIGRpc3AgPSAoc2hpZnRPbiAmJiBjdXJMYXlvdXQgPj0gMiAmJiBjdXJMYXlvdXQgPD0gMTYpID8gcmF3Sy50b1VwcGVyQ2FzZSgpIDogcmF3SzsKICAgICAgICAgICAgICAgIFN0cmluZyBwcmV2aWV3ID0gKHNob3dIaW50cyAmJiBhdXRvRGFtZ2EgPiAwICYmIGN1ckxheW91dCA+PSAyICYmIGN1ckxheW91dCA8PSAxNikgPyAoIlxuIiArIHRvRGFtZ2EocmF3SykpIDogIiI7CiAgICAgICAgICAgICAgICBCdXR0b24ga2IgPSBta0tleUJ0bihkaXNwICsgcHJldmlldywga2V5Q29sLCB0eHRDb2wsIHJvd0gsIDFmKTsKICAgICAgICAgICAgICAgIGtiLnNldE9uQ2xpY2tMaXN0ZW5lcih2IC0+IHsKICAgICAgICAgICAgICAgICAgICBJbnB1dENvbm5lY3Rpb24gaWMgPSBnZXRDdXJyZW50SW5wdXRDb25uZWN0aW9uKCk7CiAgICAgICAgICAgICAgICAgICAgaWYgKGljICE9IG51bGwpIHsKICAgICAgICAgICAgICAgICAgICAgICAgaWMuY29tbWl0VGV4dCh0b0RhbWdhKGRpc3ApLCAxKTsKICAgICAgICAgICAgICAgICAgICAgICAgaWYgKHNoaWZ0T24pIHsgc2hpZnRPbiA9IGZhbHNlOyBidWlsZEtleWJvYXJkKCk7IH0KICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgICAgIHJvd0wuYWRkVmlldyhrYik7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgcm9vdFZpZXcuYWRkVmlldyhyb3dMKTsKICAgICAgICB9CgogICAgICAgIExpbmVhckxheW91dCBib3RSb3cgPSBuZXcgTGluZWFyTGF5b3V0KHRoaXMpOwogICAgICAgIGJvdFJvdy5zZXRPcmllbnRhdGlvbihMaW5lYXJMYXlvdXQuSE9SSVpPTlRBTCk7CgogICAgICAgIEJ1dHRvbiBzaEJ0biA9IG1rS2V5QnRuKHNoaWZ0T24gPyAiXHUyQjA2IiA6ICJcdTIxRTciLCBzaGlmdE9uID8gQ29sb3IucGFyc2VDb2xvcigiIzAwNzdBMyIpIDogY3RybENvbCwgdHh0Q29sLCByb3dILCAxLjNmKTsKICAgICAgICBzaEJ0bi5zZXRPbkNsaWNrTGlzdGVuZXIodiAtPiB7IHNoaWZ0T24gPSAhc2hpZnRPbjsgYnVpbGRLZXlib2FyZCgpOyB9KTsKICAgICAgICBib3RSb3cuYWRkVmlldyhzaEJ0bik7CgogICAgICAgIEJ1dHRvbiBpbWVCdG4gPSBta0tleUJ0bigiXHVEODNDXHVERjEwIiwgY3RybENvbCwgZ29sZENvbCwgcm93SCwgMS4zZik7CiAgICAgICAgaW1lQnRuLnNldE9uQ2xpY2tMaXN0ZW5lcih2IC0+IHsKICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgIElucHV0TWV0aG9kTWFuYWdlciBpbW0gPSAoSW5wdXRNZXRob2RNYW5hZ2VyKSBnZXRTeXN0ZW1TZXJ2aWNlKENvbnRleHQuSU5QVVRfTUVUSE9EX1NFUlZJQ0UpOwogICAgICAgICAgICAgICAgaWYgKGltbSAhPSBudWxsKSBpbW0uc2hvd0lucHV0TWV0aG9kUGlja2VyKCk7CiAgICAgICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgICAgIH0pOwogICAgICAgIGJvdFJvdy5hZGRWaWV3KGltZUJ0bik7CgogICAgICAgIFN0cmluZyBzcExibCA9ICJHXHUwMEY2a0RhbWdhICgiICsgTEFZT1VUX05BTUVTW2N1ckxheW91dF0gKyAoYXV0b0RhbWdhID4gMCAmJiBjdXJMYXlvdXQgPj0gMiA/ICgiIFx1MjE5MiAiICsgQVVUT19OQU1FU1thdXRvRGFtZ2FdKSA6ICIiKSArICIpIjsKICAgICAgICBCdXR0b24gc3BCdG4gPSBta0tleUJ0bihzcExibCwgY3RybENvbCwgZ29sZENvbCwgcm93SCwgNC40Zik7CiAgICAgICAgc3BCdG4uc2V0U2luZ2xlTGluZSh0cnVlKTsKICAgICAgICBzcEJ0bi5zZXRPbkNsaWNrTGlzdGVuZXIodiAtPiB7CiAgICAgICAgICAgIElucHV0Q29ubmVjdGlvbiBpYyA9IGdldEN1cnJlbnRJbnB1dENvbm5lY3Rpb24oKTsKICAgICAgICAgICAgaWYgKGljICE9IG51bGwpIGljLmNvbW1pdFRleHQoYXV0b0RhbWdhID4gMCAmJiBjdXJMYXlvdXQgPj0gMiAmJiBjdXJMYXlvdXQgPD0gMTYgPyAiIFx1MjA1QSAiIDogIiAiLCAxKTsKICAgICAgICB9KTsKICAgICAgICBib3RSb3cuYWRkVmlldyhzcEJ0bik7CgogICAgICAgIEJ1dHRvbiBkZWxCdG4gPSBta0tleUJ0bigiXHUyMzJCIiwgY3RybENvbCwgdHh0Q29sLCByb3dILCAxLjRmKTsKICAgICAgICBkZWxCdG4uc2V0T25DbGlja0xpc3RlbmVyKHYgLT4gewogICAgICAgICAgICBJbnB1dENvbm5lY3Rpb24gaWMgPSBnZXRDdXJyZW50SW5wdXRDb25uZWN0aW9uKCk7CiAgICAgICAgICAgIGlmIChpYyAhPSBudWxsKSBpYy5kZWxldGVTdXJyb3VuZGluZ1RleHQoMSwgMCk7CiAgICAgICAgfSk7CiAgICAgICAgYm90Um93LmFkZFZpZXcoZGVsQnRuKTsKCiAgICAgICAgQnV0dG9uIGVudEJ0biA9IG1rS2V5QnRuKCJcdTIxQjUiLCBDb2xvci5wYXJzZUNvbG9yKCIjMDQ3ODU3IiksIENvbG9yLldISVRFLCByb3dILCAxLjRmKTsKICAgICAgICBlbnRCdG4uc2V0T25DbGlja0xpc3RlbmVyKHYgLT4gewogICAgICAgICAgICBJbnB1dENvbm5lY3Rpb24gaWMgPSBnZXRDdXJyZW50SW5wdXRDb25uZWN0aW9uKCk7CiAgICAgICAgICAgIGlmIChpYyAhPSBudWxsKSBpYy5jb21taXRUZXh0KCJcbiIsIDEpOwogICAgICAgIH0pOwogICAgICAgIGJvdFJvdy5hZGRWaWV3KGVudEJ0bik7CgogICAgICAgIHJvb3RWaWV3LmFkZFZpZXcoYm90Um93KTsKICAgIH0KCiAgICBwcml2YXRlIEJ1dHRvbiBta01pbmlCdG4oU3RyaW5nIHRleHQsIGludCBiZywgaW50IGZnKSB7CiAgICAgICAgQnV0dG9uIGIgPSBuZXcgQnV0dG9uKHRoaXMpOwogICAgICAgIGIuc2V0VGV4dCh0ZXh0KTsKICAgICAgICBiLnNldEFsbENhcHMoZmFsc2UpOwogICAgICAgIGIuc2V0VGV4dENvbG9yKGZnKTsKICAgICAgICBiLnNldFRleHRTaXplKFR5cGVkVmFsdWUuQ09NUExFWF9VTklUX1NQLCAxMS41Zik7CiAgICAgICAgYi5zZXRCYWNrZ3JvdW5kKHJvdW5kZWRCZyhiZywgQ29sb3IucGFyc2VDb2xvcigiIzMzRjFDNDBGIiksIDgpKTsKICAgICAgICBiLnNldFBhZGRpbmcoZHAoOCksIGRwKDIpLCBkcCg4KSwgZHAoMikpOwogICAgICAgIExpbmVhckxheW91dC5MYXlvdXRQYXJhbXMgbHAgPSBuZXcgTGluZWFyTGF5b3V0LkxheW91dFBhcmFtcyhWaWV3R3JvdXAuTGF5b3V0UGFyYW1zLldSQVBfQ09OVEVOVCwgZHAoMzApKTsKICAgICAgICBscC5zZXRNYXJnaW5zKGRwKDIpLCBkcCgxKSwgZHAoMiksIGRwKDMpKTsKICAgICAgICBiLnNldExheW91dFBhcmFtcyhscCk7CiAgICAgICAgcmV0dXJuIGI7CiAgICB9CgogICAgcHJpdmF0ZSBCdXR0b24gbWtLZXlCdG4oU3RyaW5nIHRleHQsIGludCBiZywgaW50IGZnLCBpbnQgaFB4LCBmbG9hdCB3ZWlnaHQpIHsKICAgICAgICBCdXR0b24gYiA9IG5ldyBCdXR0b24odGhpcyk7CiAgICAgICAgYi5zZXRUZXh0KHRleHQpOwogICAgICAgIGIuc2V0QWxsQ2FwcyhmYWxzZSk7CiAgICAgICAgYi5zZXRUZXh0Q29sb3IoZmcpOwogICAgICAgIGIuc2V0VGV4dFNpemUoVHlwZWRWYWx1ZS5DT01QTEVYX1VOSVRfU1AsIHRleHQuY29udGFpbnMoIlxuIikgPyAxMS41ZiA6IDE0Zik7CiAgICAgICAgYi5zZXRCYWNrZ3JvdW5kKHJvdW5kZWRCZyhiZywgQ29sb3IucGFyc2VDb2xvcigiIzMzN0ZFNEZGIiksIDcpKTsKICAgICAgICBiLnNldFBhZGRpbmcoZHAoMSksIGRwKDEpLCBkcCgxKSwgZHAoMSkpOwogICAgICAgIExpbmVhckxheW91dC5MYXlvdXRQYXJhbXMgbHAgPSBuZXcgTGluZWFyTGF5b3V0LkxheW91dFBhcmFtcygwLCBoUHgsIHdlaWdodCk7CiAgICAgICAgbHAuc2V0TWFyZ2lucyhkcCgyKSwgZHAoMiksIGRwKDIpLCBkcCgyKSk7CiAgICAgICAgYi5zZXRMYXlvdXRQYXJhbXMobHApOwogICAgICAgIHJldHVybiBiOwogICAgfQp9Cg=="))
+          open(os.path.join(pkg_dir, "TgdNativeBridge.java"), "wb").write(base64.b64decode("cGFja2FnZSBjb20uaXB0ZXMudHVya2d1bmRpemltaTsKCmltcG9ydCBhbmRyb2lkLk1hbmlmZXN0OwppbXBvcnQgYW5kcm9pZC5hcHAuQWN0aXZpdHk7CmltcG9ydCBhbmRyb2lkLmFwcC5Ob3RpZmljYXRpb25DaGFubmVsOwppbXBvcnQgYW5kcm9pZC5hcHAuTm90aWZpY2F0aW9uTWFuYWdlcjsKaW1wb3J0IGFuZHJvaWQuYXBwLlBpY3R1cmVJblBpY3R1cmVQYXJhbXM7CmltcG9ydCBhbmRyb2lkLmNvbnRlbnQuQ29udGV4dDsKaW1wb3J0IGFuZHJvaWQuY29udGVudC5JbnRlbnQ7CmltcG9ydCBhbmRyb2lkLm1lZGlhLkF1ZGlvQXR0cmlidXRlczsKaW1wb3J0IGFuZHJvaWQubWVkaWEuTWVkaWFQbGF5ZXI7CmltcG9ydCBhbmRyb2lkLm5ldC5Vcmk7CmltcG9ydCBhbmRyb2lkLm9zLkJ1aWxkOwppbXBvcnQgYW5kcm9pZC5vcy5Qb3dlck1hbmFnZXI7CmltcG9ydCBhbmRyb2lkLnByb3ZpZGVyLlNldHRpbmdzOwppbXBvcnQgYW5kcm9pZC5zcGVlY2gudHRzLlRleHRUb1NwZWVjaDsKaW1wb3J0IGFuZHJvaWQudXRpbC5SYXRpb25hbDsKaW1wb3J0IGFuZHJvaWQudmlldy5pbnB1dG1ldGhvZC5JbnB1dE1ldGhvZE1hbmFnZXI7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5KYXZhc2NyaXB0SW50ZXJmYWNlOwppbXBvcnQgYW5kcm9pZHguY29yZS5hcHAuQWN0aXZpdHlDb21wYXQ7CmltcG9ydCBqYXZhLnV0aWwuTG9jYWxlOwoKcHVibGljIGNsYXNzIFRnZE5hdGl2ZUJyaWRnZSB7CiAgICBwcml2YXRlIGZpbmFsIEFjdGl2aXR5IGFjdGl2aXR5OwogICAgcHJpdmF0ZSBUZXh0VG9TcGVlY2ggdGdkVHRzID0gbnVsbDsKICAgIHByaXZhdGUgTWVkaWFQbGF5ZXIgcmFkaW9QbGF5ZXIgPSBudWxsOwoKICAgIHB1YmxpYyBUZ2ROYXRpdmVCcmlkZ2UoQWN0aXZpdHkgYWN0aXZpdHkpIHsKICAgICAgICB0aGlzLmFjdGl2aXR5ID0gYWN0aXZpdHk7CiAgICB9CgogICAgQEphdmFzY3JpcHRJbnRlcmZhY2UKICAgIHB1YmxpYyB2b2lkIHdhcm1VcFR0cygpIHsKICAgICAgICBhY3Rpdml0eS5ydW5PblVpVGhyZWFkKCgpIC0+IHsKICAgICAgICAgICAgaWYgKHRnZFR0cyA9PSBudWxsKSB7CiAgICAgICAgICAgICAgICB0Z2RUdHMgPSBuZXcgVGV4dFRvU3BlZWNoKGFjdGl2aXR5LmdldEFwcGxpY2F0aW9uQ29udGV4dCgpLCBzdGF0dXMgLT4gewogICAgICAgICAgICAgICAgICAgIGlmIChzdGF0dXMgPT0gVGV4dFRvU3BlZWNoLlNVQ0NFU1MgJiYgdGdkVHRzICE9IG51bGwpIHsKICAgICAgICAgICAgICAgICAgICAgICAgdHJ5IHsgdGdkVHRzLnNldExhbmd1YWdlKExvY2FsZS5mb3JMYW5ndWFnZVRhZygidHItVFIiKSk7IH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0pOwogICAgICAgICAgICB9CiAgICAgICAgfSk7CiAgICB9CgogICAgQEphdmFzY3JpcHRJbnRlcmZhY2UKICAgIHB1YmxpYyB2b2lkIHNwZWFrKGZpbmFsIFN0cmluZyB0ZXh0LCBmaW5hbCBTdHJpbmcgbGFuZ1RhZykgewogICAgICAgIGlmICh0ZXh0ID09IG51bGwgfHwgdGV4dC50cmltKCkuaXNFbXB0eSgpKSByZXR1cm47CiAgICAgICAgYWN0aXZpdHkucnVuT25VaVRocmVhZCgoKSAtPiB7CiAgICAgICAgICAgIGZpbmFsIFN0cmluZyB0YWcgPSAobGFuZ1RhZyAhPSBudWxsICYmICFsYW5nVGFnLmlzRW1wdHkoKSkgPyBsYW5nVGFnIDogInRyLVRSIjsKICAgICAgICAgICAgaWYgKHRnZFR0cyA9PSBudWxsKSB7CiAgICAgICAgICAgICAgICB0Z2RUdHMgPSBuZXcgVGV4dFRvU3BlZWNoKGFjdGl2aXR5LmdldEFwcGxpY2F0aW9uQ29udGV4dCgpLCBzdGF0dXMgLT4gewogICAgICAgICAgICAgICAgICAgIGlmIChzdGF0dXMgPT0gVGV4dFRvU3BlZWNoLlNVQ0NFU1MgJiYgdGdkVHRzICE9IG51bGwpIHsKICAgICAgICAgICAgICAgICAgICAgICAgdHJ5IHsgdGdkVHRzLnNldExhbmd1YWdlKExvY2FsZS5mb3JMYW5ndWFnZVRhZyh0YWcpKTsgfSBjYXRjaCAoRXhjZXB0aW9uIGlnbm9yZWQpIHt9CiAgICAgICAgICAgICAgICAgICAgICAgIHRnZFR0cy5zcGVhayh0ZXh0LCBUZXh0VG9TcGVlY2guUVVFVUVfRkxVU0gsIG51bGwsICJ0Z2RfIiArIFN5c3RlbS5jdXJyZW50VGltZU1pbGxpcygpKTsKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgIHRyeSB7IHRnZFR0cy5zZXRMYW5ndWFnZShMb2NhbGUuZm9yTGFuZ3VhZ2VUYWcodGFnKSk7IH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgICAgICAgICAgICAgdGdkVHRzLnNwZWFrKHRleHQsIFRleHRUb1NwZWVjaC5RVUVVRV9GTFVTSCwgbnVsbCwgInRnZF8iICsgU3lzdGVtLmN1cnJlbnRUaW1lTWlsbGlzKCkpOwogICAgICAgICAgICB9CiAgICAgICAgfSk7CiAgICB9CgogICAgQEphdmFzY3JpcHRJbnRlcmZhY2UKICAgIHB1YmxpYyB2b2lkIHBsYXlOYXRpdmVSYWRpbyhmaW5hbCBTdHJpbmcgdXJsLCBmaW5hbCBTdHJpbmcgdGl0bGUsIGZpbmFsIFN0cmluZyBhcnRpc3QpIHsKICAgICAgICBpZiAodXJsID09IG51bGwgfHwgdXJsLnRyaW0oKS5pc0VtcHR5KCkpIHJldHVybjsKICAgICAgICBhY3Rpdml0eS5ydW5PblVpVGhyZWFkKCgpIC0+IHsKICAgICAgICAgICAgc3RvcFJhZGlvKCk7CiAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICByYWRpb1BsYXllciA9IG5ldyBNZWRpYVBsYXllcigpOwogICAgICAgICAgICAgICAgcmFkaW9QbGF5ZXIuc2V0QXVkaW9BdHRyaWJ1dGVzKG5ldyBBdWRpb0F0dHJpYnV0ZXMuQnVpbGRlcigpCiAgICAgICAgICAgICAgICAgICAgLnNldENvbnRlbnRUeXBlKEF1ZGlvQXR0cmlidXRlcy5DT05URU5UX1RZUEVfTVVTSUMpCiAgICAgICAgICAgICAgICAgICAgLnNldFVzYWdlKEF1ZGlvQXR0cmlidXRlcy5VU0FHRV9NRURJQSkuYnVpbGQoKSk7CiAgICAgICAgICAgICAgICByYWRpb1BsYXllci5zZXREYXRhU291cmNlKHVybCk7CiAgICAgICAgICAgICAgICByYWRpb1BsYXllci5zZXRPblByZXBhcmVkTGlzdGVuZXIoTWVkaWFQbGF5ZXI6OnN0YXJ0KTsKICAgICAgICAgICAgICAgIHJhZGlvUGxheWVyLnByZXBhcmVBc3luYygpOwogICAgICAgICAgICB9IGNhdGNoIChFeGNlcHRpb24gaWdub3JlZCkge30KICAgICAgICB9KTsKICAgIH0KCiAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgcHVibGljIHZvaWQgc3RvcFJhZGlvKCkgewogICAgICAgIGFjdGl2aXR5LnJ1bk9uVWlUaHJlYWQoKCkgLT4gewogICAgICAgICAgICBpZiAocmFkaW9QbGF5ZXIgIT0gbnVsbCkgewogICAgICAgICAgICAgICAgdHJ5IHsgcmFkaW9QbGF5ZXIuc3RvcCgpOyB9IGNhdGNoIChFeGNlcHRpb24gaWdub3JlZCkge30KICAgICAgICAgICAgICAgIHRyeSB7IHJhZGlvUGxheWVyLnJlbGVhc2UoKTsgfSBjYXRjaCAoRXhjZXB0aW9uIGlnbm9yZWQpIHt9CiAgICAgICAgICAgICAgICByYWRpb1BsYXllciA9IG51bGw7CiAgICAgICAgICAgIH0KICAgICAgICB9KTsKICAgIH0KCiAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgcHVibGljIHZvaWQgZW50ZXJQaXBNb2RlKCkgewogICAgICAgIGFjdGl2aXR5LnJ1bk9uVWlUaHJlYWQoKCkgLT4gewogICAgICAgICAgICBpZiAoQnVpbGQuVkVSU0lPTi5TREtfSU5UID49IEJ1aWxkLlZFUlNJT05fQ09ERVMuTykgewogICAgICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgICAgICBQaWN0dXJlSW5QaWN0dXJlUGFyYW1zIHBhcmFtcyA9IG5ldyBQaWN0dXJlSW5QaWN0dXJlUGFyYW1zLkJ1aWxkZXIoKQogICAgICAgICAgICAgICAgICAgICAgICAuc2V0QXNwZWN0UmF0aW8obmV3IFJhdGlvbmFsKDE2LCA5KSkuYnVpbGQoKTsKICAgICAgICAgICAgICAgICAgICBhY3Rpdml0eS5lbnRlclBpY3R1cmVJblBpY3R1cmVNb2RlKHBhcmFtcyk7CiAgICAgICAgICAgICAgICB9IGNhdGNoIChFeGNlcHRpb24gaWdub3JlZCkge30KICAgICAgICAgICAgfQogICAgICAgIH0pOwogICAgfQoKICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICBwdWJsaWMgdm9pZCBvcGVuSW5wdXRNZXRob2RTZXR0aW5ncygpIHsKICAgICAgICB0cnkgewogICAgICAgICAgICBJbnRlbnQgaSA9IG5ldyBJbnRlbnQoU2V0dGluZ3MuQUNUSU9OX0lOUFVUX01FVEhPRF9TRVRUSU5HUyk7CiAgICAgICAgICAgIGkuYWRkRmxhZ3MoSW50ZW50LkZMQUdfQUNUSVZJVFlfTkVXX1RBU0spOwogICAgICAgICAgICBhY3Rpdml0eS5zdGFydEFjdGl2aXR5KGkpOwogICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgfQoKICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICBwdWJsaWMgdm9pZCBvcGVuSW5wdXRNZXRob2RQaWNrZXIoKSB7CiAgICAgICAgYWN0aXZpdHkucnVuT25VaVRocmVhZCgoKSAtPiB7CiAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICBJbnB1dE1ldGhvZE1hbmFnZXIgaW1tID0gKElucHV0TWV0aG9kTWFuYWdlcikgYWN0aXZpdHkuZ2V0U3lzdGVtU2VydmljZShDb250ZXh0LklOUFVUX01FVEhPRF9TRVJWSUNFKTsKICAgICAgICAgICAgICAgIGlmIChpbW0gIT0gbnVsbCkgaW1tLnNob3dJbnB1dE1ldGhvZFBpY2tlcigpOwogICAgICAgICAgICB9IGNhdGNoIChFeGNlcHRpb24gaWdub3JlZCkge30KICAgICAgICB9KTsKICAgIH0KCiAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgcHVibGljIHZvaWQgb3BlbkJhdHRlcnlPcHRpbWl6YXRpb25TZXR0aW5ncygpIHsKICAgICAgICB0cnkgewogICAgICAgICAgICBpZiAoQnVpbGQuVkVSU0lPTi5TREtfSU5UID49IEJ1aWxkLlZFUlNJT05fQ09ERVMuTSkgewogICAgICAgICAgICAgICAgUG93ZXJNYW5hZ2VyIHBtID0gKFBvd2VyTWFuYWdlcikgYWN0aXZpdHkuZ2V0U3lzdGVtU2VydmljZShDb250ZXh0LlBPV0VSX1NFUlZJQ0UpOwogICAgICAgICAgICAgICAgaWYgKHBtICE9IG51bGwgJiYgIXBtLmlzSWdub3JpbmdCYXR0ZXJ5T3B0aW1pemF0aW9ucyhhY3Rpdml0eS5nZXRQYWNrYWdlTmFtZSgpKSkgewogICAgICAgICAgICAgICAgICAgIEludGVudCBpID0gbmV3IEludGVudChTZXR0aW5ncy5BQ1RJT05fUkVRVUVTVF9JR05PUkVfQkFUVEVSWV9PUFRJTUlaQVRJT05TLAogICAgICAgICAgICAgICAgICAgICAgICBVcmkucGFyc2UoInBhY2thZ2U6IiArIGFjdGl2aXR5LmdldFBhY2thZ2VOYW1lKCkpKTsKICAgICAgICAgICAgICAgICAgICBhY3Rpdml0eS5zdGFydEFjdGl2aXR5KGkpOwogICAgICAgICAgICAgICAgICAgIHJldHVybjsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBhY3Rpdml0eS5zdGFydEFjdGl2aXR5KG5ldyBJbnRlbnQoU2V0dGluZ3MuQUNUSU9OX0lHTk9SRV9CQVRURVJZX09QVElNSVpBVElPTl9TRVRUSU5HUykpOwogICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgfQoKICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICBwdWJsaWMgdm9pZCBvcGVuQXBwTm90aWZpY2F0aW9uU2V0dGluZ3MoKSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgICAgSW50ZW50IGkgPSBuZXcgSW50ZW50KFNldHRpbmdzLkFDVElPTl9BUFBfTk9USUZJQ0FUSU9OX1NFVFRJTkdTKTsKICAgICAgICAgICAgaS5wdXRFeHRyYShTZXR0aW5ncy5FWFRSQV9BUFBfUEFDS0FHRSwgYWN0aXZpdHkuZ2V0UGFja2FnZU5hbWUoKSk7CiAgICAgICAgICAgIGFjdGl2aXR5LnN0YXJ0QWN0aXZpdHkoaSk7CiAgICAgICAgfSBjYXRjaCAoRXhjZXB0aW9uIGlnbm9yZWQpIHt9CiAgICB9CgogICAgQEphdmFzY3JpcHRJbnRlcmZhY2UKICAgIHB1YmxpYyB2b2lkIGVuc3VyZUFsbE5vdGlmaWNhdGlvbkNoYW5uZWxzKCkgewogICAgICAgIGlmIChCdWlsZC5WRVJTSU9OLlNES19JTlQgPj0gQnVpbGQuVkVSU0lPTl9DT0RFUy5PKSB7CiAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICBOb3RpZmljYXRpb25NYW5hZ2VyIG5tID0gYWN0aXZpdHkuZ2V0U3lzdGVtU2VydmljZShOb3RpZmljYXRpb25NYW5hZ2VyLmNsYXNzKTsKICAgICAgICAgICAgICAgIGlmIChubSAhPSBudWxsKSB7CiAgICAgICAgICAgICAgICAgICAgbm0uY3JlYXRlTm90aWZpY2F0aW9uQ2hhbm5lbChuZXcgTm90aWZpY2F0aW9uQ2hhbm5lbCgidGdkX2FsYXJtIiwgIkFsYXJtbGFyIHZlIFZha2l0bGVyIiwgTm90aWZpY2F0aW9uTWFuYWdlci5JTVBPUlRBTkNFX0hJR0gpKTsKICAgICAgICAgICAgICAgICAgICBubS5jcmVhdGVOb3RpZmljYXRpb25DaGFubmVsKG5ldyBOb3RpZmljYXRpb25DaGFubmVsKCJ0Z2RfbWVkaWEiLCAiQ2FubGkgUmFkeW8gdmUgTWVkeWEiLCBOb3RpZmljYXRpb25NYW5hZ2VyLklNUE9SVEFOQ0VfTE9XKSk7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgICAgIH0KICAgIH0KCiAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgcHVibGljIHZvaWQgcmVxdWVzdENvcmVQZXJtaXNzaW9ucygpIHsKICAgICAgICBhY3Rpdml0eS5ydW5PblVpVGhyZWFkKCgpIC0+IHsKICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgIGlmIChCdWlsZC5WRVJTSU9OLlNES19JTlQgPj0gMzMpIHsKICAgICAgICAgICAgICAgICAgICBBY3Rpdml0eUNvbXBhdC5yZXF1ZXN0UGVybWlzc2lvbnMoYWN0aXZpdHksIG5ldyBTdHJpbmdbXSB7CiAgICAgICAgICAgICAgICAgICAgICAgIE1hbmlmZXN0LnBlcm1pc3Npb24uQUNDRVNTX0ZJTkVfTE9DQVRJT04sCiAgICAgICAgICAgICAgICAgICAgICAgIE1hbmlmZXN0LnBlcm1pc3Npb24uUE9TVF9OT1RJRklDQVRJT05TLAogICAgICAgICAgICAgICAgICAgICAgICBNYW5pZmVzdC5wZXJtaXNzaW9uLlJFQ09SRF9BVURJTwogICAgICAgICAgICAgICAgICAgIH0sIDMyMDEpOwogICAgICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgICAgICBBY3Rpdml0eUNvbXBhdC5yZXF1ZXN0UGVybWlzc2lvbnMoYWN0aXZpdHksIG5ldyBTdHJpbmdbXSB7CiAgICAgICAgICAgICAgICAgICAgICAgIE1hbmlmZXN0LnBlcm1pc3Npb24uQUNDRVNTX0ZJTkVfTE9DQVRJT04sCiAgICAgICAgICAgICAgICAgICAgICAgIE1hbmlmZXN0LnBlcm1pc3Npb24uUkVDT1JEX0FVRElPCiAgICAgICAgICAgICAgICAgICAgfSwgMzIwMSk7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgICAgIH0pOwogICAgfQoKICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICBwdWJsaWMgdm9pZCBzdGFydE5hdGl2ZUNvbXBhc3MoKSB7CiAgICAgICAgaWYgKGFjdGl2aXR5IGluc3RhbmNlb2YgTWFpbkFjdGl2aXR5KSAoKE1haW5BY3Rpdml0eSkgYWN0aXZpdHkpLnN0YXJ0Q29tcGFzcygpOwogICAgfQoKICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICBwdWJsaWMgdm9pZCBzdG9wTmF0aXZlQ29tcGFzcygpIHsKICAgICAgICBpZiAoYWN0aXZpdHkgaW5zdGFuY2VvZiBNYWluQWN0aXZpdHkpICgoTWFpbkFjdGl2aXR5KSBhY3Rpdml0eSkuc3RvcENvbXBhc3MoKTsKICAgIH0KfQo="))
+          open(os.path.join(pkg_dir, "MainActivity.java"), "wb").write(base64.b64decode("cGFja2FnZSBjb20uaXB0ZXMudHVya2d1bmRpemltaTsKCmltcG9ydCBhbmRyb2lkLmNvbnRlbnQuQ29udGV4dDsKaW1wb3J0IGFuZHJvaWQuY29udGVudC5yZXMuQ29uZmlndXJhdGlvbjsKaW1wb3J0IGFuZHJvaWQuaGFyZHdhcmUuU2Vuc29yOwppbXBvcnQgYW5kcm9pZC5oYXJkd2FyZS5TZW5zb3JFdmVudDsKaW1wb3J0IGFuZHJvaWQuaGFyZHdhcmUuU2Vuc29yRXZlbnRMaXN0ZW5lcjsKaW1wb3J0IGFuZHJvaWQuaGFyZHdhcmUuU2Vuc29yTWFuYWdlcjsKaW1wb3J0IGFuZHJvaWQub3MuQnVuZGxlOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuV2ViVmlldzsKaW1wb3J0IGNvbS5nZXRjYXBhY2l0b3IuQnJpZGdlQWN0aXZpdHk7CgpwdWJsaWMgY2xhc3MgTWFpbkFjdGl2aXR5IGV4dGVuZHMgQnJpZGdlQWN0aXZpdHkgaW1wbGVtZW50cyBTZW5zb3JFdmVudExpc3RlbmVyIHsKICAgIHByaXZhdGUgU2Vuc29yTWFuYWdlciBzZW5zb3JNYW5hZ2VyOwogICAgcHJpdmF0ZSBTZW5zb3Igcm90U2Vuc29yOwogICAgcHJpdmF0ZSBUZ2ROYXRpdmVCcmlkZ2UgbmF0aXZlQnJpZGdlOwogICAgcHJpdmF0ZSBsb25nIGxhc3RDb21wYXNzTXMgPSAwTDsKCiAgICBAT3ZlcnJpZGUKICAgIHB1YmxpYyB2b2lkIG9uQ3JlYXRlKEJ1bmRsZSBzYXZlZEluc3RhbmNlU3RhdGUpIHsKICAgICAgICBzdXBlci5vbkNyZWF0ZShzYXZlZEluc3RhbmNlU3RhdGUpOwogICAgICAgIG5hdGl2ZUJyaWRnZSA9IG5ldyBUZ2ROYXRpdmVCcmlkZ2UodGhpcyk7CiAgICAgICAgc2Vuc29yTWFuYWdlciA9IChTZW5zb3JNYW5hZ2VyKSBnZXRTeXN0ZW1TZXJ2aWNlKENvbnRleHQuU0VOU09SX1NFUlZJQ0UpOwogICAgICAgIGlmIChzZW5zb3JNYW5hZ2VyICE9IG51bGwpIHJvdFNlbnNvciA9IHNlbnNvck1hbmFnZXIuZ2V0RGVmYXVsdFNlbnNvcihTZW5zb3IuVFlQRV9ST1RBVElPTl9WRUNUT1IpOwogICAgICAgIHRyeSB7CiAgICAgICAgICAgIGlmICh0aGlzLmJyaWRnZSAhPSBudWxsICYmIHRoaXMuYnJpZGdlLmdldFdlYlZpZXcoKSAhPSBudWxsKSB7CiAgICAgICAgICAgICAgICBXZWJWaWV3IHd2ID0gdGhpcy5icmlkZ2UuZ2V0V2ViVmlldygpOwogICAgICAgICAgICAgICAgd3YuYWRkSmF2YXNjcmlwdEludGVyZmFjZShuYXRpdmVCcmlkZ2UsICJUZ2ROYXRpdmUiKTsKICAgICAgICAgICAgICAgIHd2LmdldFNldHRpbmdzKCkuc2V0TWVkaWFQbGF5YmFja1JlcXVpcmVzVXNlckdlc3R1cmUoZmFsc2UpOwogICAgICAgICAgICB9CiAgICAgICAgfSBjYXRjaCAoRXhjZXB0aW9uIGlnbm9yZWQpIHt9CiAgICB9CgogICAgcHVibGljIHZvaWQgc3RhcnRDb21wYXNzKCkgewogICAgICAgIGlmIChzZW5zb3JNYW5hZ2VyICE9IG51bGwgJiYgcm90U2Vuc29yICE9IG51bGwpIHsKICAgICAgICAgICAgdHJ5IHsgc2Vuc29yTWFuYWdlci5yZWdpc3Rlckxpc3RlbmVyKHRoaXMsIHJvdFNlbnNvciwgU2Vuc29yTWFuYWdlci5TRU5TT1JfREVMQVlfVUkpOyB9IGNhdGNoIChFeGNlcHRpb24gaWdub3JlZCkge30KICAgICAgICB9CiAgICB9CgogICAgcHVibGljIHZvaWQgc3RvcENvbXBhc3MoKSB7CiAgICAgICAgaWYgKHNlbnNvck1hbmFnZXIgIT0gbnVsbCkgewogICAgICAgICAgICB0cnkgeyBzZW5zb3JNYW5hZ2VyLnVucmVnaXN0ZXJMaXN0ZW5lcih0aGlzKTsgfSBjYXRjaCAoRXhjZXB0aW9uIGlnbm9yZWQpIHt9CiAgICAgICAgfQogICAgfQoKICAgIEBPdmVycmlkZQogICAgcHVibGljIHZvaWQgb25TZW5zb3JDaGFuZ2VkKFNlbnNvckV2ZW50IGV2ZW50KSB7CiAgICAgICAgbG9uZyBub3cgPSBTeXN0ZW0uY3VycmVudFRpbWVNaWxsaXMoKTsKICAgICAgICBpZiAobm93IC0gbGFzdENvbXBhc3NNcyA8IDYwKSByZXR1cm47CiAgICAgICAgbGFzdENvbXBhc3NNcyA9IG5vdzsKICAgICAgICBpZiAoZXZlbnQuc2Vuc29yLmdldFR5cGUoKSA9PSBTZW5zb3IuVFlQRV9ST1RBVElPTl9WRUNUT1IpIHsKICAgICAgICAgICAgZmxvYXRbXSByTWF0ID0gbmV3IGZsb2F0WzldLCBvcmkgPSBuZXcgZmxvYXRbM107CiAgICAgICAgICAgIFNlbnNvck1hbmFnZXIuZ2V0Um90YXRpb25NYXRyaXhGcm9tVmVjdG9yKHJNYXQsIGV2ZW50LnZhbHVlcyk7CiAgICAgICAgICAgIFNlbnNvck1hbmFnZXIuZ2V0T3JpZW50YXRpb24ock1hdCwgb3JpKTsKICAgICAgICAgICAgZmxvYXQgZGVnID0gKGZsb2F0KSAoKE1hdGgudG9EZWdyZWVzKG9yaVswXSkgKyAzNjAuMCkgJSAzNjAuMCk7CiAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICBpZiAodGhpcy5icmlkZ2UgIT0gbnVsbCAmJiB0aGlzLmJyaWRnZS5nZXRXZWJWaWV3KCkgIT0gbnVsbCkgewogICAgICAgICAgICAgICAgICAgIGZpbmFsIFN0cmluZyBqcyA9ICJpZih3aW5kb3cuVjMyX1ZBS0lUICYmIHdpbmRvdy5WMzJfVkFLSVQuRlJPWkVOX1FJQkxBX1NISUVMRCl7d2luZG93LlYzMl9WQUtJVC5GUk9aRU5fUUlCTEFfU0hJRUxELnVwZGF0ZUhlYWRpbmdHcHUoIiArIGRlZyArICIpO30iOwogICAgICAgICAgICAgICAgICAgIHRoaXMuYnJpZGdlLmdldFdlYlZpZXcoKS5wb3N0KCgpIC0+IHRoaXMuYnJpZGdlLmdldFdlYlZpZXcoKS5ldmFsdWF0ZUphdmFzY3JpcHQoanMsIG51bGwpKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfSBjYXRjaCAoRXhjZXB0aW9uIGlnbm9yZWQpIHt9CiAgICAgICAgfQogICAgfQoKICAgIEBPdmVycmlkZQogICAgcHVibGljIHZvaWQgb25BY2N1cmFjeUNoYW5nZWQoU2Vuc29yIHNlbnNvciwgaW50IGFjY3VyYWN5KSB7fQoKICAgIEBPdmVycmlkZQogICAgcHVibGljIHZvaWQgb25CYWNrUHJlc3NlZCgpIHsKICAgICAgICB0cnkgewogICAgICAgICAgICBpZiAodGhpcy5icmlkZ2UgIT0gbnVsbCAmJiB0aGlzLmJyaWRnZS5nZXRXZWJWaWV3KCkgIT0gbnVsbCkgewogICAgICAgICAgICAgICAgdGhpcy5icmlkZ2UuZ2V0V2ViVmlldygpLmV2YWx1YXRlSmF2YXNjcmlwdCgKICAgICAgICAgICAgICAgICAgICAiKGZ1bmN0aW9uKCl7cmV0dXJuIHdpbmRvdy55MjhHb0JhY2s/d2luZG93LnkyOEdvQmFjaygpOmZhbHNlO30pKCkiLAogICAgICAgICAgICAgICAgICAgIHZhbCAtPiB7IGlmICghInRydWUiLmVxdWFscyh2YWwpKSBydW5PblVpVGhyZWFkKE1haW5BY3Rpdml0eS5zdXBlcjo6b25CYWNrUHJlc3NlZCk7IH0KICAgICAgICAgICAgICAgICk7CiAgICAgICAgICAgICAgICByZXR1cm47CiAgICAgICAgICAgIH0KICAgICAgICB9IGNhdGNoIChFeGNlcHRpb24gaWdub3JlZCkge30KICAgICAgICBzdXBlci5vbkJhY2tQcmVzc2VkKCk7CiAgICB9CgogICAgQE92ZXJyaWRlCiAgICBwdWJsaWMgdm9pZCBvblBpY3R1cmVJblBpY3R1cmVNb2RlQ2hhbmdlZChib29sZWFuIGlzSW5QaWN0dXJlSW5QaWN0dXJlTW9kZSwgQ29uZmlndXJhdGlvbiBuZXdDb25maWcpIHsKICAgICAgICBzdXBlci5vblBpY3R1cmVJblBpY3R1cmVNb2RlQ2hhbmdlZChpc0luUGljdHVyZUluUGljdHVyZU1vZGUsIG5ld0NvbmZpZyk7CiAgICAgICAgdHJ5IHsKICAgICAgICAgICAgaWYgKHRoaXMuYnJpZGdlICE9IG51bGwgJiYgdGhpcy5icmlkZ2UuZ2V0V2ViVmlldygpICE9IG51bGwpIHsKICAgICAgICAgICAgICAgIGZpbmFsIFN0cmluZyBqcyA9ICJpZih3aW5kb3cueTI4T25BcGtQaXBDaGFuZ2VkKXt3aW5kb3cueTI4T25BcGtQaXBDaGFuZ2VkKCIgKyAoaXNJblBpY3R1cmVJblBpY3R1cmVNb2RlID8gInRydWUiIDogImZhbHNlIikgKyAiKTt9IjsKICAgICAgICAgICAgICAgIHRoaXMuYnJpZGdlLmdldFdlYlZpZXcoKS5wb3N0KCgpIC0+IHRoaXMuYnJpZGdlLmdldFdlYlZpZXcoKS5ldmFsdWF0ZUphdmFzY3JpcHQoanMsIG51bGwpKTsKICAgICAgICAgICAgfQogICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBpZ25vcmVkKSB7fQogICAgfQoKICAgIEBPdmVycmlkZQogICAgcHVibGljIHZvaWQgb25QYXVzZSgpIHsKICAgICAgICBzdXBlci5vblBhdXNlKCk7CiAgICAgICAgc3RvcENvbXBhc3MoKTsKICAgIH0KfQo="))
 
-          import android.content.Context;
-          import android.graphics.Color;
-          import android.graphics.drawable.GradientDrawable;
-          import android.inputmethodservice.InputMethodService;
-          import android.util.TypedValue;
-          import android.view.Gravity;
-          import android.view.View;
-          import android.view.ViewGroup;
-          import android.view.inputmethod.InputConnection;
-          import android.view.inputmethod.InputMethodManager;
-          import android.widget.Button;
-          import android.widget.HorizontalScrollView;
-          import android.widget.LinearLayout;
+          # 5) XML kaynaklari: gokdamga_method.xml + shortcuts.xml
+          xml_dir = "android/app/src/main/res/xml"
+          os.makedirs(xml_dir, exist_ok=True)
+          open(os.path.join(xml_dir, "gokdamga_method.xml"), "w", encoding="utf-8").write(
+              '<?xml version="1.0" encoding="utf-8"?>\n<input-method xmlns:android="http://schemas.android.com/apk/res/android" />\n'
+          )
+          open(os.path.join(xml_dir, "shortcuts.xml"), "w", encoding="utf-8").write("""<?xml version="1.0" encoding="utf-8"?>
+          <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+            <shortcut android:shortcutId="sc_cal" android:enabled="true" android:shortLabel="Takvim">
+              <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#cal"/>
+            </shortcut>
+            <shortcut android:shortcutId="sc_vakit" android:enabled="true" android:shortLabel="Vakitler">
+              <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#ibadet"/>
+            </shortcut>
+            <shortcut android:shortcutId="sc_ari" android:enabled="true" android:shortLabel="ARI Sozluk">
+              <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#ari_sozluk"/>
+            </shortcut>
+            <shortcut android:shortcutId="sc_kks" android:enabled="true" android:shortLabel="KKS Gocebe">
+              <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#kks"/>
+            </shortcut>
+          </shortcuts>
+          """)
 
-          public class GokTamgaImeService extends InputMethodService {
-              private int curLayout = 0; // 0:EskiGok, 1:YeniGok, 2:TR_Q, 3:TT_Lat, 4:TT_Cyr, 5:Sym
-              private int curTheme = 0;  // 0:KoyuMavi, 1:SafKoyu, 2:Acik, 3:TurkuazAltin
-              private int keySize = 1;   // 0:Kucuk(38dp), 1:Orta(46dp), 2:Buyuk(54dp)
-              private boolean shiftOn = false;
-              private boolean showHints = true;
-              private LinearLayout rootView;
-
-              private static final String[] LAYOUT_NAMES = {
-                  "Eski Gök", "Yeni Gök", "TR Q", "AZ", "KZ", "KG", "UZ", "Tatar Lat", "Tatar Kiril", "123"
-              };
-              private static final String[] SIZE_NAMES = { "K", "O", "B" };
-              private static final int[] ROW_DP = { 38, 46, 54 };
-              private static final String[] NUM_ROW = { "1","2","3","4","5","6","7","8","9","0" };
-              private static final String[] READY_WORDS = {
-                  "\uD803\uDC45\uD803\uDC07\uD803\uDC3C\uD803\uDC1A",
-                  "\uD803\uDC00\uD803\uDC3E\uD803\uDC00\uD803\uDC24\uD803\uDC20\uD803\uDC03\uD803\uDC1A\uD803\uDC20\uD803\uDC00\uD803\uDC3C",
-                  "\uD803\uDC45\uD803\uDC2D\uD803\uDC3C\uD803\uDC03",
-                  "Esenlikler", "Kutlu olsun"
-              };
-
-              // Her tus: { karakter, alt okunus ipucu }
-              private static final String[][][][] ROWS = {
-                  // 0: Eski Gokturk (Damga + altinda okunus)
-                  {
-                      {{"\uD803\uDC00","a/e"},{"\uD803\uDC03","\u0131/i"},{"\uD803\uDC06","o/u"},{"\uD803\uDC07","\u00F6/\u00FC"},{"\uD803\uDC09","ab"},{"\uD803\uDC0B","eb"},{"\uD803\uDC11","ad"},{"\uD803\uDC13","ed"},{"\uD803\uDC0D","a\u011F"},{"\uD803\uDC0F","eg"}},
-                      {{"\uD803\uDC34","ak"},{"\uD803\uDC1A","ek"},{"\uD803\uDC1E","al"},{"\uD803\uDC20","el"},{"\uD803\uDC22","m"},{"\uD803\uDC23","an"},{"\uD803\uDC24","en"},{"\uD803\uDC2D","\u00F1"},{"\uD803\uDC2F","p"},{"\uD803\uDC32","\u00E7"}},
-                      {{"\uD803\uDC3A","ar"},{"\uD803\uDC3C","er"},{"\uD803\uDC3D","as"},{"\uD803\uDC3E","es"},{"\uD803\uDC41","\u015F"},{"\uD803\uDC43","at"},{"\uD803\uDC45","et"},{"\uD803\uDC16","ay"},{"\uD803\uDC18","ey"},{"\uD803\uDC14","z"}}
-                  },
-                  // 1: Yeni Gokturk (Ses Esasli + altinda harf)
-                  {
-                      {{"\uD803\uDC00","a"},{"\uD803\uDC01","e"},{"\uD803\uDC03","\u0131/i"},{"\uD803\uDC06","o/u"},{"\uD803\uDC07","\u00F6/\u00FC"},{"\uD803\uDC38","ok"},{"\uD803\uDC1C","\u00F6k"},{"\uD803\uDC36","\u0131k"},{"\uD803\uDC21","lt"},{"\uD803\uDC26","nt"}},
-                      {{"\uD803\uDC09","b"},{"\uD803\uDC32","c/\u00E7"},{"\uD803\uDC13","d"},{"\uD803\uDC2F","f/p"},{"\uD803\uDC0F","g"},{"\uD803\uDC0D","\u011F"},{"\uD803\uDC34","h/k"},{"\uD803\uDC1A","k"},{"\uD803\uDC20","l"},{"\uD803\uDC22","m"}},
-                      {{"\uD803\uDC24","n"},{"\uD803\uDC2D","\u00F1"},{"\uD803\uDC3C","r"},{"\uD803\uDC3E","s"},{"\uD803\uDC41","\u015F"},{"\uD803\uDC45","t"},{"\uD803\uDC0B","v"},{"\uD803\uDC18","y"},{"\uD803\uDC14","z"},{"\u205A",":"}}
-                  },
-                  // 2: Turkce Q
-                  {
-                      {{"q",""},{"w",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"\u0131",""},{"o",""},{"p",""},{"\u011F",""},{"\u00FC",""}},
-                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"\u015F",""},{"i",""}},
-                      {{"z",""},{"x",""},{"c",""},{"v",""},{"b",""},{"n",""},{"m",""},{"\u00F6",""},{"\u00E7",""},{".",""}}
-                  },
-                  // 3: Azerbaycan
-                  {
-                      {{"q",""},{"ü",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"i",""},{"o",""},{"p",""},{"ö",""},{"ğ",""}},
-                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"ı",""},{"ə",""}},
-                      {{"z",""},{"x",""},{"c",""},{"v",""},{"b",""},{"n",""},{"m",""},{"ç",""},{"ş",""},{".",""}}
-                  },
-                  // 4: Kazakca
-                  {
-                      {{"ә","ä"},{"і","i"},{"ң","ñ"},{"ғ","ğ"},{"ү","ü"},{"ұ","u"},{"қ","q"},{"ө","ö"},{"һ","h"},{"й","y"},{"у","u"}},
-                      {{"ф","f"},{"ы","ı"},{"в","v"},{"а","a"},{"п","p"},{"р","r"},{"о","o"},{"л","l"},{"д","d"},{"ж","j"},{"е","e"}},
-                      {{"я","ya"},{"ч","ç"},{"с","s"},{"м","m"},{"и","i"},{"т","t"},{"б","b"},{"к","k"},{"н","n"},{"г","g"},{"ш","ş"}}
-                  },
-                  // 5: Kirgizca
-                  {
-                      {{"й","y"},{"ц","ts"},{"у","u"},{"к","k"},{"е","e"},{"н","n"},{"г","g"},{"ш","ş"},{"з","z"},{"х","h"},{"ү","ü"}},
-                      {{"ф","f"},{"ы","ı"},{"в","v"},{"а","a"},{"п","p"},{"р","r"},{"о","o"},{"л","l"},{"д","d"},{"ж","c"},{"ө","ö"}},
-                      {{"я","ya"},{"ч","ç"},{"с","s"},{"м","m"},{"и","i"},{"т","t"},{"б","b"},{"ю","yu"},{"ң","ñ"},{"э","e"},{".",""}}
-                  },
-                  // 6: Ozbekce
-                  {
-                      {{"q",""},{"w",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"i",""},{"o",""},{"p",""},{"oʻ",""},{"gʻ",""}},
-                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"sh",""},{"ch",""}},
-                      {{"z",""},{"x",""},{"c",""},{"v",""},{"b",""},{"n",""},{"m",""},{"ng",""},{"ʼ",""},{".",""}}
-                  },
-                  // 7: Tatarca Latin (34'lu)
-                  {
-                      {{"q",""},{"w",""},{"e",""},{"r",""},{"t",""},{"y",""},{"u",""},{"i",""},{"o",""},{"p",""},{"\u00E4",""},{"\u00FC",""}},
-                      {{"a",""},{"s",""},{"d",""},{"f",""},{"g",""},{"h",""},{"j",""},{"k",""},{"l",""},{"\u015F",""},{"\u0131",""},{"\u00F6",""}},
-                      {{"z",""},{"x",""},{"c",""},{"\u00E7",""},{"v",""},{"b",""},{"n",""},{"\u00F1",""},{"m",""},{"\u011F",""}}
-                  },
-                  // 4: Tatarca Kiril (altinda Latin okunus ipucu)
-                  {
-                      {{"\u0439","y"},{"\u0446","ts"},{"\u0443","u"},{"\u043A","k"},{"\u0435","e"},{"\u043D","n"},{"\u0433","g"},{"\u0448","\u015F"},{"\u0437","z"},{"\u0445","x"},{"\u04AF","\u00FC"}},
-                      {{"\u0444","f"},{"\u044B","\u0131"},{"\u0432","v"},{"\u0430","a"},{"\u043F","p"},{"\u0440","r"},{"\u043E","o"},{"\u043B","l"},{"\u0434","d"},{"\u04D9","\u00E4"},{"\u04E9","\u00F6"}},
-                      {{"\u044F","ya"},{"\u0447","\u00E7"},{"\u0441","s"},{"\u043C","m"},{"\u0438","i"},{"\u0442","t"},{"\u0431","b"},{"\u044E","yu"},{"\u0497","c"},{"\u04A3","\u00F1"},{"\u04BB","h"}}
-                  },
-                  // 5: 123 / Sembol
-                  {
-                      {{"1",""},{"2",""},{"3",""},{"4",""},{"5",""},{"6",""},{"7",""},{"8",""},{"9",""},{"0",""}},
-                      {{"-",""},{"/",""},{":",""},{";",""},{"(",""},{")",""},{"\u20BA",""},{"&",""},{"@",""},{"\"",""}},
-                      {{".",""},{",",""},{"?",""},{"!",""},{"'",""},{"\u2726",""},{"\u263E",""},{"\u2605",""},{"\u205A",""},{"\u2022",""}}
-                  }
-              };
-
-              @Override
-              public View onCreateInputView() {
-                  rootView = new LinearLayout(this);
-                  rootView.setOrientation(LinearLayout.VERTICAL);
-                  rootView.setPadding(dp(4), dp(5), dp(4), dp(8));
-                  rebuildBoard();
-                  return rootView;
-              }
-
-              private int dp(int v) {
-                  return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
-              }
-
-              private void rebuildBoard() {
-                  if (rootView == null) return;
-                  rootView.removeAllViews();
-                  int bgCol   = (curTheme == 2) ? Color.parseColor("#E8F2FA") : (curTheme == 1 ? Color.parseColor("#0B0F14") : (curTheme == 3 ? Color.parseColor("#00415C") : Color.parseColor("#081426")));
-                  int keyBg   = (curTheme == 2) ? Color.WHITE : (curTheme == 1 ? Color.parseColor("#1A222D") : (curTheme == 3 ? Color.parseColor("#0A668A") : Color.parseColor("#132845")));
-                  int ctrlBg  = (curTheme == 2) ? Color.parseColor("#D5E5F2") : (curTheme == 1 ? Color.parseColor("#141B24") : Color.parseColor("#0F2038"));
-                  int keyFg   = (curTheme == 2) ? Color.parseColor("#0B2545") : Color.parseColor("#F4F8FC");
-                  int accent  = Color.parseColor("#F1C40F");
-                  int stroke  = (curTheme == 2) ? Color.parseColor("#B8D4E6") : Color.parseColor("#243E5E");
-                  rootView.setBackgroundColor(bgCol);
-
-                  // 1) Ust serit: Duzenler + Boyut (K/O/B) + Tema + Ipucu + Hazir Sozcukler
-                  HorizontalScrollView hsv = new HorizontalScrollView(this);
-                  hsv.setHorizontalScrollBarEnabled(false);
-                  LinearLayout topBar = new LinearLayout(this);
-                  topBar.setOrientation(LinearLayout.HORIZONTAL);
-                  topBar.setPadding(0, 0, 0, dp(4));
-
-                  for (int i = 0; i < LAYOUT_NAMES.length; i++) {
-                      final int li = i;
-                      Button lb = makeKey(LAYOUT_NAMES[i], li == curLayout ? Color.parseColor("#007BA7") : ctrlBg, li == curLayout ? Color.WHITE : keyFg, 11, li == curLayout ? accent : stroke);
-                      lb.setPadding(dp(8), dp(2), dp(8), dp(2));
-                      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
-                      lp.setMargins(dp(2), 0, dp(2), 0);
-                      lb.setLayoutParams(lp);
-                      lb.setOnClickListener(v -> { curLayout = li; rebuildBoard(); });
-                      topBar.addView(lb);
-                  }
-                  Button szBtn = makeKey("Boyut:" + SIZE_NAMES[keySize], ctrlBg, accent, 11, stroke);
-                  szBtn.setPadding(dp(7), dp(2), dp(7), dp(2));
-                  LinearLayout.LayoutParams spLP = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
-                  spLP.setMargins(dp(2), 0, dp(2), 0);
-                  szBtn.setLayoutParams(spLP);
-                  szBtn.setOnClickListener(v -> { keySize = (keySize + 1) % 3; rebuildBoard(); });
-                  topBar.addView(szBtn);
-
-                  Button thmBtn = makeKey("Tema", ctrlBg, accent, 11, stroke);
-                  thmBtn.setPadding(dp(7), dp(2), dp(7), dp(2));
-                  LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
-                  tp.setMargins(dp(2), 0, dp(2), 0);
-                  thmBtn.setLayoutParams(tp);
-                  thmBtn.setOnClickListener(v -> { curTheme = (curTheme + 1) % 4; rebuildBoard(); });
-                  topBar.addView(thmBtn);
-
-                  Button hBtn = makeKey(showHints ? "Ipucu:Acik" : "Ipucu:Kapali", ctrlBg, keyFg, 10, stroke);
-                  hBtn.setPadding(dp(7), dp(2), dp(7), dp(2));
-                  LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
-                  hp.setMargins(dp(2), 0, dp(2), 0);
-                  hBtn.setLayoutParams(hp);
-                  hBtn.setOnClickListener(v -> { showHints = !showHints; rebuildBoard(); });
-                  topBar.addView(hBtn);
-
-                  for (final String w : READY_WORDS) {
-                      Button wb = makeKey(w, ctrlBg, accent, 11, stroke);
-                      wb.setPadding(dp(8), dp(2), dp(8), dp(2));
-                      LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
-                      wp.setMargins(dp(2), 0, dp(2), 0);
-                      wb.setLayoutParams(wp);
-                      wb.setOnClickListener(v -> commitStr(w + " "));
-                      topBar.addView(wb);
-                  }
-                  hsv.addView(topBar);
-                  rootView.addView(hsv);
-
-                  // 2) Ust Sabit 1-0 Rakam Satiri (Gboard gibi)
-                  LinearLayout numLay = new LinearLayout(this);
-                  numLay.setOrientation(LinearLayout.HORIZONTAL);
-                  numLay.setWeightSum(10);
-                  LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32));
-                  np.setMargins(0, dp(1), 0, dp(2));
-                  numLay.setLayoutParams(np);
-                  for (final String d : NUM_ROW) {
-                      Button nb = makeKey(d, ctrlBg, Color.parseColor("#7FE4FF"), 13, stroke);
-                      LinearLayout.LayoutParams nbp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-                      nbp.setMargins(dp(2), 0, dp(2), 0);
-                      nb.setLayoutParams(nbp);
-                      nb.setOnClickListener(v -> commitStr(d));
-                      numLay.addView(nb);
-                  }
-                  rootView.addView(numLay);
-
-                  // 3) Ana Harf / Damga Satirlari (2 satir: Damga + altinda okunus ipucu)
-                  int rH = dp(ROW_DP[keySize]);
-                  int fontSp = (keySize == 2) ? 17 : ((keySize == 0) ? 13 : 15);
-                  String[][][] lay = ROWS[curLayout];
-                  for (String[][] row : lay) {
-                      LinearLayout rLay = new LinearLayout(this);
-                      rLay.setOrientation(LinearLayout.HORIZONTAL);
-                      rLay.setWeightSum(row.length);
-                      LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rH);
-                      rp.setMargins(0, dp(2), 0, dp(2));
-                      rLay.setLayoutParams(rp);
-                      for (final String[] pair : row) {
-                          final String rawK = pair[0];
-                          final String hint = pair[1];
-                          final String outK = (shiftOn && curLayout >= 2 && curLayout <= 8) ? rawK.toUpperCase() : rawK;
-                          final String disp = (showHints && hint != null && hint.length() > 0) ? (outK + "\n" + hint) : outK;
-                          Button b = makeKey(disp, keyBg, keyFg, (showHints && hint.length() > 0) ? (fontSp - 2) : fontSp, stroke);
-                          b.setLineSpacing(0f, 0.88f);
-                          LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-                          bp.setMargins(dp(2), 0, dp(2), 0);
-                          b.setLayoutParams(bp);
-                          b.setOnClickListener(v -> commitStr(outK));
-                          rLay.addView(b);
-                      }
-                      rootView.addView(rLay);
-                  }
-
-                  // 4) Alt Sade Kontrol Satiri (Rengarenk degil — tek uyumlu koyu/tema rengi)
-                  LinearLayout bot = new LinearLayout(this);
-                  bot.setOrientation(LinearLayout.HORIZONTAL);
-                  LinearLayout.LayoutParams bpRow = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
-                  bpRow.setMargins(0, dp(3), 0, 0);
-                  bot.setLayoutParams(bpRow);
-
-                  Button bSh = makeKey(shiftOn ? "ABC" : "abc", shiftOn ? Color.parseColor("#007BA7") : ctrlBg, shiftOn ? Color.WHITE : keyFg, 12, stroke);
-                  bSh.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.3f));
-                  bSh.setOnClickListener(v -> { shiftOn = !shiftOn; rebuildBoard(); });
-
-                  Button bSw = makeKey("Klavye", ctrlBg, accent, 11, accent);
-                  bSw.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.5f));
-                  bSw.setOnClickListener(v -> {
-                      try {
-                          InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                          if (imm != null) imm.showInputMethodPicker();
-                      } catch (Exception ignored) {}
-                  });
-
-                  Button bSp = makeKey("GökTamga", keyBg, keyFg, 13, stroke);
-                  bSp.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 3.6f));
-                  bSp.setOnClickListener(v -> commitStr(" "));
-
-                  Button bEn = makeKey("\u21B5", ctrlBg, accent, 16, stroke);
-                  bEn.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.3f));
-                  bEn.setOnClickListener(v -> commitStr("\n"));
-
-                  Button bDel = makeKey("\u232B", ctrlBg, keyFg, 15, stroke);
-                  bDel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.4f));
-                  bDel.setOnClickListener(v -> deleteOneChar());
-
-                  for (Button x : new Button[]{bSh, bSw, bSp, bEn, bDel}) {
-                      ((LinearLayout.LayoutParams) x.getLayoutParams()).setMargins(dp(2), 0, dp(2), 0);
-                      bot.addView(x);
-                  }
-                  rootView.addView(bot);
-              }
-
-              private Button makeKey(String txt, int bg, int fg, int sp, int stroke) {
-                  Button b = new Button(this);
-                  b.setText(txt);
-                  b.setAllCaps(false);
-                  b.setTextColor(fg);
-                  b.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-                  b.setGravity(Gravity.CENTER);
-                  b.setPadding(0, 0, 0, 0);
-                  b.setMinWidth(0);
-                  b.setMinimumWidth(0);
-                  b.setMinHeight(0);
-                  b.setMinimumHeight(0);
-                  GradientDrawable gd = new GradientDrawable();
-                  gd.setColor(bg);
-                  gd.setCornerRadius(dp(7));
-                  if (stroke != Color.TRANSPARENT) gd.setStroke(dp(1), stroke);
-                  b.setBackground(gd);
-                  return b;
-              }
-
-              private void commitStr(String s) {
-                  InputConnection ic = getCurrentInputConnection();
-                  if (ic != null) ic.commitText(s, 1);
-              }
-
-              private void deleteOneChar() {
-                  InputConnection ic = getCurrentInputConnection();
-                  if (ic == null) return;
-                  CharSequence before = ic.getTextBeforeCursor(2, 0);
-                  if (before != null && before.length() == 2 && Character.isSurrogatePair(before.charAt(0), before.charAt(1))) {
-                      ic.deleteSurroundingText(2, 0);
-                  } else {
-                      ic.deleteSurroundingText(1, 0);
-                  }
-              }
-          }
-          '''
-          open(os.path.join(pkg_dir, "GokTamgaImeService.java"), "w", encoding="utf-8").write(ime_java.strip() + "\n")
-          print("GokTamgaImeService.java v31.7 uretildi.")
-
-          # 3) AndroidManifest.xml: TUM GEREKLI IZINLER + PiP + Cleartext + GokTamga Sistem Klavyesi
+          # 6) AndroidManifest.xml: Tam izinler + PiP + GokTamga IME servisi + App Shortcuts
           mf_path = "android/app/src/main/AndroidManifest.xml"
           if os.path.exists(mf_path):
-              txt = open(mf_path, "r", encoding="utf-8").read()
+              mf = open(mf_path, "r", encoding="utf-8").read()
               perms = [
-                  '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
-                  '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
-                  '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
-                  '<uses-permission android:name="android.permission.CAMERA" />',
-                  '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
-                  '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
-                  '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
-                  '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
-                  '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
-                  '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />',
-                  '<uses-permission android:name="android.permission.WAKE_LOCK" />',
-                  '<uses-permission android:name="android.permission.VIBRATE" />',
-                  '<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />'
+                  "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
+                  "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION",
+                  "android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM",
+                  "android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+                  "android.permission.WAKE_LOCK", "android.permission.VIBRATE",
+                  "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS",
+                  "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
               ]
-              add_p = "\n    ".join([p for p in perms if p.split('"')[1] not in txt])
-              if add_p:
-                  txt = txt.replace("<application", "    " + add_p + "\n\n    <application", 1)
-              if 'android:supportsPictureInPicture="true"' not in txt:
-                  txt = re.sub(r'(<activity[^>]*MainActivity[^>]*)(>)', r'\1 android:supportsPictureInPicture="true"\2', txt, count=1)
-              if 'android:usesCleartextTraffic="true"' not in txt:
-                  txt = txt.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
-              if "GokTamgaImeService" not in txt:
-                  ime_decl = '''
-              <service
-                  android:name="com.iptes.turkgundizimi.GokTamgaImeService"
-                  android:label="GökTamga Klavye (Türk Gündizimi)"
-                  android:permission="android.permission.BIND_INPUT_METHOD"
-                  android:exported="true">
-                  <intent-filter>
-                      <action android:name="android.view.InputMethod" />
-                  </intent-filter>
-                  <meta-data
-                      android:name="android.view.im"
-                      android:resource="@xml/goktamga_method" />
-              </service>
-          '''
-                  txt = txt.replace("</application>", ime_decl + "\n    </application>", 1)
-              open(mf_path, "w", encoding="utf-8").write(txt)
-              print("AndroidManifest.xml: Tum izinler (Konum/Mikrofon/Kamera/Bildirim/Depolama/Medya) + GokTamga eklendi.")
-
-          # 4) TgdMediaService.java: Chrome User-Agent + yonlendirme destegi
-          svc_path = os.path.join(pkg_dir, "TgdMediaService.java")
-          if os.path.exists(svc_path):
-              stxt = open(svc_path, "r", encoding="utf-8").read()
-              if "setAllowCrossProtocolRedirects(true)" not in stxt and "DefaultHttpDataSource.Factory()" in stxt:
-                  stxt = stxt.replace(
-                      "new DefaultHttpDataSource.Factory()",
-                      'new DefaultHttpDataSource.Factory().setUserAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36").setAllowCrossProtocolRedirects(true)',
-                      1
-                  )
-                  open(svc_path, "w", encoding="utf-8").write(stxt)
-
-          # 5) TgdNativeBridge.java: openInputMethodPicker + openInputMethodSettings + Yerel Android TTS (speak)
-          br_path = os.path.join(pkg_dir, "TgdNativeBridge.java")
-          if os.path.exists(br_path):
-              btxt = open(br_path, "r", encoding="utf-8").read()
-              add_code = ""
-              if "openInputMethodPicker" not in btxt:
-                  add_code += '''
-              @android.webkit.JavascriptInterface
-              public void openInputMethodPicker() {
-                  try {
-                      android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) this.activity.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
-                      if (imm != null) this.activity.runOnUiThread(imm::showInputMethodPicker);
-                  } catch (Exception ignored) {}
-              }
-              @android.webkit.JavascriptInterface
-              public void openInputMethodSettings() {
-                  try {
-                      android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS);
-                      i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-                      this.activity.startActivity(i);
-                  } catch (Exception ignored) {}
-              }
-          '''
-              if "public void speak(" not in btxt:
-                  add_code += '''
-              private android.speech.tts.TextToSpeech tgdTts = null;
-              @android.webkit.JavascriptInterface
-              public void speak(final String text, final String langTag) {
-                  try {
-                      this.activity.runOnUiThread(() -> {
-                          if (tgdTts == null) {
-                              tgdTts = new android.speech.tts.TextToSpeech(this.activity.getApplicationContext(), status -> {
-                                  if (status == android.speech.tts.TextToSpeech.SUCCESS && tgdTts != null) {
-                                      try { tgdTts.setLanguage(java.util.Locale.forLanguageTag(langTag != null && !langTag.isEmpty() ? langTag : "tr-TR")); } catch (Exception ignored) {}
-                                      tgdTts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "tgd_tts_" + System.currentTimeMillis());
-                                  }
-                              });
-                          } else {
-                              try { tgdTts.setLanguage(java.util.Locale.forLanguageTag(langTag != null && !langTag.isEmpty() ? langTag : "tr-TR")); } catch (Exception ignored) {}
-                              tgdTts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "tgd_tts_" + System.currentTimeMillis());
-                          }
-                      });
-                  } catch (Exception ignored) {}
-              }
-          '''
-              if add_code:
-                  idx = btxt.rfind("}")
-                  if idx != -1:
-                      btxt = btxt[:idx] + add_code + "\n}\n"
-                      open(br_path, "w", encoding="utf-8").write(btxt)
-                      print("TgdNativeBridge.java: Klavye secici + Yerel Android TTS koprusu eklendi.")
-
-          # 6) MainActivity.java: PiP WebView koprusu + ilk acilista eksik calisma zamani izinlerini isteme
-          ma_path = os.path.join(pkg_dir, "MainActivity.java")
-          if os.path.exists(ma_path):
-              mtxt = open(ma_path, "r", encoding="utf-8").read()
-              extra_ma = ""
-              if "y28OnApkPipChanged" not in mtxt:
-                  extra_ma += '''
-              @Override
-              public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, android.content.res.Configuration newConfig) {
-                  super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
-                  try {
-                      if (this.bridge != null && this.bridge.getWebView() != null) {
-                          final String js = "if(window.y28OnApkPipChanged)window.y28OnApkPipChanged(" + (isInPictureInPictureMode ? "true" : "false") + ");";
-                          this.bridge.getWebView().post(() -> this.bridge.getWebView().evaluateJavascript(js, null));
-                      }
-                  } catch (Exception ignored) {}
-              }
-          '''
-              if "tgdRequestCorePermissions" not in mtxt:
-                  extra_ma += '''
-              @Override
-              public void onStart() {
-                  super.onStart();
-                  tgdRequestCorePermissions();
-              }
-              private boolean tgdPermAsked = false;
-              private void tgdRequestCorePermissions() {
-                  if (tgdPermAsked) return;
-                  tgdPermAsked = true;
-                  try {
-                      java.util.List<String> need = new java.util.ArrayList<>();
-                      String[] wanted = new String[]{
-                          android.Manifest.permission.ACCESS_FINE_LOCATION,
-                          android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                          android.Manifest.permission.RECORD_AUDIO,
-                          android.Manifest.permission.CAMERA
-                      };
-                      for (String p : wanted) {
-                          if (androidx.core.content.ContextCompat.checkSelfPermission(this, p) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                              need.add(p);
-                          }
-                      }
-                      if (android.os.Build.VERSION.SDK_INT >= 33) {
-                          if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                              need.add(android.Manifest.permission.POST_NOTIFICATIONS);
-                          }
-                      }
-                      if (!need.isEmpty()) {
-                          androidx.core.app.ActivityCompat.requestPermissions(this, need.toArray(new String[0]), 3120);
-                      }
-                  } catch (Exception ignored) {}
-              }
-          '''
-              if extra_ma:
-                  idx = mtxt.rfind("}")
-                  if idx != -1:
-                      mtxt = mtxt[:idx] + extra_ma + "\n}\n"
-                      open(ma_path, "w", encoding="utf-8").write(mtxt)
-                      print("MainActivity.java: PiP + Calisma Zamani Izinleri eklendi.")
+              perm_xml = "".join(f'    <uses-permission android:name="{p}" />\n' for p in perms if p not in mf)
+              if perm_xml:
+                  mf = mf.replace("<application", perm_xml + "    <application", 1)
+              if "supportsPictureInPicture" not in mf:
+                  mf = mf.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:supportsPictureInPicture="true" android:resizeableActivity="true"')
+              if "android.app.shortcuts" not in mf:
+                  mf = mf.replace("</activity>", '        <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />\n        </activity>', 1)
+              if "GokTamgaImeService" not in mf:
+                  ime_srv = """        <service android:name="com.iptes.turkgundizimi.GokTamgaImeService"
+                      android:label="GökDamga (45+ Dil)"
+                      android:permission="android.permission.BIND_INPUT_METHOD"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.view.InputMethod" />
+                      </intent-filter>
+                      <meta-data android:name="android.view.im" android:resource="@xml/gokdamga_method" />
+                  </service>
+          """
+                  mf = mf.replace("</application>", ime_srv + "    </application>", 1)
+              open(mf_path, "w", encoding="utf-8").write(mf)
+          print("v32.0 Android tam yapilandirma tamamlandi.")
           PYEOF
 
-      - name: Surum Kodunu Otomatik Artir (1000+ Silmeden Guncelleme) ve Sabit Imzayi Hazirla
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      - name: Surum Kodunu Otomatik Artir (1000+ Silmeden Guncelleme) ve Imzayi Hazirla
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/turk-gundizimi.jks
-          NEW_VC=$((1000 + ${{ github.run_number }}))
+          NEW_VC=$((1000 + GITHUB_RUN_NUMBER))
           sed -i "s/versionCode [0-9]*/versionCode ${NEW_VC}/g" android/app/build.gradle
-          sed -i "s/versionName \"[^\"]*\"/versionName \"31.7.${{ github.run_number }}\"/g" android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "32.0"/g' android/app/build.gradle
 
-      - name: Imzali Release APK Derle
+      - name: Release APK Derle
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/android/app/turk-gundizimi.jks \
-            -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
-            -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
-            -Pandroid.injected.signing.key.password=$KEY_PASSWORD
-
-      - name: APK Dosyasini Adlandir
-        run: |
-          cp android/app/build/outputs/apk/release/app-release.apk Turk_Gundizimi.apk
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > app/release.jks
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file=release.jks \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASS"
+            cp app/build/outputs/apk/release/app-release.apk ../Turk_Gundizimi.apk
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../Turk_Gundizimi.apk
+          fi
 
       - name: Releases Altinda Yayinla
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Turk Gundizimi Calismasi (Yama 31.7 — Kesin Toplu Final)
+          tag_name: v32.0-r${{ github.run_number }}
+          name: Türk Gündizimi v32.0 (ARI Yalın & ARI Ulu)
           files: Turk_Gundizimi.apk
-          make_latest: true
