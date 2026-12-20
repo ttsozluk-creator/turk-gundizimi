@@ -1,8 +1,8 @@
 {
-  "version": "31.6",
-  "tgdVersion": "v2254.06.03",
-  "releasedAt": "2026-12-19T22:20:00+03:00",
-  "notes": "Yama 31.6: 3B Kart İncelme/Kayma Kesin Onarımı (position:absolute + translate(-50%,-50%)), Tek Tuş Efekt Döngüsü, Ana Merkez Kısa/Detaylı Hava + Göktürk Tamga + Bilge Sözü Paneli, Radyo/TV Kanallar En Üstte & Tek Satır Arama, 6'lı Tek Sıra Arı Türk + GökTamga 1-Tık Boyut ve KKS Çakışmasız Harita.",
+  "version": "32.0",
+  "tgdVersion": "v2254.06.05",
+  "releasedAt": "2026-12-20T04:01:00+03:00",
+  "notes": "v32.0 Yamasız Temiz Mimari: ARI Yalın (1–4★) ↔ ARI Ulu (5–8★) dinamik 8 yıldızlı 3B sözlük, 45+ dil Latin/Kiril/Damga, 18 düzenli Çift Kipli GökDamga Android IME, GPX Atlas KKS–Göçebe, 3B Saat/Hesap/21-Kat./Cetvel/Leveler/Galeri, VLC Medya, 216 Soruluk Avrasya + 7×3B Oyun ve Hafif WebP/R8 APK.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }

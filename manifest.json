@@ -1,13 +1,13 @@
 {
-  "name": "Türk Gündizimi Çalışması — 13 Dünya Takvimi, Yaşam & GökTamga",
+  "name": "Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu",
   "short_name": "Türk Gündizimi",
-  "description": "Yama 31.6: Tam Ortalı 3B Kartlar, Tek Tuş Efekt Döngüsü, Ana Merkez Kısa/Detaylı Hava + Tamga + Bilge Sözü, Tek Satır Radyo/TV, 10 Düzen GökTamga ve KKS Çakışmasız Harita",
+  "description": "Temiz v32.0 3B Ekosistem: 13 Dünya Takvimi, Korunmalı Kıble, Radyo/TV + VLC, ARI Yalın (1–4★) / ARI Ulu (5–8★) 3B Sözlük, 45+ Dil GökDamga, 11 Yaşam Aracı, 216 Soruluk Avrasya & 7×3B Oyun, 36 Ülke Acil ve GPX Atlas KKS–Göçebe.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#091322",
-  "theme_color": "#091322",
+  "background_color": "#050F1E",
+  "theme_color": "#050F1E",
   "lang": "tr",
   "icons": [
     {
@@ -35,19 +35,24 @@
   },
   "shortcuts": [
     {
-      "name": "Bugün & Takvim",
+      "name": "Takvim & 3B Gündem",
       "short_name": "Takvim",
       "url": "./index.html#cal"
     },
     {
-      "name": "Vakitler, Kıble & Kur'an",
+      "name": "Vakitler & Kıble",
       "short_name": "Vakitler",
-      "url": "./index.html#diyanet"
+      "url": "./index.html#ibadet"
     },
     {
-      "name": "Radyo & Canlı TV",
-      "short_name": "Radyo & TV",
-      "url": "./index.html#tv"
+      "name": "ARI Sözlük (Yalın / Ulu)",
+      "short_name": "ARI Sözlük",
+      "url": "./index.html#ari_sozluk"
+    },
+    {
+      "name": "Radyo, TV & VLC",
+      "short_name": "Medya",
+      "url": "./index.html#media"
     },
     {
       "name": "KKS – Göçebe",
