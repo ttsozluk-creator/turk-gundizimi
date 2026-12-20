@@ -1,4 +1,4 @@
-name: Türk Gündizimi 2254.06.05_19.03.00 APK Derle
+name: Türk Gündizimi 2254.06.05_20.15.00 APK Derle
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Web Dosyalarini Hazirla (2254.06.05_19.03.00 — APK Icine sw.js Kopyalanmaz)
+      - name: Web Dosyalarini Hazirla (2254.06.05_20.15.00 — APK Icine sw.js Kopyalanmaz)
         run: |
           mkdir -p www
           cp -f index.html www/
@@ -44,7 +44,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Android Tam Izinler, WebP Ikon, Splash Temizligi, R8, TTS ve 18 Duzenli GokDamga 2254.06.05_19.03.00
+      - name: Android Tam Izinler, WebP Ikon, Splash Temizligi, R8, TTS ve 18 Duzenli GokDamga 2254.06.05_20.15.00
         run: |
           python3 -m pip install --quiet Pillow || true
           python3 - << 'PYEOF'
@@ -175,14 +175,14 @@ jobs:
           """
                   mf = mf.replace("</application>", ime_srv + "    </application>", 1)
               open(mf_path, "w", encoding="utf-8").write(mf)
-          print("2254.06.05_19.03.00 Android tam yapilandirma tamamlandi.")
+          print("2254.06.05_20.15.00 Android tam yapilandirma tamamlandi.")
           PYEOF
 
       - name: Surum Kodunu Otomatik Artir (1000+ Silmeden Guncelleme) ve Imzayi Hazirla
         run: |
           NEW_VC=$((1000 + GITHUB_RUN_NUMBER))
           sed -i "s/versionCode [0-9]*/versionCode ${NEW_VC}/g" android/app/build.gradle
-          sed -i 's/versionName "[^"]*"/versionName "2254.06.05_19.03.00"/g' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "2254.06.05_20.15.00"/g' android/app/build.gradle
 
       - name: Release APK Derle
         env:
@@ -209,6 +209,6 @@ jobs:
       - name: Releases Altinda Yayinla
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 2254.06.05_19.03.00-r${{ github.run_number }}
-          name: Türk Gündizimi 2254.06.05_19.03.00 (ARI Yalın & ARI Ulu)
+          tag_name: 2254.06.05_20.15.00-r${{ github.run_number }}
+          name: Türk Gündizimi 2254.06.05_20.15.00 (ARI Yalın & ARI Ulu)
           files: Turk_Gundizimi.apk
