@@ -1,8 +1,8 @@
 {
-  "version": "2254.06.05_19.03.00",
-  "tgdVersion": "2254.06.05_19.03.00",
-  "releasedAt": "2026-12-20T19:03:00+03:00",
-  "notes": "Türk Gündizimi 2254.06.05_19.03.00: ARI Sözlük arama sonuçları en üste (arama kutusunun hemen altına) taşındı; yüklü sözlükten aranan ve seçilen kelimeler (ör. deneme) anında 3B sahne, 6 yazım katmanı ve anlam kartlarında açılır; TDK/Kaikki çoklu anlam alanları desteklenir.",
+  "version": "2254.06.05_20.15.00",
+  "tgdVersion": "2254.06.05_20.15.00",
+  "releasedAt": "2026-12-20T20:15:00+03:00",
+  "notes": "Türk Gündizimi 2254.06.05_20.15.00: Sözlük silme/sıfırlama kesin çözümü — tekil IndexedDB bağlantısı, deleteDatabase ile anında tam sıfırlama, eski lang-alansız kayıtları da temizleyen clearLangRows, 3 yerde görünür silme düğmesi (Arama + Kelime/JSON + 45 Dil) ve Yönetim önbellek temizleme.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }

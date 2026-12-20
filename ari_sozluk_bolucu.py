@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ARI Sözlük — 440 MB+ Büyük JSON Bölücü ve GZIP Sıkıştırıcı (2254.06.05_19.03.00)
+ARI Sözlük — 440 MB+ Büyük JSON Bölücü ve GZIP Sıkıştırıcı (2254.06.05_20.15.00)
 Kullanım:
   python ari_sozluk_bolucu.py buyuk_sozluk.json tr 10
 Çıktı:
@@ -81,7 +81,7 @@ def main():
         try: os.remove(out_path)
         except Exception: pass
 
-    man = {'version': '2254.06.05_19.03.00', 'lang': lang, 'total': total_cnt, 'parts': parts}
+    man = {'version': '2254.06.05_20.15.00', 'lang': lang, 'total': total_cnt, 'parts': parts}
     with open(os.path.join('dict', 'dict_manifest.json'), 'w', encoding='utf-8') as mf:
         json.dump(man, mf, ensure_ascii=False, indent=2)
     print(f"\nTAMAMLANDI: Toplam {total_cnt:,} kelime {len(parts)} parçaya bölündü -> dict/dict_manifest.json")

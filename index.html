@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Türk Gündizimi" />
-  <meta name="description" content="Türk Gündizimi Çalışması 2254.06.05_19.03.00 — ARI Yalın (1–4★) ve ARI Ulu (5–8★) 3B Ekosistem" />
-  <title>Türk Gündizimi Çalışması 2254.06.05_19.03.00 — ARI Yalın &amp; ARI Ulu</title>
+  <meta name="description" content="Türk Gündizimi Çalışması 2254.06.05_20.15.00 — ARI Yalın (1–4★) ve ARI Ulu (5–8★) 3B Ekosistem" />
+  <title>Türk Gündizimi Çalışması 2254.06.05_20.15.00 — ARI Yalın &amp; ARI Ulu</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -1244,7 +1244,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       '</div>' +
       '<div style="font-size:1.35rem;font-weight:900;letter-spacing:2.5px;color:#F1C40F">TÜRK GÜNDİZİMİ</div>' +
       '<div class="gok" style="font-size:1.1rem;color:#7FE4FF">𐱅𐰇𐰼𐰚 • 𐰚𐰇𐰤𐰓𐰃𐰔𐰃𐰢𐰃</div>' +
-      '<div style="font-size:.78rem;color:#CBD5E1">✦ ' + esc(ariState.name) + ' (' + ariState.stars + '/8 ★) • 2254.06.05_19.03.00 • Esenlikler! ✦</div>' +
+      '<div style="font-size:.78rem;color:#CBD5E1">✦ ' + esc(ariState.name) + ' (' + ariState.stars + '/8 ★) • 2254.06.05_20.15.00 • Esenlikler! ✦</div>' +
       '<div class="v32-sp-bar"><div class="v32-sp-fill"></div></div>';
     var closed = false;
     function finish() { if (closed) return; closed = true; ov.classList.add('hide'); setTimeout(function () { if (ov.parentNode) ov.remove(); if (typeof onDone === 'function') onDone(); }, 340); }
@@ -1420,7 +1420,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
 
   var _hist = [];
   var V32 = {
-    __ready: true, version: '2254.06.05_19.03.00', brand: 'Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu',
+    __ready: true, version: '2254.06.05_20.15.00', brand: 'Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu',
     currentSection: '', TickManager: TickManager, LazyMount: LazyMount, DeckEngine: DeckEngine,
     getSections: getOrderedSections, readCfg: readCfg, saveCfg: saveCfg, toast: showToast,
     hideToast: function () { clearTimeout(_toastTimer); var el = document.getElementById('v32-toast'); if (el) el.classList.remove('show'); },
@@ -1715,6 +1715,8 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
             '<button type="button" class="v32-ed-btn' + (t.mode === 'words' ? ' active' : '') + '" style="flex:0 0 auto" onclick="window.V32_ARI_STARS.setScaleMode(\'words\')">📚 Kelime Sayısına Göre</button>' +
             '<button type="button" class="v32-ed-btn' + (t.mode === 'langs' ? ' active' : '') + '" style="flex:0 0 auto" onclick="window.V32_ARI_STARS.setScaleMode(\'langs\')">🌍 Gerçek Dil Sayısına Göre</button>' +
+            '<button type="button" class="v32-ed-btn" style="flex:0 0 auto;background:#991B1B;color:#fff;border-color:#FCA5A5" onclick="window.V32_ARI_SOZLUK && window.V32_ARI_SOZLUK.clearUserDb()">🗑️ Yüklenen Tüm Sözlüğü Sil (' + _real.userWords.toLocaleString('tr-TR') + ')</button>' +
+            '<button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK && window.V32_ARI_SOZLUK.deleteTempDict()">🗑️ Geçici Çekirdeği Sil</button>' +
           '</div>' +
           '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:.71rem;font-weight:800;color:var(--v32-gold)">Hedef Ölçek:</span>' +
             quickTargets.map(function (qt) { return '<button type="button" class="v32-ed-btn' + (t.target === qt ? ' active' : '') + '" style="flex:0 0 auto;padding:3px 7px;font-size:.70rem" onclick="window.V32_ARI_STARS.setTarget(' + qt + ')">' + qt.toLocaleString('tr-TR') + '</button>'; }).join('') +
@@ -2688,9 +2690,14 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
   function normKey(s) { var low = String(s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().trim(), o = ''; for (var i = 0; i < low.length; i++) { var c = low.charAt(i); o += (C2L[c] !== undefined) ? C2L[c] : c; } return o.replace(/[äâàáə]/g, 'a').replace(/[êéè]/g, 'e').replace(/[ıîíì]/g, 'i').replace(/[öôóò]/g, 'o').replace(/[üûúù]/g, 'u').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ñ/g, 'n').replace(/q/g, 'k'); }
   function getActiveConcepts() { return _tempDeleted ? [] : CORE_CONCEPTS; }
 
+  var _dbConn = null;
+  function closeIdb() {
+    if (_dbConn) { try { _dbConn.close(); } catch (e) {} _dbConn = null; }
+  }
   function openIdb() {
+    if (_dbConn) return Promise.resolve(_dbConn);
     return new Promise(function (res, rej) {
-      if (!global.indexedDB) { rej('no'); return; }
+      if (!global.indexedDB) { rej('no_idb'); return; }
       var req = global.indexedDB.open(IDB_NAME, IDB_VER);
       req.onupgradeneeded = function (e) {
         var db = e.target.result, st;
@@ -2700,8 +2707,16 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
         if (!st.indexNames.contains('lang')) st.createIndex('lang', 'lang', { unique:false });
         if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath:'k' });
       };
-      req.onsuccess = function () { res(req.result); };
-      req.onerror = function () { rej('err'); };
+      req.onblocked = function () {
+        if (global.V32) global.V32.toast('⚠️ Başka bir sekme veritabanını açık tutuyor — diğer sekmeyi kapatıp deneyin');
+      };
+      req.onsuccess = function () {
+        _dbConn = req.result;
+        _dbConn.onversionchange = function () { closeIdb(); };
+        _dbConn.onclose = function () { _dbConn = null; };
+        res(_dbConn);
+      };
+      req.onerror = function () { rej(req.error ? req.error.message : 'idb_open_err'); };
     });
   }
 
@@ -3153,7 +3168,8 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:9px">' +
           (global.V32_ARI_STARS ? global.V32_ARI_STARS.buildLiveBadgeHtml() : '') +
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-            '<button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.setTab(\'add\')">➕ Kelime / JSON / GitHub</button>' +
+            '<button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.setTab(\'add\')">➕ Kelime / JSON</button>' +
+            (_userTotalCount > 0 ? '<button type="button" class="v32-ed-btn" style="flex:0 0 auto;background:#991B1B;color:#fff;border-color:#FCA5A5" onclick="window.V32_ARI_SOZLUK.clearUserDb()">🗑️ Yüklenenleri Sil (' + _userTotalCount.toLocaleString('tr-TR') + ')</button>' : '') +
             '<select style="padding:5px 8px;border-radius:9px;font-weight:800;font-size:.74rem" onchange="window.V32_ARI_SOZLUK.setSort(this.value)"><option value="tr29"' + (_abcSort === 'tr29' ? ' selected' : '') + '>ABC: 29 Türkiye</option><option value="tt39"' + (_abcSort === 'tt39' ? ' selected' : '') + '>ABC: 39 Tatar Kiril</option><option value="ota34"' + (_abcSort === 'ota34' ? ' selected' : '') + '>ABC: 34 Ortak Türk</option></select>' +
             '<button type="button" class="v32-ed-btn' + (_star3dOn ? ' active' : '') + '" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.toggle3d()">' + (_star3dOn ? '🧊 3B: Açık' : '🔋 3B: Kapalı') + '</button>' +
             '<button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32.goSection(\'ariturk\')">⌨️ GökDamga</button>' +
@@ -3185,7 +3201,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
             '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:8px;border-top:1px solid var(--v32-border)">' +
               '<button type="button" class="v32-ed-btn" style="background:#991B1B;color:#fff;flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.deleteTempDict()">🗑️ Geçici Çekirdeği Sil</button>' +
               (_tempDeleted ? '<button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.restoreTempDict()">↺ Çekirdeği Geri Aç</button>' : '') +
-              (_userTotalCount ? '<button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.clearUserDb()">🗑️ Tüm Yüklenenleri Sil (' + _userTotalCount.toLocaleString('tr-TR') + ')</button>' : '') +
+              '<button type="button" class="v32-ed-btn" style="background:#7F1D1D;color:#fff;border-color:#FCA5A5;flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.clearUserDb()">🗑️ Tüm Yüklenenleri Sil (' + _userTotalCount.toLocaleString('tr-TR') + ')</button>' +
             '</div>' +
           '</div>' +
           '<div class="v32-l10-card wide">' +
@@ -3261,20 +3277,75 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       }).catch(function () {});
     },
     clearLangRows: function (langId) {
+      var target = String(langId || 'tr');
+      var onlyLangKeys = Object.keys(_userLangCounts).filter(function (k) { return _userLangCounts[k] > 0; });
+      /* Eğer yüklü tek dil bu ise en hızlı ve kesin yol olan komple veritabanı silmeye yönlendir! */
+      if (onlyLangKeys.length <= 1 && (!onlyLangKeys.length || onlyLangKeys[0] === target)) {
+        this.clearUserDb();
+        return;
+      }
+      _impBusy = true; _impPct = 35; _lastImpMsg = '🗑️ ' + target.toUpperCase() + ' dilinin kayıtları siliniyor...';
+      render();
       openIdb().then(function (db) {
         var tx = db.transaction(['entries'], 'readwrite'), st = tx.objectStore('entries'), del = 0;
-        var req = st.indexNames.contains('lang') ? st.index('lang').openCursor(IDBKeyRange.only(langId)) : st.openCursor();
-        req.onsuccess = function (ev) { var c = ev.target.result; if (c) { if ((c.value.lang || 'tr') === langId) { c.delete(); del++; } c.continue(); } };
-        tx.oncomplete = function () { _userTotalCount = Math.max(0, _userTotalCount - del); delete _userLangCounts[langId]; saveMetaStats(db); _lastImpMsg = '🗑️ ' + langId.toUpperCase() + ' dilinden ' + del.toLocaleString('tr-TR') + ' kelime silindi.'; loadIdbSummary(true); };
-      }).catch(function () {});
+        /* Eski sürümden kalan lang alansız kayıtları da kaçırmamak için tam cursor kullan */
+        var req = st.openCursor();
+        req.onsuccess = function (ev) {
+          var c = ev.target.result;
+          if (c) {
+            var rl = c.value && c.value.lang ? String(c.value.lang) : 'tr';
+            if (rl === target) { c.delete(); del++; }
+            c.continue();
+          }
+        };
+        tx.oncomplete = function () {
+          _impBusy = false; _impPct = 100;
+          delete _userLangCounts[target];
+          _selectedUserRow = null;
+          _lastImpMsg = '✅ ' + target.toUpperCase() + ' dilinden ' + del.toLocaleString('tr-TR') + ' kelime silindi.';
+          saveMetaStats(db);
+          if (global.V32) global.V32.toast('🗑️ ' + target.toUpperCase() + ': ' + del.toLocaleString('tr-TR') + ' kelime silindi');
+          loadIdbSummary(true);
+        };
+        tx.onerror = function () {
+          _impBusy = false;
+          _lastImpMsg = '⚠️ Silme işlemi tamamlanamadı — "Tüm Yüklenenleri Sil" düğmesini kullanabilirsiniz.';
+          render();
+        };
+      }).catch(function (err) {
+        _impBusy = false;
+        _lastImpMsg = '⚠️ Veritabanı açılamadı: ' + String(err || '');
+        render();
+      });
     },
-    deleteTempDict: function () { _tempDeleted = true; saveSt(); pushRealStats(true); render(); },
-    restoreTempDict: function () { _tempDeleted = false; saveSt(); pushRealStats(true); render(); },
+    deleteTempDict: function () { _tempDeleted = true; saveSt(); pushRealStats(true); render(); if (global.V32) global.V32.toast('🗑️ Geçici çekirdek sözlük silindi'); },
+    restoreTempDict: function () { _tempDeleted = false; saveSt(); pushRealStats(true); render(); if (global.V32) global.V32.toast('↺ Geçici çekirdek geri açıldı'); },
     clearUserDb: function () {
-      openIdb().then(function (db) {
-        var tx = db.transaction(['entries', 'meta'], 'readwrite'); tx.objectStore('entries').clear(); tx.objectStore('meta').clear();
-        tx.oncomplete = function () { _userTotalCount = 0; _userLangCounts = {}; _recentRows = []; _userSearchHits = []; _lastImpMsg = '🗑️ Tüm yüklenen kelimeler temizlendi.'; pushRealStats(true); render(); };
-      }).catch(function () {});
+      _impBusy = false;
+      function finishReset(msg) {
+        _userTotalCount = 0; _userLangCounts = {}; _recentRows = []; _userSearchHits = []; _selectedUserRow = null;
+        _lastImpMsg = msg || '✅ Yüklenen tüm sözlük kayıtları tamamen silindi ve disk boşaltıldı.';
+        pushRealStats(true); render();
+        if (global.V32) global.V32.toast('🗑️ Tüm yüklenen sözlük kayıtları silindi');
+      }
+      function fallbackClearStores() {
+        openIdb().then(function (db) {
+          var tx = db.transaction(['entries', 'meta'], 'readwrite');
+          tx.objectStore('entries').clear(); tx.objectStore('meta').clear();
+          tx.oncomplete = function () { finishReset('✅ Tüm yüklenen sözlük kayıtları temizlendi.'); };
+          tx.onerror = function () { _lastImpMsg = '⚠️ Temizleme hatası — sayfayı yenileyip tekrar deneyin.'; render(); };
+        }).catch(function () { finishReset('✅ Yerel sözlük önbelleği sıfırlandı.'); });
+      }
+      /* Önce açık bağlantıyı kapat ve IndexedDB veritabanını komple sil (39K–440MB veriyi anında sıfırlar!) */
+      closeIdb();
+      if (!global.indexedDB || typeof global.indexedDB.deleteDatabase !== 'function') { fallbackClearStores(); return; }
+      try { global.indexedDB.deleteDatabase('ARI_YalinUlu_DictDB_v32'); } catch (e) {}
+      var done = false;
+      var delReq = global.indexedDB.deleteDatabase(IDB_NAME);
+      delReq.onsuccess = function () { if (!done) { done = true; finishReset(); } };
+      delReq.onerror = function () { if (!done) { done = true; fallbackClearStores(); } };
+      delReq.onblocked = function () { if (!done) { done = true; fallbackClearStores(); } };
+      setTimeout(function () { if (!done) { done = true; fallbackClearStores(); } }, 1800);
     },
     importFile: function (files, langOverride) { if (files && files[0]) streamFileIntoIdb(files[0], langOverride || _impLang || 'tr'); },
     importJsonObject: function (obj, fileName, langOverride) { var blob = new Blob([JSON.stringify(obj)], { type:'application/json' }); blob.name = fileName || 'sozluk.json'; streamFileIntoIdb(blob, langOverride || _impLang || 'tr'); },
@@ -4501,14 +4572,14 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
 (function (global) {
   'use strict';
   var MGMT_CARDS = [
-    { id:'summary', t:'📊 Sistem Özeti & 45/45 Dil',       sub:'Temiz 2254.06.05_19.03.00 Çekirdek, 47 Dil/Abece Profili & Canlı Yıldız Durumu', col:'#00B4E5' },
+    { id:'summary', t:'📊 Sistem Özeti & 45/45 Dil',       sub:'Temiz 2254.06.05_20.15.00 Çekirdek, 47 Dil/Abece Profili & Canlı Yıldız Durumu', col:'#00B4E5' },
     { id:'order',   t:'🚀 Başlangıç & 10 Bölüm Sırası',    sub:'F5/Başlangıç Seçici & Ana Merkez = Alt Widget Sıralaması',         col:'#F1C40F' },
     { id:'langs',   t:'🌍 45+ Dil & Abece Yöneticisi',     sub:'Latin, Kiril, 34 Ortak ABC, Ağız Sesi & Göktürk Damga',            col:'#10B981' },
     { id:'storage', t:'📦 Paketler, Kalıplar & Depo',      sub:'p-tpl Paketleri, ARI Yalın ↔ ARI Ulu & Çevrim Dışı Bellek',        col:'#A855F7' },
     { id:'tts',     t:'🔊 Hızlı Çok Dilli TTS Ayarları',   sub:'Ses Hızı (0.7x–1.5x), Motor Seçimi & Türkçe Paket Rehberi',        col:'#38BDF8' },
     { id:'backup',  t:'💾 Yedekle / Geri Yükle (.json)',   sub:'Tüm Takvim, Not, Kasa, Hesap & KKS Verilerini Taşı',               col:'#22C55E' },
     { id:'perm',    t:'🔋 Android Pil, İzinler & Güvenlik',sub:'com.iptes.turkgundizimi • Konum, Bildirim, Klavye & Pil',          col:'#F59E0B' },
-    { id:'about',   t:'🏛️ Hakkında & Sürüm Geçmişi',       sub:'Türk Gündizimi Çalışması • 2254.06.05_19.03.00 Sürüm Notları',            col:'#94A3B8' }
+    { id:'about',   t:'🏛️ Hakkında & Sürüm Geçmişi',       sub:'Türk Gündizimi Çalışması • 2254.06.05_20.15.00 Sürüm Notları',            col:'#94A3B8' }
   ];
   var _activeCard = '', _langQuery = '';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -4520,7 +4591,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     var ariSt = (global.V32_ARI_STARS && global.V32_ARI_STARS.getState) ? global.V32_ARI_STARS.getState() : { name:'ARI Yalın', stars:1, count:2 };
 
     if (id === 'summary') {
-      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag">SÜRÜM &amp; MİMARİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Sürüm:</b> Türk Gündizimi Çalışması 2254.06.05_19.03.00<br>• <b>Etkin Sözlük Kademesi:</b> <b style="color:var(--v32-gold)">' + esc(ariSt.name) + ' (' + ariSt.stars + '/8 ★ • ' + ariSt.count + '/45 dil)</b><br>• <b>Aktif Dil &amp; Abece:</b> ' + Math.max(45, profs.length) + ' Profil (Latin + Kiril + Damga)<br>• <b>Paket Kimliği:</b> <code>com.iptes.turkgundizimi</code></div></div><div class="v32-l10-card"><span class="v32-l10-tag gold">OPTİMİZASYON KARNESİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Zamanlayıcı:</b> Tek TickManager (Arka plan uyku)<br>• <b>DOM Yönetimi:</b> LazyMount (Yalnızca aktif mağaza)<br>• <b>3B Sürgü:</b> GPU translate3d 60fps • 0 tıklama yutma<br>• <b>Yerel Depo:</b> ' + calcLocalStorageKb() + ' KB</div></div></div>';
+      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag">SÜRÜM &amp; MİMARİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Sürüm:</b> Türk Gündizimi Çalışması 2254.06.05_20.15.00<br>• <b>Etkin Sözlük Kademesi:</b> <b style="color:var(--v32-gold)">' + esc(ariSt.name) + ' (' + ariSt.stars + '/8 ★ • ' + ariSt.count + '/45 dil)</b><br>• <b>Aktif Dil &amp; Abece:</b> ' + Math.max(45, profs.length) + ' Profil (Latin + Kiril + Damga)<br>• <b>Paket Kimliği:</b> <code>com.iptes.turkgundizimi</code></div></div><div class="v32-l10-card"><span class="v32-l10-tag gold">OPTİMİZASYON KARNESİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Zamanlayıcı:</b> Tek TickManager (Arka plan uyku)<br>• <b>DOM Yönetimi:</b> LazyMount (Yalnızca aktif mağaza)<br>• <b>3B Sürgü:</b> GPU translate3d 60fps • 0 tıklama yutma<br>• <b>Yerel Depo:</b> ' + calcLocalStorageKb() + ' KB</div></div></div>';
       return;
     }
     if (id === 'order') {
@@ -4535,7 +4606,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     }
     if (id === 'storage') {
       var kb = parseFloat(calcLocalStorageKb()), pct = Math.min(100, (kb / 5120) * 100);
-      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag gold">📦 ÇEVRİM DIŞI DEPO &amp; ' + esc(ariSt.name.toUpperCase()) + '</span><div style="font-size:.83rem">Yerel Kullanım: <b>' + kb + ' KB</b> • Etkin: <b>' + esc(ariSt.name) + ' (' + ariSt.stars + '/8★)</b></div><div class="v32-storage-bar"><div class="v32-storage-fill" style="width:' + Math.max(4, pct).toFixed(1) + '%"></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32.goSection(\'ari_sozluk\');window.V32_ARI_SOZLUK && window.V32_ARI_SOZLUK.setTab(\'packs\')">★ ARI Yalın ↔ ARI Ulu (45 Paket)</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32.goSection(\'kks\')">📴 KKS Haritalar</button></div></div><div class="v32-l10-card"><span class="v32-l10-tag">🧩 PAKETLER &amp; KALIPLAR (p-tpl)</span><div style="font-size:.81rem;line-height:1.45">Kişiye özel takvim, not, sözlük veya özel gün paketlerini (.json) tek tıkla yükleyip birleştir.</div><label class="v32-ed-btn active" style="width:fit-content;cursor:pointer">📂 Özel Paket (.json) Yükle<input type="file" accept=".json" style="display:none" onchange="window.V32_MGMT.importBackup(this.files)"/></label></div></div>';
+      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag gold">📦 ÇEVRİM DIŞI DEPO &amp; ' + esc(ariSt.name.toUpperCase()) + '</span><div style="font-size:.83rem">Yerel Kullanım: <b>' + kb + ' KB</b> • Etkin: <b>' + esc(ariSt.name) + ' (' + ariSt.stars + '/8★)</b></div><div class="v32-storage-bar"><div class="v32-storage-fill" style="width:' + Math.max(4, pct).toFixed(1) + '%"></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32.goSection(\'ari_sozluk\');window.V32_ARI_SOZLUK && window.V32_ARI_SOZLUK.setTab(\'packs\')">★ ARI Yalın ↔ ARI Ulu (45 Paket)</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32.goSection(\'kks\')">📴 KKS Haritalar</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;background:#991B1B;color:#fff" onclick="window.V32_ARI_SOZLUK && window.V32_ARI_SOZLUK.clearUserDb()">🗑️ Sözlük DB Sıfırla</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_MGMT.forceRefreshCache()">🔄 Önbelleği Temizle &amp; Yenile</button></div></div><div class="v32-l10-card"><span class="v32-l10-tag">🧩 PAKETLER &amp; KALIPLAR (p-tpl)</span><div style="font-size:.81rem;line-height:1.45">Kişiye özel takvim, not, sözlük veya özel gün paketlerini (.json) tek tıkla yükleyip birleştir.</div><label class="v32-ed-btn active" style="width:fit-content;cursor:pointer">📂 Özel Paket (.json) Yükle<input type="file" accept=".json" style="display:none" onchange="window.V32_MGMT.importBackup(this.files)"/></label></div></div>';
       return;
     }
     if (id === 'tts') {
@@ -4551,7 +4622,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag gold">🔋 ANDROID APK PİL, İZİNLER &amp; KLAVYE</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.requestCorePermissions && window.TgdNative.requestCorePermissions()">✅ Temel İzinler</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.openBatteryOptimizationSettings && window.TgdNative.openBatteryOptimizationSettings()">🔋 Pil Kısıtlamasını Kaldır</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.openAppNotificationSettings && window.TgdNative.openAppNotificationSettings()">🔔 Bildirimler</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARITURK && window.V32_ARITURK.androidStep1()">⌨️ GökDamga Kur</button></div></div>';
       return;
     }
-    host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag">🏛️ TÜRK GÜNDİZİMİ ÇALIŞMASI — 2254.06.05_19.03.00</span><div style="font-size:.83rem;line-height:1.55">• 105 eski betik ve 45 çakışan stil yığınından sıfır çakışmalı tek temiz 2254.06.05_19.03.00 çekirdeğe geçildi.<br>• <b>ARI Yalın (1–4★) ↔ ARI Ulu (5–8★):</b> Yüklü dil sayısına göre (45/8 → 5\'er 5\'er) yıldız halesi büyür; 5. yıldızda (21 dil) isim otomatik ARI Ulu olur.<br>• <b>4 Ortam:</b> PC Büyük/Dizüstü • Android Web • iPhone Safari • Hafif WebP/R8 Android APK.</div></div>';
+    host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag">🏛️ TÜRK GÜNDİZİMİ ÇALIŞMASI — 2254.06.05_20.15.00</span><div style="font-size:.83rem;line-height:1.55">• 105 eski betik ve 45 çakışan stil yığınından sıfır çakışmalı tek temiz 2254.06.05_20.15.00 çekirdeğe geçildi.<br>• <b>ARI Yalın (1–4★) ↔ ARI Ulu (5–8★):</b> Yüklü dil sayısına göre (45/8 → 5\'er 5\'er) yıldız halesi büyür; 5. yıldızda (21 dil) isim otomatik ARI Ulu olur.<br>• <b>4 Ortam:</b> PC Büyük/Dizüstü • Android Web • iPhone Safari • Hafif WebP/R8 Android APK.</div></div>';
   }
   function render() {
     var root = V32_MGMT._root; if (!root) return;
@@ -4569,6 +4640,20 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     refresh: function () { render(); },
     openCard: function (id) { _activeCard = id; render(); },
     closeCard: function () { if (!_activeCard) return false; _activeCard = ''; render(); return true; },
+    forceRefreshCache: function () {
+      var done = function () { try { location.reload(true); } catch (e) { location.reload(); } };
+      try {
+        if ('caches' in global) {
+          global.caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return global.caches.delete(k); })); }).then(function () {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              navigator.serviceWorker.getRegistrations().then(function (rs) { Promise.all(rs.map(function (r) { return r.unregister(); })).then(done); });
+            } else done();
+          }).catch(done);
+          return;
+        }
+      } catch (e) {}
+      done();
+    },
     setLangQ: function (v) {
       _langQuery = String(v || '');
       var gr = document.getElementById('v32-mgmt-lang-grid'), cnt = document.getElementById('v32-mgmt-lang-cnt');
