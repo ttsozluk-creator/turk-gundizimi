@@ -1,13 +1,16 @@
 {
-  "version": "2254.06.05_20.15.00",
+  "version": "2254.06.05_21.54.00",
+  "source": "TDK Türkçe Sözlük (assets_testdb.db)",
   "lang": "tr",
-  "total": 46254,
+  "total": 98723,
+  "base_words": 82180,
+  "idioms_proverbs": 16543,
   "parts": [
     {
-      "file": "tr_parca_01.jsonl.gz",
+      "file": "tdk_tr_parca_01.jsonl.gz",
       "lang": "tr",
-      "count": 46254,
-      "bytes": 218384
+      "count": 98723,
+      "bytes": 5349608
     }
   ]
 }
