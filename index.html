@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Türk Gündizimi" />
-  <meta name="description" content="Türk Gündizimi Çalışması v32.1 — ARI Yalın (1–4★) ve ARI Ulu (5–8★) 3B Ekosistem" />
-  <title>Türk Gündizimi Çalışması v32.1 — ARI Yalın &amp; ARI Ulu</title>
+  <meta name="description" content="Türk Gündizimi Çalışması v32.2 — ARI Yalın (1–4★) ve ARI Ulu (5–8★) 3B Ekosistem" />
+  <title>Türk Gündizimi Çalışması v32.2 — ARI Yalın &amp; ARI Ulu</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -85,7 +85,7 @@ html body.v32-psize-small .v32-shell-width { max-width: min(780px, 95vw); width:
   position: sticky; top: 0; z-index: 10490; display: none;
   align-items: center; justify-content: space-between; gap: 8px;
   padding: max(6px, env(safe-area-inset-top, 6px)) 12px 6px 12px;
-  background: var(--v32-surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: var(--v32-surface); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   border-bottom: 1.5px solid var(--v32-border);
 }
 body[data-v32-sec] #v32-sec-topbar { display: flex; }
@@ -173,7 +173,7 @@ body[data-v32-sec] #v32-sec-topbar { display: flex; }
 .v32-wd-pill {
   pointer-events: auto; display: inline-flex; align-items: center; gap: 6px;
   max-width: min(96vw, 760px);
-  background: var(--v32-surface); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  background: var(--v32-surface); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   border: 1.5px solid var(--v32-gold); border-radius: 99px; padding: 5px 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14);
 }
@@ -788,7 +788,7 @@ html[data-v32-theme="gunduz"] .v32-ckey { background: linear-gradient(160deg, #F
   pointer-events: auto; width: 42px; height: 42px; border-radius: 50%;
   background: rgba(6, 19, 38, .88); color: #F1C40F; border: 1.5px solid rgba(241, 196, 15, .75);
   display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 900;
-  cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, .48); transition: transform .14s ease, border-color .14s ease;
 }
 .v32-kks-round-btn:hover { transform: scale(1.07); border-color: #FFFFFF; }
@@ -797,7 +797,7 @@ html[data-v32-theme="gunduz"] .v32-ckey { background: linear-gradient(160deg, #F
   pointer-events: auto; flex: 1 1 auto; max-width: min(460px, 68vw);
   padding: 8px 14px; border-radius: 99px; text-align: center;
   background: rgba(6, 19, 38, .86); color: #F8FAFC; border: 1.5px solid rgba(0, 180, 229, .55);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   font-size: .82rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .42); cursor: pointer;
 }
@@ -805,7 +805,7 @@ html[data-v32-theme="gunduz"] .v32-ckey { background: linear-gradient(160deg, #F
   position: absolute; left: 10px; bottom: 10px; z-index: 25;
   padding: 6px 12px; border-radius: 99px;
   background: rgba(6, 19, 38, .88); color: #ECFDF5; border: 1.5px solid rgba(16, 185, 129, .65);
-  backdrop-filter: blur(10px); font-family: ui-monospace, Menlo, monospace; font-size: .78rem; font-weight: 900;
+  backdrop-filter: blur(6px); font-family: ui-monospace, Menlo, monospace; font-size: .78rem; font-weight: 900;
   box-shadow: 0 6px 16px rgba(0, 0, 0, .48);
 }
 .v32-kks-fab-col { position: absolute; right: 10px; bottom: 10px; z-index: 25; display: flex; flex-direction: column; gap: 7px; }
@@ -1215,7 +1215,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       '</div>' +
       '<div style="font-size:1.35rem;font-weight:900;letter-spacing:2.5px;color:#F1C40F">TÜRK GÜNDİZİMİ</div>' +
       '<div class="gok" style="font-size:1.1rem;color:#7FE4FF">𐱅𐰇𐰼𐰚 • 𐰚𐰇𐰤𐰓𐰃𐰔𐰃𐰢𐰃</div>' +
-      '<div style="font-size:.78rem;color:#CBD5E1">✦ ' + esc(ariState.name) + ' (' + ariState.stars + '/8 ★) • v32.1 • Esenlikler! ✦</div>' +
+      '<div style="font-size:.78rem;color:#CBD5E1">✦ ' + esc(ariState.name) + ' (' + ariState.stars + '/8 ★) • v32.2 • Esenlikler! ✦</div>' +
       '<div class="v32-sp-bar"><div class="v32-sp-fill"></div></div>';
     var closed = false;
     function finish() { if (closed) return; closed = true; ov.classList.add('hide'); setTimeout(function () { if (ov.parentNode) ov.remove(); if (typeof onDone === 'function') onDone(); }, 340); }
@@ -1391,7 +1391,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
 
   var _hist = [];
   var V32 = {
-    __ready: true, version: '32.1', brand: 'Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu',
+    __ready: true, version: '32.2', brand: 'Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu',
     currentSection: '', TickManager: TickManager, LazyMount: LazyMount, DeckEngine: DeckEngine,
     getSections: getOrderedSections, readCfg: readCfg, saveCfg: saveCfg, toast: showToast,
     hideToast: function () { clearTimeout(_toastTimer); var el = document.getElementById('v32-toast'); if (el) el.classList.remove('show'); },
@@ -2501,14 +2501,14 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
   ];
 
   var _tab = 'search', _srcLang = 'tr', _tgtLang = 'tt', _curCid = 'CID-0010', _activeLayer6 = 'agiz', _abcSort = 'tr29', _q = '', _page = 1, _pageSize = 25;
-  var _tempDeleted = false, _userRows = [], _notebook = [], _starAnim = null;
+  var _tempDeleted = false, _userRows = [], _notebook = [], _starAnim = null, _star3dOn = true, _searchTimer = null;
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function loadSt() {
     try { _tempDeleted = localStorage.getItem(LS_ARI_DEL) === '1'; } catch (e) {}
     try { _notebook = JSON.parse(localStorage.getItem(LS_ARI_NB) || '[]') || []; } catch (e) { _notebook = []; }
-    try { var c = JSON.parse(localStorage.getItem(LS_ARI_CFG) || 'null'); if (c) { if (c.src) _srcLang = c.src; if (c.tgt) _tgtLang = c.tgt; if (c.layer6) _activeLayer6 = c.layer6; if (c.abcSort) _abcSort = c.abcSort; } } catch (e) {}
+    try { var c = JSON.parse(localStorage.getItem(LS_ARI_CFG) || 'null'); if (c) { if (c.src) _srcLang = c.src; if (c.tgt) _tgtLang = c.tgt; if (c.layer6) _activeLayer6 = c.layer6; if (c.abcSort) _abcSort = c.abcSort; if (typeof c.star3dOn === 'boolean') _star3dOn = c.star3dOn; } } catch (e) {}
   }
-  function saveSt() { try { localStorage.setItem(LS_ARI_CFG, JSON.stringify({ src:_srcLang, tgt:_tgtLang, layer6:_activeLayer6, abcSort:_abcSort })); localStorage.setItem(LS_ARI_NB, JSON.stringify(_notebook)); localStorage.setItem(LS_ARI_DEL, _tempDeleted ? '1' : '0'); } catch (e) {} }
+  function saveSt() { try { localStorage.setItem(LS_ARI_CFG, JSON.stringify({ src:_srcLang, tgt:_tgtLang, layer6:_activeLayer6, abcSort:_abcSort, star3dOn:_star3dOn })); localStorage.setItem(LS_ARI_NB, JSON.stringify(_notebook)); localStorage.setItem(LS_ARI_DEL, _tempDeleted ? '1' : '0'); } catch (e) {} }
   loadSt();
 
   function openIdb() {
@@ -2522,7 +2522,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
   function loadIdbRows() { openIdb().then(function (db) { var r = db.transaction(['entries'], 'readonly').objectStore('entries').getAll(); r.onsuccess = function () { _userRows = r.result || []; render(); }; }).catch(function () {}); }
 
   var C2L = { 'а':'a','ә':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','җ':'c','з':'z','и':'i','й':'y','к':'k','қ':'k','л':'l','м':'m','н':'n','ң':'n','о':'o','ө':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ү':'u','ф':'f','х':'h','һ':'h','ц':'ts','ч':'c','ш':'s','ы':'i','э':'e','ю':'yu','я':'ya' };
-  function normKey(s) { var low = String(s || '').toLowerCase().trim(), o = ''; for (var i = 0; i < low.length; i++) { var c = low.charAt(i); o += (C2L[c] !== undefined) ? C2L[c] : c; } return o.replace(/[äâə]/g, 'a').replace(/[öô]/g, 'o').replace(/[üû]/g, 'u').replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ñ/g, 'n').replace(/q/g, 'k'); }
+  function normKey(s) { var low = String(s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().trim(), o = ''; for (var i = 0; i < low.length; i++) { var c = low.charAt(i); o += (C2L[c] !== undefined) ? C2L[c] : c; } return o.replace(/[äâàáə]/g, 'a').replace(/[êéè]/g, 'e').replace(/[ıîíì]/g, 'i').replace(/[öôóò]/g, 'o').replace(/[üûúù]/g, 'u').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ñ/g, 'n').replace(/q/g, 'k'); }
   function getActiveConcepts() { return _tempDeleted ? [] : CORE_CONCEPTS; }
   function searchAll(query) {
     var raw = String(query || '').trim().toLowerCase(), nq = normKey(raw), hits = [];
@@ -2544,6 +2544,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
   }
   function startStar3D(concept) {
     if (_starAnim) { cancelAnimationFrame(_starAnim); _starAnim = null; }
+    if (!_star3dOn) return;
     var cv = document.getElementById('v32-ari-star-cv'); if (!cv || !concept) return;
     var ctx = cv.getContext('2d'), rect = cv.parentNode.getBoundingClientRect();
     cv.width = Math.max(320, Math.round(rect.width || 640)); cv.height = Math.max(240, Math.round(rect.height || 285));
@@ -2556,11 +2557,19 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     ];
     Object.keys(concept.turkic).slice(0, 5).forEach(function (k) { nodes.push({ tag:k, lang:k.toUpperCase(), word:concept.turkic[k], col:'#10B981' }); });
     Object.keys(concept.world).slice(0, 4).forEach(function (k) { nodes.push({ tag:k, lang:k.toUpperCase(), word:concept.world[k], col:'#38BDF8' }); });
-    var dragging = false, lx = 0, rotY = 0.4, proj = [];
-    cv.onmousedown = function (e) { dragging = true; lx = e.clientX; };
+    var dragging = false, lx = 0, rotY = 0.4, proj = [], wakeUntil = Date.now() + 6000;
+    function wake(ms) {
+      wakeUntil = Date.now() + (ms || 6000);
+      if (!_starAnim && _star3dOn) _starAnim = requestAnimationFrame(loop);
+    }
+    cv.onmousedown = function (e) { dragging = true; lx = e.clientX; wake(8000); };
     window.addEventListener('mouseup', function () { dragging = false; });
-    cv.onmousemove = function (e) { if (dragging) { rotY += (e.clientX - lx) * 0.01; lx = e.clientX; } };
+    cv.onmousemove = function (e) { if (dragging) { rotY += (e.clientX - lx) * 0.01; lx = e.clientX; wake(6000); } };
+    cv.ontouchstart = function (e) { if (e.touches && e.touches[0]) { dragging = true; lx = e.touches[0].clientX; wake(8000); } };
+    cv.ontouchmove = function (e) { if (dragging && e.touches && e.touches[0]) { rotY += (e.touches[0].clientX - lx) * 0.012; lx = e.touches[0].clientX; wake(6000); } };
+    cv.ontouchend = function () { dragging = false; };
     cv.onclick = function (e) {
+      wake(6000);
       var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
       for (var i = 0; i < proj.length; i++) if (Math.hypot(mx - proj[i].sx, my - proj[i].sy) <= 20) {
         var ht = document.getElementById('v32-hud-tag'), hw = document.getElementById('v32-hud-word');
@@ -2569,7 +2578,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
         if (global.V32_TTS) global.V32_TTS.speak(proj[i].n.word, proj[i].n.tag.slice(0, 2)); break;
       }
     };
-    function loop() {
+    function drawOnce() {
       var w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.34;
       ctx.clearRect(0, 0, w, h); if (!dragging) rotY += 0.0055; proj = [];
       nodes.forEach(function (n, idx) {
@@ -2584,7 +2593,12 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 32, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(concept.head, cx, cy + 5);
       proj.forEach(function (p) { var r = Math.max(5, 8 * p.sc); ctx.fillStyle = p.n.col; ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ECFDF5'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(p.n.word, p.sx + r + 5, p.sy + 4); });
-      _starAnim = requestAnimationFrame(loop);
+    }
+    function loop() {
+      _starAnim = null;
+      if (!_star3dOn || document.hidden) return;
+      drawOnce();
+      if (dragging || Date.now() < wakeUntil) _starAnim = requestAnimationFrame(loop);
     }
     loop();
   }
@@ -2608,13 +2622,13 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       body = '<div class="v32-ari-hero">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:9px">' +
           (global.V32_ARI_STARS ? global.V32_ARI_STARS.buildLiveBadgeHtml() : '') +
-          '<div style="display:flex;gap:5px;flex-wrap:wrap"><select style="padding:5px 8px;border-radius:9px;font-weight:800;font-size:.74rem" onchange="window.V32_ARI_SOZLUK.setSort(this.value)"><option value="tr29"' + (_abcSort === 'tr29' ? ' selected' : '') + '>ABC: 29 Türkiye</option><option value="tt39"' + (_abcSort === 'tt39' ? ' selected' : '') + '>ABC: 39 Tatar Kiril</option><option value="ota34"' + (_abcSort === 'ota34' ? ' selected' : '') + '>ABC: 34 Ortak Türk</option></select><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32.goSection(\'ariturk\')">⌨️ GökDamga</button></div>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap"><select style="padding:5px 8px;border-radius:9px;font-weight:800;font-size:.74rem" onchange="window.V32_ARI_SOZLUK.setSort(this.value)"><option value="tr29"' + (_abcSort === 'tr29' ? ' selected' : '') + '>ABC: 29 Türkiye</option><option value="tt39"' + (_abcSort === 'tt39' ? ' selected' : '') + '>ABC: 39 Tatar Kiril</option><option value="ota34"' + (_abcSort === 'ota34' ? ' selected' : '') + '>ABC: 34 Ortak Türk</option></select><button type="button" class="v32-ed-btn' + (_star3dOn ? ' active' : '') + '" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.toggle3d()">' + (_star3dOn ? '🧊 3B: Açık (Pil Uykulu)' : '🔋 3B: Kapalı') + '</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32.goSection(\'ariturk\')">⌨️ GökDamga</button></div>' +
         '</div>' +
         '<div class="v32-ari-search-row"><input id="v32-ari-q" class="v32-ari-inp" type="text" autocomplete="off" value="' + esc(_q) + '" placeholder="Ara: ne, su, at, yüz, arı, yaz, aile, йөз, гаилә..." oninput="window.V32_ARI_SOZLUK.onSearch(this.value)"/><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.swapLangs()">' + esc(_srcLang.toUpperCase()) + ' ⇄ ' + esc(_tgtLang.toUpperCase()) + '</button></div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + activeList.map(function (c) { return '<button type="button" class="v32-ed-btn' + (cur && cur.cid === c.cid ? ' active' : '') + '" style="flex:0 0 auto;padding:4px 10px" onclick="window.V32_ARI_SOZLUK.selectCid(\'' + c.cid + '\')">' + esc(c.head) + ' <span style="opacity:.65;font-size:.66rem">' + c.cid + '</span></button>'; }).join('') + (_tempDeleted ? '<span style="font-size:.76rem;color:#FCD34D;font-weight:800">🗑️ Geçici sözlük silindi — Paketler sekmesinden yenisini yükleyebilirsin.</span>' : '') + '</div>' +
       '</div><div id="v32-ari-results-wrap">' +
       (cur ? (
-        '<div class="v32-star3d-wrap"><canvas id="v32-ari-star-cv"></canvas><div class="v32-star3d-hud"><div id="v32-hud-tag" style="font-size:.68rem;font-weight:900;color:#F59E0B">' + esc(cur.cid + ' • ' + cur.origin) + '</div><div id="v32-hud-word" style="font-size:1.05rem;font-weight:900">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</div><div style="font-size:.70rem;color:#A7F3D0">Sürükleyip çevir • Düğüme tıkla ve sesli dinle</div></div><div class="v32-star3d-ctrl"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>' +
+        (_star3dOn ? ('<div class="v32-star3d-wrap"><canvas id="v32-ari-star-cv"></canvas><div class="v32-star3d-hud"><div id="v32-hud-tag" style="font-size:.68rem;font-weight:900;color:#F59E0B">' + esc(cur.cid + ' • ' + cur.origin) + '</div><div id="v32-hud-word" style="font-size:1.05rem;font-weight:900">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</div><div style="font-size:.70rem;color:#A7F3D0">Sürükle / dokun (6 sn sonra pil uykusuna geçer)</div></div><div class="v32-star3d-ctrl"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>') : ('<div class="v32-ed-box" style="margin-bottom:9px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><strong style="font-size:1rem">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</strong><div style="font-size:.73rem;color:var(--v32-muted)">' + esc(cur.cid + ' • ' + cur.origin) + ' (🔋 Pil Tasarruf Kipi)</div></div><div style="display:flex;gap:5px"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>')) +
         '<div class="v32-scripts6-grid">' + SCRIPT_LAYERS_6.map(function (sc) { return '<div class="v32-sc6-card' + (_activeLayer6 === sc.id ? ' hi' : '') + '" onclick="window.V32_ARI_SOZLUK.setLayer6(\'' + sc.id + '\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;font-size:.66rem;color:var(--v32-muted);font-weight:800"><span>' + esc(sc.n) + '</span><span style="color:var(--v32-gold)">' + esc(sc.tag) + '</span></div><div style="font-size:1.02rem;font-weight:900;color:var(--v32-text)"' + (sc.id === 'orhun' ? ' dir="rtl"' : '') + '>' + esc(cur.scripts[sc.id] || '—') + '</div></div>'; }).join('') + '</div>' +
         '<div class="v32-layer10-grid">' +
           '<div class="v32-l10-card wide"><span class="v32-l10-tag">01 • ANA ANLAM, ÖRNEK &amp; 45×45 ÇAPRAZ KARŞILIKLAR</span>' + cur.meanings.map(function (m) { return '<div style="font-size:.85rem;line-height:1.4">' + esc(m) + '</div>'; }).join('') + '<div style="padding:8px 10px;border-radius:10px;background:rgba(16,185,129,.10);font-size:.80rem"><div><b>TR:</b> ' + esc(cur.trEx) + '</div><div style="color:var(--v32-gold);margin-top:2px"><b>TT:</b> ' + esc(cur.ttEx) + '</div></div><div style="display:flex;flex-wrap:wrap;gap:5px">' + Object.keys(cur.turkic).map(function (k) { return '<span class="v32-ch-badge" style="cursor:pointer" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.turkic[k]) + '\',\'' + k + '\')">🔊 <b>' + k.toUpperCase() + ':</b> ' + esc(cur.turkic[k]) + '</span>'; }).join('') + Object.keys(cur.world).map(function (k) { return '<span class="v32-ch-badge" style="border-color:rgba(245,158,11,.45)" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.world[k]) + '\',\'' + k + '\')"><b>' + k.toUpperCase() + ':</b> ' + esc(cur.world[k]) + '</span>'; }).join('') + '</div></div>' +
@@ -2655,8 +2669,13 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     setLayer6: function (l) { _activeLayer6 = l; saveSt(); render(); },
     setSort: function (s) { _abcSort = s; saveSt(); render(); },
     swapLangs: function () { var t = _srcLang; _srcLang = _tgtLang; _tgtLang = t; saveSt(); render(); },
+    toggle3d: function () { _star3dOn = !_star3dOn; if (!_star3dOn && _starAnim) { cancelAnimationFrame(_starAnim); _starAnim = null; } saveSt(); render(); if (global.V32) global.V32.toast(_star3dOn ? '🧊 3B Kavram Sahnesi Açık (6 sn pil uykulu)' : '🔋 3B Sahne Kapatıldı (Maksimum Pil Tasarrufu)'); },
     onSearch: function (v) {
       _q = String(v || ''); _page = 1;
+      clearTimeout(_searchTimer);
+      _searchTimer = setTimeout(function () { V32_ARI_SOZLUK._applySearchNow(); }, 160);
+    },
+    _applySearchNow: function () {
       var wrap = document.getElementById('v32-ari-results-wrap');
       if (!wrap) { render(); return; }
       var hits = searchAll(_q), totalPgs = Math.max(1, Math.ceil(hits.length / _pageSize));
@@ -2666,7 +2685,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       if (cur) _curCid = cur.cid;
       wrap.innerHTML =
         (cur ? (
-          '<div class="v32-star3d-wrap"><canvas id="v32-ari-star-cv"></canvas><div class="v32-star3d-hud"><div id="v32-hud-tag" style="font-size:.68rem;font-weight:900;color:#F59E0B">' + esc(cur.cid + ' • ' + cur.origin) + '</div><div id="v32-hud-word" style="font-size:1.05rem;font-weight:900">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</div><div style="font-size:.70rem;color:#A7F3D0">Sürükleyip çevir • Düğüme tıkla ve sesli dinle</div></div><div class="v32-star3d-ctrl"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>' +
+          (_star3dOn ? ('<div class="v32-star3d-wrap"><canvas id="v32-ari-star-cv"></canvas><div class="v32-star3d-hud"><div id="v32-hud-tag" style="font-size:.68rem;font-weight:900;color:#F59E0B">' + esc(cur.cid + ' • ' + cur.origin) + '</div><div id="v32-hud-word" style="font-size:1.05rem;font-weight:900">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</div><div style="font-size:.70rem;color:#A7F3D0">Sürükle / dokun (6 sn sonra pil uykusuna geçer)</div></div><div class="v32-star3d-ctrl"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>') : ('<div class="v32-ed-box" style="margin-bottom:9px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><strong style="font-size:1rem">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</strong><div style="font-size:.73rem;color:var(--v32-muted)">' + esc(cur.cid + ' • ' + cur.origin) + ' (🔋 Pil Tasarruf Kipi)</div></div><div style="display:flex;gap:5px"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>')) +
           '<div class="v32-scripts6-grid">' + SCRIPT_LAYERS_6.map(function (sc) { return '<div class="v32-sc6-card' + (_activeLayer6 === sc.id ? ' hi' : '') + '" onclick="window.V32_ARI_SOZLUK.setLayer6(\'' + sc.id + '\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;font-size:.66rem;color:var(--v32-muted);font-weight:800"><span>' + esc(sc.n) + '</span><span style="color:var(--v32-gold)">' + esc(sc.tag) + '</span></div><div style="font-size:1.02rem;font-weight:900;color:var(--v32-text)"' + (sc.id === 'orhun' ? ' dir="rtl"' : '') + '>' + esc(cur.scripts[sc.id] || '—') + '</div></div>'; }).join('') + '</div>' +
           '<div class="v32-layer10-grid">' +
             '<div class="v32-l10-card wide"><span class="v32-l10-tag">01 • ANA ANLAM, ÖRNEK &amp; 45×45 ÇAPRAZ KARŞILIKLAR</span>' + cur.meanings.map(function (m) { return '<div style="font-size:.85rem;line-height:1.4">' + esc(m) + '</div>'; }).join('') + '<div style="padding:8px 10px;border-radius:10px;background:rgba(16,185,129,.10);font-size:.80rem"><div><b>TR:</b> ' + esc(cur.trEx) + '</div><div style="color:var(--v32-gold);margin-top:2px"><b>TT:</b> ' + esc(cur.ttEx) + '</div></div><div style="display:flex;flex-wrap:wrap;gap:5px">' + Object.keys(cur.turkic).map(function (k) { return '<span class="v32-ch-badge" style="cursor:pointer" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.turkic[k]) + '\',\'' + k + '\')">🔊 <b>' + k.toUpperCase() + ':</b> ' + esc(cur.turkic[k]) + '</span>'; }).join('') + Object.keys(cur.world).map(function (k) { return '<span class="v32-ch-badge" style="border-color:rgba(245,158,11,.45)" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.world[k]) + '\',\'' + k + '\')"><b>' + k.toUpperCase() + ':</b> ' + esc(cur.world[k]) + '</span>'; }).join('') + '</div></div>' +
@@ -2694,7 +2713,18 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
           else String(rdr.result || '').split(/\r?\n/).forEach(function (ln) { var p = ln.split(ln.indexOf('\t') !== -1 ? '\t' : ','); if (p.length >= 2 && p[0].trim()) rows.push({ tr:p[0].trim(), tt_c:(p[1] || '').trim(), tt_l:(p[2] || '').trim() }); });
         } catch (e) {}
         if (!rows.length) return;
-        openIdb().then(function (db) { var tx = db.transaction(['entries'], 'readwrite'), st = tx.objectStore('entries'); rows.slice(0, 15000).forEach(function (r) { st.add(r); }); tx.oncomplete = function () { loadIdbRows(); if (global.V32) global.V32.toast('📥 ' + rows.length + ' kayıt IndexedDB\'ye yüklendi'); }; }).catch(function () {});
+        openIdb().then(function (db) {
+          var CHUNK = 2000, pos = 0;
+          function writeNext() {
+            if (pos >= rows.length) { loadIdbRows(); if (global.V32) global.V32.toast('📥 ' + rows.length.toLocaleString('tr-TR') + ' kayıt IndexedDB\'ye parçalı yüklendi'); return; }
+            var tx = db.transaction(['entries'], 'readwrite'), st = tx.objectStore('entries');
+            var end = Math.min(rows.length, pos + CHUNK);
+            for (var i = pos; i < end; i++) st.add(rows[i]);
+            pos = end;
+            tx.oncomplete = function () { setTimeout(writeNext, 12); };
+          }
+          writeNext();
+        }).catch(function () {});
       };
       rdr.readAsText(f, 'utf-8');
     },
@@ -3916,14 +3946,14 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
 (function (global) {
   'use strict';
   var MGMT_CARDS = [
-    { id:'summary', t:'📊 Sistem Özeti & 45/45 Dil',       sub:'Temiz v32.1 Çekirdek, 47 Dil/Abece Profili & Canlı Yıldız Durumu', col:'#00B4E5' },
+    { id:'summary', t:'📊 Sistem Özeti & 45/45 Dil',       sub:'Temiz v32.2 Çekirdek, 47 Dil/Abece Profili & Canlı Yıldız Durumu', col:'#00B4E5' },
     { id:'order',   t:'🚀 Başlangıç & 10 Bölüm Sırası',    sub:'F5/Başlangıç Seçici & Ana Merkez = Alt Widget Sıralaması',         col:'#F1C40F' },
     { id:'langs',   t:'🌍 45+ Dil & Abece Yöneticisi',     sub:'Latin, Kiril, 34 Ortak ABC, Ağız Sesi & Göktürk Damga',            col:'#10B981' },
     { id:'storage', t:'📦 Paketler, Kalıplar & Depo',      sub:'p-tpl Paketleri, ARI Yalın ↔ ARI Ulu & Çevrim Dışı Bellek',        col:'#A855F7' },
     { id:'tts',     t:'🔊 Hızlı Çok Dilli TTS Ayarları',   sub:'Ses Hızı (0.7x–1.5x), Motor Seçimi & Türkçe Paket Rehberi',        col:'#38BDF8' },
     { id:'backup',  t:'💾 Yedekle / Geri Yükle (.json)',   sub:'Tüm Takvim, Not, Kasa, Hesap & KKS Verilerini Taşı',               col:'#22C55E' },
     { id:'perm',    t:'🔋 Android Pil, İzinler & Güvenlik',sub:'com.iptes.turkgundizimi • Konum, Bildirim, Klavye & Pil',          col:'#F59E0B' },
-    { id:'about',   t:'🏛️ Hakkında & Sürüm Geçmişi',       sub:'Türk Gündizimi Çalışması • v32.1 Temiz Mimari Notları',            col:'#94A3B8' }
+    { id:'about',   t:'🏛️ Hakkında & Sürüm Geçmişi',       sub:'Türk Gündizimi Çalışması • v32.2 Temiz Mimari Notları',            col:'#94A3B8' }
   ];
   var _activeCard = '', _langQuery = '';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -3935,7 +3965,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     var ariSt = (global.V32_ARI_STARS && global.V32_ARI_STARS.getState) ? global.V32_ARI_STARS.getState() : { name:'ARI Yalın', stars:1, count:2 };
 
     if (id === 'summary') {
-      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag">SÜRÜM &amp; MİMARİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Sürüm:</b> Türk Gündizimi Çalışması v32.1 (v2254.06.05)<br>• <b>Etkin Sözlük Kademesi:</b> <b style="color:var(--v32-gold)">' + esc(ariSt.name) + ' (' + ariSt.stars + '/8 ★ • ' + ariSt.count + '/45 dil)</b><br>• <b>Aktif Dil &amp; Abece:</b> ' + Math.max(45, profs.length) + ' Profil (Latin + Kiril + Damga)<br>• <b>Paket Kimliği:</b> <code>com.iptes.turkgundizimi</code></div></div><div class="v32-l10-card"><span class="v32-l10-tag gold">OPTİMİZASYON KARNESİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Zamanlayıcı:</b> Tek TickManager (Arka plan uyku)<br>• <b>DOM Yönetimi:</b> LazyMount (Yalnızca aktif mağaza)<br>• <b>3B Sürgü:</b> GPU translate3d 60fps • 0 tıklama yutma<br>• <b>Yerel Depo:</b> ' + calcLocalStorageKb() + ' KB</div></div></div>';
+      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag">SÜRÜM &amp; MİMARİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Sürüm:</b> Türk Gündizimi Çalışması v32.2 (v2254.06.05)<br>• <b>Etkin Sözlük Kademesi:</b> <b style="color:var(--v32-gold)">' + esc(ariSt.name) + ' (' + ariSt.stars + '/8 ★ • ' + ariSt.count + '/45 dil)</b><br>• <b>Aktif Dil &amp; Abece:</b> ' + Math.max(45, profs.length) + ' Profil (Latin + Kiril + Damga)<br>• <b>Paket Kimliği:</b> <code>com.iptes.turkgundizimi</code></div></div><div class="v32-l10-card"><span class="v32-l10-tag gold">OPTİMİZASYON KARNESİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Zamanlayıcı:</b> Tek TickManager (Arka plan uyku)<br>• <b>DOM Yönetimi:</b> LazyMount (Yalnızca aktif mağaza)<br>• <b>3B Sürgü:</b> GPU translate3d 60fps • 0 tıklama yutma<br>• <b>Yerel Depo:</b> ' + calcLocalStorageKb() + ' KB</div></div></div>';
       return;
     }
     if (id === 'order') {
@@ -3966,7 +3996,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag gold">🔋 ANDROID APK PİL, İZİNLER &amp; KLAVYE</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.requestCorePermissions && window.TgdNative.requestCorePermissions()">✅ Temel İzinler</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.openBatteryOptimizationSettings && window.TgdNative.openBatteryOptimizationSettings()">🔋 Pil Kısıtlamasını Kaldır</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.openAppNotificationSettings && window.TgdNative.openAppNotificationSettings()">🔔 Bildirimler</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARITURK && window.V32_ARITURK.androidStep1()">⌨️ GökDamga Kur</button></div></div>';
       return;
     }
-    host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag">🏛️ TÜRK GÜNDİZİMİ ÇALIŞMASI — v32.1 TEMİZ MİMARİ</span><div style="font-size:.83rem;line-height:1.55">• 105 eski betik ve 45 çakışan stil yığınından sıfır çakışmalı tek temiz v32.1 çekirdeğe geçildi.<br>• <b>ARI Yalın (1–4★) ↔ ARI Ulu (5–8★):</b> Yüklü dil sayısına göre (45/8 → 5\'er 5\'er) yıldız halesi büyür; 5. yıldızda (21 dil) isim otomatik ARI Ulu olur.<br>• <b>4 Ortam:</b> PC Büyük/Dizüstü • Android Web • iPhone Safari • Hafif WebP/R8 Android APK.</div></div>';
+    host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag">🏛️ TÜRK GÜNDİZİMİ ÇALIŞMASI — v32.2 TEMİZ MİMARİ</span><div style="font-size:.83rem;line-height:1.55">• 105 eski betik ve 45 çakışan stil yığınından sıfır çakışmalı tek temiz v32.2 çekirdeğe geçildi.<br>• <b>ARI Yalın (1–4★) ↔ ARI Ulu (5–8★):</b> Yüklü dil sayısına göre (45/8 → 5\'er 5\'er) yıldız halesi büyür; 5. yıldızda (21 dil) isim otomatik ARI Ulu olur.<br>• <b>4 Ortam:</b> PC Büyük/Dizüstü • Android Web • iPhone Safari • Hafif WebP/R8 Android APK.</div></div>';
   }
   function render() {
     var root = V32_MGMT._root; if (!root) return;

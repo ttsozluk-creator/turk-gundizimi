@@ -1,5 +1,5 @@
-// Türk Gündizimi Çalışması — v32.1 Hizmet Çalışanı (Yalnızca Web Tarayıcıları — APK'ya Dahil Edilmez)
-const CACHE_NAME = 'turk-gundizimi-v32.1';
+// Türk Gündizimi Çalışması — v32.2 Hizmet Çalışanı (Yalnızca Web Tarayıcıları — APK'ya Dahil Edilmez)
+const CACHE_NAME = 'turk-gundizimi-v32.2';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

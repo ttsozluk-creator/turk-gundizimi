@@ -1,8 +1,8 @@
 {
-  "version": "32.1",
+  "version": "32.2",
   "tgdVersion": "v2254.06.05",
   "releasedAt": "2026-12-20T04:01:00+03:00",
-  "notes": "v32.1 Kesin Klavye & APK Düzeltmesi: Tüm arama kutularında tek harfte klavye kapanması kesin olarak giderildi (kısmi DOM güncelleme + WebView odak kalkanı) ve build-apk.yml shortcuts.xml AAPT hatası düzeltildi.",
+  "notes": "v32.2 Pil & Klavye Optimizasyonu: 3B sahne aç/kapat + 6 sn hareketsizlik pil uykusu, 160 ms debounced arama, şapkalı harf (â/î/û/ê) tam desteği, sınırsız 2.000’li parçalı IndexedDB aktarımı ve hafifletilmiş blur.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
