@@ -115,18 +115,28 @@ jobs:
           open(os.path.join(xml_dir, "gokdamga_method.xml"), "w", encoding="utf-8").write(
               '<?xml version="1.0" encoding="utf-8"?>\n<input-method xmlns:android="http://schemas.android.com/apk/res/android" />\n'
           )
+          str_p = "android/app/src/main/res/values/strings.xml"
+          if os.path.exists(str_p):
+              st_xml = open(str_p, "r", encoding="utf-8").read()
+              sc_strs = ""
+              for k, v in [("sc_cal", "Takvim"), ("sc_vakit", "Vakitler"), ("sc_ari", "ARI Sozluk"), ("sc_kks", "KKS Gocebe")]:
+                  if f'name="{k}"' not in st_xml:
+                      sc_strs += f'    <string name="{k}">{v}</string>\n'
+              if sc_strs:
+                  st_xml = st_xml.replace("</resources>", sc_strs + "</resources>", 1)
+                  open(str_p, "w", encoding="utf-8").write(st_xml)
           open(os.path.join(xml_dir, "shortcuts.xml"), "w", encoding="utf-8").write("""<?xml version="1.0" encoding="utf-8"?>
           <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
-            <shortcut android:shortcutId="sc_cal" android:enabled="true" android:shortLabel="Takvim">
+            <shortcut android:shortcutId="sc_cal" android:enabled="true" android:shortcutShortLabel="@string/sc_cal">
               <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#cal"/>
             </shortcut>
-            <shortcut android:shortcutId="sc_vakit" android:enabled="true" android:shortLabel="Vakitler">
+            <shortcut android:shortcutId="sc_vakit" android:enabled="true" android:shortcutShortLabel="@string/sc_vakit">
               <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#ibadet"/>
             </shortcut>
-            <shortcut android:shortcutId="sc_ari" android:enabled="true" android:shortLabel="ARI Sozluk">
+            <shortcut android:shortcutId="sc_ari" android:enabled="true" android:shortcutShortLabel="@string/sc_ari">
               <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#ari_sozluk"/>
             </shortcut>
-            <shortcut android:shortcutId="sc_kks" android:enabled="true" android:shortLabel="KKS Gocebe">
+            <shortcut android:shortcutId="sc_kks" android:enabled="true" android:shortcutShortLabel="@string/sc_kks">
               <intent android:action="android.intent.action.VIEW" android:targetPackage="com.iptes.turkgundizimi" android:targetClass="com.iptes.turkgundizimi.MainActivity" android:data="https://localhost/#kks"/>
             </shortcut>
           </shortcuts>
