@@ -1,5 +1,5 @@
-// Türk Gündizimi Çalışması — 2254.06.05_18.14.30 Hizmet Çalışanı (Yalnızca Web Tarayıcıları — APK'ya Dahil Edilmez)
-const CACHE_NAME = 'turk-gundizimi-2254.06.05_18.14.30';
+// Türk Gündizimi Çalışması — 2254.06.05_19.03.00 Hizmet Çalışanı (Yalnızca Web Tarayıcıları — APK'ya Dahil Edilmez)
+const CACHE_NAME = 'turk-gundizimi-2254.06.05_19.03.00';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

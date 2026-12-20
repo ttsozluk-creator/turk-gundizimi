@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Türk Gündizimi" />
-  <meta name="description" content="Türk Gündizimi Çalışması 2254.06.05_18.14.30 — ARI Yalın (1–4★) ve ARI Ulu (5–8★) 3B Ekosistem" />
-  <title>Türk Gündizimi Çalışması 2254.06.05_18.14.30 — ARI Yalın &amp; ARI Ulu</title>
+  <meta name="description" content="Türk Gündizimi Çalışması 2254.06.05_19.03.00 — ARI Yalın (1–4★) ve ARI Ulu (5–8★) 3B Ekosistem" />
+  <title>Türk Gündizimi Çalışması 2254.06.05_19.03.00 — ARI Yalın &amp; ARI Ulu</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -878,6 +878,25 @@ html[data-v32-theme="gunduz"] .v32-ari-badge-wrap.is-turk {
 .v32-ari-badge-wrap.is-turk .v32-ari-tier-name { color: #7DD3FC; }
 html[data-v32-theme="gunduz"] .v32-ari-badge-wrap.is-turk .v32-ari-tier-name { color: #0369A1; }
 
+.v32-ari-hit-box {
+  background: var(--v32-surface); border: 1.5px solid #F59E0B; border-radius: 14px;
+  padding: 9px 11px; margin-bottom: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .38);
+}
+.v32-ari-hit-list {
+  display: flex; flex-direction: column; gap: 5px;
+  max-height: 250px; overflow-y: auto; margin-top: 7px; padding-right: 3px;
+}
+.v32-ari-hit-row {
+  padding: 8px 10px; border-radius: 10px; background: rgba(0, 149, 200, .12);
+  border: 1px solid var(--v32-border); cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: .83rem; transition: border-color .14s ease, background .14s ease;
+}
+.v32-ari-hit-row:hover, .v32-ari-hit-row.sel {
+  border-color: #F59E0B; background: rgba(16, 185, 129, .22);
+}
+
 body.v32-kbd-open #v32-widget-dock { display: none !important; }
   </style>
 </head>
@@ -1225,7 +1244,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       '</div>' +
       '<div style="font-size:1.35rem;font-weight:900;letter-spacing:2.5px;color:#F1C40F">TÜRK GÜNDİZİMİ</div>' +
       '<div class="gok" style="font-size:1.1rem;color:#7FE4FF">𐱅𐰇𐰼𐰚 • 𐰚𐰇𐰤𐰓𐰃𐰔𐰃𐰢𐰃</div>' +
-      '<div style="font-size:.78rem;color:#CBD5E1">✦ ' + esc(ariState.name) + ' (' + ariState.stars + '/8 ★) • 2254.06.05_18.14.30 • Esenlikler! ✦</div>' +
+      '<div style="font-size:.78rem;color:#CBD5E1">✦ ' + esc(ariState.name) + ' (' + ariState.stars + '/8 ★) • 2254.06.05_19.03.00 • Esenlikler! ✦</div>' +
       '<div class="v32-sp-bar"><div class="v32-sp-fill"></div></div>';
     var closed = false;
     function finish() { if (closed) return; closed = true; ov.classList.add('hide'); setTimeout(function () { if (ov.parentNode) ov.remove(); if (typeof onDone === 'function') onDone(); }, 340); }
@@ -1401,7 +1420,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
 
   var _hist = [];
   var V32 = {
-    __ready: true, version: '2254.06.05_18.14.30', brand: 'Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu',
+    __ready: true, version: '2254.06.05_19.03.00', brand: 'Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu',
     currentSection: '', TickManager: TickManager, LazyMount: LazyMount, DeckEngine: DeckEngine,
     getSections: getOrderedSections, readCfg: readCfg, saveCfg: saveCfg, toast: showToast,
     hideToast: function () { clearTimeout(_toastTimer); var el = document.getElementById('v32-toast'); if (el) el.classList.remove('show'); },
@@ -2646,7 +2665,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
   var _tempDeleted = false, _notebook = [], _starAnim = null, _star3dOn = true, _searchTimer = null;
   var _addLang = 'tr', _impLang = 'tr', _lastImpMsg = '', _impBusy = false, _impPct = 0, _impCount = 0;
   var _ghManifestUrl = DEFAULT_GH_MANIFEST;
-  var _userTotalCount = 0, _userLangCounts = {}, _recentRows = [], _userSearchHits = [];
+  var _userTotalCount = 0, _userLangCounts = {}, _recentRows = [], _userSearchHits = [], _selectedUserRow = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function loadSt() {
@@ -2727,21 +2746,32 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
 
   function queryIdbSearch(rawQ, updateOnly) {
     var nq = normKey(rawQ);
-    if (_userTotalCount === 0) { _userSearchHits = []; if (updateOnly) applyResultsHtml(); else render(); return; }
-    if (!nq) { _userSearchHits = _recentRows.slice(0, 15); if (updateOnly) applyResultsHtml(); else render(); return; }
+    if (_userTotalCount === 0) { _userSearchHits = []; _selectedUserRow = null; if (updateOnly) applyResultsHtml(); else render(); return; }
+    if (!nq) { _userSearchHits = _recentRows.slice(0, 15); _selectedUserRow = null; if (updateOnly) applyResultsHtml(); else render(); return; }
     openIdb().then(function (db) {
       var tx = db.transaction(['entries'], 'readonly'), st = tx.objectStore('entries'), hits = [];
       var range = IDBKeyRange.bound(nq, nq + '\uffff');
       var req = st.indexNames.contains('normTr') ? st.index('normTr').openCursor(range) : st.openCursor();
       req.onsuccess = function (ev) {
         var c = ev.target.result;
-        if (c && hits.length < 40) {
+        if (c && hits.length < 120) {
           var v = c.value;
           if (!st.indexNames.contains('normTr') || (v.normTr && v.normTr.indexOf(nq) === 0)) hits.push(v);
           c.continue();
         }
       };
-      tx.oncomplete = function () { _userSearchHits = hits; if (updateOnly) applyResultsHtml(); else render(); };
+      tx.oncomplete = function () {
+        hits.sort(function (a, b) {
+          var an = a.normTr || normKey(a.tr), bn = b.normTr || normKey(b.tr);
+          var ae = (an === nq) ? 0 : 1, be = (bn === nq) ? 0 : 1;
+          if (ae !== be) return ae - be;
+          if (an.length !== bn.length) return an.length - bn.length;
+          return String(a.tr || '').localeCompare(String(b.tr || ''), _abcSort === 'tt39' ? 'ru' : 'tr');
+        });
+        _userSearchHits = hits.slice(0, 40);
+        _selectedUserRow = _userSearchHits.length ? _userSearchHits[0] : null;
+        if (updateOnly) applyResultsHtml(); else render();
+      };
     }).catch(function () { if (updateOnly) applyResultsHtml(); else render(); });
   }
 
@@ -2753,7 +2783,10 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     var w = x.tr || x.kelime || x.word || x.head || x.madde || x.term || x.sozcuk || x.title || x.name || '';
     var tc = x.tt_c || x.kiril || x.tt || x.target || x.karsilik || (x.scripts && x.scripts.native) || '';
     var tl = x.tt_l || x.latin || x.agiz || (x.scripts && x.scripts.ota34) || '';
-    var mn = x.meaning || x.anlam || x.desc || x.definition || x.aciklama || (Array.isArray(x.meanings) ? x.meanings.join(' ') : '') || '';
+    var mn = x.meaning || x.anlam || x.desc || x.definition || x.aciklama || x.tanim || x.tarif || x.gloss ||
+      (Array.isArray(x.meanings) ? x.meanings.join(' • ') : '') ||
+      (Array.isArray(x.anlamlar) ? x.anlamlar.map(function (a) { return typeof a === 'string' ? a : (a && (a.anlam || a.meaning || a.text || a.tanim) || ''); }).filter(Boolean).join(' • ') : '') ||
+      (Array.isArray(x.senses) ? x.senses.map(function (s) { return (s && Array.isArray(s.glosses)) ? s.glosses[0] : (s && s.gloss || ''); }).filter(Boolean).join(' • ') : '') || '';
     var ex = x.ex || x.ornek || x.example || x.trEx || '';
     var lg = x.lang || x.dil || lang;
     var mainW = String(w || tc).trim();
@@ -2989,51 +3022,120 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     loop();
   }
 
-  function buildResultsHtml(cur) {
-    return (cur ? (
-      (_star3dOn ? ('<div class="v32-star3d-wrap"><canvas id="v32-ari-star-cv"></canvas><div class="v32-star3d-hud"><div id="v32-hud-tag" style="font-size:.68rem;font-weight:900;color:#F59E0B">' + esc(cur.cid + ' • ' + cur.origin) + '</div><div id="v32-hud-word" style="font-size:1.05rem;font-weight:900">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</div><div style="font-size:.70rem;color:#A7F3D0">Sürükle / dokun (6 sn sonra pil uykusuna geçer)</div></div><div class="v32-star3d-ctrl"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>') : ('<div class="v32-ed-box" style="margin-bottom:9px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><strong style="font-size:1rem">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</strong><div style="font-size:.73rem;color:var(--v32-muted)">' + esc(cur.cid + ' • ' + cur.origin) + ' (🔋 Pil Tasarruf Kipi)</div></div><div style="display:flex;gap:5px"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.saveToNotebook(\'' + cur.cid + '\')">📓 Not Et</button></div></div>')) +
-      '<div class="v32-scripts6-grid">' + SCRIPT_LAYERS_6.map(function (sc) { return '<div class="v32-sc6-card' + (_activeLayer6 === sc.id ? ' hi' : '') + '" onclick="window.V32_ARI_SOZLUK.setLayer6(\'' + sc.id + '\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;font-size:.66rem;color:var(--v32-muted);font-weight:800"><span>' + esc(sc.n) + '</span><span style="color:var(--v32-gold)">' + esc(sc.tag) + '</span></div><div style="font-size:1.02rem;font-weight:900;color:var(--v32-text)"' + (sc.id === 'orhun' ? ' dir="rtl"' : '') + '>' + esc(cur.scripts[sc.id] || '—') + '</div></div>'; }).join('') + '</div>' +
-      '<div class="v32-layer10-grid">' +
-        '<div class="v32-l10-card wide"><span class="v32-l10-tag">01 • ANA ANLAM, ÖRNEK &amp; 45×45 ÇAPRAZ KARŞILIKLAR</span>' + cur.meanings.map(function (m) { return '<div style="font-size:.85rem;line-height:1.4">' + esc(m) + '</div>'; }).join('') + '<div style="padding:8px 10px;border-radius:10px;background:rgba(16,185,129,.10);font-size:.80rem"><div><b>TR:</b> ' + esc(cur.trEx) + '</div><div style="color:var(--v32-gold);margin-top:2px"><b>TT:</b> ' + esc(cur.ttEx) + '</div></div><div style="display:flex;flex-wrap:wrap;gap:5px">' + Object.keys(cur.turkic).map(function (k) { return '<span class="v32-ch-badge" style="cursor:pointer" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.turkic[k]) + '\',\'' + k + '\')">🔊 <b>' + k.toUpperCase() + ':</b> ' + esc(cur.turkic[k]) + '</span>'; }).join('') + Object.keys(cur.world).map(function (k) { return '<span class="v32-ch-badge" style="border-color:rgba(245,158,11,.45)" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.world[k]) + '\',\'' + k + '\')"><b>' + k.toUpperCase() + ':</b> ' + esc(cur.world[k]) + '</span>'; }).join('') + '</div></div>' +
-        '<div class="v32-l10-card"><span class="v32-l10-tag gold">02 • ATASÖZLERİ</span>' + cur.proverbs.map(function (p) { return '<div style="font-size:.82rem"><b>“' + esc(p.tr) + '”</b><div style="color:var(--v32-gold);font-size:.76rem">' + esc(p.tt + ' ' + p.src) + '</div></div>'; }).join('') + '</div>' +
-        '<div class="v32-l10-card"><span class="v32-l10-tag">03 • DEYİMLER</span>' + cur.idioms.map(function (d) { return '<div style="font-size:.82rem"><b>' + esc(d.tr) + '</b> — <span style="color:var(--v32-gold)">' + esc(d.tt) + '</span><div style="font-size:.74rem;color:var(--v32-muted)">' + esc(d.note) + '</div></div>'; }).join('') + '</div>' +
-        '<div class="v32-l10-card"><span class="v32-l10-tag gold">04 • EŞ SESLİ (I / II / III)</span>' + cur.homonyms.map(function (h) { return '<div style="font-size:.81rem"><b>' + esc(h.num) + '. – ' + esc(h.type) + '</b> ' + esc(h.desc) + '</div>'; }).join('') + '</div>' +
-        '<div class="v32-l10-card"><span class="v32-l10-tag">05 • ZIT &amp; 06 • EŞ / YAKIN</span>' + cur.antonyms.map(function (a) { return '<div style="font-size:.81rem">↔ <b>' + esc(a.pair) + '</b> (' + esc(a.tt) + ')</div>'; }).join('') + cur.synonyms.map(function (s) { return '<div style="font-size:.81rem">≈ <b>Eş:</b> ' + esc(s.tr) + ' • <span style="color:var(--v32-gold)">' + esc(s.tt) + '</span></div>'; }).join('') + '</div>' +
-        '<div class="v32-l10-card"><span class="v32-l10-tag gold">07 • TERİMLER &amp; 08 • MECAZ</span>' + cur.terms.map(function (t) { return '<div style="font-size:.80rem"><b>[' + esc(t.field) + ']</b> ' + esc(t.desc) + '</div>'; }).join('') + cur.metaphors.map(function (m) { return '<div style="font-size:.78rem;color:var(--v32-muted)">' + esc(m.lit) + ' | <b style="color:var(--v32-gold)">' + esc(m.fig) + '</b></div>'; }).join('') + '</div>' +
-        '<div class="v32-l10-card"><span class="v32-l10-tag">09 • KISALTMA &amp; 10 • IPA</span>' + (cur.abbr.length ? cur.abbr.map(function (a) { return '<div style="font-size:.80rem"><b>' + esc(a.a) + ':</b> ' + esc(a.d) + '</div>'; }).join('') : '') + '<div style="font-size:.79rem"><b>IPA:</b> ' + esc(cur.ipa) + ' • ' + esc(cur.origin) + '</div></div>' +
-      '</div>'
-    ) : '') +
-    (_userSearchHits.length ? ('<div class="v32-ed-box" style="margin-top:10px"><strong>📚 Yüklü Sözlük Sonuçları (' + _userSearchHits.length + ' eşleşme • Toplam ' + _userTotalCount.toLocaleString('tr-TR') + ' kayıt)</strong>' +
-      _userSearchHits.map(function (u) {
-        return '<div style="padding:8px 10px;border-radius:10px;background:rgba(0,149,200,.12);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem">' +
-          '<div><span class="v32-ch-badge">' + esc((u.lang || 'tr').toUpperCase()) + '</span> <b style="margin-left:4px">' + esc(u.tr) + '</b>' + (u.tt_c ? (' → <span style="color:var(--v32-gold)">' + esc(u.tt_c) + '</span>') : '') + (u.tt_l ? (' (' + esc(u.tt_l) + ')') : '') + (u.meaning ? ('<div style="font-size:.75rem;color:var(--v32-muted);margin-top:2px">' + esc(u.meaning) + '</div>') : '') + '</div>' +
-          '<button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:3px 8px" onclick="window.V32_ARI_SOZLUK.deleteUserRow(' + u.id + ',\'' + esc(u.lang || 'tr') + '\')">🗑️</button>' +
-        '</div>';
-      }).join('') + '</div>') : '');
+  function userRowToConcept(u) {
+    if (!u) return null;
+    var head = String(u.tr || u.tt_c || '').trim();
+    var sc48 = (global.V32_TURKIC_48 && typeof global.V32_TURKIC_48.toAllScripts === 'function')
+      ? global.V32_TURKIC_48.toAllScripts(head)
+      : { latin34:head, kiril:u.tt_c || head, eskiDamga:head, yeniDamga:head };
+    var lgLbl = String(u.lang || 'tr').toUpperCase();
+    return {
+      cid: 'IDB-' + (u.id || 0), head: head, keys: [head], origin: '[Yüklü Sözlük • ' + lgLbl + ']',
+      scripts: {
+        native: u.tt_c || sc48.kiril || head,
+        ota34:  u.tt_l || sc48.latin34 || head,
+        tr29:   head,
+        agiz:   u.tt_l || head,
+        yeni:   sc48.yeniDamga || head,
+        orhun:  sc48.eskiDamga || head
+      },
+      meanings: [u.meaning ? u.meaning : ('[' + lgLbl + '] Yüklü sözlük kaydı: ' + head + (u.tt_c ? (' → ' + u.tt_c) : ''))],
+      trEx: u.ex || ('«' + head + '» kaydı yüklü sözlükten açıldı.'),
+      ttEx: u.tt_c ? ('Karşılık: ' + u.tt_c + (u.tt_l ? (' (' + u.tt_l + ')') : '')) : 'Ek karşılık girilmemiş.',
+      turkic: u.tt_c ? { tt: u.tt_c } : {},
+      world: {}, proverbs: [], idioms: [], homonyms: [], antonyms: [], synonyms: [], terms: [], metaphors: [], abbr: [], ipa: '—',
+      _isUser: true, _userId: u.id
+    };
   }
 
-  function pickCoreConcept(qStr) {
+  function pickExactOrCoreMatch(qStr) {
     var active = getActiveConcepts(), nq = normKey(qStr);
-    if (!nq) return active.find(function (c) { return c.cid === _curCid; }) || active[0] || null;
-    var best = null, bestSc = 99;
+    if (!nq) {
+      if (_selectedUserRow) return userRowToConcept(_selectedUserRow);
+      return active.find(function (c) { return c.cid === _curCid; }) || active[0] || null;
+    }
+    var bestCore = null, bestSc = 99;
     active.forEach(function (c) {
       var hn = normKey(c.head), ks = c.keys.map(normKey);
       var sc = (hn === nq) ? 0 : (ks.indexOf(nq) !== -1 ? 1 : (ks.some(function (k) { return k.indexOf(nq) !== -1; }) ? 2 : 99));
-      if (sc < bestSc) { bestSc = sc; best = c; }
+      if (sc < bestSc) { bestSc = sc; bestCore = c; }
     });
-    return best || active[0] || null;
+    /* Kullanıcı bir yüklü sözlük sonucuna tıkladıysa veya aranan kelime çekirdekte yoksa doğrudan yüklü kelimeyi göster! */
+    if (_selectedUserRow) {
+      var uNorm = _selectedUserRow.normTr || normKey(_selectedUserRow.tr);
+      if (bestSc > 0 || uNorm === nq) return userRowToConcept(_selectedUserRow);
+    }
+    if (bestCore) return bestCore;
+    if (_userSearchHits.length) return userRowToConcept(_userSearchHits[0]);
+    return null;
+  }
+
+  function buildResultsHtml(cur) {
+    var hasQ = !!String(_q || '').trim();
+    var topHitsHtml = '';
+    if (hasQ) {
+      var activeCore = getActiveConcepts(), nq = normKey(_q);
+      var coreHits = activeCore.filter(function (c) { return normKey(c.head).indexOf(nq) !== -1 || c.keys.some(function (k) { return normKey(k).indexOf(nq) !== -1; }); });
+      var totFound = coreHits.length + _userSearchHits.length;
+      if (totFound > 0) {
+        topHitsHtml = '<div class="v32-ari-hit-box">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">' +
+            '<strong style="font-size:.84rem;color:var(--v32-gold)">🔍 “' + esc(_q) + '” İçin Bulunan Seçenekler (' + totFound + ' eşleşme • Toplam ' + _userTotalCount.toLocaleString('tr-TR') + ' kayıt)</strong>' +
+            '<span style="font-size:.70rem;color:#A7F3D0">Üstten tıklayıp 3B görünümde aç</span>' +
+          '</div>' +
+          '<div class="v32-ari-hit-list">' +
+            coreHits.map(function (c) {
+              var isSel = cur && !cur._isUser && cur.cid === c.cid;
+              return '<div class="v32-ari-hit-row' + (isSel ? ' sel' : '') + '" onclick="window.V32_ARI_SOZLUK.selectCid(\'' + c.cid + '\')">' +
+                '<div><span class="v32-ch-badge" style="border-color:#F59E0B">ÇEKİRDEK</span> <b style="margin-left:4px">' + esc(c.head) + '</b> → <span style="color:var(--v32-gold)">' + esc(c.scripts.native) + '</span></div>' +
+                '<span style="font-size:.72rem;color:#34D399;font-weight:800">Aç →</span></div>';
+            }).join('') +
+            _userSearchHits.map(function (u) {
+              var isSel = cur && cur._isUser && cur._userId === u.id;
+              return '<div class="v32-ari-hit-row' + (isSel ? ' sel' : '') + '" onclick="window.V32_ARI_SOZLUK.selectUserHit(' + u.id + ')">' +
+                '<div style="flex:1;min-width:0"><span class="v32-ch-badge">' + esc((u.lang || 'tr').toUpperCase()) + '</span> <b style="margin-left:4px">' + esc(u.tr) + '</b>' + (u.tt_c ? (' → <span style="color:var(--v32-gold)">' + esc(u.tt_c) + '</span>') : '') + (u.meaning ? ('<div style="font-size:.73rem;color:var(--v32-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(u.meaning) + '</div>') : '') + '</div>' +
+                '<div style="display:flex;gap:4px;align-items:center"><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:3px 7px" onclick="event.stopPropagation();window.V32_TTS && window.V32_TTS.speak(\'' + esc(u.tr) + '\',\'tr\')">🔊</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:3px 7px" onclick="event.stopPropagation();window.V32_ARI_SOZLUK.deleteUserRow(' + u.id + ',\'' + esc(u.lang || 'tr') + '\')">🗑️</button></div></div>';
+            }).join('') +
+          '</div></div>';
+      } else {
+        topHitsHtml = '<div class="v32-ari-hit-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span style="font-size:.84rem">⚠️ “<b>' + esc(_q) + '</b>” için eşleşen kayıt bulunamadı.</span>' +
+          '<button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.openAddWordFor(\'tr\')">➕ Bu Kelimeyi Ekle</button></div>';
+      }
+    } else if (_userSearchHits.length) {
+      topHitsHtml = '<details class="v32-adv-details" style="margin-bottom:9px"><summary>📚 Yüklü Sözlükten Son Eklenenler (' + _userSearchHits.length + ' / Toplam ' + _userTotalCount.toLocaleString('tr-TR') + ' kayıt)</summary>' +
+        '<div class="v32-ari-hit-list">' + _userSearchHits.map(function (u) {
+          return '<div class="v32-ari-hit-row" onclick="window.V32_ARI_SOZLUK.selectUserHit(' + u.id + ')">' +
+            '<div><span class="v32-ch-badge">' + esc((u.lang || 'tr').toUpperCase()) + '</span> <b style="margin-left:4px">' + esc(u.tr) + '</b>' + (u.tt_c ? (' → <span style="color:var(--v32-gold)">' + esc(u.tt_c) + '</span>') : '') + '</div>' +
+            '<span style="font-size:.71rem;color:#34D399">Aç →</span></div>';
+        }).join('') + '</div></details>';
+    }
+
+    return topHitsHtml + (cur ? (
+      (_star3dOn ? ('<div class="v32-star3d-wrap"><canvas id="v32-ari-star-cv"></canvas><div class="v32-star3d-hud"><div id="v32-hud-tag" style="font-size:.68rem;font-weight:900;color:#F59E0B">' + esc(cur.cid + ' • ' + cur.origin) + '</div><div id="v32-hud-word" style="font-size:1.05rem;font-weight:900">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</div><div style="font-size:.70rem;color:#A7F3D0">Sürükle / dokun (6 sn sonra pil uykusuna geçer)</div></div><div class="v32-star3d-ctrl"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto;padding:4px 9px" onclick="window.V32_ARI_SOZLUK.saveCurToNotebook(\'' + esc(cur.head) + '\',\'' + esc(cur.scripts.native) + '\',\'' + esc(cur.meanings[0] || '') + '\')">📓 Not Et</button></div></div>') : ('<div class="v32-ed-box" style="margin-bottom:9px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><strong style="font-size:1rem">' + esc(cur.head + ' / ' + cur.scripts.native + ' / ' + cur.scripts.orhun) + '</strong><div style="font-size:.73rem;color:var(--v32-muted)">' + esc(cur.cid + ' • ' + cur.origin) + ' (🔋 Pil Tasarruf Kipi)</div></div><div style="display:flex;gap:5px"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.head) + '\',\'tr\')">🔊 Dinle</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARI_SOZLUK.saveCurToNotebook(\'' + esc(cur.head) + '\',\'' + esc(cur.scripts.native) + '\',\'' + esc(cur.meanings[0] || '') + '\')">📓 Not Et</button></div></div>')) +
+      '<div class="v32-scripts6-grid">' + SCRIPT_LAYERS_6.map(function (sc) { return '<div class="v32-sc6-card' + (_activeLayer6 === sc.id ? ' hi' : '') + '" onclick="window.V32_ARI_SOZLUK.setLayer6(\'' + sc.id + '\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;font-size:.66rem;color:var(--v32-muted);font-weight:800"><span>' + esc(sc.n) + '</span><span style="color:var(--v32-gold)">' + esc(sc.tag) + '</span></div><div style="font-size:1.02rem;font-weight:900;color:var(--v32-text)"' + (sc.id === 'orhun' ? ' dir="rtl"' : '') + '>' + esc(cur.scripts[sc.id] || '—') + '</div></div>'; }).join('') + '</div>' +
+      '<div class="v32-layer10-grid">' +
+        '<div class="v32-l10-card wide"><span class="v32-l10-tag">01 • ANA ANLAM, ÖRNEK &amp; 45×45 ÇAPRAZ KARŞILIKLAR</span>' + cur.meanings.map(function (m) { return '<div style="font-size:.85rem;line-height:1.4">' + esc(m) + '</div>'; }).join('') + '<div style="padding:8px 10px;border-radius:10px;background:rgba(16,185,129,.10);font-size:.80rem"><div><b>TR:</b> ' + esc(cur.trEx) + '</div><div style="color:var(--v32-gold);margin-top:2px"><b>TT:</b> ' + esc(cur.ttEx) + '</div></div>' + ((Object.keys(cur.turkic).length || Object.keys(cur.world).length) ? ('<div style="display:flex;flex-wrap:wrap;gap:5px">' + Object.keys(cur.turkic).map(function (k) { return '<span class="v32-ch-badge" style="cursor:pointer" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.turkic[k]) + '\',\'' + k + '\')">🔊 <b>' + k.toUpperCase() + ':</b> ' + esc(cur.turkic[k]) + '</span>'; }).join('') + Object.keys(cur.world).map(function (k) { return '<span class="v32-ch-badge" style="border-color:rgba(245,158,11,.45)" onclick="window.V32_TTS && window.V32_TTS.speak(\'' + esc(cur.world[k]) + '\',\'' + k + '\')"><b>' + k.toUpperCase() + ':</b> ' + esc(cur.world[k]) + '</span>'; }).join('') + '</div>') : '') + '</div>' +
+        (cur.proverbs.length ? ('<div class="v32-l10-card"><span class="v32-l10-tag gold">02 • ATASÖZLERİ</span>' + cur.proverbs.map(function (p) { return '<div style="font-size:.82rem"><b>“' + esc(p.tr) + '”</b><div style="color:var(--v32-gold);font-size:.76rem">' + esc(p.tt + ' ' + p.src) + '</div></div>'; }).join('') + '</div>') : '') +
+        (cur.idioms.length ? ('<div class="v32-l10-card"><span class="v32-l10-tag">03 • DEYİMLER</span>' + cur.idioms.map(function (d) { return '<div style="font-size:.82rem"><b>' + esc(d.tr) + '</b> — <span style="color:var(--v32-gold)">' + esc(d.tt) + '</span><div style="font-size:.74rem;color:var(--v32-muted)">' + esc(d.note) + '</div></div>'; }).join('') + '</div>') : '') +
+        (cur.homonyms.length ? ('<div class="v32-l10-card"><span class="v32-l10-tag gold">04 • EŞ SESLİ (I / II / III)</span>' + cur.homonyms.map(function (h) { return '<div style="font-size:.81rem"><b>' + esc(h.num) + '. – ' + esc(h.type) + '</b> ' + esc(h.desc) + '</div>'; }).join('') + '</div>') : '') +
+        ((cur.antonyms.length || cur.synonyms.length) ? ('<div class="v32-l10-card"><span class="v32-l10-tag">05 • ZIT &amp; 06 • EŞ / YAKIN</span>' + cur.antonyms.map(function (a) { return '<div style="font-size:.81rem">↔ <b>' + esc(a.pair) + '</b> (' + esc(a.tt) + ')</div>'; }).join('') + cur.synonyms.map(function (s) { return '<div style="font-size:.81rem">≈ <b>Eş:</b> ' + esc(s.tr) + ' • <span style="color:var(--v32-gold)">' + esc(s.tt) + '</span></div>'; }).join('') + '</div>') : '') +
+        ((cur.terms.length || cur.metaphors.length) ? ('<div class="v32-l10-card"><span class="v32-l10-tag gold">07 • TERİMLER &amp; 08 • MECAZ</span>' + cur.terms.map(function (t) { return '<div style="font-size:.80rem"><b>[' + esc(t.field) + ']</b> ' + esc(t.desc) + '</div>'; }).join('') + cur.metaphors.map(function (m) { return '<div style="font-size:.78rem;color:var(--v32-muted)">' + esc(m.lit) + ' | <b style="color:var(--v32-gold)">' + esc(m.fig) + '</b></div>'; }).join('') + '</div>') : '') +
+        '<div class="v32-l10-card"><span class="v32-l10-tag">09 • KISALTMA &amp; 10 • IPA</span>' + (cur.abbr.length ? cur.abbr.map(function (a) { return '<div style="font-size:.80rem"><b>' + esc(a.a) + ':</b> ' + esc(a.d) + '</div>'; }).join('') : '') + '<div style="font-size:.79rem"><b>IPA:</b> ' + esc(cur.ipa) + ' • ' + esc(cur.origin) + '</div></div>' +
+      '</div>'
+    ) : '');
   }
 
   function applyResultsHtml() {
     var wrap = document.getElementById('v32-ari-results-wrap'); if (!wrap) { render(); return; }
-    var cur = pickCoreConcept(_q); if (cur) _curCid = cur.cid;
+    var cur = pickExactOrCoreMatch(_q); if (cur && !cur._isUser) _curCid = cur.cid;
     wrap.innerHTML = buildResultsHtml(cur);
     if (cur) startStar3D(cur);
   }
 
   function render() {
     var root = V32_ARI_SOZLUK._root; if (!root) return;
-    var activeList = getActiveConcepts(), cur = pickCoreConcept(_q);
+    var activeList = getActiveConcepts(), cur = pickExactOrCoreMatch(_q);
     var st = (global.V32_ARI_STARS && global.V32_ARI_STARS.getState) ? global.V32_ARI_STARS.getState() : { name:'ARI Yalın', stars:1, tierIdx:1 };
     var langs45 = (global.V32_ARI_STARS && global.V32_ARI_STARS.PACK_45_LIST) ? global.V32_ARI_STARS.PACK_45_LIST : [{ id:'tr', n:'Türkiye Türkçesi' }];
 
@@ -3122,7 +3224,18 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     unmount: function () { if (_starAnim) { cancelAnimationFrame(_starAnim); _starAnim = null; } },
     setTab: function (t) { _tab = t; render(); },
     openAddWordFor: function (langId) { _addLang = langId || 'tr'; _impLang = langId || 'tr'; _tab = 'add'; render(); setTimeout(function () { var w = document.getElementById('v32-add-word'); if (w) w.focus(); }, 40); },
-    selectCid: function (cid) { _curCid = cid; _q = ''; queryIdbSearch('', false); },
+    selectCid: function (cid) { _curCid = cid; _selectedUserRow = null; applyResultsHtml(); },
+    selectUserHit: function (id) {
+      var hit = _userSearchHits.find(function (u) { return u.id === id; }) || _recentRows.find(function (u) { return u.id === id; });
+      if (!hit) return;
+      _selectedUserRow = hit;
+      applyResultsHtml();
+    },
+    saveCurToNotebook: function (head, tt, note) {
+      if (!head) return;
+      _notebook.unshift({ id:'nb_' + Date.now(), head:head, tt:tt || head, note:note || '' });
+      saveSt(); if (global.V32) global.V32.toast('📓 Not defterine eklendi: ' + head);
+    },
     setLayer6: function (l) { _activeLayer6 = l; saveSt(); render(); },
     setSort: function (s) { _abcSort = s; saveSt(); render(); },
     swapLangs: function () { var t = _srcLang; _srcLang = _tgtLang; _tgtLang = t; saveSt(); render(); },
@@ -4388,14 +4501,14 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
 (function (global) {
   'use strict';
   var MGMT_CARDS = [
-    { id:'summary', t:'📊 Sistem Özeti & 45/45 Dil',       sub:'Temiz 2254.06.05_18.14.30 Çekirdek, 47 Dil/Abece Profili & Canlı Yıldız Durumu', col:'#00B4E5' },
+    { id:'summary', t:'📊 Sistem Özeti & 45/45 Dil',       sub:'Temiz 2254.06.05_19.03.00 Çekirdek, 47 Dil/Abece Profili & Canlı Yıldız Durumu', col:'#00B4E5' },
     { id:'order',   t:'🚀 Başlangıç & 10 Bölüm Sırası',    sub:'F5/Başlangıç Seçici & Ana Merkez = Alt Widget Sıralaması',         col:'#F1C40F' },
     { id:'langs',   t:'🌍 45+ Dil & Abece Yöneticisi',     sub:'Latin, Kiril, 34 Ortak ABC, Ağız Sesi & Göktürk Damga',            col:'#10B981' },
     { id:'storage', t:'📦 Paketler, Kalıplar & Depo',      sub:'p-tpl Paketleri, ARI Yalın ↔ ARI Ulu & Çevrim Dışı Bellek',        col:'#A855F7' },
     { id:'tts',     t:'🔊 Hızlı Çok Dilli TTS Ayarları',   sub:'Ses Hızı (0.7x–1.5x), Motor Seçimi & Türkçe Paket Rehberi',        col:'#38BDF8' },
     { id:'backup',  t:'💾 Yedekle / Geri Yükle (.json)',   sub:'Tüm Takvim, Not, Kasa, Hesap & KKS Verilerini Taşı',               col:'#22C55E' },
     { id:'perm',    t:'🔋 Android Pil, İzinler & Güvenlik',sub:'com.iptes.turkgundizimi • Konum, Bildirim, Klavye & Pil',          col:'#F59E0B' },
-    { id:'about',   t:'🏛️ Hakkında & Sürüm Geçmişi',       sub:'Türk Gündizimi Çalışması • 2254.06.05_18.14.30 Sürüm Notları',            col:'#94A3B8' }
+    { id:'about',   t:'🏛️ Hakkında & Sürüm Geçmişi',       sub:'Türk Gündizimi Çalışması • 2254.06.05_19.03.00 Sürüm Notları',            col:'#94A3B8' }
   ];
   var _activeCard = '', _langQuery = '';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -4407,7 +4520,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
     var ariSt = (global.V32_ARI_STARS && global.V32_ARI_STARS.getState) ? global.V32_ARI_STARS.getState() : { name:'ARI Yalın', stars:1, count:2 };
 
     if (id === 'summary') {
-      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag">SÜRÜM &amp; MİMARİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Sürüm:</b> Türk Gündizimi Çalışması 2254.06.05_18.14.30<br>• <b>Etkin Sözlük Kademesi:</b> <b style="color:var(--v32-gold)">' + esc(ariSt.name) + ' (' + ariSt.stars + '/8 ★ • ' + ariSt.count + '/45 dil)</b><br>• <b>Aktif Dil &amp; Abece:</b> ' + Math.max(45, profs.length) + ' Profil (Latin + Kiril + Damga)<br>• <b>Paket Kimliği:</b> <code>com.iptes.turkgundizimi</code></div></div><div class="v32-l10-card"><span class="v32-l10-tag gold">OPTİMİZASYON KARNESİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Zamanlayıcı:</b> Tek TickManager (Arka plan uyku)<br>• <b>DOM Yönetimi:</b> LazyMount (Yalnızca aktif mağaza)<br>• <b>3B Sürgü:</b> GPU translate3d 60fps • 0 tıklama yutma<br>• <b>Yerel Depo:</b> ' + calcLocalStorageKb() + ' KB</div></div></div>';
+      host.innerHTML = '<div class="v32-layer10-grid"><div class="v32-l10-card"><span class="v32-l10-tag">SÜRÜM &amp; MİMARİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Sürüm:</b> Türk Gündizimi Çalışması 2254.06.05_19.03.00<br>• <b>Etkin Sözlük Kademesi:</b> <b style="color:var(--v32-gold)">' + esc(ariSt.name) + ' (' + ariSt.stars + '/8 ★ • ' + ariSt.count + '/45 dil)</b><br>• <b>Aktif Dil &amp; Abece:</b> ' + Math.max(45, profs.length) + ' Profil (Latin + Kiril + Damga)<br>• <b>Paket Kimliği:</b> <code>com.iptes.turkgundizimi</code></div></div><div class="v32-l10-card"><span class="v32-l10-tag gold">OPTİMİZASYON KARNESİ</span><div style="font-size:.84rem;line-height:1.55">• <b>Zamanlayıcı:</b> Tek TickManager (Arka plan uyku)<br>• <b>DOM Yönetimi:</b> LazyMount (Yalnızca aktif mağaza)<br>• <b>3B Sürgü:</b> GPU translate3d 60fps • 0 tıklama yutma<br>• <b>Yerel Depo:</b> ' + calcLocalStorageKb() + ' KB</div></div></div>';
       return;
     }
     if (id === 'order') {
@@ -4438,7 +4551,7 @@ body.v32-kbd-open #v32-widget-dock { display: none !important; }
       host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag gold">🔋 ANDROID APK PİL, İZİNLER &amp; KLAVYE</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" class="v32-ed-btn active" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.requestCorePermissions && window.TgdNative.requestCorePermissions()">✅ Temel İzinler</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.openBatteryOptimizationSettings && window.TgdNative.openBatteryOptimizationSettings()">🔋 Pil Kısıtlamasını Kaldır</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.TgdNative && window.TgdNative.openAppNotificationSettings && window.TgdNative.openAppNotificationSettings()">🔔 Bildirimler</button><button type="button" class="v32-ed-btn" style="flex:0 0 auto" onclick="window.V32_ARITURK && window.V32_ARITURK.androidStep1()">⌨️ GökDamga Kur</button></div></div>';
       return;
     }
-    host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag">🏛️ TÜRK GÜNDİZİMİ ÇALIŞMASI — 2254.06.05_18.14.30</span><div style="font-size:.83rem;line-height:1.55">• 105 eski betik ve 45 çakışan stil yığınından sıfır çakışmalı tek temiz 2254.06.05_18.14.30 çekirdeğe geçildi.<br>• <b>ARI Yalın (1–4★) ↔ ARI Ulu (5–8★):</b> Yüklü dil sayısına göre (45/8 → 5\'er 5\'er) yıldız halesi büyür; 5. yıldızda (21 dil) isim otomatik ARI Ulu olur.<br>• <b>4 Ortam:</b> PC Büyük/Dizüstü • Android Web • iPhone Safari • Hafif WebP/R8 Android APK.</div></div>';
+    host.innerHTML = '<div class="v32-l10-card"><span class="v32-l10-tag">🏛️ TÜRK GÜNDİZİMİ ÇALIŞMASI — 2254.06.05_19.03.00</span><div style="font-size:.83rem;line-height:1.55">• 105 eski betik ve 45 çakışan stil yığınından sıfır çakışmalı tek temiz 2254.06.05_19.03.00 çekirdeğe geçildi.<br>• <b>ARI Yalın (1–4★) ↔ ARI Ulu (5–8★):</b> Yüklü dil sayısına göre (45/8 → 5\'er 5\'er) yıldız halesi büyür; 5. yıldızda (21 dil) isim otomatik ARI Ulu olur.<br>• <b>4 Ortam:</b> PC Büyük/Dizüstü • Android Web • iPhone Safari • Hafif WebP/R8 Android APK.</div></div>';
   }
   function render() {
     var root = V32_MGMT._root; if (!root) return;
