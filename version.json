@@ -1,8 +1,8 @@
 {
-  "version": "32.2",
+  "version": "32.3",
   "tgdVersion": "v2254.06.05",
   "releasedAt": "2026-12-20T04:01:00+03:00",
-  "notes": "v32.2 Pil & Klavye Optimizasyonu: 3B sahne aç/kapat + 6 sn hareketsizlik pil uykusu, 160 ms debounced arama, şapkalı harf (â/î/û/ê) tam desteği, sınırsız 2.000’li parçalı IndexedDB aktarımı ve hafifletilmiş blur.",
+  "notes": "v32.3 Gerçek Veri & 15 Arı Türkçe Basamak: Sahte indirme kaldırıldı; en üstte tek tek kelime ekleme (Türkçe dahil 45 dil) ve çok biçimli JSON/CSV/TSV yükleyici eklendi; 15 Arı Türkçe basamak (ARI Yalın → ... → ARI Ulu) gerçek kelime/dil sayısına ve dinamik hedefe (15/45/60/100/170.000+) göre orantılı hesaplanır.",
   "webUrl": "https://ttsozluk-creator.github.io/turk-gundizimi/",
   "apkUrl": "https://github.com/ttsozluk-creator/turk-gundizimi/releases/latest/download/Turk_Gundizimi.apk"
 }
