@@ -1,0 +1,14 @@
+{
+  "version": "2026.12.21_20.35.35",
+  "lang": "kk",
+  "name": "Kazakça",
+  "total": 13721,
+  "parts": [
+    {
+      "file": "kk_parca_01.jsonl.gz",
+      "lang": "kk",
+      "count": 13721,
+      "bytes": 271923
+    }
+  ]
+}

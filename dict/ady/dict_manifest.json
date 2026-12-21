@@ -1,0 +1,14 @@
+{
+  "version": "2026.12.21_20.35.34",
+  "lang": "ady",
+  "name": "Batı Çerkesçe (Adıgece)",
+  "total": 6343,
+  "parts": [
+    {
+      "file": "ady_parca_01.jsonl.gz",
+      "lang": "ady",
+      "count": 6343,
+      "bytes": 154109
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "version": "2026.12.21_20.36.01",
+  "lang": "uz",
+  "name": "Özbekçe",
+  "total": 4599,
+  "parts": [
+    {
+      "file": "uz_parca_01.jsonl.gz",
+      "lang": "uz",
+      "count": 4599,
+      "bytes": 78567
+    }
+  ]
+}

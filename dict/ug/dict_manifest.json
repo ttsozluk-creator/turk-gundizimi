@@ -1,0 +1,14 @@
+{
+  "version": "2026.12.21_20.36.01",
+  "lang": "ug",
+  "name": "Uygurca",
+  "total": 4251,
+  "parts": [
+    {
+      "file": "ug_parca_01.jsonl.gz",
+      "lang": "ug",
+      "count": 4251,
+      "bytes": 89667
+    }
+  ]
+}

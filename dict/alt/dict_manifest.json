@@ -1,0 +1,14 @@
+{
+  "version": "2026.12.21_20.35.32",
+  "lang": "alt",
+  "name": "Altayca",
+  "total": 1259,
+  "parts": [
+    {
+      "file": "alt_parca_01.jsonl.gz",
+      "lang": "alt",
+      "count": 1259,
+      "bytes": 14759
+    }
+  ]
+}
