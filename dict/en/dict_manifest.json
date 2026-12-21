@@ -1,0 +1,62 @@
+{
+  "version": "2026.12.21_20.37.09",
+  "lang": "en",
+  "name": "İngilizce",
+  "total": 1499160,
+  "parts": [
+    {
+      "file": "en_parca_01.jsonl.gz",
+      "lang": "en",
+      "count": 103215,
+      "bytes": 9277747
+    },
+    {
+      "file": "en_parca_02.jsonl.gz",
+      "lang": "en",
+      "count": 164000,
+      "bytes": 7977006
+    },
+    {
+      "file": "en_parca_03.jsonl.gz",
+      "lang": "en",
+      "count": 190872,
+      "bytes": 7593497
+    },
+    {
+      "file": "en_parca_04.jsonl.gz",
+      "lang": "en",
+      "count": 199970,
+      "bytes": 7350903
+    },
+    {
+      "file": "en_parca_05.jsonl.gz",
+      "lang": "en",
+      "count": 214773,
+      "bytes": 6796082
+    },
+    {
+      "file": "en_parca_06.jsonl.gz",
+      "lang": "en",
+      "count": 209161,
+      "bytes": 7108947
+    },
+    {
+      "file": "en_parca_07.jsonl.gz",
+      "lang": "en",
+      "count": 211868,
+      "bytes": 6939323
+    },
+    {
+      "file": "en_parca_08.jsonl.gz",
+      "lang": "en",
+      "count": 202789,
+      "bytes": 6677707
+    },
+    {
+      "file": "en_parca_09.jsonl.gz",
+      "lang": "en",
+      "count": 2512,
+      "bytes": 90742
+    }
+  ]
+}
