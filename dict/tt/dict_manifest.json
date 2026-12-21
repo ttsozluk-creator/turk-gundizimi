@@ -1,0 +1,14 @@
+{
+  "version": "2026.12.21_20.35.52",
+  "lang": "tt",
+  "name": "Tatarca",
+  "total": 2055,
+  "parts": [
+    {
+      "file": "tt_parca_01.jsonl.gz",
+      "lang": "tt",
+      "count": 2055,
+      "bytes": 42697
+    }
+  ]
+}
