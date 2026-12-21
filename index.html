@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#05111e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -44,7 +45,6 @@
       overscroll-behavior-y: contain;
     }
 
-    /* Tarayıcıların kendi ikinci X temizleme simgesini gizle */
     input[type="search"]::-webkit-search-cancel-button,
     input[type="search"]::-webkit-search-decoration {
       -webkit-appearance: none;
@@ -156,7 +156,7 @@
       color: #fff; padding: 9px 14px; border-radius: 11px;
       font-size: 13px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.08s;
+      transition: transform 0.08s; text-decoration: none;
     }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -188,15 +188,22 @@
     .trans-hero-words { font-size: 18px; font-weight: 900; color: #fff; line-height: 1.38; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .trans-pill {
       background: rgba(67, 235, 255, 0.16); border: 1px solid var(--turq);
-      color: #fff; padding: 6px 11px; border-radius: 10px; font-size: 16px; font-weight: 800;
+      color: #fff; padding: 6px 11px; border-radius: 10px; font-size: 15px; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .trans-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .phonetic-hint { font-size: 12px; color: var(--turq-bright); margin-top: 6px; font-weight: 600; }
+    .back-check-hint { font-size: 12px; color: #fde68a; margin-top: 5px; font-weight: 600; }
     .alt-box {
       margin-top: 8px; padding: 8px 10px; border-radius: 9px;
       background: rgba(4, 16, 28, 0.65); border: 1px dashed var(--line-strong);
       font-size: 13px; color: var(--silver);
+    }
+
+    .tatar-priority-box {
+      background: linear-gradient(135deg, rgba(15, 76, 92, 0.45), rgba(8, 32, 52, 0.9));
+      border: 1px solid rgba(244, 190, 73, 0.55); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px;
     }
 
     .sister-strip {
@@ -269,10 +276,12 @@
     .quote-box { margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: rgba(244, 190, 73, 0.08); border-left: 3px solid var(--gold); font-size: 13px; color: #fef3c7; line-height: 1.5; }
     .quote-author { display: block; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--gold); }
 
-    .script-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 8px; }
-    .script-cell { background: rgba(4, 16, 28, 0.72); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
-    .script-cell-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
-    .script-cell-val { font-size: 15px; font-weight: 700; color: var(--turq-bright); word-break: break-word; }
+    .script-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; margin-top: 8px; }
+    .script-cell { background: rgba(4, 16, 28, 0.72); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+    .script-cell.accent { border-color: rgba(244, 190, 73, 0.45); background: rgba(244, 190, 73, 0.06); }
+    .script-cell-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .script-cell-val { font-size: 16px; font-weight: 700; color: var(--turq-bright); word-break: break-word; line-height: 1.35; }
+    .damga-val { font-size: 20px; letter-spacing: 1px; direction: rtl; unicode-bidi: isolate; }
 
     .tid-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 14px; background: rgba(4, 16, 28, 0.84); border: 1px solid var(--line); }
     .tid-img-box { width: 146px; height: 146px; border-radius: 14px; background: #fff; display: grid; place-items: center; overflow: hidden; border: 2px solid var(--turq); }
@@ -297,19 +306,27 @@
     .phrase-card { background: rgba(4, 16, 28, 0.74); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
     .phrase-card:hover { border-color: var(--turq-bright); }
 
-    /* Ses & Hız Ayar Penceresi (Windows / Android / Apple uyumlu) */
+    /* Geniş Ayarlar Merkezi Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 85; background: rgba(2, 10, 18, 0.76);
+      position: fixed; inset: 0; z-index: 85; background: rgba(2, 10, 18, 0.78);
       backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: min(460px, 100%); max-height: 90dvh; overflow-y: auto;
+      width: min(520px, 100%); max-height: 92dvh; overflow-y: auto;
       background: linear-gradient(180deg, #0d243a, #071626);
       border: 1px solid var(--turq-bright); border-radius: 18px;
       padding: 16px; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
     }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 11px; background: rgba(4, 16, 28, 0.68);
+      border: 1px solid var(--line); margin-bottom: 8px; cursor: pointer;
+    }
+    .toggle-row span { font-size: 13px; font-weight: 700; color: var(--text); }
+    .toggle-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--turq-bright); flex-shrink: 0; }
 
     .flip-modal {
       position: fixed; inset: 0; z-index: 90; background: #030d17;
@@ -369,7 +386,7 @@
     details.adv-box summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
-<body>
+<body translate="no" class="notranslate">
 
   <header class="topbar">
     <div class="brand">
@@ -387,7 +404,7 @@
       </div>
     </div>
     <div class="topbar-right">
-      <button class="pill-audio" id="btnAudioSettings" type="button" title="Konuşma Hızı ve Ses Ayarı">🔊 0.75x</button>
+      <button class="pill-audio" id="btnAudioSettings" type="button" title="Gelişmiş Ses & Çeviri Ayarları">⚙️ 0.75x</button>
       <button class="pill-rank" id="btnTopLevel" type="button">🎯 0</button>
     </div>
   </header>
@@ -407,7 +424,7 @@
         <div class="search-wrap">
           <span class="search-ico">🔍</span>
           <input class="inp" id="searchInput" type="search" autocomplete="off" spellcheck="false"
-            placeholder="Sözcük, deyim, atasözü veya basit cümle yaz…" />
+            placeholder="Sözcük, deyim, atasözü veya cümle yaz…" />
           <div class="search-tools">
             <span class="script-tag" id="scriptDetectTag">LATİN</span>
             <button class="icon-mini" id="btnMicSearch" type="button" title="Sesle Ara">🎙️</button>
@@ -468,7 +485,7 @@
             </div>
             <div class="detail-sheet-body">
               <div class="card" id="entryDetailBox" style="margin-bottom:0;">
-                <div class="muted" style="padding:20px 6px;text-align:center;">Karşılıklı çevirileri, Türk Dünyası şeridini, örnek cümleleri ve İşaret Dili oynatıcısını görmek için bir sözcük seç.</div>
+                <div class="muted" style="padding:20px 6px;text-align:center;">Karşılıklı çevirileri, Tatarca karşılıklarını, Orhun + Yeni Göktürk Damga şeridini, örnek cümleleri ve İşaret Dili oynatıcısını görmek için bir sözcük seç.</div>
               </div>
             </div>
           </div>
@@ -491,7 +508,7 @@
 
         <div class="chat-log" id="chatLog">
           <div class="muted" style="text-align:center;padding:12px;">
-            Basit bir cümle veya sözcük yaz (ya da 🎙️ ile konuş); seçtiğin konuşma hızıyla dinlet, 🐢 ile yavaş tekrar et veya karşı tarafa büyük göster.
+            Cümle veya sözcük yaz (ya da 🎙️ ile konuş); seçtiğin hızda dinlet, 🐢 ile yavaşlat, <b>Yandex'te Gör</b> ile karşılaştır veya karşı tarafa büyük göster.
           </div>
         </div>
 
@@ -624,9 +641,9 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>📂 Yerel Dosya Aktar &amp; Bellek</span></div>
+          <div class="card-title"><span>📂 Yerel Dosya Aktar (.jsonl / .json / .csv / .gz)</span></div>
           <div class="field"><label for="importLangSel">Hedef Dil</label><select class="sel" id="importLangSel"></select></div>
-          <div class="field"><label for="fileImportInput">Dosya (.jsonl.gz / .jsonl / .json)</label><input class="inp" id="fileImportInput" type="file" accept=".gz,.jsonl,.json" /></div>
+          <div class="field"><label for="fileImportInput">Dosya (.jsonl.gz / .jsonl / .json / .csv)</label><input class="inp" id="fileImportInput" type="file" accept=".gz,.jsonl,.json,.csv" /></div>
           <button class="btn" id="btnRunFileImport" type="button" style="width:100%;">📥 Dosyayı Aktar</button>
           <div class="divider"></div>
           <button class="btn btn-danger" id="btnWipeAllDb" type="button" style="width:100%;">🗑️ Tüm Yerel Sözlük Belleğini Sıfırla</button>
@@ -635,17 +652,15 @@
     </section>
   </main>
 
-  <!-- UYGULAMA İÇİ SES & HIZ AYAR PENCERESİ (Windows / Android / Apple Uyumlu) -->
+  <!-- GELİŞMİŞ SES & ÇEVİRİ AYAR MERKEZİ -->
   <div class="modal-backdrop" id="audioModal">
     <div class="modal-card">
       <div class="row-between" style="margin-bottom:10px;">
-        <strong style="color:var(--turq-bright);font-size:15px;">🔊 Ses ve Konuşma Hızı Ayarı</strong>
+        <strong style="color:var(--turq-bright);font-size:15px;">⚙️ Gelişmiş Ses &amp; Çeviri Merkezi</strong>
         <button class="btn btn-ghost btn-sm" id="btnCloseAudio" type="button">✕</button>
       </div>
-      <div class="muted" style="font-size:12px;margin-bottom:12px;">
-        Windows, Android ve Apple (iPhone/Mac) sistem ayarından bağımsız çalışır; bu cihazda kalıcı olarak kaydedilir.
-      </div>
 
+      <div class="card-title" style="margin-top:4px;"><span>🔊 Konuşma Hızı, Ton &amp; Ses Seçimi</span></div>
       <div class="field">
         <label for="rngRate"><span>Konuşma Hızı</span><strong id="lblRateVal" style="color:var(--turq-bright);">0.75x</strong></label>
         <input type="range" id="rngRate" min="0.45" max="1.50" step="0.05" value="0.75" />
@@ -663,13 +678,58 @@
       </div>
 
       <div class="field">
-        <label for="selTrVoice"><span>Türkçe / Fonetik Okuma Sesi</span></label>
+        <label for="selTrVoice"><span>Türkçe (Türkiye) &amp; Fonetik Ses</span></label>
         <select class="sel" id="selTrVoice" style="font-size:14px;"></select>
+        <div class="muted" style="font-size:11px;margin-top:4px;">Yalnızca Türkçe (Türkiye) sesleri listelenir; yabancı dillerin sesleri karışmaz. Edge'de <b>Emel/Ahmet (Doğal Ses)</b>, iPhone'da <b>Yelda/Cem (Gelişmiş)</b> önerilir.</div>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <button class="btn" id="btnAudioTest" type="button" style="flex:1;">▶ Bu Hızla Test Et</button>
-        <button class="btn btn-danger" id="btnAudioStop" type="button">⏹ Durdur</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-sm" id="btnAudioTest" type="button" style="flex:1;">▶ Bu Hızla Test Et</button>
+        <button class="btn btn-danger btn-sm" id="btnAudioStop" type="button">⏹ Durdur</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="card-title"><span>🌐 Çeviri, Alternatifler &amp; Çevrimdışı Kurallar</span></div>
+
+      <label class="toggle-row">
+        <div>
+          <span>Tam Çevrimdışı Kilit</span>
+          <small>Açıkken internete hiç çıkmaz; yalnızca cihazdaki sözlükler ve köprü kullanılır.</small>
+        </div>
+        <input type="checkbox" id="chkOfflineOnly" />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <span>Öğrenen Yerel Çeviri Belleği</span>
+          <small>İnternetten çevrilen sözcük/kalıpları cihaza kaydeder; ikinci kez internetsiz açılır.</small>
+        </div>
+        <input type="checkbox" id="chkLearnMemory" />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <span>Geri Çeviri Doğrulaması</span>
+          <small>Çevrilen cümleyi geri kaynak dile çevirip altında gösterir; yanlış anlamı anında yakalar.</small>
+        </div>
+        <input type="checkbox" id="chkBackCheck" />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <span>Tatarca Karşılıkları Önde Göster</span>
+          <small>Her sözcük kartında Tatarca karşılıklar ve alternatifler en üstte vurgulanır.</small>
+        </div>
+        <input type="checkbox" id="chkTatarFirst" />
+      </label>
+
+      <div class="field" style="margin-top:10px;">
+        <label for="selAltLimit"><span>Gösterilecek Alternatif Sayısı</span></label>
+        <select class="sel" id="selAltLimit" style="font-size:14px;">
+          <option value="3">3 alternatif (Sade)</option>
+          <option value="6">6 alternatif (Dengeli)</option>
+          <option value="10">10 alternatif (Tümü)</option>
+        </select>
       </div>
     </div>
   </div>
@@ -702,7 +762,7 @@
 
   const DEFAULT_REPO_DICT = 'https://ttsozluk-creator.github.io/turk-gundizimi/dict/';
   const LS_INDEX_URL = 'ari_index_url_v3';
-  const LS_SPEECH_CFG = 'ari_speech_cfg_v1';
+  const LS_CFG = 'ari_settings_v3';
   const TAB_ORDER = ['ara', 'sohbet', 'diller', 'seviye', 'defter'];
   const IS_APPLE = /iPad|iPhone|iPod|Macintosh/i.test(navigator.userAgent || '');
 
@@ -739,6 +799,12 @@
     ko:'ko', ja:'ja', zh:'zh-CN', hu:'hu', mn:'mn'
   };
 
+  const YANDEX_CODE = {
+    tr:'tr', az:'az', tt:'tt', kk:'kk', uz:'uz', ky:'ky', ba:'ba', cv:'cv',
+    sah:'sah', en:'en', ru:'ru', de:'de', fr:'fr', ar:'ar', fa:'fa', es:'es',
+    it:'it', ko:'ko', ja:'ja', zh:'zh', hu:'hu', mn:'mn'
+  };
+
   const SPEAK_LEVELS = [
     { lv: 1, name: 'Giriş',             words: 100,  stars: 1, desc: 'İlk 100 sözcük: selamlaşma ve tanışma' },
     { lv: 2, name: 'Temel',             words: 300,  stars: 2, desc: 'Yol sorma, sayılar, temel ihtiyaçlar' },
@@ -750,48 +816,44 @@
   ];
 
   const BUILTIN_CONCEPTS = [
-    { cat: 'Selamlaşma', m: { tr:['merhaba','selam'], az:['salam'], tt:['сәлам (selam)','исәнмесез (isenmesiz)'], kk:['сәлем (selem)','сәлеметсіз бе'], uz:['salom','assalomu alaykum'], crh:['selâm'], ug:['ياخشىمۇسىز (yahşimusiz)'], ba:['сәләм','һаумыһығыҙ'], alt:['эзен (ezen)'], en:['hello','hi'], ru:['привет','здравствуйте'] } },
-    { cat: 'Selamlaşma', m: { tr:['günaydın','hayırlı sabahlar'], az:['sabahınız xeyir'], tt:['хәерле иртә (hayerle irte)'], kk:['қайырлы таң (kayırlı tang)'], uz:['xayrli tong'], crh:['sabalar hayır'], ug:['خەيرلىك ئەتىگەن (hayirlik etigen)'], ba:['хәйерле иртә'], alt:['јакшы эртен (yakşı erten)'], en:['good morning'], ru:['доброе утро'] } },
+    { cat: 'Selamlaşma', m: { tr:['merhaba','selam','esenlikler'], az:['salam'], tt:['сәлам (selam)','исәнмесез (isenmesiz)'], kk:['сәлем (selem)','сәлеметсіз бе'], uz:['salom','assalomu alaykum'], crh:['selâm'], ug:['ياخشىمۇسىز (yahşimusiz)'], ba:['сәләм','һаумыһығыҙ'], alt:['эзен (ezen)'], en:['hello','hi'], ru:['привет','здравствуйте'], ja:['こんにちは (konniçiva)'], it:['ciao','salve'] } },
+    { cat: 'Selamlaşma', m: { tr:['günaydın','hayırlı sabahlar'], az:['sabahınız xeyir'], tt:['хәерле иртә (hayerle irte)'], kk:['қайырлы таң (kayırlı tang)'], uz:['xayrli tong'], crh:['sabalar hayır'], ug:['خەيرلىك ئەتىگەن'], ba:['хәйерле иртә'], alt:['јакшы эртен'], en:['good morning'], ru:['доброе утро'], ja:['おはようございます'], it:['buongiorno'] } },
     { cat: 'Selamlaşma', m: { tr:['iyi günler'], az:['gününüz xeyir'], tt:['хәерле көн (hayerle kön)'], kk:['қайырлы күн (kayırlı kün)'], uz:['xayrli kun'], crh:['hayır kün'], ug:['خەيرلىك كۈن'], ba:['хәйерле көн'], alt:['јакшы кӱн'], en:['good day','good afternoon'], ru:['добрый день'] } },
     { cat: 'Selamlaşma', m: { tr:['iyi akşamlar'], az:['axşamınız xeyir'], tt:['хәерле кич (hayerle kiç)'], kk:['қайырлы кеш'], uz:['xayrli kech'], crh:['aqşamlar hayır'], ug:['خەيرلىك كەچ'], ba:['хәйерле кис'], alt:['јакшы эҥир'], en:['good evening'], ru:['добрый вечер'] } },
     { cat: 'Selamlaşma', m: { tr:['iyi geceler'], az:['gecəniz xeyrə'], tt:['тыныч йокы (tınıç yokı)'], kk:['қайырлы түн'], uz:['xayrli tun'], crh:['geceler hayır'], ug:['خەيرلىك كېچە'], ba:['тыныс йоҡо'], alt:['јакшы тӱн'], en:['good night'], ru:['спокойной ночи'] } },
     { cat: 'Selamlaşma', m: { tr:['hoşça kal','esen kal','görüşürüz'], az:['sağ olun','hələlik'], tt:['сау булыгыз (sav bulığız)','күрешкәнче'], kk:['сау болыңыз'], uz:['xayr','ko‘rishguncha'], crh:['sağlıqnen qal'], ug:['خوش (hoş)'], ba:['һау булығыҙ'], alt:['јакшы бол'], en:['goodbye','bye','see you'], ru:['до свидания','пока'] } },
-    { cat: 'Selamlaşma', m: { tr:['teşekkür ederim','sağ ol','teşekkürler'], az:['təşəkkür edirəm','sağ ol'], tt:['рәхмәт (rahmet)'], kk:['рахмет (rahmet)'], uz:['rahmat'], crh:['sağ oluñız'], ug:['رەھمەت (rehmet)'], ba:['рәхмәт'], alt:['быйан (bıyan)'], en:['thank you','thanks'], ru:['спасибо'] } },
+    { cat: 'Selamlaşma', m: { tr:['teşekkür ederim','sağ ol','teşekkürler'], az:['təşəkkür edirəm','sağ ol'], tt:['рәхмәт (rahmet)'], kk:['рахмет (rahmet)'], uz:['rahmat'], crh:['sağ oluñız'], ug:['رەھمەت (rehmet)'], ba:['рәхмәт'], alt:['быйан (bıyan)'], en:['thank you','thanks'], ru:['спасибо'], ja:['ありがとう (arigato)'], it:['grazie'] } },
     { cat: 'Selamlaşma', m: { tr:['rica ederim','bir şey değil'], az:['dəyməz'], tt:['рәхим итегез (rahim itegez)'], kk:['оқасы жоқ'], uz:['arzimaydi'], crh:['bir şey degil'], ug:['ئەرزىمەيدۇ'], ba:['рәхим итегеҙ'], en:['you are welcome'], ru:['пожалуйста'] } },
     { cat: 'Selamlaşma', m: { tr:['lütfen'], az:['zəhmət olmasa'], tt:['зинһар (zinhar)'], kk:['өтінемін (ötinemin)'], uz:['iltimos'], crh:['lütfen'], ug:['مەرھەمەت'], ba:['зинһар'], en:['please'], ru:['пожалуйста'] } },
-    { cat: 'Selamlaşma', m: { tr:['özür dilerim','affedersiniz'], az:['üzr istəyirəm'], tt:['гафу итегез (gafu itegez)'], kk:['кешіріңіз (keşiriñiz)'], uz:['kechirasiz'], crh:['af etiñiz'], ug:['كەچۈرۈڭ (keçürüng)'], ba:['ғәфү итегеҙ'], en:['sorry','excuse me'], ru:['извините'] } },
+    { cat: 'Selamlaşma', m: { tr:['özür dilerim','affedersiniz'], az:['üzr istəyirəm'], tt:['гафу итегез (gafu itegez)'], kk:['кешіріңіз (keşiriñiz)'], uz:['kechirasiz'], crh:['af etiñiz'], ug:['كەچۈرۈڭ'], ba:['ғәфү итегеҙ'], en:['sorry','excuse me'], ru:['извините'] } },
     { cat: 'Sohbet', m: { tr:['nasılsın','nasılsınız','ne haber'], az:['necəsən','necəsiniz'], tt:['хәлләрегез ничек (hallerigiz niçek)'], kk:['қалыңыз қалай (kalıngız kalay)'], uz:['qalaysiz','yaxshimisiz'], crh:['nasılsıñız'], ug:['قانداق ئەھۋالىڭىز'], ba:['хәлдәрегеҙ нисек'], alt:['канайып јадыҥ'], en:['how are you'], ru:['как дела'] } },
     { cat: 'Sohbet', m: { tr:['iyiyim, teşekkürler','iyiyim'], az:['yaxşıyam, sağ olun'], tt:['яхшы, рәхмәт (yahşı, rahmet)'], kk:['жақсымын, рахмет'], uz:['yaxshiman, rahmat'], crh:['yahşım, sağ oluñız'], ug:['ياخشى، رەھمەت'], ba:['яҡшы, рәхмәт'], alt:['јакшы, быйан'], en:['i am fine, thank you','i am good'], ru:['хорошо, спасибо'] } },
     { cat: 'Sohbet', m: { tr:['adın ne','adınız ne','ismin ne'], az:['adınız nədir'], tt:['исемегез ничек (isemegiz niçek)'], kk:['атыңыз кім (atıngız kim)'], uz:['ismingiz nima'], crh:['adıñız ne'], ug:['ئىسمىڭىز نېمە'], ba:['исемегеҙ кем'], alt:['адыҥ кем'], en:['what is your name'], ru:['как вас зовут'] } },
     { cat: 'Sohbet', m: { tr:['benim adım'], az:['mənim adım'], tt:['минем исемем (minem isemem)'], kk:['менің атым (mening atım)'], uz:['mening ismim'], crh:['menim adım'], ug:['مېنىڭ ئىسمىم'], ba:['минең исемем'], alt:['мениҥ адым'], en:['my name is'], ru:['меня зовут'] } },
     { cat: 'Sohbet', m: { tr:['tanıştığımıza memnun oldum'], az:['tanış olduğumuza şadam'], tt:['танышуыбызга шатмын (tanışuvıbızga şatmın)'], kk:['танысқаныма қуаныштымын'], uz:['tanishganimdan xursandman'], crh:['tanışqanıma memnunım'], ba:['танышыуыбыҙға шатмын'], en:['nice to meet you'], ru:['приятно познакомиться'] } },
     { cat: 'Sohbet', m: { tr:['nerelisin','neredensin','nerelisiniz'], az:['haralısınız'], tt:['сез кайдан (sez kaydan)'], kk:['қай жақтансыз'], uz:['qayerdansiz'], crh:['qayerdensiñiz'], ug:['قەيەردىن كەلدىڭىز'], ba:['һеҙ ҡайҙан'], en:['where are you from'], ru:['откуда вы'] } },
-    { cat: 'Sohbet', m: { tr:['ben türkiyeliyim','ben türküm'], az:['mən türkiyəliyəm'], tt:['мин төркиядән (min törkiyeden)'], kk:['мен түркияданмын'], uz:['men turkiyalikman'], crh:['men türkiyelim'], en:['i am from turkey'], ru:['я из турции'] } },
     { cat: 'Sohbet', m: { tr:['anladım'], az:['başa düşdüm'], tt:['аңладым (angladım)'], kk:['түсіндім (tüsindim)'], uz:['tushundim'], crh:['añladım'], ug:['چۈشەندىم'], ba:['аңланым'], en:['i understand'], ru:['я понял'] } },
     { cat: 'Sohbet', m: { tr:['anlamadım'], az:['başa düşmədim'], tt:['аңламадым (anglamadım)'], kk:['түсінбедім (tüsinbedim)'], uz:['tushunmadim'], crh:['añlamadım'], ug:['چۈشەنمىدىم'], ba:['аңламаным'], en:['i did not understand'], ru:['я не понял'] } },
     { cat: 'Sohbet', m: { tr:['evet'], az:['bəli','hə'], tt:['әйе (eye)'], kk:['иә (iye)'], uz:['ha'], crh:['ebet'], ug:['ھەئە (hee)'], ba:['эйе'], alt:['эйе'], en:['yes'], ru:['да'] } },
     { cat: 'Sohbet', m: { tr:['hayır','yok'], az:['xeyr','yox'], tt:['юк (yuk)'], kk:['жоқ (jok)'], uz:['yo‘q'], crh:['yoq'], ug:['ياق (yak)'], ba:['юҡ'], alt:['јок'], en:['no'], ru:['нет'] } },
-    { cat: 'Temel', m: { tr:['su'], az:['su'], tt:['су (su)'], kk:['су (su)'], uz:['suv'], crh:['suv'], ug:['سۇ (su)'], ba:['һыу'], alt:['суу'], en:['water'], ru:['вода'] } },
+    { cat: 'Temel', m: { tr:['su'], az:['su'], tt:['су (su)'], kk:['су (su)'], uz:['suv'], crh:['suv'], ug:['سۇ (su)'], ba:['һыу'], alt:['суу'], en:['water'], ru:['вода'], ja:['水 (mizu)'] } },
     { cat: 'Temel', m: { tr:['ekmek'], az:['çörək'], tt:['икмәк (ikmek)'], kk:['нан (nan)'], uz:['non'], crh:['ötmek'], ug:['نان (nan)'], ba:['икмәк'], alt:['калаш'], en:['bread'], ru:['хлеб'] } },
-    { cat: 'Temel', m: { tr:['çay'], az:['çay'], tt:['чәй (çey)'], kk:['шай (şay)'], uz:['choy'], crh:['çay'], ug:['چاي (çay)'], ba:['сәй'], alt:['чай'], en:['tea'], ru:['чай'] } },
     { cat: 'Temel', m: { tr:['güneş'], az:['günəş'], tt:['кояш (koyaş)'], kk:['күн (kün)'], uz:['quyosh'], crh:['küneş'], ug:['قۇياش (kuyaş)'], ba:['ҡояш'], alt:['кӱн'], en:['sun'], ru:['солнце'] } },
     { cat: 'Temel', m: { tr:['anne','ana'], az:['ana'], tt:['әни (eni)'], kk:['ана (ana)'], uz:['ona'], crh:['ana'], ug:['ئانا (ana)'], ba:['әсәй'], alt:['эне'], en:['mother','mom'], ru:['мать','мама'] } },
     { cat: 'Temel', m: { tr:['baba','ata'], az:['ata'], tt:['әти (eti)'], kk:['әке (eke)'], uz:['ota'], crh:['baba'], ug:['ئاتا (ata)'], ba:['атай'], alt:['ада'], en:['father','dad'], ru:['отец','папа'] } },
     { cat: 'Temel', m: { tr:['kardeş'], az:['qardaş'], tt:['туган (tugan)'], kk:['бауыр (bavır)'], uz:['qardosh'], crh:['qardaş'], ug:['قېرىنداش'], ba:['туған'], en:['brother','sibling'], ru:['брат'] } },
     { cat: 'Temel', m: { tr:['arkadaş','dost'], az:['dost'], tt:['дус (dus)'], kk:['дос (dos)'], uz:['do‘st'], crh:['dost'], ug:['دوست (dost)'], ba:['дуҫ'], alt:['нӧкӧр'], en:['friend'], ru:['друг'] } },
+    { cat: 'Temel', m: { tr:['bahadır','yiğit','cesur'], az:['igid','bahadır'], tt:['батыр (batır)'], kk:['батыр (batır)'], uz:['botir','bahodir'], crh:['batır'], ug:['باتۇر'], ba:['батыр'], alt:['баатыр'], en:['brave','hero'], ru:['богатырь','храбрый'] } },
     { cat: 'Temel', m: { tr:['ev'], az:['ev'], tt:['өй (öy)'], kk:['үй (üy)'], uz:['uy'], crh:['ev'], ug:['ئۆي (öy)'], ba:['өй'], alt:['айыл'], en:['house','home'], ru:['дом'] } },
     { cat: 'Temel', m: { tr:['yol'], az:['yol'], tt:['юл (yul)'], kk:['жол (jol)'], uz:['yo‘l'], crh:['yol'], ug:['يول (yol)'], ba:['юл'], alt:['јол'], en:['road','way'], ru:['дорога'] } },
-    { cat: 'Temel', m: { tr:['göz'], az:['göz'], tt:['күз (küz)'], kk:['көз (köz)'], uz:['ko‘z'], crh:['köz'], ug:['كۆز (köz)'], ba:['күҙ'], alt:['кӧс'], en:['eye'], ru:['глаз'] } },
     { cat: 'Temel', m: { tr:['yürek','kalp','gönül'], az:['ürək'], tt:['йөрәк (yörek)'], kk:['жүрек (jürek)'], uz:['yurak'], crh:['yürek'], ug:['يۈرەك'], ba:['йөрәк'], alt:['јӱрек'], en:['heart'], ru:['сердце'] } },
-    { cat: 'Temel', m: { tr:['dil'], az:['dil'], tt:['тел (tel)'], kk:['тіл (til)'], uz:['til'], crh:['til'], ug:['تىل (til)'], ba:['тел'], alt:['тил'], en:['language','tongue'], ru:['язык'] } },
     { cat: 'Yol & Acil', m: { tr:['bu ne kadar','kaç para'], az:['bu neçəyədir'], tt:['бу күпме тора (bu küpme tora)'], kk:['бұл қанша тұрады'], uz:['bu qancha turadi'], crh:['bu qaç para'], ba:['был күпме тора'], en:['how much is this'], ru:['сколько это стоит'] } },
     { cat: 'Yol & Acil', m: { tr:['yardım edin','imdat'], az:['kömək edin'], tt:['ярдәм итегез (yardem itegez)'], kk:['көмектесіңіз'], uz:['yordam bering'], crh:['yardım etiñiz'], ug:['ياردەم قىلىڭ'], ba:['ярҙам итегеҙ'], en:['help me','help'], ru:['помогите'] } },
-    { cat: 'Yol & Acil', m: { tr:['hastane nerede'], az:['xəstəxana haradadır'], tt:['хастаханә кайда (hastahane kayda)'], kk:['аурухана қайда'], uz:['kasalxona qayerda'], crh:['hastahane qayerde'], ba:['дауахана ҡайҙа'], en:['where is the hospital'], ru:['где больница'] } },
-    { cat: 'Yol & Acil', m: { tr:['saat kaç'], az:['saat neçədir'], tt:['сәгать ничә (segat niçe)'], kk:['сағат неше'], uz:['soat necha'], crh:['saat qaç'], ba:['сәғәт нисә'], en:['what time is it'], ru:['который час'] } }
+    { cat: 'Yol & Acil', m: { tr:['hastane nerede'], az:['xəstəxana haradadır'], tt:['хастаханә кайда (hastahane kayda)'], kk:['аурухана қайда'], uz:['kasalxona qayerda'], crh:['hastahane qayerde'], ba:['дауахана ҡайҙа'], en:['where is the hospital'], ru:['где больница'] } }
   ];
 
   const FALLBACK_DAILY = {
-    sozcuk: { lang: 'tr', tr: 'esenlik', kind: 'sozcuk', lisan: 'Türkçe', meaning: '[isim] Sağlık, afiyet, selamet, huzur ve barış içinde olma durumu.', ex: 'Gününüz aydın, yüreğiniz esenlik dolu olsun.' },
+    sozcuk: { lang: 'tr', tr: 'bahadır', kind: 'sozcuk', lisan: 'Türkçe', meaning: '[sıfat] Yiğit, kahraman, yürekli, cesur kimse.', ex: 'Bahadır gönüllü insanlar zor zamanda öne çıkar.' },
     deyim:  { lang: 'tr', tr: 'gönül almak', kind: 'deyim', lisan: 'Türkçe', meaning: 'Güzel söz veya davranışla birini sevindirmek, kırgınlığını gidermek.', ex: 'Bir tatlı sözle yaşlı komşunun gönlünü aldı.' },
     atasozu:{ lang: 'tr', tr: 'damlaya damlaya göl olur', kind: 'atasozu', lisan: 'Türkçe', meaning: 'Küçük ve sürekli birikimler zamanla büyük bir varlığa dönüşür.', ex: '' }
   };
@@ -811,38 +873,160 @@
     return f ? `<img class="flag-ico" src="./standart_bayraklar_svg/${f}" alt="" onerror="this.style.display='none'" />` : '';
   }
 
-  // ==================== UYGULAMA İÇİ SES & HIZ AYARLARI ====================
-  function getSpeechCfg() {
+  function yandexCompareUrl(text, srcLang, dstLang) {
+    const s = YANDEX_CODE[srcLang] || 'tr';
+    const d = YANDEX_CODE[dstLang] || 'tt';
+    return `https://translate.yandex.com/?source_lang=${encodeURIComponent(s)}&target_lang=${encodeURIComponent(d)}&text=${encodeURIComponent(text)}`;
+  }
+
+  // ==================== 1) GERÇEK ORHUN DAMGA (GELENEKSEL DİL BİLGİSİ) ====================
+  const BACK_V = new Set(['a','ı','o','u']);
+  const FRONT_V = new Set(['e','i','ö','ü']);
+  const ALL_V = new Set(['a','ı','o','u','e','i','ö','ü']);
+
+  const ORHUN_BACK = { b:'𐰉',d:'𐰑',g:'𐰍',ğ:'𐰍',h:'𐰴',k:'𐰴',q:'𐰴',l:'𐰞',n:'𐰣',r:'𐰺',s:'𐰽',t:'𐱃',y:'𐰖' };
+  const ORHUN_FRONT = { b:'𐰋',d:'𐰓',g:'𐰏',ğ:'𐰏',h:'𐰚',k:'𐰚',q:'𐰚',l:'𐰠',n:'𐰤',r:'𐰼',s:'𐰾',t:'𐱅',y:'𐰘' };
+  const ORHUN_NEUTRAL = { c:'𐰲',ç:'𐰲',f:'𐰯',j:'𐰖',m:'𐰢',ñ:'𐰭',p:'𐰯',ş:'𐱁',v:'𐰉',z:'𐰔' };
+  const ORHUN_VOWEL = { a:'𐰀',e:'𐰀',ı:'𐰃',i:'𐰃',o:'𐰆',u:'𐰆',ö:'𐰇',ü:'𐰇' };
+
+  function toOrhunAuthentic(text) {
+    const words = normText(text).split(/\s+/).filter(Boolean);
+    return words.map(w => {
+      const n = w.length;
+      const isFrontAt = (idx) => {
+        for (let j = idx; j < n; j++) { if (FRONT_V.has(w[j])) return true; if (BACK_V.has(w[j])) return false; }
+        for (let j = idx - 1; j >= 0; j--) { if (FRONT_V.has(w[j])) return true; if (BACK_V.has(w[j])) return false; }
+        return false;
+      };
+      let out = '';
+      for (let i = 0; i < n; ) {
+        const ch = w[i], nxt = w[i + 1] || '';
+        const pair = ch + nxt;
+        if (pair === 'nt' || pair === 'nd') { out += '𐰦'; i += 2; continue; }
+        if (pair === 'nç' || pair === 'nc') { out += '𐰨'; i += 2; continue; }
+        if (pair === 'lt' || pair === 'ld') { out += '𐰡'; i += 2; continue; }
+        if (pair === 'ng') { out += '𐰭'; i += 2; continue; }
+        if (pair === 'ny') { out += '𐰪'; i += 2; continue; }
+
+        if (ALL_V.has(ch)) {
+          // Gerçek Orhun kuralı: sözcük içi a/e düşer (ünsüz damgasının kendi içinde okunur), sonda yazılır
+          if (ch === 'a' || ch === 'e') {
+            if (i === n - 1 || n === 1) out += '𐰀';
+          } else {
+            out += ORHUN_VOWEL[ch];
+          }
+          i++; continue;
+        }
+        if (ORHUN_BACK[ch]) out += isFrontAt(i) ? ORHUN_FRONT[ch] : ORHUN_BACK[ch];
+        else if (ORHUN_NEUTRAL[ch]) out += ORHUN_NEUTRAL[ch];
+        else out += ch;
+        i++;
+      }
+      return out;
+    }).join(' ⁚ ');
+  }
+
+  // ==================== 2) YENİ ORTAK GÖKTÜRK (EKSİK HARFLER İÇİN ÖZGÜN AYRIŞTIRILMIŞ DAMGA) ====================
+  // Birebir tersine çevrilebilir, v/f/c/j/h/ğ ve tüm 8 ünlü için ayrı Unicode damgalı çağdaş dizge
+  const YENI_GOKTURK_MAP = {
+    'a':'𐰀', 'e':'𐰂', 'ı':'𐰃', 'i':'𐰄', 'o':'𐰆', 'u':'𐰅', 'ö':'𐰇', 'ü':'𐰈',
+    'b':'𐰉', 'v':'𐰊', 'c':'𐰱', 'ç':'𐰲', 'd':'𐰑', 'f':'𐰰', 'g':'𐰏', 'ğ':'𐰐',
+    'h':'𐰵', 'j':'𐰗', 'k':'𐰴', 'q':'𐰶', 'l':'𐰞', 'm':'𐰢', 'n':'𐰣', 'ñ':'𐰭',
+    'p':'𐰯', 'r':'𐰺', 's':'𐰽', 'ş':'𐱁', 't':'𐱃', 'y':'𐰖', 'z':'𐰔', 'ä':'𐰁'
+  };
+  const YENI_GOKTURK_INCE = { b:'𐰋', v:'𐰌', d:'𐰓', k:'𐰚', l:'𐰠', n:'𐰤', r:'𐰼', s:'𐰾', t:'𐱅', y:'𐰘', j:'𐰙', h:'𐰛' };
+
+  function toYeniGokturk(text) {
+    const words = normText(text).split(/\s+/).filter(Boolean);
+    return words.map(w => {
+      const n = w.length;
+      const isFrontAt = (idx) => {
+        for (let j = idx; j < n; j++) { if (FRONT_V.has(w[j])) return true; if (BACK_V.has(w[j])) return false; }
+        for (let j = idx - 1; j >= 0; j--) { if (FRONT_V.has(w[j])) return true; if (BACK_V.has(w[j])) return false; }
+        return false;
+      };
+      let out = '';
+      for (let i = 0; i < n; i++) {
+        const ch = w[i];
+        if (YENI_GOKTURK_INCE[ch] && isFrontAt(i)) out += YENI_GOKTURK_INCE[ch];
+        else out += (YENI_GOKTURK_MAP[ch] || ch);
+      }
+      return out;
+    }).join(' ⁚ ');
+  }
+
+  function toOrtak34(text) { return String(text || '').replace(/k([aıou])/g, 'q$1').replace(/K([AIOUaıou])/g, 'Q$1').replace(/ng/g, 'ñ'); }
+  function toCyrillicApprox(text) {
+    const map = { a:'а',b:'б',c:'җ',ç:'ч',d:'д',e:'е',f:'ф',g:'г',ğ:'ғ',h:'һ',ı:'ы',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',ö:'ө',p:'п',q:'қ',r:'р',s:'с',ş:'ш',t:'т',u:'у',ü:'ү',v:'в',y:'й',z:'з' };
+    let out = '';
+    for (const ch of normText(text)) out += (map[ch] || ch);
+    return out;
+  }
+
+  // ==================== GENİŞ AYARLAR & SES TEMİZLEYİCİ ====================
+  function loadCfg() {
     try {
-      const saved = JSON.parse(localStorage.getItem(LS_SPEECH_CFG) || '{}');
+      const s = JSON.parse(localStorage.getItem(LS_CFG) || '{}');
       return {
-        rate: Math.min(1.5, Math.max(0.45, Number(saved.rate || 0.75))),
-        pitch: Math.min(1.3, Math.max(0.7, Number(saved.pitch || 1.0))),
-        trVoiceUri: String(saved.trVoiceUri || '')
+        rate: Math.min(1.5, Math.max(0.45, Number(s.rate || 0.75))),
+        pitch: Math.min(1.3, Math.max(0.7, Number(s.pitch || 1.0))),
+        trVoiceUri: String(s.trVoiceUri || ''),
+        offlineOnly: !!s.offlineOnly,
+        learnMemory: s.learnMemory !== false,
+        backCheck: !!s.backCheck,
+        tatarFirst: s.tatarFirst !== false,
+        altLimit: Math.min(10, Math.max(3, Number(s.altLimit || 6)))
       };
     } catch (_) {
-      return { rate: 0.75, pitch: 1.0, trVoiceUri: '' };
+      return { rate: 0.75, pitch: 1.0, trVoiceUri: '', offlineOnly: false, learnMemory: true, backCheck: false, tatarFirst: true, altLimit: 6 };
     }
   }
 
-  let speechCfg = getSpeechCfg();
+  let cfg = loadCfg();
   let cachedVoices = [];
   let keepAliveTimer = null;
+  let activeRec = null;
 
-  function saveSpeechCfg() {
-    localStorage.setItem(LS_SPEECH_CFG, JSON.stringify(speechCfg));
-    syncSpeechUi();
+  function saveCfg() {
+    localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+    syncSettingsUi();
   }
 
-  function syncSpeechUi() {
-    const rTxt = speechCfg.rate.toFixed(2) + 'x';
-    if ($('btnAudioSettings')) $('btnAudioSettings').textContent = '🔊 ' + rTxt;
-    if ($('rngRate')) $('rngRate').value = String(speechCfg.rate);
+  function formatVoiceLabelTurkish(v) {
+    let raw = String(v.name || 'Sistem Sesi');
+    const isNatural = /natural|online|enhanced|premium/i.test(raw);
+    const provider = /microsoft/i.test(raw) ? 'Microsoft' : (/google/i.test(raw) ? 'Google' : (/samsung/i.test(raw) ? 'Samsung' : (/apple|yelda|cem/i.test(raw) ? 'Apple' : 'Cihaz')));
+    // Microsoft Tolga - Turkish (Turkey) -> Tolga — Türkçe (Türkiye) [Microsoft]
+    let clean = raw
+      .replace(/Microsoft\s+/i, '')
+      .replace(/Google\s+/i, '')
+      .replace(/Online\s*\(Natural\)/i, '')
+      .replace(/-\s*Turkish\s*\(Turkey\)/i, '')
+      .replace(/Turkish\s*\(Turkey\)/i, '')
+      .replace(/Turkey/gi, 'Türkiye')
+      .replace(/Turkish/gi, 'Türkçe')
+      .replace(/\s+-\s*$/,'')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (!clean) clean = 'Türkçe Ses';
+    const badge = isNatural ? 'Doğal Ses' : provider;
+    return `${clean} — Türkçe (Türkiye) [${badge}]`;
+  }
+
+  function syncSettingsUi() {
+    const rTxt = cfg.rate.toFixed(2) + 'x';
+    if ($('btnAudioSettings')) $('btnAudioSettings').textContent = (cfg.offlineOnly ? '🔒 ' : '⚙️ ') + rTxt;
+    if ($('rngRate')) $('rngRate').value = String(cfg.rate);
     if ($('lblRateVal')) $('lblRateVal').textContent = rTxt;
-    if ($('rngPitch')) $('rngPitch').value = String(speechCfg.pitch);
-    if ($('lblPitchVal')) $('lblPitchVal').textContent = speechCfg.pitch.toFixed(2);
+    if ($('rngPitch')) $('rngPitch').value = String(cfg.pitch);
+    if ($('lblPitchVal')) $('lblPitchVal').textContent = cfg.pitch.toFixed(2);
+    if ($('chkOfflineOnly')) $('chkOfflineOnly').checked = cfg.offlineOnly;
+    if ($('chkLearnMemory')) $('chkLearnMemory').checked = cfg.learnMemory;
+    if ($('chkBackCheck')) $('chkBackCheck').checked = cfg.backCheck;
+    if ($('chkTatarFirst')) $('chkTatarFirst').checked = cfg.tatarFirst;
+    if ($('selAltLimit')) $('selAltLimit').value = String(cfg.altLimit);
     document.querySelectorAll('[data-rate-preset]').forEach(b => {
-      b.classList.toggle('active', Math.abs(Number(b.getAttribute('data-rate-preset')) - speechCfg.rate) < 0.03);
+      b.classList.toggle('active', Math.abs(Number(b.getAttribute('data-rate-preset')) - cfg.rate) < 0.03);
     });
   }
 
@@ -860,23 +1044,18 @@
   function populateVoiceSelect() {
     const sel = $('selTrVoice');
     if (!sel) return;
-    const trVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
-    const otherVoices = cachedVoices.filter(v => !v.lang || !v.lang.toLowerCase().startsWith('tr')).slice(0, 15);
-    let html = '<option value="">Otomatik En İyi Ses (Önerilen)</option>';
-    if (trVoices.length) {
-      html += '<optgroup label="Türkçe Sesler">' +
-        trVoices.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') +
-        '</optgroup>';
-    }
-    if (otherVoices.length) {
-      html += '<optgroup label="Diğer Cihaz Sesleri">' +
-        otherVoices.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') +
-        '</optgroup>';
-    }
+    // Yalnızca gerçek Türkçe (tr) seslerini süz ve doğal sesleri en üste al
+    const trVoices = cachedVoices
+      .filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith('tr'))
+      .sort((a, b) => {
+        const aNat = /natural|online|emel|ahmet|yelda|enhanced/i.test(a.name || '') ? 0 : 1;
+        const bNat = /natural|online|emel|ahmet|yelda|enhanced/i.test(b.name || '') ? 0 : 1;
+        return aNat - bNat;
+      });
+    let html = '<option value="">Otomatik En İyi Türkçe (Türkiye) Sesi</option>';
+    html += trVoices.map(v => `<option value="${esc(v.voiceURI)}">${esc(formatVoiceLabelTurkish(v))}</option>`).join('');
     sel.innerHTML = html;
-    if (speechCfg.trVoiceUri && [...sel.options].some(o => o.value === speechCfg.trVoiceUri)) {
-      sel.value = speechCfg.trVoiceUri;
-    }
+    if (cfg.trVoiceUri && [...sel.options].some(o => o.value === cfg.trVoiceUri)) sel.value = cfg.trVoiceUri;
   }
 
   function toTurkishPhonetic(text) {
@@ -884,7 +1063,7 @@
     if (!raw) return '';
     const pMatch = raw.match(/\(([^)]+)\)/);
     let src = raw;
-    if (pMatch && /[a-zA-Zçğıöşüäəñq]/i.test(pMatch[1]) && /[\u0400-\u04FF\u0600-\u06FF]/.test(raw)) src = pMatch[1];
+    if (pMatch && /[a-zA-Zçğıöşüäəñq]/i.test(pMatch[1]) && /[\u0400-\u04FF\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF]/.test(raw)) src = pMatch[1];
     else src = stripParens(raw);
 
     if (/[\u0400-\u04FF]/.test(src)) {
@@ -899,7 +1078,6 @@
       for (const ch of normText(src)) out += (cyr[ch] !== undefined ? cyr[ch] : ch);
       return out.replace(/\s+/g, ' ').trim();
     }
-
     if (/[\u0600-\u06FF]/.test(src)) {
       const ara = {
         ا:'a', ە:'e', ب:'b', پ:'p', ت:'t', ج:'c', چ:'ç', خ:'h', د:'d', ر:'r', ز:'z',
@@ -910,7 +1088,6 @@
       for (const ch of src) out += (ara[ch] !== undefined ? ara[ch] : ch);
       return out.replace(/\s+/g, ' ').trim();
     }
-
     return normText(src)
       .replace(/o['‘’`]/g, 'o').replace(/g['‘’`]/g, 'ğ')
       .replace(/sh/g, 'ş').replace(/ch/g, 'ç')
@@ -926,34 +1103,30 @@
     loadVoices();
     if (!cachedVoices.length) return null;
     const lc = String(langCode || '').toLowerCase();
-    if (lc === 'tr' && speechCfg.trVoiceUri) {
-      const chosen = cachedVoices.find(v => v.voiceURI === speechCfg.trVoiceUri);
+    if (lc === 'tr' && cfg.trVoiceUri) {
+      const chosen = cachedVoices.find(v => v.voiceURI === cfg.trVoiceUri);
       if (chosen) return chosen;
     }
     const matches = cachedVoices.filter(x => x.lang && (x.lang.toLowerCase().replace('_', '-').startsWith(lc + '-') || x.lang.toLowerCase() === lc));
     if (!matches.length) return null;
-    // Doğal/yüksek kaliteli sesleri önceliklendir (Edge Natural / Google / Apple Yelda)
-    const natural = matches.find(v => /natural|online|google|yelda|emel|ahmet/i.test(v.name || ''));
+    const natural = matches.find(v => /natural|online|enhanced|google|yelda|emel|ahmet/i.test(v.name || ''));
     return natural || matches[0];
   }
 
   function stopSpeaking() {
     if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
-    if ('speechSynthesis' in window) {
-      try { speechSynthesis.cancel(); } catch (_) {}
-    }
+    if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (_) {} }
   }
 
   function speakWord(text, lang, rateOverride = null) {
-    if (!('speechSynthesis' in window)) {
-      showStatus('Bu tarayıcıda seslendirme motoru bulunamadı.', true);
-      return;
-    }
+    if (!('speechSynthesis' in window)) { showStatus('Bu tarayıcıda seslendirme motoru bulunamadı.', true); return; }
+    // Hoparlör konuşurken aktif mikrofonu otomatik kilitle (yankı / söz çalma koruması)
+    if (activeRec) { try { activeRec.abort(); } catch (_) {} activeRec = null; }
     stopSpeaking();
 
     const lc = String(lang || 'tr').toLowerCase();
     const nativeVoice = pickNativeVoice(lc);
-    const useRate = Math.min(1.5, Math.max(0.45, Number(rateOverride != null ? rateOverride : speechCfg.rate)));
+    const useRate = Math.min(1.5, Math.max(0.45, Number(rateOverride != null ? rateOverride : cfg.rate)));
     const speakText = stripParens(text);
 
     const u = new SpeechSynthesisUtterance();
@@ -962,7 +1135,8 @@
       u.voice = nativeVoice;
       u.lang = nativeVoice.lang;
       u.text = speakText;
-      modeLabel = `🔊 ${KNOWN_LANGS[lc] || lc} (${useRate.toFixed(2)}x)`;
+      const vNice = lc === 'tr' ? formatVoiceLabelTurkish(nativeVoice) : (KNOWN_LANGS[lc] || lc);
+      modeLabel = `🔊 ${vNice} (${useRate.toFixed(2)}x)`;
     } else {
       const trVoice = pickNativeVoice('tr');
       const phonetic = toTurkishPhonetic(text);
@@ -972,7 +1146,7 @@
       modeLabel = `🔊 ${KNOWN_LANGS[lc] || lc} (${useRate.toFixed(2)}x — Fonetik: "${u.text}")`;
     }
     u.rate = useRate;
-    u.pitch = speechCfg.pitch;
+    u.pitch = cfg.pitch;
     u.volume = 1.0;
 
     u.onend = () => { if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; } };
@@ -982,20 +1156,17 @@
     showStatus(modeLabel);
 
     try {
-      // Apple iOS Safari uyumu: doğrudan kullanıcı tıklaması içinde senkron çağrı
       speechSynthesis.speak(u);
-      // Chrome / Windows uzun cümlelerde 15 sn kesilme koruması (Apple'da çalıştırılmaz)
       if (!IS_APPLE) {
         keepAliveTimer = setInterval(() => {
           if (!speechSynthesis.speaking) { clearInterval(keepAliveTimer); keepAliveTimer = null; return; }
           if (!speechSynthesis.paused) { speechSynthesis.pause(); speechSynthesis.resume(); }
         }, 10000);
       }
-    } catch (e) {
-      showStatus('Ses oynatılamadı: ' + e.message, true);
-    }
+    } catch (e) { showStatus('Ses oynatılamadı: ' + e.message, true); }
   }
 
+  // ==================== KESİN YAZI & DİL KİLİDİ (YANLIŞ İTALYANCA/JAPONCA KORUMASI) ====================
   function detectScript(str) {
     const s = String(str || '').trim();
     if (!s) return 'LATİN';
@@ -1006,6 +1177,22 @@
     if (/[\u3040-\u30FF]/.test(s)) return 'JAPONCA';
     if (/[\u4E00-\u9FFF]/.test(s)) return 'ÇİNCE';
     return 'LATİN';
+  }
+
+  function inferStrictSourceLang(text, selectedSrc) {
+    if (selectedSrc && selectedSrc !== 'all') return selectedSrc;
+    const s = String(text || '');
+    if (/[\u3040-\u30FF]/.test(s)) return 'ja';
+    if (/[\uAC00-\uD7AF]/.test(s)) return 'ko';
+    if (/[\u4E00-\u9FFF]/.test(s)) return 'zh';
+    if (/[әөүҗңһӘӨҮҖҢҺ]/.test(s)) return 'tt';
+    if (/[қғұіҚҒҰІ]/.test(s)) return 'kk';
+    if (/[ҙҫҡҠҘҪ]/.test(s)) return 'ba';
+    if (/[\u0400-\u04FF]/.test(s)) return 'ru';
+    if (/[ەۆۈۋېڭ]/.test(s)) return 'ug';
+    if (/[\u0600-\u06FF]/.test(s)) return 'ar';
+    if (/[ğşıİçöüĞŞÇÖÜ]/.test(s)) return 'tr';
+    return 'tr'; // Kısa Latin kelimelerde asla kör "auto" (İtalyanca sapması) gönderme!
   }
 
   function classifyKind(rec) {
@@ -1044,25 +1231,7 @@
     el.textContent = msg;
   }
 
-  const ORHUN_MAP = { a:'𐰀',e:'𐰀',ı:'𐰃',i:'𐰃',o:'𐰆',u:'𐰆',ö:'𐰇',ü:'𐰇',b:'𐰉',c:'𐰲',ç:'𐰲',d:'𐰑',f:'𐰯',g:'𐰍',ğ:'𐰍',h:'𐰴',j:'𐰖',k:'𐰴',l:'𐰞',m:'𐰢',n:'𐰣',ñ:'𐰭',p:'𐰯',q:'𐰴',r:'𐰺',s:'𐰽',ş:'𐱁',t:'𐱃',v:'𐰉',y:'𐰖',z:'𐰔',' ':' ⁚ ' };
-  const ORHUN_INCE = { b:'𐰋',d:'𐰓',g:'𐰏',k:'𐰚',l:'𐰠',n:'𐰤',r:'𐰼',s:'𐰾',t:'𐱅',y:'𐰘' };
-  function toOrhun(text) {
-    return normText(text).split(/\s+/).map(w => {
-      const ince = /[eiöü]/.test(w) && !/[aıou]/.test(w);
-      let out = '';
-      for (const ch of w) out += (ince && ORHUN_INCE[ch]) ? ORHUN_INCE[ch] : (ORHUN_MAP[ch] || ch);
-      return out;
-    }).join(' ⁚ ');
-  }
-  function toOrtak34(text) { return String(text || '').replace(/k([aıou])/g, 'q$1').replace(/K([AIOUaıou])/g, 'Q$1').replace(/ng/g, 'ñ'); }
-  function toCyrillicApprox(text) {
-    const map = { a:'а',b:'б',c:'җ',ç:'ч',d:'д',e:'е',f:'ф',g:'г',ğ:'ғ',h:'һ',ı:'ы',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',ö:'ө',p:'п',q:'қ',r:'р',s:'с',ş:'ш',t:'т',u:'у',ü:'ү',v:'в',y:'й',z:'з' };
-    let out = '';
-    for (const ch of normText(text)) out += (map[ch] || ch);
-    return out;
-  }
-
-  // ==================== INDEXEDDB ====================
+  // ==================== INDEXEDDB (MEVCUT VERİYİ KORUR + HAFİF KÖPRÜ YAZIMI) ====================
   const DB_NAME = 'AriSozlukDB_v2';
   const DB_VER = 2;
   let db = null;
@@ -1167,7 +1336,21 @@
     searchSeq: 0
   };
 
-  // ==================== ÇEVİRİ MOTORU (BİRİNCİL + ALTERNATİF) ====================
+  // ==================== ÖĞRENEN YEREL BELLEK + ÇEVİRİ MOTORU ====================
+  async function learnTranslationToLocalBridge(srcText, srcLang, dstText, dstLang) {
+    if (!cfg.learnMemory || !srcText || !dstText || !srcLang || !dstLang) return;
+    if (srcText.length > 90 || dstText.length > 120) return;
+    const kSrc = cleanMatch(srcText), kDst = cleanMatch(dstText);
+    if (!kSrc || !kDst || kSrc === kDst) return;
+    const tokens = [...new Set([kSrc, cyrToLat(kSrc), kDst, cyrToLat(kDst)].filter(Boolean))];
+    const map = {};
+    map[srcLang] = [srcText.trim()];
+    map[dstLang] = [dstText.trim()];
+    try {
+      await dbInsertBatch('bridge', [{ k: kSrc, m: map, tokens }]);
+    } catch (_) {}
+  }
+
   function lookupBuiltinConcept(query) {
     const q = cleanMatch(query);
     const qLat = cyrToLat(q);
@@ -1187,12 +1370,13 @@
     const q = cleanMatch(word);
     if (!q) return {};
     const merged = {};
+    const limitPerLang = cfg.altLimit || 6;
     const addMap = (m) => {
       if (!m) return;
       for (const [lc, arr] of Object.entries(m)) {
         if (!Array.isArray(arr)) continue;
         const dst = merged[lc] || (merged[lc] = []);
-        for (const w of arr) if (dst.length < 5 && !dst.includes(w)) dst.push(w);
+        for (const w of arr) if (dst.length < limitPerLang && !dst.includes(w)) dst.push(w);
       }
     };
     addMap(lookupBuiltinConcept(q));
@@ -1206,7 +1390,7 @@
         let hits = 0;
         req.onsuccess = (e) => {
           const cur = e.target.result;
-          if (!cur || hits >= 6) { resolve(); return; }
+          if (!cur || hits >= 10) { resolve(); return; }
           hits++;
           addMap(cur.value.m);
           cur.continue();
@@ -1224,9 +1408,11 @@
   }
 
   async function translateGtx(text, srcLang, dstLang) {
+    if (cfg.offlineOnly || !navigator.onLine) return null;
     const tl = GTX_CODE[dstLang];
-    if (!navigator.onLine || !tl) return null;
-    const sl = srcLang === 'all' ? 'auto' : (GTX_CODE[srcLang] || srcLang);
+    if (!tl) return null;
+    const sl = GTX_CODE[inferStrictSourceLang(text, srcLang)] || 'tr';
+    if (sl === tl) return null;
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
       const r = await fetchWithTimeout(url, 5500);
@@ -1242,9 +1428,11 @@
   }
 
   async function translateMyMemory(text, srcLang, dstLang) {
-    if (!navigator.onLine || !srcLang || srcLang === 'all') return null;
+    if (cfg.offlineOnly || !navigator.onLine) return null;
+    const sl = inferStrictSourceLang(text, srcLang);
+    if (!sl || sl === dstLang) return null;
     try {
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(srcLang)}|${encodeURIComponent(dstLang)}`;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(sl)}|${encodeURIComponent(dstLang)}`;
       const r = await fetchWithTimeout(url, 5500);
       if (r.ok) {
         const d = await r.json();
@@ -1270,26 +1458,42 @@
 
   async function translateAnyText(text, srcLang, dstLang) {
     const clean = cleanMatch(text);
-    if (!clean || !dstLang || dstLang === 'all' || srcLang === dstLang) return null;
+    const strictSrc = inferStrictSourceLang(text, srcLang);
+    if (!clean || !dstLang || dstLang === 'all' || strictSrc === dstLang) return null;
 
+    // 1) Çevrimdışı tam köprü + öğrenilen yerel bellek
     const bMap = await lookupBridgeConcepts(clean);
-    if (bMap[dstLang] && bMap[dstLang].length) return { text: bMap[dstLang].join(' / '), source: 'Çevrimdışı Köprü' };
+    if (bMap[dstLang] && bMap[dstLang].length) {
+      return { text: bMap[dstLang].slice(0, cfg.altLimit).join(' • '), primary: bMap[dstLang][0], alts: bMap[dstLang].slice(0, cfg.altLimit), source: 'Çevrimdışı Köprü', strictSrc };
+    }
 
-    const gtx = await translateGtx(text, srcLang, dstLang);
-    if (gtx) return { text: gtx, source: 'Anlık Cümle Çevirisi' };
+    // 2) Çevrimiçi (kilit kapalıysa)
+    if (!cfg.offlineOnly) {
+      const gtx = await translateGtx(text, strictSrc, dstLang);
+      if (gtx) {
+        learnTranslationToLocalBridge(text, strictSrc, gtx, dstLang);
+        return { text: gtx, primary: gtx, alts: [gtx], source: 'Anlık Çeviri', strictSrc };
+      }
+      const mm = await translateMyMemory(text, strictSrc, dstLang);
+      if (mm) {
+        learnTranslationToLocalBridge(text, strictSrc, mm, dstLang);
+        return { text: mm, primary: mm, alts: [mm], source: 'Yedek Motor', strictSrc };
+      }
+    }
 
-    const mm = await translateMyMemory(text, srcLang, dstLang);
-    if (mm) return { text: mm, source: 'Yedek Çeviri Motoru' };
-
+    // 3) Çevrimdışı kelime kelime köprü
     const wbw = await translateWordByWord(clean, dstLang);
-    if (wbw) return { text: wbw, source: 'Çevrimdışı Sözcük Köprüsü' };
+    if (wbw) return { text: wbw, primary: wbw, alts: [wbw], source: 'Çevrimdışı Sözcük Köprüsü', strictSrc };
     return null;
   }
 
   async function translateAlternative(text, srcLang, dstLang, primaryOut) {
     const clean = cleanMatch(text);
-    const mm = await translateMyMemory(text, srcLang, dstLang);
-    if (mm && cleanMatch(mm) !== cleanMatch(primaryOut)) return { text: mm, source: 'Alternatif Motor' };
+    const strictSrc = inferStrictSourceLang(text, srcLang);
+    if (!cfg.offlineOnly) {
+      const mm = await translateMyMemory(text, strictSrc, dstLang);
+      if (mm && cleanMatch(mm) !== cleanMatch(primaryOut)) return { text: mm, source: 'Alternatif Motor (MyMemory)' };
+    }
     const wbw = await translateWordByWord(clean, dstLang);
     if (wbw && cleanMatch(wbw) !== cleanMatch(primaryOut)) return { text: wbw, source: 'Sözcük Köprüsü Karşılığı' };
     return null;
@@ -1400,18 +1604,18 @@
     return found;
   }
 
-  // ==================== AKIŞLI VERİ İŞLEME ====================
+  // ==================== AKIŞLI VERİ İŞLEME (.jsonl / .json / .csv / .gz) ====================
   function prepareDbRecord(raw, forcedLang) {
     if (!raw || typeof raw !== 'object') return null;
     let head = '';
-    for (const k of ['tr', 'word', 'headword', 'madde', 'term', 'lemma', 'tt', 'tt_l', 'tt_c', 'en']) {
+    for (const k of ['tr', 'word', 'headword', 'madde', 'term', 'lemma', 'tt', 'tt_l', 'tt_c', 'kelime', 'en']) {
       const v = raw[k];
       if (v != null) { const s = String(v).trim(); if (s && !/^\d+$/.test(s)) { head = s; break; } }
     }
     if (!head) return null;
 
     let meaning = String(raw.meaning || raw.anlam || raw.def || '').trim();
-    let ex = String(raw.ex || raw.example || '').trim();
+    let ex = String(raw.ex || raw.example || raw.ornek || '').trim();
     if (!meaning && Array.isArray(raw.senses)) {
       const gl = [];
       for (const s of raw.senses) {
@@ -1419,13 +1623,13 @@
         if (Array.isArray(gs)) for (const g of gs) { const st = String(g || '').trim(); if (st && !gl.includes(st)) gl.push(st); }
         if (!ex && s && Array.isArray(s.examples) && s.examples[0]) ex = String(s.examples[0].text || s.examples[0] || '').trim();
       }
-      if (gl.length) meaning = (raw.pos ? `[${raw.pos}] ` : '') + gl.slice(0, 5).join(' - ');
+      if (gl.length) meaning = (raw.pos ? `[${raw.pos}] ` : '') + gl.slice(0, 6).join(' - ');
     }
 
     const lang = String(forcedLang || raw.lang || 'tr').toLowerCase().trim();
     const rec = { lang, tr: head, norm: normText(head), meaning, mNorm: normText(meaning).slice(0, 220), kind: classifyKind(raw) };
     if (ex) rec.ex = ex;
-    for (const f of ['x', 'lisan', 'telaffuz', 'birlesikler', 'ornekler', 'cesit', 'tt', 'en']) if (raw[f]) rec[f] = raw[f];
+    for (const f of ['x', 'lisan', 'telaffuz', 'birlesikler', 'ornekler', 'cesit', 'tt', 'tt_l', 'en']) if (raw[f]) rec[f] = raw[f];
     return rec;
   }
 
@@ -1441,7 +1645,7 @@
       }
     }
     if (!tokens.size) return null;
-    return { k: cleanMatch(raw.k || ''), m: raw.m, tokens: [...tokens] };
+    return { k: cleanMatch(raw.k || ''), m: raw.m, tokens: [...tokens].slice(0, 48) };
   }
 
   async function ingestStream(readableStream, isGzip, mode, lang, onCount) {
@@ -1452,6 +1656,8 @@
     }
     const reader = stream.pipeThrough(new TextDecoderStream('utf-8')).getReader();
     const storeName = mode === 'bridge' ? 'bridge' : 'entries';
+    // Köprüde multiEntry indeks kilitlenmesini önlemek için küçük 400'lü güvenli dilimler
+    const batchSize = mode === 'bridge' ? 400 : 2000;
     let leftover = '', batch = [], total = 0;
 
     while (true) {
@@ -1471,7 +1677,7 @@
           const rec = mode === 'bridge' ? prepareBridgeRecord(obj) : prepareDbRecord(obj, lang);
           if (rec) batch.push(rec);
         } catch (_) {}
-        if (batch.length >= 2500) {
+        if (batch.length >= batchSize) {
           await dbInsertBatch(storeName, batch);
           total += batch.length;
           batch = [];
@@ -1494,7 +1700,42 @@
     return total;
   }
 
-  // ==================== GITHUB DİZİNİ & İNDİRME ====================
+  async function ingestLocalCsvOrJson(file, lang, onCount) {
+    const txt = await file.text();
+    const low = file.name.toLowerCase();
+    let objs = [];
+    if (low.endsWith('.json')) {
+      const parsed = JSON.parse(txt);
+      objs = Array.isArray(parsed) ? parsed : [parsed];
+    } else if (low.endsWith('.csv')) {
+      const lines = txt.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length >= 2) {
+        const sep = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+        const headers = lines[0].split(sep).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+          const o = {};
+          headers.forEach((h, idx) => { if (cols[idx]) o[h] = cols[idx]; });
+          objs.push(o);
+        }
+      }
+    }
+    let batch = [], total = 0;
+    for (const o of objs) {
+      const rec = prepareDbRecord(o, lang);
+      if (rec) batch.push(rec);
+      if (batch.length >= 1500) {
+        await dbInsertBatch('entries', batch);
+        total += batch.length;
+        batch = [];
+        if (onCount) onCount(total);
+      }
+    }
+    if (batch.length) { await dbInsertBatch('entries', batch); total += batch.length; if (onCount) onCount(total); }
+    return total;
+  }
+
+  // ==================== GITHUB DİZİNİ & HATASIZ İNDİRME ====================
   async function loadRemoteIndex() {
     const url = ($('inpIndexUrl').value || getDefaultIndexUrl()).trim();
     $('indexSummaryLine').textContent = 'Diller otomatik kontrol ediliyor…';
@@ -1525,35 +1766,48 @@
 
   async function downloadBridge() {
     const bInfo = state.remoteIndex?.bridge;
-    if (!bInfo || state.isDownloading) return false;
+    if (!bInfo) {
+      showStatus('GitHub deponda henüz dict/kopru klasörü bulunamadı; ari_sozluk_bolucu.py ile üretip yükledikten sonra tekrar dene.', true);
+      return false;
+    }
+    if (state.isDownloading) return false;
     state.isDownloading = true;
     state.abortCtrl = new AbortController();
     try {
       const dictBase = getDictBaseUrl();
       const manUrl = /^https?:\/\//i.test(bInfo.manifest) ? bInfo.manifest : new URL(bInfo.manifest, dictBase).href;
-      setProgress(true, '[Çeviri Köprüsü] Okunuyor…', 5);
+      setProgress(true, '[Çeviri Köprüsü] Manifest okunuyor…', 4);
       const mr = await fetch(bust(manUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
-      if (!mr.ok) throw new Error(`HTTP ${mr.status}`);
+      if (!mr.ok) throw new Error(`HTTP ${mr.status} — Köprü dosyası GitHub'da bulunamadı: ${manUrl}`);
       const man = await mr.json();
       const parts = man.parts || [];
+      if (!parts.length) throw new Error('Köprü manifestinde parça yok.');
       await dbClearStore('bridge');
+
       let inserted = 0;
+      const expected = Number(man.total || bInfo.total || 0);
       for (let i = 0; i < parts.length; i++) {
         const pf = typeof parts[i] === 'string' ? parts[i] : parts[i].file;
         const pUrl = /^https?:\/\//i.test(pf) ? pf : new URL(pf, manUrl).href;
-        setProgress(true, `[Çeviri Köprüsü] (${i + 1}/${parts.length}) indiriliyor…`, 15 + (i / parts.length) * 80);
+        const basePct = 8 + (i / parts.length) * 90;
+        setProgress(true, `[Çeviri Köprüsü] (${i + 1}/${parts.length}) ${pf} indiriliyor…`, basePct);
         const pr = await fetch(bust(pUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
-        if (!pr.ok) throw new Error(`HTTP ${pr.status} — ${pf}`);
-        inserted += await ingestStream(pr.body, pf.endsWith('.gz'), 'bridge', 'kopru', (c) => setProgress(true, `[Çeviri Köprüsü] ${formatNum(inserted + c)} kavram`, 60));
+        if (!pr.ok) throw new Error(`HTTP ${pr.status} — ${pf} bulunamadı`);
+        const partBase = inserted;
+        inserted += await ingestStream(pr.body, pf.endsWith('.gz'), 'bridge', 'kopru', (c) => {
+          const cur = partBase + c;
+          const pct = expected > 0 ? Math.min(99, 8 + (cur / expected) * 90) : basePct + 8;
+          setProgress(true, `[Çeviri Köprüsü] (${i + 1}/${parts.length}) — ${formatNum(cur)} kavram`, pct);
+        });
       }
       await dbPut('meta', { lang: '_bridge', name: 'Çapraz Çeviri Köprüsü', count: inserted, version: man.version || '', bytes: bInfo.bytes || 0, updatedAt: Date.now() });
       await refreshLocalState();
       setProgress(false);
-      showStatus(`Çapraz Çeviri Köprüsü kuruldu — ${formatNum(inserted)} çok dilli kavram hazır.`);
+      showStatus(`Çapraz Çeviri Köprüsü kuruldu — ${formatNum(inserted)} çok dilli kavram çevrimdışı hazır.`);
       return true;
     } catch (err) {
       setProgress(false);
-      showStatus(err.name === 'AbortError' ? 'İndirme durduruldu.' : 'Köprü hatası: ' + err.message, true);
+      showStatus(err.name === 'AbortError' ? 'Köprü indirme durduruldu.' : 'Köprü hatası: ' + err.message, true);
       return false;
     } finally {
       state.isDownloading = false; state.abortCtrl = null; renderLanguageCards();
@@ -1676,7 +1930,7 @@
 
   function updateAllLangDropdowns() {
     const installed = Object.values(state.localMeta).sort((a, b) => (a.lang === 'tr' ? -1 : b.lang === 'tr' ? 1 : (b.count || 0) - (a.count || 0)));
-    const baseCodes = ['tr','az','tt','kk','uz','crh','ug','ba','alt','chg','ky','tk','en','ru','de','fr','ko','ja'];
+    const baseCodes = ['tr','tt','az','kk','uz','crh','ug','ba','alt','chg','ky','tk','en','ru','de','fr','it','ko','ja'];
     const allCodes = [...new Set([...installed.map(m => m.lang), ...baseCodes])];
 
     const fillSel = (el, includeAll, defaultVal) => {
@@ -1712,10 +1966,10 @@
         <div class="lang-card ${ok ? 'installed' : ''}" style="border-color:var(--gold);">
           <div class="row-between">
             <div>
-              <div class="lang-name">🔗 Çapraz Çeviri Köprüsü (Tüm Dilleri Birbirine Bağlar)</div>
+              <div class="lang-name">🔗 Çapraz Çeviri Köprüsü (10 Alternatifli — Tüm Diller)</div>
               <div class="lang-meta" style="margin-top:4px;">
-                ${rBridge ? `<span>${formatNum(rBridge.total)} çok dilli kavram</span><span>${formatMB(rBridge.bytes)}</span>` : ''}
-                ${ok ? `<span style="color:var(--turq-bright);">Cihazda: <b>${formatNum(state.bridgeMeta.count)}</b> kavram ✓</span>` : '<span style="color:var(--gold);">Çevrimdışı çeviri için önerilir</span>'}
+                ${rBridge ? `<span>${formatNum(rBridge.total)} çok dilli kavram</span><span>${formatMB(rBridge.bytes)}</span><span>${rBridge.parts || 1} parça</span>` : ''}
+                ${ok ? `<span style="color:var(--turq-bright);">Cihazda: <b>${formatNum(state.bridgeMeta.count)}</b> kavram ✓</span>` : '<span style="color:var(--gold);">Çevrimdışı çoklu alternatif için indir</span>'}
               </div>
             </div>
             <div class="lang-actions">
@@ -1768,7 +2022,7 @@
       }));
     };
 
-    const all = [...merged.entries()].sort((a, b) => (a[0] === 'tr' ? -1 : b[0] === 'tr' ? 1 : a[0].localeCompare(b[0])));
+    const all = [...merged.entries()].sort((a, b) => (a[0] === 'tr' ? -1 : b[0] === 'tr' ? 1 : a[0] === 'tt' ? -1 : b[0] === 'tt' ? 1 : a[0].localeCompare(b[0])));
     renderGroup(all.filter(([c]) => TURKIC_CODES.has(c)), $('turkicLangGrid'));
     renderGroup(all.filter(([c]) => !TURKIC_CODES.has(c)), $('worldLangGrid'));
   }
@@ -1834,7 +2088,7 @@
     }
     const dstLang = $('selDstLang').value;
     box.innerHTML = list.map((item, idx) => {
-      const quickTr = item.x && item.x[dstLang] ? item.x[dstLang].slice(0, 2).join(', ') : '';
+      const quickTr = item.x && item.x[dstLang] ? item.x[dstLang].slice(0, 3).join(', ') : '';
       return `
         <div class="res-item ${state.selectedEntry === item ? 'selected' : ''}" data-res-idx="${idx}">
           <div class="res-head">
@@ -1889,12 +2143,18 @@
       for (const [lc, arr] of Object.entries(item.x)) {
         if (!Array.isArray(arr)) continue;
         const dst = crossMap[lc] || (crossMap[lc] = []);
-        for (const w of arr) if (!dst.includes(w)) dst.push(w);
+        for (const w of arr) if (dst.length < cfg.altLimit && !dst.includes(w)) dst.push(w);
       }
     }
+    if (item.tt) {
+      const dst = crossMap.tt || (crossMap.tt = []);
+      const disp = item.tt_l ? `${item.tt} (${item.tt_l})` : item.tt;
+      if (!dst.includes(disp)) dst.unshift(disp);
+    }
 
-    const targetHits = (dstLang && dstLang !== item.lang && crossMap[dstLang]) ? crossMap[dstLang] : [];
-    const sisterOrder = ['tr','az','tt','kk','uz','crh','ug','ba','alt','en','ru'];
+    const targetHits = (dstLang && dstLang !== item.lang && crossMap[dstLang]) ? crossMap[dstLang].slice(0, cfg.altLimit) : [];
+    const tatarHits = (cfg.tatarFirst && item.lang !== 'tt' && dstLang !== 'tt' && crossMap.tt) ? crossMap.tt.slice(0, cfg.altLimit) : [];
+    const sisterOrder = ['tt','tr','az','kk','uz','crh','ug','ba','alt','en','ru','de','fr','ja','it'];
     const sisters = sisterOrder.filter(c => c !== item.lang && crossMap[c] && crossMap[c].length);
 
     const senses = parseSenses(item.meaning);
@@ -1929,15 +2189,29 @@
       ${dstLang && dstLang !== item.lang ? `
         <div class="trans-hero">
           <div class="trans-hero-lbl">
-            <span>${esc(KNOWN_LANGS[item.lang] || item.lang)} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)} KARŞILIĞI</span>
-            <button class="btn btn-ghost btn-sm" id="btnOnlineTr" type="button" style="padding:3px 8px;font-size:11px;">🌐 Çevir</button>
+            <span>${flagImgHtml(dstLang)} ${esc(KNOWN_LANGS[item.lang] || item.lang)} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)} KARŞILIKLARI</span>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-ghost btn-sm" id="btnOnlineTr" type="button" style="padding:3px 8px;font-size:11px;">🌐 Çevir</button>
+              <a class="btn btn-ghost btn-sm" href="${yandexCompareUrl(item.tr, item.lang, dstLang)}" target="_blank" rel="noopener" style="padding:3px 8px;font-size:11px;">🟡 Yandex</a>
+            </div>
           </div>
           <div class="trans-hero-words" id="transHeroWords">
             ${targetHits.length
               ? targetHits.map(w => `<span class="trans-pill" data-say="${esc(w)}" data-say-lang="${esc(dstLang)}">🔊 ${esc(w)}</span>`).join('')
-              : `<span class="muted" style="font-size:13px;">Karşılık aranıyor…</span>`}
+              : `<span class="muted" style="font-size:13px;">${cfg.offlineOnly ? 'Tam Çevrimdışı Kilit açık (kayıt yok).' : 'Karşılık aranıyor…'}</span>`}
           </div>
           ${targetHits.length && !pickNativeVoice(dstLang) ? `<div class="phonetic-hint">Okunuş: ${esc(toTurkishPhonetic(targetHits[0]))}</div>` : ''}
+        </div>
+      ` : ''}
+
+      ${tatarHits.length ? `
+        <div class="tatar-priority-box">
+          <div class="trans-hero-lbl" style="margin-bottom:5px;">
+            <span>${flagImgHtml('tt')} TATARCA KARŞILIKLAR (ÖNCELİKLİ)</span>
+          </div>
+          <div class="trans-hero-words">
+            ${tatarHits.map(w => `<span class="trans-pill" data-say="${esc(w)}" data-say-lang="tt">🔊 ${esc(w)}</span>`).join('')}
+          </div>
         </div>
       ` : ''}
 
@@ -1955,7 +2229,7 @@
           ${sisters.map(c => `
             <div class="sister-cell" data-sis-word="${esc(crossMap[c][0])}" data-sis-lang="${esc(c)}">
               <div class="sister-lang">${flagImgHtml(c)}<span>${esc(KNOWN_LANGS[c] || c)}</span></div>
-              <div class="sister-val">🔊 ${esc(crossMap[c].slice(0, 2).join(', '))}</div>
+              <div class="sister-val">🔊 ${esc(crossMap[c].slice(0, 3).join(', '))}</div>
             </div>`).join('')}
         </div>
       ` : ''}
@@ -1983,12 +2257,24 @@
 
       <div id="relatedIdiomsSlot"></div>
 
-      <div class="card-title" style="margin-top:14px;"><span>Yazım &amp; Damga Şeridi</span></div>
+      <div class="card-title" style="margin-top:14px;"><span>Yazım &amp; Göktürk Damga Şeridi</span></div>
       <div class="script-strip">
-        <div class="script-cell"><div class="script-cell-lbl">29 Türkiye ABC</div><div class="script-cell-val">${esc(item.tr)}</div></div>
-        <div class="script-cell"><div class="script-cell-lbl">34 Ortak Türk ABC</div><div class="script-cell-val">${esc(toOrtak34(item.tr))}</div></div>
-        <div class="script-cell"><div class="script-cell-lbl">Kiril Yaklaşımı</div><div class="script-cell-val">${esc(toCyrillicApprox(item.tr))}</div></div>
-        <div class="script-cell"><div class="script-cell-lbl">Orhun Damga</div><div class="script-cell-val" style="direction:rtl;">${esc(toOrhun(item.tr))}</div></div>
+        <div class="script-cell">
+          <div class="script-cell-lbl">Orijinal Orhun (Geleneksel)</div>
+          <div class="script-cell-val damga-val">${esc(toOrhunAuthentic(item.tr))}</div>
+        </div>
+        <div class="script-cell accent">
+          <div class="script-cell-lbl">Yeni Ortak Göktürk (Tam Harfli)</div>
+          <div class="script-cell-val damga-val" style="color:var(--gold);">${esc(toYeniGokturk(item.tr))}</div>
+        </div>
+        <div class="script-cell">
+          <div class="script-cell-lbl">34 Ortak Türk ABC</div>
+          <div class="script-cell-val">${esc(toOrtak34(item.tr))}</div>
+        </div>
+        <div class="script-cell">
+          <div class="script-cell-lbl">Kiril Yaklaşımı</div>
+          <div class="script-cell-val">${esc(toCyrillicApprox(item.tr))}</div>
+        </div>
       </div>
 
       ${tidChars.length && item.lang === 'tr' ? `
@@ -2010,18 +2296,19 @@
     const runOnlineLookup = async () => {
       const box = $('transHeroWords');
       if (!box) return;
+      if (cfg.offlineOnly) { box.innerHTML = '<span class="muted" style="font-size:13px;">Tam Çevrimdışı Kilit açık.</span>'; return; }
       box.innerHTML = '<span class="muted" style="font-size:13px;">Çevriliyor…</span>';
       const res = await translateAnyText(item.tr, item.lang, dstLang);
       if (state.selectedEntry !== item) return;
       if (res && res.text) {
-        const phon = !pickNativeVoice(dstLang) ? `<div class="phonetic-hint" style="width:100%;">Okunuş: ${esc(toTurkishPhonetic(res.text))}</div>` : '';
+        const phon = !pickNativeVoice(dstLang) ? `<div class="phonetic-hint" style="width:100%;">Okunuş: ${esc(toTurkishPhonetic(res.primary))}</div>` : '';
         box.innerHTML = `<span class="trans-pill" id="onlineSayPill">🔊 ${esc(res.text)}</span>${phon}`;
-        $('onlineSayPill')?.addEventListener('click', () => speakWord(res.text, dstLang));
+        $('onlineSayPill')?.addEventListener('click', () => speakWord(res.primary, dstLang));
       } else {
-        box.innerHTML = '<span class="muted" style="font-size:13px;">Karşılık bulunamadı — Köprü paketini indir veya interneti kontrol et.</span>';
+        box.innerHTML = '<span class="muted" style="font-size:13px;">Karşılık bulunamadı.</span>';
       }
     };
-    if (dstLang && dstLang !== item.lang && !targetHits.length) runOnlineLookup();
+    if (dstLang && dstLang !== item.lang && !targetHits.length && !cfg.offlineOnly) runOnlineLookup();
     $('btnOnlineTr')?.addEventListener('click', runOnlineLookup);
 
     detailBox.querySelectorAll('[data-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-say'), el.getAttribute('data-say-lang'))));
@@ -2100,37 +2387,45 @@
     log.scrollTop = log.scrollHeight;
 
     const res = await translateAnyText(txt, langA, langB);
-    const out = res ? res.text : 'Çeviri üretilemedi (internet veya köprü paketi gerekli).';
+    const out = res ? res.text : 'Çeviri üretilemedi (Tam Çevrimdışı Kilit açık olabilir veya köprüde kayıt yok).';
+    const speakTarget = res ? res.primary : out;
     const sourceTag = res ? res.source : 'Bilgi';
-    const phon = (res && !pickNativeVoice(langB)) ? toTurkishPhonetic(out) : '';
+    const phon = (res && !pickNativeVoice(langB)) ? toTurkishPhonetic(speakTarget) : '';
+
+    let backTxt = '';
+    if (res && cfg.backCheck && !cfg.offlineOnly) {
+      backTxt = (await translateGtx(speakTarget, langB, langA)) || '';
+    }
 
     card.innerHTML = `
       <div class="chat-src">${esc(KNOWN_LANGS[langA] || langA)}: <b>${esc(txt)}</b> <span class="tag tag-origin" style="margin-left:6px;">${esc(sourceTag)}</span></div>
       <div class="chat-dst">${esc(out)}</div>
-      ${phon ? `<div class="phonetic-hint" style="margin-bottom:8px;">Okunuş: ${esc(phon)}</div>` : ''}
+      ${phon ? `<div class="phonetic-hint">Okunuş: ${esc(phon)}</div>` : ''}
+      ${backTxt ? `<div class="back-check-hint">↺ Geri Doğrulama (${esc(KNOWN_LANGS[langA] || langA)}): ${esc(backTxt)}</div>` : ''}
       <div class="alt-slot"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
         <button class="btn btn-sm" data-c-say type="button">🔊 Dinlet</button>
         <button class="btn btn-ghost btn-sm" data-c-slow type="button">🐢 Yavaş</button>
         <button class="btn btn-ghost btn-sm" data-c-stop type="button">⏹</button>
         <button class="btn btn-ghost btn-sm" data-c-alt type="button">🔄 Alternatif</button>
+        <a class="btn btn-ghost btn-sm" href="${yandexCompareUrl(txt, langA, langB)}" target="_blank" rel="noopener">🟡 Yandex</a>
         <button class="btn btn-ghost btn-sm" data-c-flip type="button">📱 Göster</button>
         <button class="btn btn-ghost btn-sm" data-c-copy type="button">📋</button>
       </div>
     `;
-    card.querySelector('[data-c-say]').addEventListener('click', () => speakWord(out, langB));
-    card.querySelector('[data-c-slow]').addEventListener('click', () => speakWord(out, langB, 0.55));
+    card.querySelector('[data-c-say]').addEventListener('click', () => speakWord(speakTarget, langB));
+    card.querySelector('[data-c-slow]').addEventListener('click', () => speakWord(speakTarget, langB, 0.55));
     card.querySelector('[data-c-stop]').addEventListener('click', stopSpeaking);
     card.querySelector('[data-c-copy]').addEventListener('click', () => { navigator.clipboard?.writeText(out); showStatus('Çeviri kopyalandı.'); });
     card.querySelector('[data-c-alt]').addEventListener('click', async () => {
       const slot = card.querySelector('.alt-slot');
       slot.innerHTML = '<div class="alt-box">Alternatif aranıyor…</div>';
-      const alt = await translateAlternative(txt, langA, langB, out);
+      const alt = await translateAlternative(txt, langA, langB, speakTarget);
       if (alt) {
         slot.innerHTML = `<div class="alt-box"><b>${esc(alt.source)}:</b> ${esc(alt.text)} <button class="btn btn-ghost btn-sm" style="margin-left:6px;padding:2px 7px;" type="button">🔊</button></div>`;
         slot.querySelector('button').addEventListener('click', () => speakWord(alt.text, langB));
       } else {
-        slot.innerHTML = '<div class="alt-box">Farklı alternatif bulunamadı.</div>';
+        slot.innerHTML = '<div class="alt-box">Farklı alternatif bulunamadı — Yandex düğmesiyle karşılaştırabilirsin.</div>';
       }
     });
     card.querySelector('[data-c-flip]').addEventListener('click', () => {
@@ -2162,10 +2457,7 @@
         </div>`;
     }).join('');
     $('phraseList').querySelectorAll('[data-pidx]').forEach((el, idx) => {
-      el.addEventListener('click', () => {
-        const b = (items[idx].m[langB] && items[idx].m[langB][0]) || '';
-        if (b) speakWord(b, langB);
-      });
+      el.addEventListener('click', () => { const b = (items[idx].m[langB] && items[idx].m[langB][0]) || ''; if (b) speakWord(b, langB); });
     });
   }
 
@@ -2240,47 +2532,55 @@
     if (list.length && window.innerWidth >= 860) openEntryDetail(list[0], false);
 
     const banner = $('instantTranslateBanner');
-    if (dstLang && dstLang !== srcLang) {
+    const strictSrc = inferStrictSourceLang(rawQ, srcLang);
+    if (dstLang && dstLang !== strictSrc) {
       banner.style.display = 'block';
-      banner.innerHTML = `<div class="trans-hero"><div class="trans-hero-lbl"><span>${esc(KNOWN_LANGS[srcLang] || 'Otomatik')} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)}</span></div><div class="muted">Çevriliyor…</div></div>`;
-      const trRes = await translateAnyText(rawQ, srcLang, dstLang);
+      banner.innerHTML = `<div class="trans-hero"><div class="trans-hero-lbl"><span>${esc(KNOWN_LANGS[strictSrc] || strictSrc)} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)}</span></div><div class="muted">Çevriliyor…</div></div>`;
+      const trRes = await translateAnyText(rawQ, strictSrc, dstLang);
       if (seq !== state.searchSeq) return;
       if (trRes && trRes.text) {
-        const phon = !pickNativeVoice(dstLang) ? toTurkishPhonetic(trRes.text) : '';
+        const phon = !pickNativeVoice(dstLang) ? toTurkishPhonetic(trRes.primary) : '';
+        let backTxt = '';
+        if (cfg.backCheck && !cfg.offlineOnly) {
+          backTxt = (await translateGtx(trRes.primary, dstLang, strictSrc)) || '';
+          if (seq !== state.searchSeq) return;
+        }
         banner.innerHTML = `
           <div class="trans-hero">
             <div class="trans-hero-lbl">
-              <span>${flagImgHtml(dstLang)} ${esc(KNOWN_LANGS[srcLang] || 'Otomatik')} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)}</span>
+              <span>${flagImgHtml(dstLang)} ${esc(KNOWN_LANGS[strictSrc] || strictSrc)} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)}</span>
               <span class="tag tag-origin">${esc(trRes.source)}</span>
             </div>
             <div class="trans-hero-words">
-              <span class="trans-pill" id="btnInstantSay">🔊 ${esc(trRes.text)}</span>
+              ${trRes.alts.map(a => `<span class="trans-pill" data-inst-say="${esc(a)}">🔊 ${esc(a)}</span>`).join('')}
             </div>
             ${phon ? `<div class="phonetic-hint">Okunuş: ${esc(phon)}</div>` : ''}
+            ${backTxt ? `<div class="back-check-hint">↺ Geri Doğrulama (${esc(KNOWN_LANGS[strictSrc] || strictSrc)}): ${esc(backTxt)}</div>` : ''}
             <div id="instantAltSlot"></div>
             <div class="trans-controls">
-              <button class="btn btn-sm" id="btnInstantPlay" type="button">🔊 Dinle (${speechCfg.rate.toFixed(2)}x)</button>
+              <button class="btn btn-sm" id="btnInstantPlay" type="button">🔊 Dinle (${cfg.rate.toFixed(2)}x)</button>
               <button class="btn btn-ghost btn-sm" id="btnInstantSlow" type="button">🐢 Yavaş (0.55x)</button>
               <button class="btn btn-ghost btn-sm" id="btnInstantStop" type="button">⏹ Durdur</button>
               <button class="btn btn-ghost btn-sm" id="btnInstantAlt" type="button">🔄 Alternatif</button>
-              <button class="btn btn-ghost btn-sm" id="btnInstantSpeed" type="button">⚙️ Hız Ayarı</button>
+              <a class="btn btn-ghost btn-sm" href="${yandexCompareUrl(rawQ, strictSrc, dstLang)}" target="_blank" rel="noopener">🟡 Yandex'te Gör</a>
+              <button class="btn btn-ghost btn-sm" id="btnInstantSpeed" type="button">⚙️ Ayarlar</button>
             </div>
           </div>
         `;
-        $('btnInstantSay')?.addEventListener('click', () => speakWord(trRes.text, dstLang));
-        $('btnInstantPlay')?.addEventListener('click', () => speakWord(trRes.text, dstLang));
-        $('btnInstantSlow')?.addEventListener('click', () => speakWord(trRes.text, dstLang, 0.55));
+        banner.querySelectorAll('[data-inst-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-inst-say'), dstLang)));
+        $('btnInstantPlay')?.addEventListener('click', () => speakWord(trRes.primary, dstLang));
+        $('btnInstantSlow')?.addEventListener('click', () => speakWord(trRes.primary, dstLang, 0.55));
         $('btnInstantStop')?.addEventListener('click', stopSpeaking);
-        $('btnInstantSpeed')?.addEventListener('click', () => $('audioModal').classList.add('open'));
+        $('btnInstantSpeed')?.addEventListener('click', () => { loadVoices(); syncSettingsUi(); $('audioModal').classList.add('open'); });
         $('btnInstantAlt')?.addEventListener('click', async () => {
           const slot = $('instantAltSlot');
           slot.innerHTML = '<div class="alt-box">Alternatif aranıyor…</div>';
-          const alt = await translateAlternative(rawQ, srcLang, dstLang, trRes.text);
+          const alt = await translateAlternative(rawQ, strictSrc, dstLang, trRes.primary);
           if (alt) {
             slot.innerHTML = `<div class="alt-box"><b>${esc(alt.source)}:</b> ${esc(alt.text)} <button class="btn btn-ghost btn-sm" style="margin-left:6px;padding:2px 7px;" type="button">🔊</button></div>`;
             slot.querySelector('button').addEventListener('click', () => speakWord(alt.text, dstLang));
           } else {
-            slot.innerHTML = '<div class="alt-box">Farklı alternatif bulunamadı.</div>';
+            slot.innerHTML = '<div class="alt-box">Farklı alternatif bulunamadı — Yandex düğmesini kullanabilirsin.</div>';
           }
         });
       } else {
@@ -2294,15 +2594,20 @@
   function startVoiceInput(targetInput, langCode, onDone) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { showStatus('Bu tarayıcıda sesle giriş desteklenmiyor.', true); return; }
+    // Mikrofon açılırken hoparlörü sustur (yankı koruması)
+    stopSpeaking();
     const rec = new SR();
+    activeRec = rec;
     const nv = pickNativeVoice(langCode);
     rec.lang = nv ? nv.lang : 'tr-TR';
     rec.interimResults = false;
     rec.onresult = (e) => {
+      activeRec = null;
       const txt = e.results?.[0]?.[0]?.transcript || '';
       if (txt) { targetInput.value = txt; if (onDone) onDone(); }
     };
-    rec.onerror = () => showStatus('Mikrofon dinlenemedi.', true);
+    rec.onerror = () => { activeRec = null; showStatus('Mikrofon dinlenemedi.', true); };
+    rec.onend = () => { activeRec = null; };
     rec.start();
   }
 
@@ -2348,19 +2653,21 @@
   async function init() {
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
-    syncSpeechUi();
+    syncSettingsUi();
 
-    // Ses & Hız Ayar Penceresi olayları
-    $('btnAudioSettings').addEventListener('click', () => { loadVoices(); syncSpeechUi(); $('audioModal').classList.add('open'); });
+    // Gelişmiş Ayarlar olayları
+    $('btnAudioSettings').addEventListener('click', () => { loadVoices(); syncSettingsUi(); $('audioModal').classList.add('open'); });
     $('btnCloseAudio').addEventListener('click', () => $('audioModal').classList.remove('open'));
     $('audioModal').addEventListener('click', (e) => { if (e.target === $('audioModal')) $('audioModal').classList.remove('open'); });
-    $('rngRate').addEventListener('input', () => { speechCfg.rate = Number($('rngRate').value); saveSpeechCfg(); });
-    $('rngPitch').addEventListener('input', () => { speechCfg.pitch = Number($('rngPitch').value); saveSpeechCfg(); });
-    $('selTrVoice').addEventListener('change', () => { speechCfg.trVoiceUri = $('selTrVoice').value; saveSpeechCfg(); });
-    document.querySelectorAll('[data-rate-preset]').forEach(b => b.addEventListener('click', () => {
-      speechCfg.rate = Number(b.getAttribute('data-rate-preset'));
-      saveSpeechCfg();
-    }));
+    $('rngRate').addEventListener('input', () => { cfg.rate = Number($('rngRate').value); saveCfg(); });
+    $('rngPitch').addEventListener('input', () => { cfg.pitch = Number($('rngPitch').value); saveCfg(); });
+    $('selTrVoice').addEventListener('change', () => { cfg.trVoiceUri = $('selTrVoice').value; saveCfg(); });
+    $('chkOfflineOnly').addEventListener('change', () => { cfg.offlineOnly = $('chkOfflineOnly').checked; saveCfg(); });
+    $('chkLearnMemory').addEventListener('change', () => { cfg.learnMemory = $('chkLearnMemory').checked; saveCfg(); });
+    $('chkBackCheck').addEventListener('change', () => { cfg.backCheck = $('chkBackCheck').checked; saveCfg(); });
+    $('chkTatarFirst').addEventListener('change', () => { cfg.tatarFirst = $('chkTatarFirst').checked; saveCfg(); if (state.selectedEntry) openEntryDetail(state.selectedEntry, false); });
+    $('selAltLimit').addEventListener('change', () => { cfg.altLimit = Number($('selAltLimit').value); saveCfg(); if (state.selectedEntry) openEntryDetail(state.selectedEntry, false); });
+    document.querySelectorAll('[data-rate-preset]').forEach(b => b.addEventListener('click', () => { cfg.rate = Number(b.getAttribute('data-rate-preset')); saveCfg(); }));
     $('btnAudioTest').addEventListener('click', () => speakWord('Исәнмесез, хәлләрегез ничек? Hava torışı bik yahşı.', 'tt'));
     $('btnAudioStop').addEventListener('click', stopSpeaking);
 
@@ -2457,7 +2764,13 @@
       state.abortCtrl = new AbortController();
       try {
         setProgress(true, `[${lang}] ${f.name} aktarılıyor…`, 25);
-        const added = await ingestStream(f.stream(), f.name.toLowerCase().endsWith('.gz'), 'entries', lang, (c) => setProgress(true, `${f.name} — ${formatNum(c)} kayıt`, 65));
+        const low = f.name.toLowerCase();
+        let added = 0;
+        if (low.endsWith('.csv') || low.endsWith('.json')) {
+          added = await ingestLocalCsvOrJson(f, lang, (c) => setProgress(true, `${f.name} — ${formatNum(c)} kayıt`, 65));
+        } else {
+          added = await ingestStream(f.stream(), low.endsWith('.gz'), 'entries', lang, (c) => setProgress(true, `${f.name} — ${formatNum(c)} kayıt`, 65));
+        }
         const curMeta = state.localMeta[lang] || { lang, name: KNOWN_LANGS[lang] || lang, count: 0 };
         curMeta.count = Number(curMeta.count || 0) + added;
         curMeta.updatedAt = Date.now();
