@@ -920,6 +920,16 @@
       </div>
 
       <div class="field">
+        <label for="selSpeechDelay"><span>Ses Başlangıç Nefes Boşluğu (İlk Hece Kesilmesin)</span></label>
+        <select class="sel" id="selSpeechDelay" style="font-size:14px;">
+          <option value="0">0 ms (Anında)</option>
+          <option value="250">250 ms (Kısa)</option>
+          <option value="400">400 ms (Önerilen — Net Başlangıç)</option>
+          <option value="600">600 ms (Yarım Saniye+ Rahat)</option>
+        </select>
+      </div>
+
+      <div class="field">
         <label for="selTrVoice"><span>Türkçe (Türkiye) &amp; Fonetik Ses</span></label>
         <select class="sel" id="selTrVoice" style="font-size:14px;"></select>
         <div class="muted" style="font-size:11px;margin-top:4px;">Yalnızca Türkçe (Türkiye) sesleri listelenir; yabancı dillerin sesleri karışmaz. Edge'de <b>Emel/Ahmet (Doğal Ses)</b>, iPhone'da <b>Yelda/Cem (Gelişmiş)</b> önerilir.</div>
@@ -980,6 +990,16 @@
           <option value="6">6 alternatif (Dengeli)</option>
           <option value="10">10 alternatif (Tümü)</option>
         </select>
+      </div>
+
+      <div class="field" style="margin-top:8px;">
+        <label for="selTrEngine"><span>Çevrimiçi Çeviri Motoru Tercihi</span></label>
+        <select class="sel" id="selTrEngine" style="font-size:14px;">
+          <option value="google">Önce Google Sözlük, yedek MyMemory (Varsayılan)</option>
+          <option value="mymemory">Önce MyMemory, yedek Google Sözlük</option>
+          <option value="both">İki Motoru Birlikte Göster (Anında Karşılaştır)</option>
+        </select>
+        <div class="muted" style="font-size:11px;margin-top:3px;">Not: Yandex Çeviri tarayıcıdan gizli API isteğini güvenlik (CORS) nedeniyle engeller; uygulama içi çift motor karşılaştırması için <b>İki Motoru Birlikte Göster</b> seçebilir, Yandex için <b>🟡 Yandex</b> düğmesini kullanabilirsin.</div>
       </div>
       <button class="btn btn-danger btn-sm" id="btnClearLearnedBridge" type="button" style="width:100%;margin-top:6px;">🧹 Öğrenilen Çevrimiçi Önbelleği Temizle (Yanlış Çeviri Varsa)</button>
     </div>
@@ -1712,10 +1732,12 @@
         backCheck: !!s.backCheck,
         tatarFirst: s.tatarFirst !== false,
         dualScript: s.dualScript !== false,
+        speechDelay: s.speechDelay != null ? Number(s.speechDelay) : 400,
+        trEngine: String(s.trEngine || 'google'),
         altLimit: Math.min(10, Math.max(3, Number(s.altLimit || 6)))
       };
     } catch (_) {
-      return { rate: 0.75, pitch: 1.0, trVoiceUri: '', offlineOnly: false, learnMemory: true, backCheck: false, tatarFirst: true, dualScript: true, altLimit: 6 };
+      return { rate: 0.75, pitch: 1.0, trVoiceUri: '', offlineOnly: false, learnMemory: true, backCheck: false, tatarFirst: true, dualScript: true, speechDelay: 400, trEngine: 'google', altLimit: 6 };
     }
   }
 
@@ -1845,6 +1867,8 @@
     if ($('chkBackCheck')) $('chkBackCheck').checked = cfg.backCheck;
     if ($('chkTatarFirst')) $('chkTatarFirst').checked = cfg.tatarFirst;
     if ($('chkDualScript')) $('chkDualScript').checked = cfg.dualScript;
+    if ($('selSpeechDelay')) $('selSpeechDelay').value = String(cfg.speechDelay);
+    if ($('selTrEngine')) $('selTrEngine').value = String(cfg.trEngine || 'google');
     if ($('selAltLimit')) $('selAltLimit').value = String(cfg.altLimit);
     document.querySelectorAll('[data-rate-preset]').forEach(b => {
       b.classList.toggle('active', Math.abs(Number(b.getAttribute('data-rate-preset')) - cfg.rate) < 0.03);
@@ -1935,6 +1959,7 @@
   }
 
   function stopSpeaking() {
+    if (state.speakDelayTimer) { clearTimeout(state.speakDelayTimer); state.speakDelayTimer = null; }
     if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
     if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (_) {} }
   }
@@ -1980,15 +2005,24 @@
     if ($('voiceEngineHint')) $('voiceEngineHint').textContent = modeLabel;
     showStatus(modeLabel);
 
-    try {
-      speechSynthesis.speak(u);
-      if (!IS_APPLE) {
-        keepAliveTimer = setInterval(() => {
-          if (!speechSynthesis.speaking) { clearInterval(keepAliveTimer); keepAliveTimer = null; return; }
-          if (!speechSynthesis.paused) { speechSynthesis.pause(); speechSynthesis.resume(); }
-        }, 10000);
-      }
-    } catch (e) { showStatus('Ses oynatılamadı: ' + e.message, true); }
+    const startSpeak = () => {
+      try {
+        speechSynthesis.speak(u);
+        if (!IS_APPLE) {
+          keepAliveTimer = setInterval(() => {
+            if (!speechSynthesis.speaking) { clearInterval(keepAliveTimer); keepAliveTimer = null; return; }
+            if (!speechSynthesis.paused) { speechSynthesis.pause(); speechSynthesis.resume(); }
+          }, 10000);
+        }
+      } catch (e) { showStatus('Ses oynatılamadı: ' + e.message, true); }
+    };
+    const delayMs = Math.max(0, Math.min(900, Number(cfg.speechDelay || 0)));
+    if (delayMs > 0) {
+      if (state.speakDelayTimer) clearTimeout(state.speakDelayTimer);
+      state.speakDelayTimer = setTimeout(() => { state.speakDelayTimer = null; startSpeak(); }, delayMs);
+    } else {
+      startSpeak();
+    }
   }
 
   // ==================== KESİN YAZI & DİL KİLİDİ (YANLIŞ İTALYANCA/JAPONCA KORUMASI) ====================
@@ -2193,7 +2227,9 @@
     tidPos: 0,
     activePhraseCat: 'Tümü',
     drillIndex: 0,
-    searchSeq: 0
+    searchSeq: 0,
+    remoteBridgeMissing: false,
+    speakDelayTimer: null
   };
 
   // ==================== ÖĞRENEN YEREL BELLEK + ÇEVİRİ MOTORU ====================
@@ -2369,8 +2405,41 @@
       return { text: offlineAlts.join(' • '), primary: offlineAlts[0], alts: offlineAlts, dictGroups: [], examples: [], source: 'Çevrimdışı Köprü', strictSrc };
     }
 
-    // 2) Çevrimiçi (kilit kapalıysa): Google Çeviri (çoklu sözlük karşılıkları + örnek cümleler) -> MyMemory
+    // 2) Çevrimiçi (kilit kapalıysa): Seçilen motor tercihine göre Google Sözlük / MyMemory / İkisi Birlikte
     if (!cfg.offlineOnly) {
+      const pref = cfg.trEngine || 'google';
+      if (pref === 'mymemory') {
+        const mm = await translateMyMemory(text, strictSrc, dstLang);
+        if (mm) {
+          learnTranslationToLocalBridge(text, strictSrc, mm, dstLang);
+          const merged = offlineAlts.length ? [...new Set([...offlineAlts, mm])] : [mm];
+          return { text: merged.join(' • '), primary: merged[0], alts: merged, dictGroups: [], examples: [], source: 'MyMemory Motoru', strictSrc };
+        }
+      }
+      if (pref === 'both') {
+        const [gtx, mm] = await Promise.all([
+          translateGtxRich(text, strictSrc, dstLang),
+          translateMyMemory(text, strictSrc, dstLang)
+        ]);
+        const mergedAlts = [...offlineAlts];
+        if (gtx && gtx.alts) {
+          for (const a of gtx.alts) if (mergedAlts.length < Math.max(cfg.altLimit, 8) && !mergedAlts.some(x => normText(x) === normText(a))) mergedAlts.push(a);
+        }
+        if (mm && !mergedAlts.some(x => normText(x) === normText(mm))) mergedAlts.push(mm);
+        if (mergedAlts.length) {
+          learnTranslationToLocalBridge(text, strictSrc, mergedAlts[0], dstLang);
+          return {
+            text: mergedAlts.slice(0, cfg.altLimit).join(' • '),
+            primary: mergedAlts[0],
+            alts: mergedAlts.slice(0, Math.max(cfg.altLimit, 8)),
+            dictGroups: (gtx && gtx.dictGroups) || [],
+            examples: (gtx && gtx.examples) || [],
+            extraAlt: (mm && gtx && cleanMatch(mm) !== cleanMatch(gtx.primary)) ? { source: 'MyMemory Karşılaştırma', text: mm } : null,
+            source: 'Google + MyMemory',
+            strictSrc
+          };
+        }
+      }
       const gtx = await translateGtxRich(text, strictSrc, dstLang);
       if (gtx && gtx.primary) {
         const mergedAlts = [...offlineAlts];
@@ -3124,7 +3193,7 @@
       setProgress(true, '[Çeviri Köprüsü] GitHub kontrol ediliyor…', 4);
       const mr = await fetch(bust(manUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
       if (mr.status === 404) {
-        // GitHub'da dict/kopru/ klasörü henüz yoksa kullanıcıyı 404'te bırakma — cihazdaki dillerden otomatik köprü kur!
+        state.remoteBridgeMissing = true;
         fallbackToAuto = true;
       } else if (!mr.ok) {
         throw new Error(`HTTP ${mr.status}`);
@@ -3375,7 +3444,7 @@
     const winChromePath = '%LocalAppData%\\Google\\Chrome\\User Data\\Default\\IndexedDB\\';
     const pathHint = isAndroid
       ? 'Android Uygulama / Tarayıcı Dahili Veritabanı (<code>IndexedDB → AriSozlukDB_v2</code>)'
-      : `Windows Tarayıcı Profili: <code>${esc(winChromePath)}</code> (Edge için <code>%LocalAppData%\\Microsoft\\Edge\\User Data\\Default\\IndexedDB\\</code>)`;
+      : `Windows Tarayıcı Profili: <code>${esc(winChromePath)}</code> → içindeki <code>https_ttsozluk-creator.github.io_0.indexeddb.leveldb</code> klasörü`;
     box.innerHTML = `
       <div style="color:var(--turq-bright);font-weight:800;margin-bottom:4px;">💾 İndirilen Sözlükler &amp; Köprü Nereye Kaydediliyor?</div>
       • <b>Yerel Veritabanı:</b> <code>IndexedDB → AriSozlukDB_v2</code> — ${quotaStr}<br/>
@@ -3385,26 +3454,46 @@
         ${!isAndroid ? '<button class="btn btn-ghost btn-sm" id="btnCopyIdbPath" type="button">📋 Windows Klasör Yolunu Kopyala</button>' : ''}
         <button class="btn btn-ok btn-sm" id="btnExportToPcFolder" type="button">📂 Seçtiğim Klasöre Yedekle (PC)</button>
       </div>
-      <div class="muted" style="font-size:11.5px;margin-top:5px;">Not: Tarayıcı güvenlik kuralı gereği İndirilenler klasörüne tek tek dosya bırakmaz; veriyi yukarıdaki <b>IndexedDB</b> veritabanına sıkıştırıp indeksler. Kendi seçtiğin bir klasörde görünür yedek istersen <b>"📂 Seçtiğim Klasöre Yedekle (PC)"</b> düğmesini kullanabilirsin.</div>
+      <div class="muted" style="font-size:11.5px;margin-top:5px;">Not: Chrome/Edge güvenlik kuralı gereği sözlük veritabanı yerini tarayıcı belirler (AppData/IndexedDB içine yazmaya izin vermez). <b>USB Flash bellek veya Masaüstünde</b> görünür yedek almak için <b>"📂 Seçtiğim Klasöre Yedekle (PC)"</b> deyip Flash sürücünü veya Masaüstünü seç. (Windows klasör seçme ekranında dosyalar gizli görünür; klasörü seçip "Klasör Seç" demen yeterlidir.)</div>
     `;
     $('btnCopyIdbPath')?.addEventListener('click', () => copyTextUniversal(winChromePath, 'IndexedDB yolu kopyalandı — Win+R veya Dosya Gezgini çubuğuna yapıştır'));
     $('btnExportToPcFolder')?.addEventListener('click', exportBackupToChosenFolder);
   }
 
-  async function exportBackupToChosenFolder() {
-    const customPhrases = loadCustomPhrases();
+  async function collectUserAddedWordsFast() {
     const userWords = [];
-    await new Promise((resolve) => {
-      const req = db.transaction('entries', 'readonly').objectStore('entries').openCursor();
-      req.onsuccess = (e) => {
-        const cur = e.target.result;
-        if (!cur) { resolve(); return; }
-        if (cur.value.userAdded === 1) userWords.push(cur.value);
-        cur.continue();
-      };
-      req.onerror = () => resolve();
-    });
-    const bridgeSample = [];
+    const langsWithUser = Object.values(state.localMeta).filter(m => m && m.hasUserWords).map(m => m.lang);
+    for (const lc of langsWithUser) {
+      await new Promise((resolve) => {
+        const req = db.transaction('entries', 'readonly').objectStore('entries').index('lang').openCursor(IDBKeyRange.only(lc));
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (!cur) { resolve(); return; }
+          if (cur.value.userAdded === 1) userWords.push(cur.value);
+          cur.continue();
+        };
+        req.onerror = () => resolve();
+      });
+    }
+    return userWords;
+  }
+
+  async function exportBackupToChosenFolder() {
+    // 1) Klasör seçiciyi TARAYICI GÜVENLİK KURALI gereği tıklama anında EN BAŞTA (await beklemeden) aç!
+    let dirHandle = null;
+    if (typeof window.showDirectoryPicker === 'function') {
+      try {
+        dirHandle = await window.showDirectoryPicker({ id: 'ari_flash_backup', mode: 'readwrite', startIn: 'documents' });
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        showStatus('⚠️ Chrome güvenlik gereği AppData/IndexedDB sistem klasörüne yazmaya izin vermez. Lütfen Masaüstü, Belgeler veya USB Flash belleğinde bir klasör seç (yedek şimdi normal İndirilenler klasörüne indiriliyor).', true);
+      }
+    }
+
+    showStatus('⏳ Yedek dosyaları hazırlanıyor…');
+    const customPhrases = loadCustomPhrases();
+    const userWords = await collectUserAddedWordsFast();
+    const bridgeRows = [];
     await new Promise((resolve) => {
       const req = db.transaction('bridge', 'readonly').objectStore('bridge').openCursor();
       let cnt = 0;
@@ -3412,11 +3501,12 @@
         const cur = e.target.result;
         if (!cur || cnt >= 40000) { resolve(); return; }
         cnt++;
-        bridgeSample.push({ k: cur.value.k, m: cur.value.m });
+        bridgeRows.push({ k: cur.value.k, m: cur.value.m });
         cur.continue();
       };
       req.onerror = () => resolve();
     });
+
     const backupJson = JSON.stringify({
       app: 'ARI_Sozluk',
       exportedAt: new Date().toISOString(),
@@ -3428,34 +3518,33 @@
       customPhrases,
       userWords
     }, null, 2);
-    const bridgeJsonl = bridgeSample.map(x => JSON.stringify(x)).join('\n');
+    const bridgeJsonl = bridgeRows.map(x => JSON.stringify(x)).join('\n');
 
-    if (typeof window.showDirectoryPicker === 'function') {
+    if (dirHandle) {
       try {
-        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
         const f1 = await dirHandle.getFileHandle('ari_kisisel_ve_ayar_yedegi.json', { create: true });
         const w1 = await f1.createWritable();
         await w1.write(backupJson);
         await w1.close();
-        if (bridgeSample.length) {
+        if (bridgeRows.length) {
           const f2 = await dirHandle.getFileHandle('kopru_yerel_yedek.jsonl', { create: true });
           const w2 = await f2.createWritable();
           await w2.write(bridgeJsonl);
           await w2.close();
         }
-        showStatus(`✓ Seçtiğin "${dirHandle.name}" klasörüne kaydedildi: ari_kisisel_ve_ayar_yedegi.json` + (bridgeSample.length ? ` + kopru_yerel_yedek.jsonl (${formatNum(bridgeSample.length)} kavram)` : ''));
+        showStatus(`✓ "${dirHandle.name}" klasörüne başarıyla yazıldı: ari_kisisel_ve_ayar_yedegi.json` + (bridgeRows.length ? ` + kopru_yerel_yedek.jsonl (${formatNum(bridgeRows.length)} kavram)` : ''));
         return;
       } catch (err) {
-        if (err.name === 'AbortError') return;
+        showStatus('⚠️ Seçilen klasöre yazılamadı (' + err.message + ') — İndirilenler klasörüne indiriliyor.', true);
       }
     }
-    // Tarayıcı klasör seçiciyi desteklemiyorsa standart indirme
+
     const blob = new Blob([backupJson], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `ari_kisisel_yedek_${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `ari_kisisel_ve_ayar_yedegi_${new Date().toISOString().slice(0,10)}.json`;
     a.click();
-    showStatus('✓ Yedek dosyası İndirilenler klasörüne kaydedildi.');
+    showStatus('✓ Kişisel yedek İndirilenler klasörüne indirildi.');
   }
 
   let activeKolFilter = 'all';
@@ -3477,8 +3566,8 @@
               </div>
             </div>
             <div class="lang-actions">
-              <button class="btn btn-ok btn-sm" id="btnAutoBuildBridge" ${state.isDownloading ? 'disabled' : ''} type="button">⚡ Cihazdaki Dillerden Kur</button>
-              ${rBridge ? `<button class="btn btn-gold btn-sm" id="btnDlBridge" ${state.isDownloading ? 'disabled' : ''} type="button">${upd ? '🔄 Güncelle' : (ok ? "↻ Yenile" : "⬇️ GitHub'dan İndir")}</button>` : ''}
+              <button class="btn btn-ok btn-sm" id="btnAutoBuildBridge" ${state.isDownloading ? 'disabled' : ''} type="button">${ok ? '⚡ Cihazdaki Dillerden Yenile' : '⚡ Cihazdaki Dillerden Kur'}</button>
+              ${rBridge && !state.remoteBridgeMissing && !(ok && String(state.bridgeMeta?.version || '').startsWith('pivot_')) ? `<button class="btn btn-gold btn-sm" id="btnDlBridge" ${state.isDownloading ? 'disabled' : ''} type="button">☁️ GitHub Köprüsü</button>` : ''}
               <label class="btn btn-ghost btn-sm" style="cursor:pointer;margin:0;">
                 📂 Dosya Seç (.gz)
                 <input type="file" id="fileLocalBridge" accept=".gz,.jsonl" style="display:none;" />
@@ -3878,6 +3967,7 @@
         <button class="btn ${isLearned ? 'btn-ok' : 'btn-ghost'} btn-sm" id="btnDetLearn" type="button">${isLearned ? '✓ Öğrenildi' : '✓ Öğrendim'}</button>
         <button class="btn ${isStarred ? 'btn-gold' : 'btn-ghost'} btn-sm" id="btnDetStar" type="button">${isStarred ? '★ Yıldızlı' : '☆ Yıldızla'}</button>
         <button class="btn btn-ghost btn-sm" id="btnDetCopy" type="button">📋 Kopyala</button>
+        ${dstLang && dstLang !== item.lang ? `<button class="btn btn-ok btn-sm" id="btnDetTranslateAll" type="button">🌐 Kartın Tamamını Çevir</button>` : ''}
       </div>
 
       ${sisters.length ? `
@@ -4053,7 +4143,10 @@
           const cleanS = senses[i].replace(/^\[[^\]]+\]\s*/, '');
           const trS = await translateGtx(cleanS, item.lang, dstLang);
           const el = $('senseTr_' + i);
-          if (el && trS) el.textContent = `➔ ${trS}`;
+          if (el && trS) {
+            const sec = getSecondaryScript(trS, dstLang);
+            el.textContent = `➔ ${trS}` + (sec ? `  |  ${sec.label}: ${sec.text}` : '');
+          }
         }
         btn.textContent = '✓ Çevrildi';
       } finally { btn.disabled = false; }
@@ -4081,6 +4174,17 @@
     $('btnDetSpeak').addEventListener('click', () => speakWord(item.tr, item.lang));
     $('btnDetSlow').addEventListener('click', () => speakWord(item.tr, item.lang, getSlowRate()));
     $('btnDetCopy').addEventListener('click', () => copyTextUniversal(`${item.tr}: ${item.meaning}`, `"${item.tr}" panoya kopyalandı`));
+    $('btnDetTranslateAll')?.addEventListener('click', async () => {
+      if (cfg.offlineOnly) { showStatus('Tam kart çevirisi için Tam Çevrimdışı Kilidi kapat.', true); return; }
+      const b = $('btnDetTranslateAll');
+      b.disabled = true; b.textContent = '⏳ Çevriliyor…';
+      try {
+        $('btnTranslateSenses')?.click();
+        $('btnTranslateExamples')?.click();
+        $('btnTranslateIdioms')?.click();
+        setTimeout(() => { b.textContent = '✓ Çeviri İstendi'; b.disabled = false; }, 1200);
+      } catch (_) { b.disabled = false; }
+    });
     $('btnDetCopyYeni')?.addEventListener('click', () => copyTextUniversal(toYeniGokturk(item.tr), 'Yeni 34 Göktürk damga kopyalandı'));
     $('btnDetCopyEski')?.addEventListener('click', () => copyTextUniversal(toOrhunAuthentic(toOrtak34(item.tr)), 'Eski Orijinal Orhun damga kopyalandı'));
     $('btnDetWa')?.addEventListener('click', () => {
@@ -4229,7 +4333,7 @@
           ${idiomMeanTr ? `<div style="margin-top:4px;color:var(--turq-bright);font-weight:700;">➔ ${esc(KNOWN_LANGS[langB] || langB)} Anlam Çevirisi: ${esc(idiomMeanTr)}${(() => { const s2 = getSecondaryScript(idiomMeanTr, langB); return s2 ? ` (${s2.text})` : ''; })()}</div>` : ''}
         </div>` : ''}
       ${backTxt ? `<div class="back-check-hint">↺ Geri Doğrulama (${esc(KNOWN_LANGS[langA] || langA)}): ${esc(backTxt)}</div>` : ''}
-      <div class="alt-slot"></div>
+      <div class="alt-slot">${res && res.extraAlt ? `<div class="alt-box"><b>${esc(res.extraAlt.source)}:</b> ${esc(res.extraAlt.text)}</div>` : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
         <button class="btn btn-sm" data-c-say type="button">🔊 Dinlet</button>
         <button class="btn btn-ghost btn-sm" data-c-slow type="button">🐢 Yavaş</button>
@@ -4455,6 +4559,7 @@
       if (state.kindFilter === 'all') {
         $('dailyHomeBox').style.display = 'block';
         $('searchResultsArea').style.display = 'none';
+        if ($('quickExamplesRow')) $('quickExamplesRow').style.display = 'flex';
         return;
       }
       $('dailyHomeBox').style.display = 'none';
@@ -4471,6 +4576,7 @@
 
     $('dailyHomeBox').style.display = 'none';
     $('searchResultsArea').style.display = 'block';
+    if ($('quickExamplesRow')) $('quickExamplesRow').style.display = 'none';
 
     const t0 = performance.now();
     const searchQ = /[\u{10C00}-\u{10C4F}]/u.test(rawQ) ? fromYeniGokturk34(rawQ) : rawQ;
@@ -4768,6 +4874,8 @@
       if (state.selectedEntry) openEntryDetail(state.selectedEntry, false);
     });
     $('selAltLimit').addEventListener('change', () => { cfg.altLimit = Number($('selAltLimit').value); saveCfg(); if (state.selectedEntry) openEntryDetail(state.selectedEntry, false); });
+    $('selSpeechDelay').addEventListener('change', () => { cfg.speechDelay = Number($('selSpeechDelay').value); saveCfg(); });
+    $('selTrEngine').addEventListener('change', () => { cfg.trEngine = $('selTrEngine').value; saveCfg(); runSearchNow(); });
     document.querySelectorAll('[data-rate-preset]').forEach(b => b.addEventListener('click', () => { cfg.rate = Number(b.getAttribute('data-rate-preset')); saveCfg(); }));
     $('btnAudioTest').addEventListener('click', () => speakWord('Исәнмесез, хәлләрегез ничек? Hava torışı bik yahşı.', 'tt'));
     $('btnAudioStop').addEventListener('click', stopSpeaking);
@@ -5012,17 +5120,7 @@
 
     // Kişisel Yedek İndir / Geri Yükle
     $('btnExportBackup').addEventListener('click', async () => {
-      const userWords = [];
-      await new Promise((resolve) => {
-        const req = db.transaction('entries', 'readonly').objectStore('entries').openCursor();
-        req.onsuccess = (e) => {
-          const cur = e.target.result;
-          if (!cur) { resolve(); return; }
-          if (cur.value.userAdded === 1) userWords.push(cur.value);
-          cur.continue();
-        };
-        req.onerror = () => resolve();
-      });
+      const userWords = await collectUserAddedWordsFast();
       const payload = {
         app: 'ARI_Sozluk',
         exportedAt: new Date().toISOString(),
