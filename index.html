@@ -442,6 +442,26 @@
     .tag-olcum { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
     .tag-sestes { background: rgba(232, 121, 249, 0.18); color: #f0abfc; }
 
+    
+    .suggest-bar {
+      display: none; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding: 7px 9px;
+      border-radius: 10px; background: rgba(4, 16, 28, 0.88); border: 1px solid var(--line-strong);
+      align-items: center;
+    }
+    .suggest-bar.show { display: flex; }
+    .suggest-lbl { font-size: 11px; font-weight: 800; color: var(--gold); margin-right: 4px; }
+    .suggest-pill {
+      background: rgba(25, 195, 216, 0.14); border: 1px solid var(--turq);
+      color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: 0.1s;
+    }
+    .suggest-pill:hover { background: var(--turq); color: #031521; }
+    .fuzzy-banner {
+      background: rgba(244, 190, 73, 0.10); border: 1px solid rgba(244, 190, 73, 0.45);
+      border-radius: 11px; padding: 8px 11px; margin-bottom: 10px; font-size: 12.5px; color: #fef3c7;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+
     details.adv-box summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
@@ -463,7 +483,7 @@
       </div>
     </div>
     <div class="topbar-right">
-      <button class="pill-audio" id="btnInstallPwa" type="button" style="display:none;border-color:var(--ok);color:var(--ok);" title="Çevrimdışı Uygulama Olarak Kur">📲 Kur</button>
+      <button class="pill-audio" id="btnInstallPwa" type="button" style="display:none;border-color:var(--ok);color:var(--ok);" title="Çevrimdışı HTML Uygulaması Olarak Masaüstüne Kur">📲 Kur (HTML)</button>
       <button class="pill-audio" id="btnAbc34Modal" type="button" title="34 Harfli Ortak Türk ABC & Yeni Göktürk Damga">𐰀 34 Harf</button>
       <button class="pill-audio" id="btnAudioSettings" type="button" title="Gelişmiş Ses & Çeviri Ayarları">⚙️ 0.75x</button>
       <button class="pill-rank" id="btnTopLevel" type="button">🎯 0</button>
@@ -492,6 +512,7 @@
             <button class="icon-mini btn-clear" id="btnClearSearch" type="button" aria-label="Temizle">✕</button>
           </div>
         </div>
+        <div class="suggest-bar" id="suggestBar"></div>
 
         <div class="chip-scroll" id="kindFilterRow">
           <button class="chip chip-sm active" data-kind="all" type="button">Tümü</button>
@@ -542,13 +563,16 @@
           <div class="daily-grid" id="dailyCardsGrid"></div>
         </div>
 
-        <div class="card" id="quickInstallHint" style="display:none;">
+        <div class="card" id="quickInstallHint" style="display:none;border-color:var(--turq-bright);">
           <div class="row-between">
             <div>
-              <strong style="color:var(--turq-bright);">Çevrimdışı diller hazır bekliyor</strong>
-              <div class="muted" style="margin-top:3px;">TDK ve tüm Türk / Dünya dillerini tek dokunuşla eklemek için <b>Diller</b> sekmesini aç.</div>
+              <strong style="color:var(--turq-bright);">✨ Hoş Geldin — İstediğin Dilleri Seçerek Başla (Hafif Kurulum)</strong>
+              <div class="muted" style="margin-top:4px;">Uygulama tüm dilleri zorla indirmez. İstersen tek tıkla yalnızca <b>TDK Türkçe + Tatarca</b> (~6,5 MB) kur, diğer 46 Türk ve Avrasya/Dünya dillerini dilediğin zaman <b>Diller</b> sekmesinden ekle.</div>
             </div>
-            <button class="btn" id="btnGoLangs" type="button">🌐 Dilleri Aç</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-ok btn-sm" id="btnQuickStarter" type="button">⚡ Türkçe + Tatarca Kur</button>
+              <button class="btn btn-sm" id="btnGoLangs" type="button">🌐 Tüm Dilleri Seç</button>
+            </div>
           </div>
         </div>
       </div>
@@ -643,23 +667,30 @@
         <div id="bridgeCardSlot" style="margin-bottom:12px;"></div>
 
         <div class="lang-filter-bar">
-          <input class="inp" id="inpLangSearch" placeholder="46 Türk dili veya Dünya dilleri içinde ara…" style="flex:1;min-width:210px;padding:8px 11px;font-size:14px;" />
-          <button class="chip chip-sm active" data-kol-filter="all" type="button">Tümü (46+)</button>
-          <button class="chip chip-sm" data-kol-filter="Oğuz" type="button">Oğuz</button>
-          <button class="chip chip-sm" data-kol-filter="Kıpçak" type="button">Kıpçak</button>
-          <button class="chip chip-sm" data-kol-filter="Karluk" type="button">Karluk</button>
-          <button class="chip chip-sm" data-kol-filter="Sibirya" type="button">Sibirya</button>
-          <button class="chip chip-sm" data-kol-filter="Tarihsel" type="button">Oğur / Arğu / Tarihsel</button>
+          <input class="inp" id="inpLangSearch" placeholder="46 Türk bölgesi, Avrasya veya Dünya dilleri içinde ara…" style="flex:1;min-width:210px;padding:8px 11px;font-size:14px;" />
+          <button class="chip chip-sm active" data-kol-filter="all" type="button">Tümü (49)</button>
+          <button class="chip chip-sm" data-kol-filter="Anadolu & Balkanlar" type="button">Anadolu &amp; Balkanlar</button>
+          <button class="chip chip-sm" data-kol-filter="Kafkasya & Orta Doğu" type="button">Kafkasya &amp; Orta Doğu</button>
+          <button class="chip chip-sm" data-kol-filter="İdil-Ural & Avrupa" type="button">İdil-Ural &amp; Avrupa</button>
+          <button class="chip chip-sm" data-kol-filter="Orta Asya & Türkistan" type="button">Orta Asya &amp; Türkistan</button>
+          <button class="chip chip-sm" data-kol-filter="Sibirya & Kuzey" type="button">Sibirya &amp; Kuzey</button>
+          <button class="chip chip-sm" data-kol-filter="Tarihsel" type="button">Tarihsel</button>
         </div>
 
         <div class="card-title" style="margin-top:6px;">
-          <span>Türk Dünyası Dilleri ve Toplulukları (<span id="turkicCountLbl">49</span>)</span>
-          <span class="muted" style="font-size:11px;text-transform:none;">46 bölgenin tamamı açık durur; paketi geldikçe tek tıkla iner.</span>
+          <span>🌍 Türk Dünyası — Bölge Bölge (<span id="turkicCountLbl">49</span>)</span>
+          <span class="muted" style="font-size:11px;text-transform:none;">İstediğin dili seçip indir; paketi henüz gelmeyenler açık bekler.</span>
         </div>
         <div class="lang-card-grid" id="turkicLangGrid" style="margin-bottom:16px;"></div>
 
         <div class="card-title">
-          <span>Dünya Dilleri (<span id="worldCountLbl">0</span>)</span>
+          <span>🧭 Avrasya &amp; Komşu Diller (<span id="eurasiaCountLbl">0</span>)</span>
+          <span class="muted" style="font-size:11px;text-transform:none;">Avrasya coğrafyasında yoğun kullanılan komşu diller (Rusça, Farsça, Arapça, Moğolca, Macarca vb.)</span>
+        </div>
+        <div class="lang-card-grid" id="eurasiaLangGrid" style="margin-bottom:16px;"></div>
+
+        <div class="card-title">
+          <span>🌐 Diğer Dünya Dilleri (<span id="worldCountLbl">0</span>)</span>
           <span class="muted" style="font-size:11px;text-transform:none;">Yeni dil paketleri eklendikçe otomatik genişler.</span>
         </div>
         <div class="lang-card-grid" id="worldLangGrid"></div>
@@ -755,6 +786,12 @@
           <button class="btn" id="btnRunFileImport" type="button" style="width:100%;">📥 Dosyayı Aktar</button>
           <div class="divider"></div>
           <div class="card-title" style="margin-bottom:6px;"><span>🛡️ Kişisel Veri Yedeği (Güncellemede Kaybolmaz)</span></div>
+          <div class="info-box" style="margin-top:0;margin-bottom:10px;font-size:12px;">
+            <b>📍 Bu Uygulama (Çevrimdışı HTML / PWA) Nereye Kaydolur?</b><br/>
+            • İndirdiğin 2,15 milyon sözlük tarayıcının yerel disk deposunda (<b>IndexedDB</b>) saklanır; ayrıca klasör aramana gerek yoktur ve internet kapalıyken de açılır.<br/>
+            • <b>"📲 Kur (HTML)"</b> ile kurduğunda Windows <b>Başlat Menüsü → ARI Sözlük</b> (ve <code>chrome://apps</code>) içine kısayol eklenir. Normal sekmede açmak istersen pencere sağ üstündeki <b>⋮ → Chrome'da aç</b> diyebilirsin; kısayolu kaldırsan bile sözlüklerin silinmez.
+          </div>
+          <div class="card-title" style="display:none;"></div>
           <div class="muted" style="font-size:12px;margin-bottom:8px;">Yıldızlıların, öğrendiklerin, elle eklediğin sözcüklerin ve ayarların tek JSON dosyasına yedeklenir; yeni cihazda tek tıkla geri yüklenir.</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <button class="btn btn-ok btn-sm" id="btnExportBackup" type="button" style="flex:1;">💾 Kişisel Yedeği İndir</button>
@@ -959,7 +996,18 @@
 
   const TURKIC_46 = [{"no": 1, "id": "tr", "ad": "Türkiye", "kol": "Oğuz", "kat": "Bağımsız Devlet", "merkez": "Ankara"}, {"no": 2, "id": "kktc", "ad": "KKTC (Kuzey Kıbrıs)", "kol": "Oğuz", "kat": "Türk Devleti", "merkez": "Lefkoşa"}, {"no": 3, "id": "az", "ad": "Azerbaycan (Nahçıvan Dâhil)", "kol": "Oğuz", "kat": "Bağımsız Devlet", "merkez": "Bakü"}, {"no": 4, "id": "kk", "ad": "Kazakistan", "kol": "Kıpçak", "kat": "Bağımsız Devlet", "merkez": "Astana"}, {"no": 5, "id": "ky", "ad": "Kırgızistan", "kol": "Kıpçak", "kat": "Bağımsız Devlet", "merkez": "Bişkek"}, {"no": 6, "id": "uz", "ad": "Özbekistan", "kol": "Karluk", "kat": "Bağımsız Devlet", "merkez": "Taşkent"}, {"no": 7, "id": "tk", "ad": "Türkmenistan", "kol": "Oğuz", "kat": "Bağımsız Devlet", "merkez": "Aşkabat"}, {"no": 8, "id": "tt", "ad": "Tataristan", "kol": "Kıpçak", "kat": "Özerk Cumhuriyet", "merkez": "Kazan"}, {"no": 9, "id": "ba", "ad": "Başkurdistan", "kol": "Kıpçak", "kat": "Özerk Cumhuriyet", "merkez": "Ufa"}, {"no": 10, "id": "cv", "ad": "Çuvaşistan", "kol": "Oğur", "kat": "Özerk Cumhuriyet", "merkez": "Çeboksarı"}, {"no": 11, "id": "sah", "ad": "Saha (Yakutistan)", "kol": "Sibirya", "kat": "Özerk Cumhuriyet", "merkez": "Yakutsk"}, {"no": 12, "id": "tyv", "ad": "Tuva", "kol": "Sibirya", "kat": "Özerk Cumhuriyet", "merkez": "Kızıl"}, {"no": 13, "id": "kjh", "ad": "Hakasya", "kol": "Sibirya", "kat": "Özerk Cumhuriyet", "merkez": "Abakan"}, {"no": 14, "id": "alt", "ad": "Altay Cumhuriyeti", "kol": "Sibirya", "kat": "Özerk Cumhuriyet", "merkez": "Gorno-Altaysk"}, {"no": 15, "id": "gag", "ad": "Gagavuzya", "kol": "Oğuz", "kat": "Özerk Bölge", "merkez": "Komrat"}, {"no": 16, "id": "kaa", "ad": "Karakalpakistan", "kol": "Kıpçak", "kat": "Özerk Cumhuriyet", "merkez": "Nukus"}, {"no": 17, "id": "crh", "ad": "Kırım (Kırım Tatarları)", "kol": "Kıpçak", "kat": "Tarihsel/Özerk", "merkez": "Bahçesaray / Akmescit"}, {"no": 18, "id": "ug", "ad": "Doğu Türkistan (Uygur)", "kol": "Karluk", "kat": "Özerk Bölge", "merkez": "Urumçi / Kaşgar"}, {"no": 19, "id": "krc", "ad": "Karaçay-Balkarya", "kol": "Kıpçak", "kat": "Özerk Cumhuriyet", "merkez": "Nalçik / Çerkesk"}, {"no": 20, "id": "kum", "ad": "Kumuklar (Dağıstan)", "kol": "Kıpçak", "kat": "Türk Topluluğu", "merkez": "Mahaçkale / Tarki"}, {"no": 21, "id": "nog", "ad": "Nogaylar (Nogay Bozkırı)", "kol": "Kıpçak", "kat": "Türk Topluluğu", "merkez": "Terekli-Mekteb"}, {"no": 22, "id": "tr_bl", "ad": "Balkan (Rumeli) Türkleri", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Prizren / Üsküp"}, {"no": 23, "id": "bati_trakya", "ad": "Batı Trakya Türkleri", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Gümülcine / İskeçe"}, {"no": 24, "id": "ahiska", "ad": "Ahıska Türkleri (Gürcistan)", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Ahıska (Samtshe)"}, {"no": 25, "id": "borcali", "ad": "Borçalı Türkleri (Gürcistan)", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Marneuli / Bolnisi"}, {"no": 26, "id": "dobruca", "ad": "Dobruca Türkleri ve Tatarları", "kol": "Kıpçak", "kat": "Türk Topluluğu", "merkez": "Köstence / Babadağ"}, {"no": 27, "id": "kdr", "ad": "Karaylar (Karaimler)", "kol": "Kıpçak", "kat": "Türk Topluluğu", "merkez": "Trakai (Litvanya)"}, {"no": 28, "id": "jct", "ad": "Kırımçaklar", "kol": "Kıpçak", "kat": "Türk Topluluğu", "merkez": "Karasubazar (Kırım)"}, {"no": 29, "id": "uum", "ad": "Urumlar (Azak)", "kol": "Kıpçak", "kat": "Türk Topluluğu", "merkez": "Mariupol / Azak"}, {"no": 30, "id": "sty", "ad": "Sibirya Tatarları", "kol": "Kıpçak", "kat": "Türk Topluluğu", "merkez": "Tobolsk / Tümen"}, {"no": 31, "id": "azb", "ad": "Güney Azerbaycan", "kol": "Oğuz", "kat": "Tarihsel Bölge", "merkez": "Tebriz"}, {"no": 32, "id": "tr_iq", "ad": "Irak Türkmenleri (Türkmeneli)", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Kerkük / Erbil"}, {"no": 33, "id": "tr_sy", "ad": "Suriye Türkmenleri", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Bayırbucak / Halep"}, {"no": 34, "id": "qxq", "ad": "Kaşkay Türkleri", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Şiraz / Firuzabad"}, {"no": 35, "id": "kmz", "ad": "Horasan Türkleri", "kol": "Oğuz", "kat": "Türk Topluluğu", "merkez": "Bücnürd / Meşhed"}, {"no": 36, "id": "klj", "ad": "Halaç Türkleri (Arğu)", "kol": "Arğu", "kat": "Türk Topluluğu", "merkez": "Kum / Erak (Merkezi)"}, {"no": 37, "id": "guney_turkistan", "ad": "Güney Türkistan (K. Afganistan)", "kol": "Karluk", "kat": "Tarihsel Bölge", "merkez": "Mezar-ı Şerif / Şibirgan"}, {"no": 38, "id": "dlg", "ad": "Dolganlar (Taymır)", "kol": "Sibirya", "kat": "Özerk / Bölgesel", "merkez": "Dudinka"}, {"no": 39, "id": "cjs", "ad": "Şorlar (Dağlık Şorya)", "kol": "Sibirya", "kat": "Türk Topluluğu", "merkez": "Taştagol"}, {"no": 40, "id": "clw", "ad": "Çulımlar", "kol": "Sibirya", "kat": "Türk Topluluğu", "merkez": "Teguldet (Çulım)"}, {"no": 41, "id": "kim", "ad": "Tofalar (Tofalarya)", "kol": "Sibirya", "kat": "Türk Topluluğu", "merkez": "Alıgcer"}, {"no": 42, "id": "slr", "ad": "Salarlar", "kol": "Oğuz", "kat": "Özerk İlçe", "merkez": "Xunhua (Çinghay)"}, {"no": 43, "id": "ybe", "ad": "Sarı Yugurlar", "kol": "Sibirya", "kat": "Özerk İlçe", "merkez": "Sunan (Gansu)"}, {"no": 44, "id": "ili", "ad": "İli Türkleri", "kol": "Karluk", "kat": "Türk Topluluğu", "merkez": "Gulca (İli Vadisi)"}, {"no": 45, "id": "ug_lop", "ad": "Lopnor Uygurları", "kol": "Karluk", "kat": "Türk Topluluğu", "merkez": "Korla / Lopnor"}, {"no": 46, "id": "fyk", "ad": "Fuyu Kırgızları", "kol": "Sibirya", "kat": "Türk Topluluğu", "merkez": "Fuyu (Heilongjiang)"}, {"no": 47, "id": "chg", "ad": "Çağatayca (Tarihsel)", "kol": "Tarihsel", "kat": "Tarihsel Türk Dili", "merkez": "Semerkant / Herat"}, {"no": 48, "id": "otk", "ad": "Eski Türkçe (Orhun / Köktürkçe)", "kol": "Tarihsel", "kat": "Tarihsel Türk Dili", "merkez": "Ötüken"}, {"no": 49, "id": "ota", "ad": "Osmanlı Türkçesi (Tarihsel)", "kol": "Tarihsel", "kat": "Tarihsel Türk Dili", "merkez": "İstanbul"}];
   const TURKIC_CODES = new Set(["tr", "kktc", "az", "kk", "ky", "uz", "tk", "tt", "ba", "cv", "sah", "tyv", "kjh", "alt", "gag", "kaa", "crh", "ug", "krc", "kum", "nog", "tr_bl", "bati_trakya", "ahiska", "borcali", "dobruca", "kdr", "jct", "uum", "sty", "azb", "tr_iq", "tr_sy", "qxq", "kmz", "klj", "guney_turkistan", "dlg", "cjs", "clw", "kim", "slr", "ybe", "ili", "ug_lop", "fyk", "chg", "otk", "ota"]);
-  const WORLD_LANG_CODES = ["en", "ru", "de", "fr", "es", "it", "ar", "fa", "ja", "ko", "zh", "hu", "mn", "fi", "pl", "uk", "nl", "pt", "sv", "el", "ka", "ady"];
+  const EURASIA_LANG_CODES = ["ru", "uk", "fa", "ar", "mn", "hu", "fi", "ka", "ady", "el"];
+  const OTHER_WORLD_CODES = ["en", "de", "fr", "es", "it", "ja", "ko", "zh", "pl", "nl", "pt", "sv"];
+  const WORLD_LANG_CODES = [...EURASIA_LANG_CODES, ...OTHER_WORLD_CODES];
+  const EURASIA_SET = new Set(EURASIA_LANG_CODES);
+  const TURKIC_BOLGE = {
+    tr:'Anadolu & Balkanlar', kktc:'Anadolu & Balkanlar', gag:'Anadolu & Balkanlar', tr_bl:'Anadolu & Balkanlar', bati_trakya:'Anadolu & Balkanlar', dobruca:'Anadolu & Balkanlar',
+    az:'Kafkasya & Orta Doğu', azb:'Kafkasya & Orta Doğu', tr_iq:'Kafkasya & Orta Doğu', tr_sy:'Kafkasya & Orta Doğu', ahiska:'Kafkasya & Orta Doğu', borcali:'Kafkasya & Orta Doğu', krc:'Kafkasya & Orta Doğu', kum:'Kafkasya & Orta Doğu', nog:'Kafkasya & Orta Doğu', qxq:'Kafkasya & Orta Doğu', kmz:'Kafkasya & Orta Doğu', klj:'Kafkasya & Orta Doğu',
+    tt:'İdil-Ural & Avrupa', ba:'İdil-Ural & Avrupa', cv:'İdil-Ural & Avrupa', crh:'İdil-Ural & Avrupa', kdr:'İdil-Ural & Avrupa', jct:'İdil-Ural & Avrupa', uum:'İdil-Ural & Avrupa',
+    kk:'Orta Asya & Türkistan', ky:'Orta Asya & Türkistan', uz:'Orta Asya & Türkistan', tk:'Orta Asya & Türkistan', kaa:'Orta Asya & Türkistan', ug:'Orta Asya & Türkistan', guney_turkistan:'Orta Asya & Türkistan', slr:'Orta Asya & Türkistan', ybe:'Orta Asya & Türkistan', ili:'Orta Asya & Türkistan', ug_lop:'Orta Asya & Türkistan',
+    sah:'Sibirya & Kuzey', tyv:'Sibirya & Kuzey', kjh:'Sibirya & Kuzey', alt:'Sibirya & Kuzey', sty:'Sibirya & Kuzey', dlg:'Sibirya & Kuzey', cjs:'Sibirya & Kuzey', clw:'Sibirya & Kuzey', kim:'Sibirya & Kuzey', fyk:'Sibirya & Kuzey',
+    chg:'Tarihsel', otk:'Tarihsel', ota:'Tarihsel'
+  };
   const KNOWN_LANGS = {"tr": "Türkiye Türkçesi", "kktc": "KKTC (Kıbrıs Türkçesi)", "az": "Azerbaycan Türkçesi", "kk": "Kazakça (Kazakistan)", "ky": "Kırgızca (Kırgızistan)", "uz": "Özbekçe (Özbekistan)", "tk": "Türkmence (Türkmenistan)", "tt": "Tatarca (Tataristan)", "ba": "Başkurtça (Başkurdistan)", "cv": "Çuvaşça (Çuvaşistan)", "sah": "Sahaca / Yakutça", "tyv": "Tuvaca (Tuva)", "kjh": "Hakasça (Hakasya)", "alt": "Altayca (Altay)", "gag": "Gagavuzca (Gagavuzya)", "kaa": "Karakalpakça (Karakalpakistan)", "crh": "Kırım Tatarcası (Kırım)", "ug": "Uygurca (Doğu Türkistan)", "krc": "Karaçay-Balkarca", "kum": "Kumukça (Dağıstan)", "nog": "Nogayca (Nogay Bozkırı)", "tr_bl": "Balkan (Rumeli) Türkleri", "bati_trakya": "Batı Trakya Türkleri", "ahiska": "Ahıska Türkleri (Gürcistan)", "borcali": "Borçalı Türkleri (Gürcistan)", "dobruca": "Dobruca Türkleri ve Tatarları", "kdr": "Karaylar (Karaimler)", "jct": "Kırımçaklar", "uum": "Urumlar (Azak)", "sty": "Sibirya Tatarları", "azb": "Güney Azerbaycan", "tr_iq": "Irak Türkmenleri (Türkmeneli)", "tr_sy": "Suriye Türkmenleri", "qxq": "Kaşkay Türkleri", "kmz": "Horasan Türkleri", "klj": "Halaç Türkleri (Arğu)", "guney_turkistan": "Güney Türkistan (K. Afganistan)", "dlg": "Dolganlar (Taymır)", "cjs": "Şorlar (Dağlık Şorya)", "clw": "Çulımlar", "kim": "Tofalar (Tofalarya)", "slr": "Salarlar", "ybe": "Sarı Yugurlar", "ili": "İli Türkleri", "ug_lop": "Lopnor Uygurları", "fyk": "Fuyu Kırgızları", "chg": "Çağatayca (Tarihsel)", "otk": "Eski Türkçe (Orhun / Köktürkçe)", "ota": "Osmanlı Türkçesi (Tarihsel)", "en": "İngilizce", "ru": "Rusça", "de": "Almanca", "fr": "Fransızca", "es": "İspanyolca", "it": "İtalyanca", "ar": "Arapça", "fa": "Farsça", "ja": "Japonca", "ko": "Korece", "zh": "Çince", "hu": "Macarca", "mn": "Moğolca", "fi": "Fince", "pl": "Lehçe", "uk": "Ukraynaca", "nl": "Felemenkçe", "pt": "Portekizce", "sv": "İsveççe", "el": "Yunanca", "ka": "Gürcüce", "ady": "Batı Çerkesçe (Adıgece)"};
   const INLINE_FLAGS = {"tr": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiNFMzBBMTciLz48Y2lyY2xlIGN4PSIzNjAuMDAiIGN5PSIzMDAuMDAiIHI9IjE1MC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjM5Ny4yMCIgY3k9IjMwMC4wMCIgcj0iMTIwLjAwIiBmaWxsPSIjRTMwQTE3Ii8+PHBvbHlnb24gcG9pbnRzPSI1NzQuMTIsMjc4LjY4IDUzMy42MSwzMDguMTYgNTQ5LjA2LDM1NS44MiA1MDguNTAsMzI2LjQwIDQ2Ny45NCwzNTUuODIgNDgzLjM5LDMwOC4xNiA0NDIuODgsMjc4LjY4IDQ5Mi45OCwyNzguNjQgNTA4LjUwLDIzMS4wMCA1MjQuMDIsMjc4LjY0IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "kktc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI2MC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MC4wMCIgZmlsbD0iI0UzMEExNyIvPjxyZWN0IHg9IjAuMDAiIHk9IjQ4MC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MC4wMCIgZmlsbD0iI0UzMEExNyIvPjxjaXJjbGUgY3g9IjQwNS4wMCIgY3k9IjMwMC4wMCIgcj0iMTI2LjAwIiBmaWxsPSIjRTMwQTE3Ii8+PGNpcmNsZSBjeD0iNDM2LjIwIiBjeT0iMzAwLjAwIiByPSIxMDAuODAiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjU5NC4yMSwyODIuMzkgNTYwLjU0LDMwNi42NyA1NzMuNTAsMzQ2LjExIDU0MC4wMCwzMjEuNjAgNTA2LjUwLDM0Ni4xMSA1MTkuNDYsMzA2LjY3IDQ4NS43OSwyODIuMzkgNTI3LjMwLDI4Mi41MyA1NDAuMDAsMjQzLjAwIDU1Mi43MCwyODIuNTMiIGZpbGw9IiNFMzBBMTciLz48L3N2Zz4=", "az": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMEI1RTIiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRUYzMzQwIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzUwOUUyRiIvPjxjaXJjbGUgY3g9IjQzMi4wMCIgY3k9IjMwMC4wMCIgcj0iODEuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI0NTMuMDAiIGN5PSIzMDAuMDAiIHI9IjY2LjAwIiBmaWxsPSIjRUYzMzQwIi8+PHBvbHlnb24gcG9pbnRzPSI1NjAuNzAsMzAwLjAwIDUzNS4yNCwzMDcuMzUgNTQ4LjA1LDMzMC41NSA1MjQuODUsMzE3Ljc0IDUxNy41MCwzNDMuMjAgNTEwLjE1LDMxNy43NCA0ODYuOTUsMzMwLjU1IDQ5OS43NiwzMDcuMzUgNDc0LjMwLDMwMC4wMCA0OTkuNzYsMjkyLjY1IDQ4Ni45NSwyNjkuNDUgNTEwLjE1LDI4Mi4yNiA1MTcuNTAsMjU2LjgwIDUyNC44NSwyODIuMjYgNTQ4LjA1LDI2OS40NSA1MzUuMjQsMjkyLjY1IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "kk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMEFGQ0EiLz48cmVjdCB4PSI0Ny43MCIgeT0iMzAuMDAiIHdpZHRoPSI3LjIwIiBoZWlnaHQ9IjU0MC4wMCIgZmlsbD0iI0ZFQzUwQyIvPjxyZWN0IHg9Ijk5LjkwIiB5PSIzMC4wMCIgd2lkdGg9IjcuMjAiIGhlaWdodD0iNTQwLjAwIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI3Ny40MCwzOS4wMCA5NC41MCw2MC4wMCA3Ny40MCw4MS4wMCA2MC4zMCw2MC4wMCIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNzcuNDAsMTA1LjAwIDk0LjUwLDEyNi4wMCA3Ny40MCwxNDcuMDAgNjAuMzAsMTI2LjAwIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI3Ny40MCwxNzEuMDAgOTQuNTAsMTkyLjAwIDc3LjQwLDIxMy4wMCA2MC4zMCwxOTIuMDAiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9Ijc3LjQwLDIzNy4wMCA5NC41MCwyNTguMDAgNzcuNDAsMjc5LjAwIDYwLjMwLDI1OC4wMCIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNzcuNDAsMzAzLjAwIDk0LjUwLDMyNC4wMCA3Ny40MCwzNDUuMDAgNjAuMzAsMzI0LjAwIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI3Ny40MCwzNjkuMDAgOTQuNTAsMzkwLjAwIDc3LjQwLDQxMS4wMCA2MC4zMCwzOTAuMDAiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9Ijc3LjQwLDQzNS4wMCA5NC41MCw0NTYuMDAgNzcuNDAsNDc3LjAwIDYwLjMwLDQ1Ni4wMCIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNzcuNDAsNTAxLjAwIDk0LjUwLDUyMi4wMCA3Ny40MCw1NDMuMDAgNjAuMzAsNTIyLjAwIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI1NTQuOTMsMjYwLjc4IDYwOS4wMCwyNjQuMDAgNTU0LjkzLDI2Ny4yMiIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNTU0LjA2LDI3Ni4wNSA2MDYuNDYsMjg5Ljc1IDU1Mi44MSwyODIuMzYiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjU1MC4yMywyOTAuODUgNTk4Ljk1LDMxNC41MSA1NDcuNzcsMjk2Ljc5IiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI1NDMuNTksMzA0LjYyIDU4Ni43NSwzMzcuMzQgNTQwLjAxLDMwOS45NyIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNTM0LjM4LDMxNi44MyA1NzAuMzQsMzU3LjM0IDUyOS44MywzMjEuMzgiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjUyMi45NywzMjcuMDEgNTUwLjM0LDM3My43NSA1MTcuNjIsMzMwLjU5IiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI1MDkuNzksMzM0Ljc3IDUyNy41MSwzODUuOTUgNTAzLjg1LDMzNy4yMyIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNDk1LjM2LDMzOS44MSA1MDIuNzUsMzkzLjQ2IDQ4OS4wNSwzNDEuMDYiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjQ4MC4yMiwzNDEuOTMgNDc3LjAwLDM5Ni4wMCA0NzMuNzgsMzQxLjkzIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI0NjQuOTUsMzQxLjA2IDQ1MS4yNSwzOTMuNDYgNDU4LjY0LDMzOS44MSIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNDUwLjE1LDMzNy4yMyA0MjYuNDksMzg1Ljk1IDQ0NC4yMSwzMzQuNzciIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjQzNi4zOCwzMzAuNTkgNDAzLjY2LDM3My43NSA0MzEuMDMsMzI3LjAxIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI0MjQuMTcsMzIxLjM4IDM4My42NiwzNTcuMzQgNDE5LjYyLDMxNi44MyIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNDEzLjk5LDMwOS45NyAzNjcuMjUsMzM3LjM0IDQxMC40MSwzMDQuNjIiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjQwNi4yMywyOTYuNzkgMzU1LjA1LDMxNC41MSA0MDMuNzcsMjkwLjg1IiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI0MDEuMTksMjgyLjM2IDM0Ny41NCwyODkuNzUgMzk5Ljk0LDI3Ni4wNSIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iMzk5LjA3LDI2Ny4yMiAzNDUuMDAsMjY0LjAwIDM5OS4wNywyNjAuNzgiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjM5OS45NCwyNTEuOTUgMzQ3LjU0LDIzOC4yNSA0MDEuMTksMjQ1LjY0IiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI0MDMuNzcsMjM3LjE1IDM1NS4wNSwyMTMuNDkgNDA2LjIzLDIzMS4yMSIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNDEwLjQxLDIyMy4zOCAzNjcuMjUsMTkwLjY2IDQxMy45OSwyMTguMDMiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjQxOS42MiwyMTEuMTcgMzgzLjY2LDE3MC42NiA0MjQuMTcsMjA2LjYyIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI0MzEuMDMsMjAwLjk5IDQwMy42NiwxNTQuMjUgNDM2LjM4LDE5Ny40MSIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNDQ0LjIxLDE5My4yMyA0MjYuNDksMTQyLjA1IDQ1MC4xNSwxOTAuNzciIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjQ1OC42NCwxODguMTkgNDUxLjI1LDEzNC41NCA0NjQuOTUsMTg2Ljk0IiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI0NzMuNzgsMTg2LjA3IDQ3Ny4wMCwxMzIuMDAgNDgwLjIyLDE4Ni4wNyIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNDg5LjA1LDE4Ni45NCA1MDIuNzUsMTM0LjU0IDQ5NS4zNiwxODguMTkiIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjUwMy44NSwxOTAuNzcgNTI3LjUxLDE0Mi4wNSA1MDkuNzksMTkzLjIzIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI1MTcuNjIsMTk3LjQxIDU1MC4zNCwxNTQuMjUgNTIyLjk3LDIwMC45OSIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNTI5LjgzLDIwNi42MiA1NzAuMzQsMTcwLjY2IDUzNC4zOCwyMTEuMTciIGZpbGw9IiNGRUM1MEMiLz48cG9seWdvbiBwb2ludHM9IjU0MC4wMSwyMTguMDMgNTg2Ljc1LDE5MC42NiA1NDMuNTksMjIzLjM4IiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI1NDcuNzcsMjMxLjIxIDU5OC45NSwyMTMuNDkgNTUwLjIzLDIzNy4xNSIgZmlsbD0iI0ZFQzUwQyIvPjxwb2x5Z29uIHBvaW50cz0iNTUyLjgxLDI0NS42NCA2MDYuNDYsMjM4LjI1IDU1NC4wNiwyNTEuOTUiIGZpbGw9IiNGRUM1MEMiLz48Y2lyY2xlIGN4PSI0NzcuMDAiIGN5PSIyNjQuMDAiIHI9Ijc4LjAwIiBmaWxsPSIjRkVDNTBDIi8+PHBvbHlnb24gcG9pbnRzPSI0NzcuMDAsNDM4LjQ4IDQ0Ni43Niw0MjYuNjAgMzkyLjc2LDM5Ny40NCAzNzQuNDAsNDE0LjcyIDQxMC4wNCw0NDIuODAgNDUzLjI0LDQ1MS40NCA0NjEuODgsNDczLjA0IDQ3Ny4wMCw0NjAuMDggNDkyLjEyLDQ3My4wNCA1MDAuNzYsNDUxLjQ0IDU0My45Niw0NDIuODAgNTc5LjYwLDQxNC43MiA1NjEuMjQsMzk3LjQ0IDUwNy4yNCw0MjYuNjAiIGZpbGw9IiNGRUM1MEMiLz48L3N2Zz4=", "ky": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiNFODExMkQiLz48cG9seWdvbiBwb2ludHM9IjU2My45NCwyOTYuMjQgNjI5LjMyLDMxNS42OSA1NjMuOTQsMzAzLjc2IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI1NjMuMTIsMzE0LjExIDYyNC42NSwzNDMuNTUgNTYxLjk1LDMyMS41NCIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTU5LjUyLDMzMS42MyA2MTUuNjksMzcwLjMzIDU1Ny4yMCwzMzguNzgiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjU1My4yMywzNDguMzggNjAyLjY1LDM5NS4zOSA1NDkuODEsMzU1LjA4IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI1NDQuMzksMzYzLjkzIDU4NS44NSw0MTguMDkgNTM5Ljk3LDM3MC4wMSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTMzLjIyLDM3Ny45MSA1NjUuNzAsNDM3Ljg5IDUyNy45MSwzODMuMjIiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjUyMC4wMSwzODkuOTcgNTQyLjcxLDQ1NC4yOSA1MTMuOTMsMzk0LjM5IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI1MDUuMDgsMzk5LjgxIDUxNy40Myw0NjYuODkgNDk4LjM4LDQwMy4yMyIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDg4Ljc4LDQwNy4yMCA0OTAuNDksNDc1LjM5IDQ4MS42Myw0MDkuNTIiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjQ3MS41NCw0MTEuOTUgNDYyLjU2LDQ3OS41NiA0NjQuMTEsNDEzLjEyIiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI0NTMuNzYsNDEzLjk0IDQzNC4zMSw0NzkuMzIgNDQ2LjI0LDQxMy45NCIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDM1Ljg5LDQxMy4xMiA0MDYuNDUsNDc0LjY1IDQyOC40Niw0MTEuOTUiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjQxOC4zNyw0MDkuNTIgMzc5LjY3LDQ2NS42OSA0MTEuMjIsNDA3LjIwIiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI0MDEuNjIsNDAzLjIzIDM1NC42MSw0NTIuNjUgMzk0LjkyLDM5OS44MSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzg2LjA3LDM5NC4zOSAzMzEuOTEsNDM1Ljg1IDM3OS45OSwzODkuOTciIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjM3Mi4wOSwzODMuMjIgMzEyLjExLDQxNS43MCAzNjYuNzgsMzc3LjkxIiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSIzNjAuMDMsMzcwLjAxIDI5NS43MSwzOTIuNzEgMzU1LjYxLDM2My45MyIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzUwLjE5LDM1NS4wOCAyODMuMTEsMzY3LjQzIDM0Ni43NywzNDguMzgiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjM0Mi44MCwzMzguNzggMjc0LjYxLDM0MC40OSAzNDAuNDgsMzMxLjYzIiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSIzMzguMDUsMzIxLjU0IDI3MC40NCwzMTIuNTYgMzM2Ljg4LDMxNC4xMSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzM2LjA2LDMwMy43NiAyNzAuNjgsMjg0LjMxIDMzNi4wNiwyOTYuMjQiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjMzNi44OCwyODUuODkgMjc1LjM1LDI1Ni40NSAzMzguMDUsMjc4LjQ2IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSIzNDAuNDgsMjY4LjM3IDI4NC4zMSwyMjkuNjcgMzQyLjgwLDI2MS4yMiIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzQ2Ljc3LDI1MS42MiAyOTcuMzUsMjA0LjYxIDM1MC4xOSwyNDQuOTIiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjM1NS42MSwyMzYuMDcgMzE0LjE1LDE4MS45MSAzNjAuMDMsMjI5Ljk5IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSIzNjYuNzgsMjIyLjA5IDMzNC4zMCwxNjIuMTEgMzcyLjA5LDIxNi43OCIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzc5Ljk5LDIxMC4wMyAzNTcuMjksMTQ1LjcxIDM4Ni4wNywyMDUuNjEiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjM5NC45MiwyMDAuMTkgMzgyLjU3LDEzMy4xMSA0MDEuNjIsMTk2Ljc3IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI0MTEuMjIsMTkyLjgwIDQwOS41MSwxMjQuNjEgNDE4LjM3LDE5MC40OCIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDI4LjQ2LDE4OC4wNSA0MzcuNDQsMTIwLjQ0IDQzNS44OSwxODYuODgiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjQ0Ni4yNCwxODYuMDYgNDY1LjY5LDEyMC42OCA0NTMuNzYsMTg2LjA2IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI0NjQuMTEsMTg2Ljg4IDQ5My41NSwxMjUuMzUgNDcxLjU0LDE4OC4wNSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDgxLjYzLDE5MC40OCA1MjAuMzMsMTM0LjMxIDQ4OC43OCwxOTIuODAiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjQ5OC4zOCwxOTYuNzcgNTQ1LjM5LDE0Ny4zNSA1MDUuMDgsMjAwLjE5IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI1MTMuOTMsMjA1LjYxIDU2OC4wOSwxNjQuMTUgNTIwLjAxLDIxMC4wMyIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTI3LjkxLDIxNi43OCA1ODcuODksMTg0LjMwIDUzMy4yMiwyMjIuMDkiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjUzOS45NywyMjkuOTkgNjA0LjI5LDIwNy4yOSA1NDQuMzksMjM2LjA3IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI1NDkuODEsMjQ0LjkyIDYxNi44OSwyMzIuNTcgNTUzLjIzLDI1MS42MiIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTU3LjIwLDI2MS4yMiA2MjUuMzksMjU5LjUxIDU1OS41MiwyNjguMzciIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjU2MS45NSwyNzguNDYgNjI5LjU2LDI4Ny40NCA1NjMuMTIsMjg1Ljg5IiBmaWxsPSIjRkZFRjAwIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMzAwLjAwIiByPSIxMTQuMDAiIGZpbGw9IiNGRkVGMDAiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIzMDAuMDAiIHI9IjkzLjAwIiBmaWxsPSIjRTgxMTJEIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMzAwLjAwIiByPSI3NC40MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZFRjAwIiBzdHJva2Utd2lkdGg9IjEzLjAyIi8+PGxpbmUgeDE9IjM5MC44NSIgeTE9IjI3Mi4xMCIgeDI9IjQ3Ny45MCIgeTI9IjM1OS4xNSIgc3Ryb2tlPSIjRkZFRjAwIiBzdHJva2Utd2lkdGg9IjguMzciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI0MjIuMTAiIHkxPSIzNTkuMTUiIHgyPSI1MDkuMTUiIHkyPSIyNzIuMTAiIHN0cm9rZT0iI0ZGRUYwMCIgc3Ryb2tlLXdpZHRoPSI4LjM3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNDA2LjQ4IiB5MT0iMjU2LjQ4IiB4Mj0iNDkzLjUyIiB5Mj0iMzQzLjUyIiBzdHJva2U9IiNGRkVGMDAiIHN0cm9rZS13aWR0aD0iOC4zNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjQwNi40OCIgeTE9IjM0My41MiIgeDI9IjQ5My41MiIgeTI9IjI1Ni40OCIgc3Ryb2tlPSIjRkZFRjAwIiBzdHJva2Utd2lkdGg9IjguMzciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI0MjIuMTAiIHkxPSIyNDAuODUiIHgyPSI1MDkuMTUiIHkyPSIzMjcuOTAiIHN0cm9rZT0iI0ZGRUYwMCIgc3Ryb2tlLXdpZHRoPSI4LjM3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzkwLjg1IiB5MT0iMzI3LjkwIiB4Mj0iNDc3LjkwIiB5Mj0iMjQwLjg1IiBzdHJva2U9IiNGRkVGMDAiIHN0cm9rZS13aWR0aD0iOC4zNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "uz": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIxOTIuMDAiIGZpbGw9IiMwMDk5QjUiLz48cmVjdCB4PSIwLjAwIiB5PSIxOTIuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTUuMDAiIGZpbGw9IiNDRTExMjYiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDcuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTg2LjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iMzkzLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE1LjAwIiBmaWxsPSIjQ0UxMTI2Ii8+PHJlY3QgeD0iMC4wMCIgeT0iNDA4LjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE5Mi4wMCIgZmlsbD0iIzFFQjUzQSIvPjxjaXJjbGUgY3g9IjEyNi4wMCIgY3k9Ijk2LjAwIiByPSI2Ni4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjE0NS4yMCIgY3k9Ijk2LjAwIiByPSI1NC4wMCIgZmlsbD0iIzAwOTlCNSIvPjxwb2x5Z29uIHBvaW50cz0iMjcxLjgwLDMwLjYwIDI3NS4zMyw0MC4xNSAyODUuNTAsNDAuNTUgMjc3LjUxLDQ2Ljg1IDI4MC4yNiw1Ni42NSAyNzEuODAsNTEuMDAgMjYzLjM0LDU2LjY1IDI2Ni4wOSw0Ni44NSAyNTguMTAsNDAuNTUgMjY4LjI3LDQwLjE1IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIzMDQuMjAsMzAuNjAgMzA3LjczLDQwLjE1IDMxNy45MCw0MC41NSAzMDkuOTEsNDYuODUgMzEyLjY2LDU2LjY1IDMwNC4yMCw1MS4wMCAyOTUuNzQsNTYuNjUgMjk4LjQ5LDQ2Ljg1IDI5MC41MCw0MC41NSAzMDAuNjcsNDAuMTUiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjMzNi42MCwzMC42MCAzNDAuMTMsNDAuMTUgMzUwLjMwLDQwLjU1IDM0Mi4zMSw0Ni44NSAzNDUuMDYsNTYuNjUgMzM2LjYwLDUxLjAwIDMyOC4xNCw1Ni42NSAzMzAuODksNDYuODUgMzIyLjkwLDQwLjU1IDMzMy4wNyw0MC4xNSIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMjM5LjQwLDgxLjYwIDI0Mi45Myw5MS4xNSAyNTMuMTAsOTEuNTUgMjQ1LjExLDk3Ljg1IDI0Ny44NiwxMDcuNjUgMjM5LjQwLDEwMi4wMCAyMzAuOTQsMTA3LjY1IDIzMy42OSw5Ny44NSAyMjUuNzAsOTEuNTUgMjM1Ljg3LDkxLjE1IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIyNzEuODAsODEuNjAgMjc1LjMzLDkxLjE1IDI4NS41MCw5MS41NSAyNzcuNTEsOTcuODUgMjgwLjI2LDEwNy42NSAyNzEuODAsMTAyLjAwIDI2My4zNCwxMDcuNjUgMjY2LjA5LDk3Ljg1IDI1OC4xMCw5MS41NSAyNjguMjcsOTEuMTUiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjMwNC4yMCw4MS42MCAzMDcuNzMsOTEuMTUgMzE3LjkwLDkxLjU1IDMwOS45MSw5Ny44NSAzMTIuNjYsMTA3LjY1IDMwNC4yMCwxMDIuMDAgMjk1Ljc0LDEwNy42NSAyOTguNDksOTcuODUgMjkwLjUwLDkxLjU1IDMwMC42Nyw5MS4xNSIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMzM2LjYwLDgxLjYwIDM0MC4xMyw5MS4xNSAzNTAuMzAsOTEuNTUgMzQyLjMxLDk3Ljg1IDM0NS4wNiwxMDcuNjUgMzM2LjYwLDEwMi4wMCAzMjguMTQsMTA3LjY1IDMzMC44OSw5Ny44NSAzMjIuOTAsOTEuNTUgMzMzLjA3LDkxLjE1IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIyMDcuMDAsMTMyLjYwIDIxMC41MywxNDIuMTUgMjIwLjcwLDE0Mi41NSAyMTIuNzEsMTQ4Ljg1IDIxNS40NiwxNTguNjUgMjA3LjAwLDE1My4wMCAxOTguNTQsMTU4LjY1IDIwMS4yOSwxNDguODUgMTkzLjMwLDE0Mi41NSAyMDMuNDcsMTQyLjE1IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIyMzkuNDAsMTMyLjYwIDI0Mi45MywxNDIuMTUgMjUzLjEwLDE0Mi41NSAyNDUuMTEsMTQ4Ljg1IDI0Ny44NiwxNTguNjUgMjM5LjQwLDE1My4wMCAyMzAuOTQsMTU4LjY1IDIzMy42OSwxNDguODUgMjI1LjcwLDE0Mi41NSAyMzUuODcsMTQyLjE1IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIyNzEuODAsMTMyLjYwIDI3NS4zMywxNDIuMTUgMjg1LjUwLDE0Mi41NSAyNzcuNTEsMTQ4Ljg1IDI4MC4yNiwxNTguNjUgMjcxLjgwLDE1My4wMCAyNjMuMzQsMTU4LjY1IDI2Ni4wOSwxNDguODUgMjU4LjEwLDE0Mi41NSAyNjguMjcsMTQyLjE1IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIzMDQuMjAsMTMyLjYwIDMwNy43MywxNDIuMTUgMzE3LjkwLDE0Mi41NSAzMDkuOTEsMTQ4Ljg1IDMxMi42NiwxNTguNjUgMzA0LjIwLDE1My4wMCAyOTUuNzQsMTU4LjY1IDI5OC40OSwxNDguODUgMjkwLjUwLDE0Mi41NSAzMDAuNjcsMTQyLjE1IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIzMzYuNjAsMTMyLjYwIDM0MC4xMywxNDIuMTUgMzUwLjMwLDE0Mi41NSAzNDIuMzEsMTQ4Ljg1IDM0NS4wNiwxNTguNjUgMzM2LjYwLDE1My4wMCAzMjguMTQsMTU4LjY1IDMzMC44OSwxNDguODUgMzIyLjkwLDE0Mi41NSAzMzMuMDcsMTQyLjE1IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "tk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMDg0M0QiLz48cmVjdCB4PSIxMTcuMDAiIHk9IjAuMDAiIHdpZHRoPSIxMjYuMDAiIGhlaWdodD0iNjAwLjAwIiBmaWxsPSIjRDIyNjMwIi8+PHBvbHlnb24gcG9pbnRzPSIxODAuMDAsMjEuMDAgMjI3Ljg4LDYwLjAwIDE4MC4wMCw5OS4wMCAxMzIuMTIsNjAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjE4MC4wMCwzNC44MCAyMTAuMjQsNjAuMDAgMTgwLjAwLDg1LjIwIDE0OS43Niw2MC4wMCIgZmlsbD0iI0QyMjYzMCIvPjxjaXJjbGUgY3g9IjE4MC4wMCIgY3k9IjYwLjAwIiByPSIxMC44MCIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iMTgwLjAwLDE0MS4wMCAyMjcuODgsMTgwLjAwIDE4MC4wMCwyMTkuMDAgMTMyLjEyLDE4MC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMTgwLjAwLDE1NC44MCAyMTAuMjQsMTgwLjAwIDE4MC4wMCwyMDUuMjAgMTQ5Ljc2LDE4MC4wMCIgZmlsbD0iI0QyMjYzMCIvPjxjaXJjbGUgY3g9IjE4MC4wMCIgY3k9IjE4MC4wMCIgcj0iMTAuODAiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjE4MC4wMCwyNjEuMDAgMjI3Ljg4LDMwMC4wMCAxODAuMDAsMzM5LjAwIDEzMi4xMiwzMDAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjE4MC4wMCwyNzQuODAgMjEwLjI0LDMwMC4wMCAxODAuMDAsMzI1LjIwIDE0OS43NiwzMDAuMDAiIGZpbGw9IiNEMjI2MzAiLz48Y2lyY2xlIGN4PSIxODAuMDAiIGN5PSIzMDAuMDAiIHI9IjEwLjgwIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIxODAuMDAsMzgxLjAwIDIyNy44OCw0MjAuMDAgMTgwLjAwLDQ1OS4wMCAxMzIuMTIsNDIwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIxODAuMDAsMzk0LjgwIDIxMC4yNCw0MjAuMDAgMTgwLjAwLDQ0NS4yMCAxNDkuNzYsNDIwLjAwIiBmaWxsPSIjRDIyNjMwIi8+PGNpcmNsZSBjeD0iMTgwLjAwIiBjeT0iNDIwLjAwIiByPSIxMC44MCIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iMTgwLjAwLDUwMS4wMCAyMjcuODgsNTQwLjAwIDE4MC4wMCw1NzkuMDAgMTMyLjEyLDU0MC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMTgwLjAwLDUxNC44MCAyMTAuMjQsNTQwLjAwIDE4MC4wMCw1NjUuMjAgMTQ5Ljc2LDU0MC4wMCIgZmlsbD0iI0QyMjYzMCIvPjxjaXJjbGUgY3g9IjE4MC4wMCIgY3k9IjU0MC4wMCIgcj0iMTAuODAiIGZpbGw9IiNGRkQxMDAiLz48Y2lyY2xlIGN4PSI0MTQuMDAiIGN5PSIyMDQuMDAiIHI9IjcyLjAwIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMzk0LjgwIiBjeT0iMjA0LjAwIiByPSI1OC44MCIgZmlsbD0iIzAwODQzRCIvPjxwb2x5Z29uIHBvaW50cz0iMzA2LjAwLDE0Ni40MCAzMDkuODgsMTU2LjY2IDMyMC44NCwxNTcuMTggMzEyLjI4LDE2NC4wNCAzMTUuMTcsMTc0LjYyIDMwNi4wMCwxNjguNjAgMjk2LjgzLDE3NC42MiAyOTkuNzIsMTY0LjA0IDI5MS4xNiwxNTcuMTggMzAyLjEyLDE1Ni42NiIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMzQyLjAwLDEyOC40MCAzNDUuODgsMTM4LjY2IDM1Ni44NCwxMzkuMTggMzQ4LjI4LDE0Ni4wNCAzNTEuMTcsMTU2LjYyIDM0Mi4wMCwxNTAuNjAgMzMyLjgzLDE1Ni42MiAzMzUuNzIsMTQ2LjA0IDMyNy4xNiwxMzkuMTggMzM4LjEyLDEzOC42NiIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMjg4LjAwLDE4OC40MCAyOTEuODgsMTk4LjY2IDMwMi44NCwxOTkuMTggMjk0LjI4LDIwNi4wNCAyOTcuMTcsMjE2LjYyIDI4OC4wMCwyMTAuNjAgMjc4LjgzLDIxNi42MiAyODEuNzIsMjA2LjA0IDI3My4xNiwxOTkuMTggMjg0LjEyLDE5OC42NiIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMzI0LjAwLDIwNi40MCAzMjcuODgsMjE2LjY2IDMzOC44NCwyMTcuMTggMzMwLjI4LDIyNC4wNCAzMzMuMTcsMjM0LjYyIDMyNC4wMCwyMjguNjAgMzE0LjgzLDIzNC42MiAzMTcuNzIsMjI0LjA0IDMwOS4xNiwyMTcuMTggMzIwLjEyLDIxNi42NiIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMzYwLjAwLDE3Ni40MCAzNjMuODgsMTg2LjY2IDM3NC44NCwxODcuMTggMzY2LjI4LDE5NC4wNCAzNjkuMTcsMjA0LjYyIDM2MC4wMCwxOTguNjAgMzUwLjgzLDIwNC42MiAzNTMuNzIsMTk0LjA0IDM0NS4xNiwxODcuMTggMzU2LjEyLDE4Ni42NiIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==", "tt": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyODAuMDAiIGZpbGw9IiMwMDgwMDAiLz48cmVjdCB4PSIwLjAwIiB5PSIyODAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iNDAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSIzMjAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjgwLjAwIiBmaWxsPSIjRTMwQTE3Ii8+PC9zdmc+", "ba": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDcyQ0UiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzAwOTYzOSIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iODEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRDEwMCIgc3Ryb2tlLXdpZHRoPSI5LjcyIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMzAwLjAwIiByPSIxMS4zNCIgZmlsbD0iI0ZGRDEwMCIvPjxsaW5lIHgxPSI0NTAuMDAiIHkxPSIzMDguMTAiIHgyPSI0MDYuNTEiIHkyPSIyNzQuODkiIHN0cm9rZT0iI0ZGRDEwMCIgc3Ryb2tlLXdpZHRoPSI1LjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI0MDYuNTEiIGN5PSIyNzQuODkiIHI9IjkuNzIiIGZpbGw9IiNGRkQxMDAiLz48bGluZSB4MT0iNDUwLjAwIiB5MT0iMzA4LjEwIiB4Mj0iNDI0Ljg5IiB5Mj0iMjU2LjUxIiBzdHJva2U9IiNGRkQxMDAiIHN0cm9rZS13aWR0aD0iNS42NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNDI0Ljg5IiBjeT0iMjU2LjUxIiByPSI5LjcyIiBmaWxsPSIjRkZEMTAwIi8+PGxpbmUgeDE9IjQ1MC4wMCIgeTE9IjMwOC4xMCIgeDI9IjQ1MC4wMCIgeTI9IjI0OS43OCIgc3Ryb2tlPSIjRkZEMTAwIiBzdHJva2Utd2lkdGg9IjUuNjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjI0OS43OCIgcj0iOS43MiIgZmlsbD0iI0ZGRDEwMCIvPjxsaW5lIHgxPSI0NTAuMDAiIHkxPSIzMDguMTAiIHgyPSI0NzUuMTEiIHkyPSIyNTYuNTEiIHN0cm9rZT0iI0ZGRDEwMCIgc3Ryb2tlLXdpZHRoPSI1LjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI0NzUuMTEiIGN5PSIyNTYuNTEiIHI9IjkuNzIiIGZpbGw9IiNGRkQxMDAiLz48bGluZSB4MT0iNDUwLjAwIiB5MT0iMzA4LjEwIiB4Mj0iNDkzLjQ5IiB5Mj0iMjc0Ljg5IiBzdHJva2U9IiNGRkQxMDAiIHN0cm9rZS13aWR0aD0iNS42NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNDkzLjQ5IiBjeT0iMjc0Ljg5IiByPSI5LjcyIiBmaWxsPSIjRkZEMTAwIi8+PGxpbmUgeDE9IjQ1MC4wMCIgeTE9IjMwOC4xMCIgeDI9IjM5OS45NyIgeTI9IjI5NS42MiIgc3Ryb2tlPSIjRkZEMTAwIiBzdHJva2Utd2lkdGg9IjUuNjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjM5OS45NyIgY3k9IjI5NS42MiIgcj0iOS43MiIgZmlsbD0iI0ZGRDEwMCIvPjxsaW5lIHgxPSI0NTAuMDAiIHkxPSIzMDguMTAiIHgyPSI1MDAuMDMiIHkyPSIyOTUuNjIiIHN0cm9rZT0iI0ZGRDEwMCIgc3Ryb2tlLXdpZHRoPSI1LjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI1MDAuMDMiIGN5PSIyOTUuNjIiIHI9IjkuNzIiIGZpbGw9IiNGRkQxMDAiLz48bGluZSB4MT0iNDUwLjAwIiB5MT0iMzA4LjEwIiB4Mj0iNDUwLjAwIiB5Mj0iMzU1LjA4IiBzdHJva2U9IiNGRkQxMDAiIHN0cm9rZS13aWR0aD0iNi40OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "cv": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0NjguMDAiIGZpbGw9IiNGRkNDMDAiLz48cmVjdCB4PSIwLjAwIiB5PSI0NjguMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTMyLjAwIiBmaWxsPSIjQTUxOTMxIi8+PHBvbHlnb24gcG9pbnRzPSI0NTAuMDAsMTAyLjAwIDQ1Ni4zMSwxMjIuNzYgNDc1LjQ2LDExMi41NCA0NjUuMjQsMTMxLjY5IDQ4Ni4wMCwxMzguMDAgNDY1LjI0LDE0NC4zMSA0NzUuNDYsMTYzLjQ2IDQ1Ni4zMSwxNTMuMjQgNDUwLjAwLDE3NC4wMCA0NDMuNjksMTUzLjI0IDQyNC41NCwxNjMuNDYgNDM0Ljc2LDE0NC4zMSA0MTQuMDAsMTM4LjAwIDQzNC43NiwxMzEuNjkgNDI0LjU0LDExMi41NCA0NDMuNjksMTIyLjc2IiBmaWxsPSIjQTUxOTMxIi8+PHBvbHlnb24gcG9pbnRzPSIzNjAuMDAsMTQ0LjAwIDM2NS4xNywxNjEuNTMgMzgxLjIxLDE1Mi43OSAzNzIuNDcsMTY4LjgzIDM5MC4wMCwxNzQuMDAgMzcyLjQ3LDE3OS4xNyAzODEuMjEsMTk1LjIxIDM2NS4xNywxODYuNDcgMzYwLjAwLDIwNC4wMCAzNTQuODMsMTg2LjQ3IDMzOC43OSwxOTUuMjEgMzQ3LjUzLDE3OS4xNyAzMzAuMDAsMTc0LjAwIDM0Ny41MywxNjguODMgMzM4Ljc5LDE1Mi43OSAzNTQuODMsMTYxLjUzIiBmaWxsPSIjQTUxOTMxIi8+PHBvbHlnb24gcG9pbnRzPSI1NDAuMDAsMTQ0LjAwIDU0NS4xNywxNjEuNTMgNTYxLjIxLDE1Mi43OSA1NTIuNDcsMTY4LjgzIDU3MC4wMCwxNzQuMDAgNTUyLjQ3LDE3OS4xNyA1NjEuMjEsMTk1LjIxIDU0NS4xNywxODYuNDcgNTQwLjAwLDIwNC4wMCA1MzQuODMsMTg2LjQ3IDUxOC43OSwxOTUuMjEgNTI3LjUzLDE3OS4xNyA1MTAuMDAsMTc0LjAwIDUyNy41MywxNjguODMgNTE4Ljc5LDE1Mi43OSA1MzQuODMsMTYxLjUzIiBmaWxsPSIjQTUxOTMxIi8+PHBvbHlnb24gcG9pbnRzPSI0NTAuMDAsMjA0LjAwIDQ5OC4wMCwyNTguMDAgNDc0LjAwLDM2MC4wMCA0MjYuMDAsMzYwLjAwIDQwMi4wMCwyNTguMDAiIGZpbGw9IiNBNTE5MzEiLz48cG9seWdvbiBwb2ludHM9IjQxNC4wMCwyNzAuMDAgMzM2LjAwLDIzNC4wMCAzMjQuMDAsMzA2LjAwIDQyMC4wMCwzMzYuMDAiIGZpbGw9IiNBNTE5MzEiLz48cG9seWdvbiBwb2ludHM9IjQ4Ni4wMCwyNzAuMDAgNTY0LjAwLDIzNC4wMCA1NzYuMDAsMzA2LjAwIDQ4MC4wMCwzMzYuMDAiIGZpbGw9IiNBNTE5MzEiLz48cmVjdCB4PSIzNDIuMDAiIHk9IjM1NC4wMCIgd2lkdGg9IjIxNi4wMCIgaGVpZ2h0PSIzMC4wMCIgZmlsbD0iI0E1MTkzMSIvPjwvc3ZnPg==", "sah": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0NTAuMDAiIGZpbGw9IiMwMEExREUiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIyMjUuMDAiIHI9IjEwOC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxyZWN0IHg9IjAuMDAiIHk9IjQ1MC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIzNy41MCIgZmlsbD0iI0ZGRkZGRiIvPjxyZWN0IHg9IjAuMDAiIHk9IjQ4Ny41MCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIzNy41MCIgZmlsbD0iI0U0MDAyQiIvPjxyZWN0IHg9IjAuMDAiIHk9IjUyNS4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI3NS4wMCIgZmlsbD0iIzAwODQzRCIvPjwvc3ZnPg==", "tyv": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiM1Q0JGRUIiLz48cG9seWdvbiBwb2ludHM9IjAuMDAsMC4wMCAxMDguMDAsMC4wMCA0MzIuMDAsMjQ2LjAwIDkwMC4wMCwyNDYuMDAgOTAwLjAwLDM1NC4wMCA0MzIuMDAsMzU0LjAwIDEwOC4wMCw2MDAuMDAgMC4wMCw2MDAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjAuMDAsMC4wMCA0NS4wMCwwLjAwIDM5Ni4wMCwyNzAuMDAgOTAwLjAwLDI3MC4wMCA5MDAuMDAsMzMwLjAwIDM5Ni4wMCwzMzAuMDAgNDUuMDAsNjAwLjAwIDAuMDAsNjAwLjAwIiBmaWxsPSIjNUNCRkVCIi8+PHBvbHlnb24gcG9pbnRzPSIwLjAwLDI0LjAwIDM0Mi4wMCwzMDAuMDAgMC4wMCw1NzYuMDAiIGZpbGw9IiNGRkNDMDAiLz48L3N2Zz4=", "kjh": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDcyQ0UiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iI0U0MDAyQiIvPjxyZWN0IHg9IjAuMDAiIHk9IjAuMDAiIHdpZHRoPSIyMTYuMDAiIGhlaWdodD0iNjAwLjAwIiBmaWxsPSIjMDA4NDNEIi8+PGNpcmNsZSBjeD0iMTEyLjMyIiBjeT0iMzAwLjAwIiByPSI4MS4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZEMTAwIiBzdHJva2Utd2lkdGg9IjEyLjk2Ii8+PGNpcmNsZSBjeD0iMTEyLjMyIiBjeT0iMzAwLjAwIiByPSI0Ni45OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZEMTAwIiBzdHJva2Utd2lkdGg9IjExLjM0Ii8+PGNpcmNsZSBjeD0iMTEyLjMyIiBjeT0iMzAwLjAwIiByPSIxNy44MiIgZmlsbD0iI0ZGRDEwMCIvPjxjaXJjbGUgY3g9IjE4Ni44NCIgY3k9IjMwMC4wMCIgcj0iMTYuMjAiIGZpbGw9IiNGRkQxMDAiLz48Y2lyY2xlIGN4PSIxMTIuMzIiIGN5PSIzNzQuNTIiIHI9IjE2LjIwIiBmaWxsPSIjRkZEMTAwIi8+PGNpcmNsZSBjeD0iMzcuODAiIGN5PSIzMDAuMDAiIHI9IjE2LjIwIiBmaWxsPSIjRkZEMTAwIi8+PGNpcmNsZSBjeD0iMTEyLjMyIiBjeT0iMjI1LjQ4IiByPSIxNi4yMCIgZmlsbD0iI0ZGRDEwMCIvPjwvc3ZnPg==", "alt": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0MDIuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI0MDIuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjQuMDAiIGZpbGw9IiMwMDk1REEiLz48cmVjdCB4PSIwLjAwIiB5PSI0MjYuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjQuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI0NTAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTUwLjAwIiBmaWxsPSIjMDA5NURBIi8+PC9zdmc+", "gag": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIzNjAuMDAiIGZpbGw9IiMwMDcyQ0UiLz48cmVjdCB4PSIwLjAwIiB5PSIzNjAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTIwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDgwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjEyMC4wMCIgZmlsbD0iI0U0MDAyQiIvPjxwb2x5Z29uIHBvaW50cz0iMjM0LjAwLDg4LjgwIDI0My44NywxMTguNDEgMjc1LjA5LDExOC42NSAyNDkuOTgsMTM3LjE5IDI1OS4zOSwxNjYuOTUgMjM0LjAwLDE0OC44MCAyMDguNjEsMTY2Ljk1IDIxOC4wMiwxMzcuMTkgMTkyLjkxLDExOC42NSAyMjQuMTMsMTE4LjQxIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIxNjYuNTAsMTk2LjgwIDE3Ni4zNywyMjYuNDEgMjA3LjU5LDIyNi42NSAxODIuNDgsMjQ1LjE5IDE5MS44OSwyNzQuOTUgMTY2LjUwLDI1Ni44MCAxNDEuMTEsMjc0Ljk1IDE1MC41MiwyNDUuMTkgMTI1LjQxLDIyNi42NSAxNTYuNjMsMjI2LjQxIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIzMDEuNTAsMTk2LjgwIDMxMS4zNywyMjYuNDEgMzQyLjU5LDIyNi42NSAzMTcuNDgsMjQ1LjE5IDMyNi44OSwyNzQuOTUgMzAxLjUwLDI1Ni44MCAyNzYuMTEsMjc0Ljk1IDI4NS41MiwyNDUuMTkgMjYwLjQxLDIyNi42NSAyOTEuNjMsMjI2LjQxIiBmaWxsPSIjRkZEMTAwIi8+PC9zdmc+", "kaa": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIxODAuMDAiIGZpbGw9IiMwMDk5QjUiLz48cmVjdCB4PSIwLjAwIiB5PSIxODAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTUuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSIxOTUuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTUuMDAiIGZpbGw9IiNDRTExMjYiLz48cmVjdCB4PSIwLjAwIiB5PSIyMTAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTgwLjAwIiBmaWxsPSIjRkZEMTAwIi8+PHJlY3QgeD0iMC4wMCIgeT0iMzkwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE1LjAwIiBmaWxsPSIjQ0UxMTI2Ii8+PHJlY3QgeD0iMC4wMCIgeT0iNDA1LjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE1LjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDIwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE4MC4wMCIgZmlsbD0iIzFFQjUzQSIvPjxjaXJjbGUgY3g9IjE0NC4wMCIgY3k9IjkwLjAwIiByPSI1Ny4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjE2MC44MCIgY3k9IjkwLjAwIiByPSI0Ni44MCIgZmlsbD0iIzAwOTlCNSIvPjxwb2x5Z29uIHBvaW50cz0iMjI1LjAwLDUwLjQwIDIyOC44OCw2MC42NiAyMzkuODQsNjEuMTggMjMxLjI4LDY4LjA0IDIzNC4xNyw3OC42MiAyMjUuMDAsNzIuNjAgMjE1LjgzLDc4LjYyIDIxOC43Miw2OC4wNCAyMTAuMTYsNjEuMTggMjIxLjEyLDYwLjY2IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIyNzAuMDAsNTAuNDAgMjczLjg4LDYwLjY2IDI4NC44NCw2MS4xOCAyNzYuMjgsNjguMDQgMjc5LjE3LDc4LjYyIDI3MC4wMCw3Mi42MCAyNjAuODMsNzguNjIgMjYzLjcyLDY4LjA0IDI1NS4xNiw2MS4xOCAyNjYuMTIsNjAuNjYiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjIwNy4wMCw5OC40MCAyMTAuODgsMTA4LjY2IDIyMS44NCwxMDkuMTggMjEzLjI4LDExNi4wNCAyMTYuMTcsMTI2LjYyIDIwNy4wMCwxMjAuNjAgMTk3LjgzLDEyNi42MiAyMDAuNzIsMTE2LjA0IDE5Mi4xNiwxMDkuMTggMjAzLjEyLDEwOC42NiIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMjUyLjAwLDk4LjQwIDI1NS44OCwxMDguNjYgMjY2Ljg0LDEwOS4xOCAyNTguMjgsMTE2LjA0IDI2MS4xNywxMjYuNjIgMjUyLjAwLDEyMC42MCAyNDIuODMsMTI2LjYyIDI0NS43MiwxMTYuMDQgMjM3LjE2LDEwOS4xOCAyNDguMTIsMTA4LjY2IiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIyOTcuMDAsOTguNDAgMzAwLjg4LDEwOC42NiAzMTEuODQsMTA5LjE4IDMwMy4yOCwxMTYuMDQgMzA2LjE3LDEyNi42MiAyOTcuMDAsMTIwLjYwIDI4Ny44MywxMjYuNjIgMjkwLjcyLDExNi4wNCAyODIuMTYsMTA5LjE4IDI5My4xMiwxMDguNjYiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "crh": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMDkzREQiLz48cmVjdCB4PSI3Mi42MCIgeT0iODQuMjQiIHdpZHRoPSIyNTAuODAiIGhlaWdodD0iNDEuMDQiIGZpbGw9IiNGRkQxMDAiLz48cmVjdCB4PSI3Mi42MCIgeT0iODQuMjQiIHdpZHRoPSIzOC43NiIgaGVpZ2h0PSIxOTYuMDgiIGZpbGw9IiNGRkQxMDAiLz48cmVjdCB4PSIyODQuNjQiIHk9Ijg0LjI0IiB3aWR0aD0iMzguNzYiIGhlaWdodD0iMTk2LjA4IiBmaWxsPSIjRkZEMTAwIi8+PHJlY3QgeD0iMTc4LjYyIiB5PSI4NC4yNCIgd2lkdGg9IjM4Ljc2IiBoZWlnaHQ9IjEzNi44MCIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iMTk4LjAwLDI4MC4zMiAxNTYuOTYsMjE2LjQ4IDE5OC4wMCwxNzUuNDQgMjM5LjA0LDIxNi40OCIgZmlsbD0iI0ZGRDEwMCIvPjxyZWN0IHg9IjcyLjYwIiB5PSIyNDMuODQiIHdpZHRoPSI2OC40MCIgaGVpZ2h0PSIzNi40OCIgZmlsbD0iI0ZGRDEwMCIvPjxyZWN0IHg9IjI1NS4wMCIgeT0iMjQzLjg0IiB3aWR0aD0iNjguNDAiIGhlaWdodD0iMzYuNDgiIGZpbGw9IiNGRkQxMDAiLz48L3N2Zz4=", "ug": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiM0MEE4RTgiLz48Y2lyY2xlIGN4PSIzNzguMDAiIGN5PSIzMDAuMDAiIHI9IjE1MC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjQxNS4yMCIgY3k9IjMwMC4wMCIgcj0iMTIwLjAwIiBmaWxsPSIjNDBBOEU4Ii8+PHBvbHlnb24gcG9pbnRzPSI1OTIuMTIsMjc4LjY4IDU1MS42MSwzMDguMTYgNTY3LjA2LDM1NS44MiA1MjYuNTAsMzI2LjQwIDQ4NS45NCwzNTUuODIgNTAxLjM5LDMwOC4xNiA0NjAuODgsMjc4LjY4IDUxMC45OCwyNzguNjQgNTI2LjUwLDIzMS4wMCA1NDIuMDIsMjc4LjY0IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "krc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDk1REEiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjMDA4NDNEIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iI0U0MDAyQiIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iMTAyLjAwIiBmaWxsPSIjMDA3MkNFIiBzdHJva2U9IiNGRkQxMDAiIHN0cm9rZS13aWR0aD0iMTAuMjAiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIyODEuNjQiIHI9IjMyLjY0IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIzNjYuMzYsMzU2LjEwIDQyNC41MCwyNjQuMzAgNDUwLjAwLDMwMi4wNCA0NzguNTYsMjU3LjE2IDUzMy42NCwzNTYuMTAiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjM3MC40NCwzNDUuOTAgNTI5LjU2LDM0NS45MCA0OTUuOTAsMzgzLjY0IDQwNC4xMCwzODMuNjQiIGZpbGw9IiMwMDg0M0QiLz48L3N2Zz4=", "kum": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMEExREUiLz48cmVjdCB4PSIwLjAwIiB5PSI0OTIuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjQuMDAiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjUzOS42OSwyNjguNTkgNjAwLjAwLDI3Ni4wMCA1MzkuNjksMjgzLjQxIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI1MzUuNzAsMzAzLjQ4IDU4OC41OCwzMzMuNDAgNTMwLjAzLDMxNy4xNyIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTE4LjY3LDMzNC4xOCA1NTYuMDcsMzgyLjA3IDUwOC4xOCwzNDQuNjciIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQ5MS4xNywzNTYuMDMgNTA3LjQwLDQxNC41OCA0NzcuNDgsMzYxLjcwIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0NTcuNDEsMzY1LjY5IDQ1MC4wMCw0MjYuMDAgNDQyLjU5LDM2NS42OSIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDIyLjUyLDM2MS43MCAzOTIuNjAsNDE0LjU4IDQwOC44MywzNTYuMDMiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjM5MS44MiwzNDQuNjcgMzQzLjkzLDM4Mi4wNyAzODEuMzMsMzM0LjE4IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIzNjkuOTcsMzE3LjE3IDMxMS40MiwzMzMuNDAgMzY0LjMwLDMwMy40OCIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzYwLjMxLDI4My40MSAzMDAuMDAsMjc2LjAwIDM2MC4zMSwyNjguNTkiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjM2NC4zMCwyNDguNTIgMzExLjQyLDIxOC42MCAzNjkuOTcsMjM0LjgzIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIzODEuMzMsMjE3LjgyIDM0My45MywxNjkuOTMgMzkxLjgyLDIwNy4zMyIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDA4LjgzLDE5NS45NyAzOTIuNjAsMTM3LjQyIDQyMi41MiwxOTAuMzAiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQ0Mi41OSwxODYuMzEgNDUwLjAwLDEyNi4wMCA0NTcuNDEsMTg2LjMxIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0NzcuNDgsMTkwLjMwIDUwNy40MCwxMzcuNDIgNDkxLjE3LDE5NS45NyIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTA4LjE4LDIwNy4zMyA1NTYuMDcsMTY5LjkzIDUxOC42NywyMTcuODIiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjUzMC4wMywyMzQuODMgNTg4LjU4LDIxOC42MCA1MzUuNzAsMjQ4LjUyIiBmaWxsPSIjRkZEMTAwIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMjc2LjAwIiByPSI5MC4wMCIgZmlsbD0iI0ZGRDEwMCIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjI3Ni4wMCIgcj0iNjYuMDAiIGZpbGw9IiMwMEExREUiLz48Y2lyY2xlIGN4PSI0NDEuMDAiIGN5PSIyNzYuMDAiIHI9IjU3LjAwIiBmaWxsPSIjRkZEMTAwIi8+PGNpcmNsZSBjeD0iNDU3LjgwIiBjeT0iMjc2LjAwIiByPSI0NS4wMCIgZmlsbD0iIzAwQTFERSIvPjxwb2x5Z29uIHBvaW50cz0iNDkwLjUwLDI0OS4wMCA0OTYuODUsMjY3LjI2IDUxNi4xOCwyNjcuNjYgNTAwLjc3LDI3OS4zNCA1MDYuMzcsMjk3Ljg0IDQ5MC41MCwyODYuODAgNDc0LjYzLDI5Ny44NCA0ODAuMjMsMjc5LjM0IDQ2NC44MiwyNjcuNjYgNDg0LjE1LDI2Ny4yNiIgZmlsbD0iI0ZGRDEwMCIvPjwvc3ZnPg==", "nog": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMDk1REEiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIzMDAuMDAiIHI9IjE1Ni4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEzLjIwIi8+PGNpcmNsZSBjeD0iNDIzLjAwIiBjeT0iMzEyLjAwIiByPSIxMDIuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIzMTIuMDAiIHI9IjgxLjAwIiBmaWxsPSIjMDA5NURBIi8+PHBvbHlnb24gcG9pbnRzPSI1MDQuMDAsMjU1LjAwIDUxNC41OCwyODUuNDQgNTQ2LjgwLDI4Ni4wOSA1MjEuMTIsMzA1LjU2IDUzMC40NSwzMzYuNDEgNTA0LjAwLDMxOC4wMCA0NzcuNTUsMzM2LjQxIDQ4Ni44OCwzMDUuNTYgNDYxLjIwLDI4Ni4wOSA0OTMuNDIsMjg1LjQ0IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIzMDYuMDAsMjA0LjAwIDQ1MC4wMCwxNjguMDAgNTk0LjAwLDIwNC4wMCA0NTAuMDAsMjIyLjAwIiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "tr_bl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIzMDAuMDAiIGZpbGw9IiNDODEwMkUiLz48cmVjdCB4PSIwLjAwIiB5PSIzMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMzAwLjAwIiBmaWxsPSIjMDA3MkNFIi8+PHJlY3QgeD0iMC4wMCIgeT0iMjc2LjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjQ4LjAwIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMzAwLjAwIiByPSIxNTAuMDAiIGZpbGw9IiNDODEwMkUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIxNS4wMCIvPjxjaXJjbGUgY3g9IjQyMy4wMCIgY3k9IjMwMC4wMCIgcj0iOTYuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI0NDguMjAiIGN5PSIzMDAuMDAiIHI9Ijc2LjgwIiBmaWxsPSIjQzgxMDJFIi8+PHBvbHlnb24gcG9pbnRzPSI1NDkuNTksMjg2LjY1IDUyNC40OCwzMDUuMTkgNTMzLjg5LDMzNC45NSA1MDguNTAsMzE2LjgwIDQ4My4xMSwzMzQuOTUgNDkyLjUyLDMwNS4xOSA0NjcuNDEsMjg2LjY1IDQ5OC42MywyODYuNDEgNTA4LjUwLDI1Ni44MCA1MTguMzcsMjg2LjQxIiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "bati_trakya": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDdBM0QiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjMTExMTExIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iMC4wMCwwLjAwIDM5Ni4wMCwzMDAuMDAgMC4wMCw2MDAuMDAiIGZpbGw9IiMwMDdBM0QiLz48Y2lyY2xlIGN4PSIxNjIuMDAiIGN5PSIzMDAuMDAiIHI9IjkwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMTg2LjAwIiBjeT0iMzAwLjAwIiByPSI3Mi4wMCIgZmlsbD0iIzAwN0EzRCIvPjxwb2x5Z29uIHBvaW50cz0iMjg0LjU5LDI4Ny45NSAyNjIuMzQsMzA0LjgyIDI3MC40MiwzMzEuNTUgMjQ3LjUwLDMxNS42MCAyMjQuNTgsMzMxLjU1IDIzMi42NiwzMDQuODIgMjEwLjQxLDI4Ny45NSAyMzguMzMsMjg3LjM4IDI0Ny41MCwyNjEuMDAgMjU2LjY3LDI4Ny4zOCIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==", "ahiska": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIzMDAuMDAiIGZpbGw9IiMwMDg0QzkiLz48cmVjdCB4PSIwLjAwIiB5PSIzMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMzAwLjAwIiBmaWxsPSIjQzgxMDJFIi8+PHJlY3QgeD0iMC4wMCIgeT0iMjgyLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjM2LjAwIiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIwLjAwLDAuMDAgNDMyLjAwLDMwMC4wMCAwLjAwLDYwMC4wMCIgZmlsbD0iI0M4MTAyRSIvPjxjaXJjbGUgY3g9IjE4MC4wMCIgY3k9IjMwMC4wMCIgcj0iOTYuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSIyMDUuMjAiIGN5PSIzMDAuMDAiIHI9Ijc2LjgwIiBmaWxsPSIjQzgxMDJFIi8+PHBvbHlnb24gcG9pbnRzPSIzMTEuMDksMjg2LjY1IDI4NS45OCwzMDUuMTkgMjk1LjM5LDMzNC45NSAyNzAuMDAsMzE2LjgwIDI0NC42MSwzMzQuOTUgMjU0LjAyLDMwNS4xOSAyMjguOTEsMjg2LjY1IDI2MC4xMywyODYuNDEgMjcwLjAwLDI1Ni44MCAyNzkuODcsMjg2LjQxIiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "borcali": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDk1REEiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjQzgxMDJFIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzAwODQzRCIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iOTkuMDAiIGZpbGw9IiNDODEwMkUiIHN0cm9rZT0iI0ZGRDEwMCIgc3Ryb2tlLXdpZHRoPSIxMC44MCIvPjxjaXJjbGUgY3g9IjQzMi4wMCIgY3k9IjMwMC4wMCIgcj0iNjYuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIzMDAuMDAiIHI9IjUyLjgwIiBmaWxsPSIjQzgxMDJFIi8+PHBvbHlnb24gcG9pbnRzPSI0OTkuNTAsMjY1LjIwIDUwNS40NywyODUuNTkgNTI0LjExLDI3NS4zOSA1MTMuOTEsMjk0LjAzIDUzNC4zMCwzMDAuMDAgNTEzLjkxLDMwNS45NyA1MjQuMTEsMzI0LjYxIDUwNS40NywzMTQuNDEgNDk5LjUwLDMzNC44MCA0OTMuNTMsMzE0LjQxIDQ3NC44OSwzMjQuNjEgNDg1LjA5LDMwNS45NyA0NjQuNzAsMzAwLjAwIDQ4NS4wOSwyOTQuMDMgNDc0Ljg5LDI3NS4zOSA0OTMuNTMsMjg1LjU5IiBmaWxsPSIjRkZEMTAwIi8+PC9zdmc+", "dobruca": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0MzIuMDAiIGZpbGw9IiMwMDkzREQiLz48cmVjdCB4PSIwLjAwIiB5PSI0MzIuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iNDguMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI0ODAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTIwLjAwIiBmaWxsPSIjRTMwQTE3Ii8+PHJlY3QgeD0iMzM3LjgwIiB5PSIxMzAuMzIiIHdpZHRoPSIyMjQuNDAiIGhlaWdodD0iMzYuNzIiIGZpbGw9IiNGRkQxMDAiLz48cmVjdCB4PSIzMzcuODAiIHk9IjEzMC4zMiIgd2lkdGg9IjM0LjY4IiBoZWlnaHQ9IjE3NS40NCIgZmlsbD0iI0ZGRDEwMCIvPjxyZWN0IHg9IjUyNy41MiIgeT0iMTMwLjMyIiB3aWR0aD0iMzQuNjgiIGhlaWdodD0iMTc1LjQ0IiBmaWxsPSIjRkZEMTAwIi8+PHJlY3QgeD0iNDMyLjY2IiB5PSIxMzAuMzIiIHdpZHRoPSIzNC42OCIgaGVpZ2h0PSIxMjIuNDAiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQ1MC4wMCwzMDUuNzYgNDEzLjI4LDI0OC42NCA0NTAuMDAsMjExLjkyIDQ4Ni43MiwyNDguNjQiIGZpbGw9IiNGRkQxMDAiLz48cmVjdCB4PSIzMzcuODAiIHk9IjI3My4xMiIgd2lkdGg9IjYxLjIwIiBoZWlnaHQ9IjMyLjY0IiBmaWxsPSIjRkZEMTAwIi8+PHJlY3QgeD0iNTAxLjAwIiB5PSIyNzMuMTIiIHdpZHRoPSI2MS4yMCIgaGVpZ2h0PSIzMi42NCIgZmlsbD0iI0ZGRDEwMCIvPjwvc3ZnPg==", "kdr": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDk1REEiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iI0ZGRDEwMCIvPjwvc3ZnPg==", "jct": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMDg4Q0UiLz48cmVjdCB4PSIwLjAwIiB5PSI3Mi4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxyZWN0IHg9IjAuMDAiIHk9IjQ2OC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxwb2x5Z29uIHBvaW50cz0iNTcwLjAwLDMwMC4wMCA1MDkuNzYsMzM0LjUwIDUxMC4wMCw0MDMuOTIgNDUwLjAwLDM2OS4wMCAzOTAuMDAsNDAzLjkyIDM5MC4yNCwzMzQuNTAgMzMwLjAwLDMwMC4wMCAzOTAuMjQsMjY1LjUwIDM5MC4wMCwxOTYuMDggNDUwLjAwLDIzMS4wMCA1MTAuMDAsMTk2LjA4IDUwOS43NiwyNjUuNTAiIGZpbGw9IiNGRkQxMDAiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIzMDAuMDAiIHI9IjUxLjAwIiBmaWxsPSIjMDA4OENFIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMzAwLjAwIiByPSIyNy4wMCIgZmlsbD0iI0ZGRDEwMCIvPjwvc3ZnPg==", "uum": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIzOTAuMDAiIGZpbGw9IiMwMDc3QjYiLz48cmVjdCB4PSIwLjAwIiB5PSIzOTAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iNjAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI0NTAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTUwLjAwIiBmaWxsPSIjMDBCNEQ4Ii8+PHBvbHlnb24gcG9pbnRzPSI1MjEuNzYsMjEwLjA3IDU3Ni4wMCwyMTYuMDAgNTIxLjc2LDIyMS45MyIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTE4LjU2LDIzNy45OCA1NjYuNDEsMjY0LjIyIDUxNC4wMiwyNDguOTQiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjUwNC45MywyNjIuNTQgNTM5LjEwLDMwNS4xMCA0OTYuNTQsMjcwLjkzIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0ODIuOTQsMjgwLjAyIDQ5OC4yMiwzMzIuNDEgNDcxLjk4LDI4NC41NiIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDU1LjkzLDI4Ny43NiA0NTAuMDAsMzQyLjAwIDQ0NC4wNywyODcuNzYiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQyOC4wMiwyODQuNTYgNDAxLjc4LDMzMi40MSA0MTcuMDYsMjgwLjAyIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0MDMuNDYsMjcwLjkzIDM2MC45MCwzMDUuMTAgMzk1LjA3LDI2Mi41NCIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzg1Ljk4LDI0OC45NCAzMzMuNTksMjY0LjIyIDM4MS40NCwyMzcuOTgiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjM3OC4yNCwyMjEuOTMgMzI0LjAwLDIxNi4wMCAzNzguMjQsMjEwLjA3IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSIzODEuNDQsMTk0LjAyIDMzMy41OSwxNjcuNzggMzg1Ljk4LDE4My4wNiIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzk1LjA3LDE2OS40NiAzNjAuOTAsMTI2LjkwIDQwMy40NiwxNjEuMDciIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQxNy4wNiwxNTEuOTggNDAxLjc4LDk5LjU5IDQyOC4wMiwxNDcuNDQiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQ0NC4wNywxNDQuMjQgNDUwLjAwLDkwLjAwIDQ1NS45MywxNDQuMjQiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQ3MS45OCwxNDcuNDQgNDk4LjIyLDk5LjU5IDQ4Mi45NCwxNTEuOTgiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQ5Ni41NCwxNjEuMDcgNTM5LjEwLDEyNi45MCA1MDQuOTMsMTY5LjQ2IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI1MTQuMDIsMTgzLjA2IDU2Ni40MSwxNjcuNzggNTE4LjU2LDE5NC4wMiIgZmlsbD0iI0ZGRDEwMCIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjIxNi4wMCIgcj0iNzIuMDAiIGZpbGw9IiNGRkQxMDAiLz48L3N2Zz4=", "sty": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMEExREUiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzAwN0EzRCIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iOTMuMDAiIGZpbGw9IiMwMDdBM0QiIHN0cm9rZT0iI0ZGRDEwMCIgc3Ryb2tlLXdpZHRoPSIxMC44MCIvPjxjaXJjbGUgY3g9IjQzMi4wMCIgY3k9IjMwMC4wMCIgcj0iNjMuMDAiIGZpbGw9IiNGRkQxMDAiLz48Y2lyY2xlIGN4PSI0NDguODAiIGN5PSIzMDAuMDAiIHI9IjUwLjQwIiBmaWxsPSIjMDA3QTNEIi8+PHBvbHlnb24gcG9pbnRzPSI0OTkuNTAsMjY4LjgwIDUwNy4yNiwyODkuMzIgNTI5LjE3LDI5MC4zNiA1MTIuMDUsMzA0LjA4IDUxNy44NCwzMjUuMjQgNDk5LjUwLDMxMy4yMCA0ODEuMTYsMzI1LjI0IDQ4Ni45NSwzMDQuMDggNDY5LjgzLDI5MC4zNiA0OTEuNzQsMjg5LjMyIiBmaWxsPSIjRkZEMTAwIi8+PC9zdmc+", "azb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDk5RDgiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRDgxRTI4Ii8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzFFOUU0OSIvPjxyZWN0IHg9IjAuMDAiIHk9IjE5Mi44MCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIxNC40MCIgZmlsbD0iI0ZGRDEwMCIvPjxyZWN0IHg9IjAuMDAiIHk9IjM5Mi44MCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIxNC40MCIgZmlsbD0iI0ZGRDEwMCIvPjxjaXJjbGUgY3g9IjQyMy4wMCIgY3k9IjMwMC4wMCIgcj0iODEuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI0NDQuNjAiIGN5PSIzMDAuMDAiIHI9IjY0LjgwIiBmaWxsPSIjRDgxRTI4Ii8+PHBvbHlnb24gcG9pbnRzPSI1MTMuMDAsMjU1LjAwIDUyMC44MSwyODEuMTUgNTQ0LjgyLDI2OC4xOCA1MzEuODUsMjkyLjE5IDU1OC4wMCwzMDAuMDAgNTMxLjg1LDMwNy44MSA1NDQuODIsMzMxLjgyIDUyMC44MSwzMTguODUgNTEzLjAwLDM0NS4wMCA1MDUuMTksMzE4Ljg1IDQ4MS4xOCwzMzEuODIgNDk0LjE1LDMwNy44MSA0NjguMDAsMzAwLjAwIDQ5NC4xNSwyOTIuMTkgNDgxLjE4LDI2OC4xOCA1MDUuMTksMjgxLjE1IiBmaWxsPSIjRkZEMTAwIi8+PC9zdmc+", "tr_iq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMEExREUiLz48cmVjdCB4PSIwLjAwIiB5PSI5Ni4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0OC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxyZWN0IHg9IjAuMDAiIHk9IjQ1Ni4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0OC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjQxNC4wMCIgY3k9IjMwMC4wMCIgcj0iMTI2LjAwIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iNDQ3LjAwIiBjeT0iMzAwLjAwIiByPSIxMDAuODAiIGZpbGw9IiMwMEExREUiLz48cG9seWdvbiBwb2ludHM9IjU5NC4yMSwyODIuMzkgNTYxLjY4LDMwNy4wNSA1NzMuNTAsMzQ2LjExIDU0MC4wMCwzMjIuODAgNTA2LjUwLDM0Ni4xMSA1MTguMzIsMzA3LjA1IDQ4NS43OSwyODIuMzkgNTI2LjYwLDI4MS41NSA1NDAuMDAsMjQzLjAwIDU1My40MCwyODEuNTUiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "tr_sy": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIzMDAuMDAiIGZpbGw9IiMwMEExREUiLz48cmVjdCB4PSIwLjAwIiB5PSIzMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTUwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDUwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE1MC4wMCIgZmlsbD0iIzExMTExMSIvPjxyZWN0IHg9IjAuMDAiIHk9IjAuMDAiIHdpZHRoPSIyNTIuMDAiIGhlaWdodD0iNjAwLjAwIiBmaWxsPSIjQ0UxMTI2Ii8+PGNpcmNsZSBjeD0iNDY4LjAwIiBjeT0iMTgwLjAwIiByPSI4Ny4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjQ5Mi4wMCIgY3k9IjE4MC4wMCIgcj0iNjkuNjAiIGZpbGw9IiMwMEExREUiLz48cG9seWdvbiBwb2ludHM9IjU5Ni44MCwxNjcuMzkgNTcyLjg0LDE4NC44MiA1ODEuOTgsMjEzLjAxIDU1OC4wMCwxOTUuNjAgNTM0LjAyLDIxMy4wMSA1NDMuMTYsMTg0LjgyIDUxOS4yMCwxNjcuMzkgNTQ4LjgzLDE2Ny4zOCA1NTguMDAsMTM5LjIwIDU2Ny4xNywxNjcuMzgiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "qxq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDg0M0QiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzAwQTFERSIvPjxwb2x5Z29uIHBvaW50cz0iNDUwLjAwLDE1Ni4wMCA1NzYuMDAsMzAwLjAwIDQ1MC4wMCw0NDQuMDAgMzI0LjAwLDMwMC4wMCIgZmlsbD0iI0M4MTAyRSIvPjxwb2x5Z29uIHBvaW50cz0iNDUwLjAwLDIwNC4wMCA1MzEuMDAsMzAwLjAwIDQ1MC4wMCwzOTYuMDAgMzY5LjAwLDMwMC4wMCIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDUwLjAwLDI1Mi4wMCA0OTAuNTAsMzAwLjAwIDQ1MC4wMCwzNDguMDAgNDA5LjUwLDMwMC4wMCIgZmlsbD0iIzAwODQzRCIvPjwvc3ZnPg==", "kmz": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDk5QjUiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iI0QyMjYzMCIvPjxwb2x5Z29uIHBvaW50cz0iNTE1Ljc4LDI5NC41NiA1NjQuMDAsMzAwLjAwIDUxNS43OCwzMDUuNDQiIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjUxMi44NSwzMjAuMTUgNTU1LjMyLDM0My42MyA1MDguNjksMzMwLjE5IiBmaWxsPSIjRjU5RTBCIi8+PHBvbHlnb24gcG9pbnRzPSI1MDAuMzUsMzQyLjY3IDUzMC42MSwzODAuNjEgNDkyLjY3LDM1MC4zNSIgZmlsbD0iI0Y1OUUwQiIvPjxwb2x5Z29uIHBvaW50cz0iNDgwLjE5LDM1OC42OSA0OTMuNjMsNDA1LjMyIDQ3MC4xNSwzNjIuODUiIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjQ1NS40NCwzNjUuNzggNDUwLjAwLDQxNC4wMCA0NDQuNTYsMzY1Ljc4IiBmaWxsPSIjRjU5RTBCIi8+PHBvbHlnb24gcG9pbnRzPSI0MjkuODUsMzYyLjg1IDQwNi4zNyw0MDUuMzIgNDE5LjgxLDM1OC42OSIgZmlsbD0iI0Y1OUUwQiIvPjxwb2x5Z29uIHBvaW50cz0iNDA3LjMzLDM1MC4zNSAzNjkuMzksMzgwLjYxIDM5OS42NSwzNDIuNjciIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjM5MS4zMSwzMzAuMTkgMzQ0LjY4LDM0My42MyAzODcuMTUsMzIwLjE1IiBmaWxsPSIjRjU5RTBCIi8+PHBvbHlnb24gcG9pbnRzPSIzODQuMjIsMzA1LjQ0IDMzNi4wMCwzMDAuMDAgMzg0LjIyLDI5NC41NiIgZmlsbD0iI0Y1OUUwQiIvPjxwb2x5Z29uIHBvaW50cz0iMzg3LjE1LDI3OS44NSAzNDQuNjgsMjU2LjM3IDM5MS4zMSwyNjkuODEiIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjM5OS42NSwyNTcuMzMgMzY5LjM5LDIxOS4zOSA0MDcuMzMsMjQ5LjY1IiBmaWxsPSIjRjU5RTBCIi8+PHBvbHlnb24gcG9pbnRzPSI0MTkuODEsMjQxLjMxIDQwNi4zNywxOTQuNjggNDI5Ljg1LDIzNy4xNSIgZmlsbD0iI0Y1OUUwQiIvPjxwb2x5Z29uIHBvaW50cz0iNDQ0LjU2LDIzNC4yMiA0NTAuMDAsMTg2LjAwIDQ1NS40NCwyMzQuMjIiIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjQ3MC4xNSwyMzcuMTUgNDkzLjYzLDE5NC42OCA0ODAuMTksMjQxLjMxIiBmaWxsPSIjRjU5RTBCIi8+PHBvbHlnb24gcG9pbnRzPSI0OTIuNjcsMjQ5LjY1IDUzMC42MSwyMTkuMzkgNTAwLjM1LDI1Ny4zMyIgZmlsbD0iI0Y1OUUwQiIvPjxwb2x5Z29uIHBvaW50cz0iNTA4LjY5LDI2OS44MSA1NTUuMzIsMjU2LjM3IDUxMi44NSwyNzkuODUiIGZpbGw9IiNGNTlFMEIiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIzMDAuMDAiIHI9IjY2LjAwIiBmaWxsPSIjRjU5RTBCIi8+PGNpcmNsZSBjeD0iNDQxLjAwIiBjeT0iMzAwLjAwIiByPSI1MS4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjQ1NS40MCIgY3k9IjMwMC4wMCIgcj0iMzkuNjAiIGZpbGw9IiNGNTlFMEIiLz48L3N2Zz4=", "klj": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiNBNTE5MzEiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZEMTAwIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzAwOTVEQSIvPjxwb2x5Z29uIHBvaW50cz0iNDUwLjAwLDIxMy4wMCA0NjUuNjEsMjYyLjMxIDUxMS41MiwyMzguNDggNDg3LjY5LDI4NC4zOSA1MzcuMDAsMzAwLjAwIDQ4Ny42OSwzMTUuNjEgNTExLjUyLDM2MS41MiA0NjUuNjEsMzM3LjY5IDQ1MC4wMCwzODcuMDAgNDM0LjM5LDMzNy42OSAzODguNDgsMzYxLjUyIDQxMi4zMSwzMTUuNjEgMzYzLjAwLDMwMC4wMCA0MTIuMzEsMjg0LjM5IDM4OC40OCwyMzguNDggNDM0LjM5LDI2Mi4zMSIgZmlsbD0iI0E1MTkzMSIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iMzEuMjAiIGZpbGw9IiNGRkQxMDAiLz48L3N2Zz4=", "guney_turkistan": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIxOTIuMDAiIGZpbGw9IiMwMDk1REEiLz48cmVjdCB4PSIwLjAwIiB5PSIxOTIuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTUuMDAiIGZpbGw9IiNDRTExMjYiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDcuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTg2LjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iMzkzLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE1LjAwIiBmaWxsPSIjQ0UxMTI2Ii8+PHJlY3QgeD0iMC4wMCIgeT0iNDA4LjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjE5Mi4wMCIgZmlsbD0iIzAwODQzRCIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iOTAuMDAiIGZpbGw9IiMwMDk1REEiIHN0cm9rZT0iI0ZGRDEwMCIgc3Ryb2tlLXdpZHRoPSIxMC44MCIvPjxjaXJjbGUgY3g9IjQzMi4wMCIgY3k9IjMwMC4wMCIgcj0iNjAuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI0NDguODAiIGN5PSIzMDAuMDAiIHI9IjQ4LjAwIiBmaWxsPSIjMDA5NURBIi8+PHBvbHlnb24gcG9pbnRzPSI0OTkuNTAsMjY4LjgwIDUwNy4yNiwyODkuMzIgNTI5LjE3LDI5MC4zNiA1MTIuMDUsMzA0LjA4IDUxNy44NCwzMjUuMjQgNDk5LjUwLDMxMy4yMCA0ODEuMTYsMzI1LjI0IDQ4Ni45NSwzMDQuMDggNDY5LjgzLDI5MC4zNiA0OTEuNzQsMjg5LjMyIiBmaWxsPSIjRkZEMTAwIi8+PC9zdmc+", "dlg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0ODAuMDAiIGZpbGw9IiMwMDk1REEiLz48cmVjdCB4PSIwLjAwIiB5PSI0ODAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTIwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMjUyLjAwIiByPSIxNDQuMDAiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjQ1MC4wMCwyNTIuMDAgMzMzLjAwLDE2OC4wMCAyODguMDAsMjEwLjAwIDM4Ny4wMCwyNzAuMDAgMzI0LjAwLDMzNi4wMCA0MzIuMDAsMjk0LjAwIDUyMi4wMCwzMzYuMDAgNTA0LjAwLDI3MC4wMCA2MTIuMDAsMjA0LjAwIDU0OS4wMCwxNzQuMDAiIGZpbGw9IiMwMDk1REEiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIyNTIuMDAiIHI9IjE4LjAwIiBmaWxsPSIjRDIyNjMwIi8+PC9zdmc+", "cjs": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMDAuMDAiIGZpbGw9IiMwMDg0M0QiLz48cmVjdCB4PSIwLjAwIiB5PSIyMDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjAwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iNDAwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIwMC4wMCIgZmlsbD0iIzAwNzJDRSIvPjxwb2x5Z29uIHBvaW50cz0iNTA5LjY0LDI5My40MiA1NTIuMDAsMzAwLjAwIDUwOS42NCwzMDYuNTgiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjUwNC45NCwzMjQuMTIgNTM4LjMzLDM1MS4wMCA0OTguMzYsMzM1LjUyIiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0ODUuNTIsMzQ4LjM2IDUwMS4wMCwzODguMzMgNDc0LjEyLDM1NC45NCIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDU2LjU4LDM1OS42NCA0NTAuMDAsNDAyLjAwIDQ0My40MiwzNTkuNjQiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQyNS44OCwzNTQuOTQgMzk5LjAwLDM4OC4zMyA0MTQuNDgsMzQ4LjM2IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0MDEuNjQsMzM1LjUyIDM2MS42NywzNTEuMDAgMzk1LjA2LDMyNC4xMiIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzkwLjM2LDMwNi41OCAzNDguMDAsMzAwLjAwIDM5MC4zNiwyOTMuNDIiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjM5NS4wNiwyNzUuODggMzYxLjY3LDI0OS4wMCA0MDEuNjQsMjY0LjQ4IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0MTQuNDgsMjUxLjY0IDM5OS4wMCwyMTEuNjcgNDI1Ljg4LDI0NS4wNiIgZmlsbD0iI0ZGRDEwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDQzLjQyLDI0MC4zNiA0NTAuMDAsMTk4LjAwIDQ1Ni41OCwyNDAuMzYiIGZpbGw9IiNGRkQxMDAiLz48cG9seWdvbiBwb2ludHM9IjQ3NC4xMiwyNDUuMDYgNTAxLjAwLDIxMS42NyA0ODUuNTIsMjUxLjY0IiBmaWxsPSIjRkZEMTAwIi8+PHBvbHlnb24gcG9pbnRzPSI0OTguMzYsMjY0LjQ4IDUzOC4zMywyNDkuMDAgNTA0Ljk0LDI3NS44OCIgZmlsbD0iI0ZGRDEwMCIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iNjAuMDAiIGZpbGw9IiNGRkQxMDAiLz48L3N2Zz4=", "clw": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyNDAuMDAiIGZpbGw9IiMxQjdBNDMiLz48cmVjdCB4PSIwLjAwIiB5PSIyNDAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTIwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iMzYwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjI0MC4wMCIgZmlsbD0iIzAwOTVEQSIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iODcuMDAiIGZpbGw9IiNGRkQxMDAiIHN0cm9rZT0iIzFCN0E0MyIgc3Ryb2tlLXdpZHRoPSIxMC44MCIvPjxwb2x5Z29uIHBvaW50cz0iNDUwLjAwLDIzNC4wMCA0NjAuMzMsMjc1LjA2IDQ5Ni42NywyNTMuMzMgNDc0Ljk0LDI4OS42NyA1MTYuMDAsMzAwLjAwIDQ3NC45NCwzMTAuMzMgNDk2LjY3LDM0Ni42NyA0NjAuMzMsMzI0Ljk0IDQ1MC4wMCwzNjYuMDAgNDM5LjY3LDMyNC45NCA0MDMuMzMsMzQ2LjY3IDQyNS4wNiwzMTAuMzMgMzg0LjAwLDMwMC4wMCA0MjUuMDYsMjg5LjY3IDQwMy4zMywyNTMuMzMgNDM5LjY3LDI3NS4wNiIgZmlsbD0iIzFCN0E0MyIvPjwvc3ZnPg==", "kim": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMTAuMDAiIGZpbGw9IiMyRTg2QzEiLz48cmVjdCB4PSIwLjAwIiB5PSIyMTAuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTgwLjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iMzkwLjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIxMC4wMCIgZmlsbD0iIzFFODQ0OSIvPjxwb2x5Z29uIHBvaW50cz0iNTAzLjI3LDI5MS4xMyA1NDYuMDAsMzAwLjAwIDUwMy4yNywzMDguODciIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjQ5My45MywzMzEuNDAgNTE3Ljg4LDM2Ny44OCA0ODEuNDAsMzQzLjkzIiBmaWxsPSIjRjU5RTBCIi8+PHBvbHlnb24gcG9pbnRzPSI0NTguODcsMzUzLjI3IDQ1MC4wMCwzOTYuMDAgNDQxLjEzLDM1My4yNyIgZmlsbD0iI0Y1OUUwQiIvPjxwb2x5Z29uIHBvaW50cz0iNDE4LjYwLDM0My45MyAzODIuMTIsMzY3Ljg4IDQwNi4wNywzMzEuNDAiIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjM5Ni43MywzMDguODcgMzU0LjAwLDMwMC4wMCAzOTYuNzMsMjkxLjEzIiBmaWxsPSIjRjU5RTBCIi8+PHBvbHlnb24gcG9pbnRzPSI0MDYuMDcsMjY4LjYwIDM4Mi4xMiwyMzIuMTIgNDE4LjYwLDI1Ni4wNyIgZmlsbD0iI0Y1OUUwQiIvPjxwb2x5Z29uIHBvaW50cz0iNDQxLjEzLDI0Ni43MyA0NTAuMDAsMjA0LjAwIDQ1OC44NywyNDYuNzMiIGZpbGw9IiNGNTlFMEIiLz48cG9seWdvbiBwb2ludHM9IjQ4MS40MCwyNTYuMDcgNTE3Ljg4LDIzMi4xMiA0OTMuOTMsMjY4LjYwIiBmaWxsPSIjRjU5RTBCIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMzAwLjAwIiByPSI1NC4wMCIgZmlsbD0iI0Y1OUUwQiIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iMzMuMDAiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "slr": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyMTYuMDAiIGZpbGw9IiMwMDdBM0QiLz48cmVjdCB4PSIwLjAwIiB5PSIyMTYuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTY4LjAwIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMC4wMCIgeT0iMzg0LjAwIiB3aWR0aD0iOTAwLjAwIiBoZWlnaHQ9IjIxNi4wMCIgZmlsbD0iIzAwOTlCNSIvPjxjaXJjbGUgY3g9IjQyMy4wMCIgY3k9IjMwMC4wMCIgcj0iNzUuMDAiIGZpbGw9IiMwMDdBM0QiLz48Y2lyY2xlIGN4PSI0NDMuNDAiIGN5PSIzMDAuMDAiIHI9IjU4LjgwIiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSI1MDQuMDAsMjY0LjAwIDUxMi44MiwyODcuODYgNTM4LjI0LDI4OC44OCA1MTguMjcsMzA0LjY0IDUyNS4xNiwzMjkuMTIgNTA0LjAwLDMxNS4wMCA0ODIuODQsMzI5LjEyIDQ4OS43MywzMDQuNjQgNDY5Ljc2LDI4OC44OCA0OTUuMTgsMjg3Ljg2IiBmaWxsPSIjRDk3NzA2Ii8+PC9zdmc+", "ybe": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSIyNTIuMDAiIGZpbGw9IiNGNEM0MzAiLz48cmVjdCB4PSIwLjAwIiB5PSIyNTIuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iOTYuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSIzNDguMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMjUyLjAwIiBmaWxsPSIjMDA5NURBIi8+PHBvbHlnb24gcG9pbnRzPSI1MDkuNjQsMjkzLjQyIDU1OC4wMCwzMDAuMDAgNTA5LjY0LDMwNi41OCIgZmlsbD0iI0M4MTAyRSIvPjxwb2x5Z29uIHBvaW50cz0iNTA0Ljk0LDMyNC4xMiA1NDMuNTMsMzU0LjAwIDQ5OC4zNiwzMzUuNTIiIGZpbGw9IiNDODEwMkUiLz48cG9seWdvbiBwb2ludHM9IjQ4NS41MiwzNDguMzYgNTA0LjAwLDM5My41MyA0NzQuMTIsMzU0Ljk0IiBmaWxsPSIjQzgxMDJFIi8+PHBvbHlnb24gcG9pbnRzPSI0NTYuNTgsMzU5LjY0IDQ1MC4wMCw0MDguMDAgNDQzLjQyLDM1OS42NCIgZmlsbD0iI0M4MTAyRSIvPjxwb2x5Z29uIHBvaW50cz0iNDI1Ljg4LDM1NC45NCAzOTYuMDAsMzkzLjUzIDQxNC40OCwzNDguMzYiIGZpbGw9IiNDODEwMkUiLz48cG9seWdvbiBwb2ludHM9IjQwMS42NCwzMzUuNTIgMzU2LjQ3LDM1NC4wMCAzOTUuMDYsMzI0LjEyIiBmaWxsPSIjQzgxMDJFIi8+PHBvbHlnb24gcG9pbnRzPSIzOTAuMzYsMzA2LjU4IDM0Mi4wMCwzMDAuMDAgMzkwLjM2LDI5My40MiIgZmlsbD0iI0M4MTAyRSIvPjxwb2x5Z29uIHBvaW50cz0iMzk1LjA2LDI3NS44OCAzNTYuNDcsMjQ2LjAwIDQwMS42NCwyNjQuNDgiIGZpbGw9IiNDODEwMkUiLz48cG9seWdvbiBwb2ludHM9IjQxNC40OCwyNTEuNjQgMzk2LjAwLDIwNi40NyA0MjUuODgsMjQ1LjA2IiBmaWxsPSIjQzgxMDJFIi8+PHBvbHlnb24gcG9pbnRzPSI0NDMuNDIsMjQwLjM2IDQ1MC4wMCwxOTIuMDAgNDU2LjU4LDI0MC4zNiIgZmlsbD0iI0M4MTAyRSIvPjxwb2x5Z29uIHBvaW50cz0iNDc0LjEyLDI0NS4wNiA1MDQuMDAsMjA2LjQ3IDQ4NS41MiwyNTEuNjQiIGZpbGw9IiNDODEwMkUiLz48cG9seWdvbiBwb2ludHM9IjQ5OC4zNiwyNjQuNDggNTQzLjUzLDI0Ni4wMCA1MDQuOTQsMjc1Ljg4IiBmaWxsPSIjQzgxMDJFIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMzAwLjAwIiByPSI2MC4wMCIgZmlsbD0iI0M4MTAyRSIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjMwMC4wMCIgcj0iMzkuMDAiIGZpbGw9IiNGNEM0MzAiLz48L3N2Zz4=", "ili": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI2MDAuMDAiIGZpbGw9IiMwMEExREUiLz48cmVjdCB4PSIwLjAwIiB5PSI0NjguMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMzYuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI1MDQuMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iOTYuMDAiIGZpbGw9IiNGRUM1MEMiLz48Y2lyY2xlIGN4PSI0MDUuMDAiIGN5PSIyNTIuMDAiIHI9IjEyMC4wMCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjQzNS4wMCIgY3k9IjI1Mi4wMCIgcj0iOTYuMDAiIGZpbGw9IiMwMEExREUiLz48cG9seWdvbiBwb2ludHM9IjUzMS4wMCwxOTUuMDAgNTQwLjY0LDIyOC43MiA1NzEuMzEsMjExLjY5IDU1NC4yOCwyNDIuMzYgNTg4LjAwLDI1Mi4wMCA1NTQuMjgsMjYxLjY0IDU3MS4zMSwyOTIuMzEgNTQwLjY0LDI3NS4yOCA1MzEuMDAsMzA5LjAwIDUyMS4zNiwyNzUuMjggNDkwLjY5LDI5Mi4zMSA1MDcuNzIsMjYxLjY0IDQ3NC4wMCwyNTIuMDAgNTA3LjcyLDI0Mi4zNiA0OTAuNjksMjExLjY5IDUyMS4zNiwyMjguNzIiIGZpbGw9IiNGRUM1MEMiLz48L3N2Zz4=", "ug_lop": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0NjguMDAiIGZpbGw9IiMwMDkzREQiLz48cmVjdCB4PSIwLjAwIiB5PSI0NjguMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMzAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI0OTguMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTAyLjAwIiBmaWxsPSIjRjU5RTBCIi8+PGNpcmNsZSBjeD0iNDE0LjAwIiBjeT0iMjQwLjAwIiByPSIxMjAuMDAiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI0NDUuMjAiIGN5PSIyNDAuMDAiIHI9Ijk2LjAwIiBmaWxsPSIjMDA5M0REIi8+PHBvbHlnb24gcG9pbnRzPSI1ODYuODYsMjIzLjMxIDU1Ni4wNCwyNDYuNjcgNTY3LjI0LDI4My42OSA1MzUuNTAsMjYxLjYwIDUwMy43NiwyODMuNjkgNTE0Ljk2LDI0Ni42NyA0ODQuMTQsMjIzLjMxIDUyMi44MCwyMjIuNTMgNTM1LjUwLDE4Ni4wMCA1NDguMjAsMjIyLjUzIiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "fyk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjYwMCI+PHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjkwMC4wMCIgaGVpZ2h0PSI0NjguMDAiIGZpbGw9IiNDODEwMkUiLz48cmVjdCB4PSIwLjAwIiB5PSI0NjguMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMzAuMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIwLjAwIiB5PSI0OTguMDAiIHdpZHRoPSI5MDAuMDAiIGhlaWdodD0iMTAyLjAwIiBmaWxsPSIjMDA5NURBIi8+PHBvbHlnb24gcG9pbnRzPSI1MzkuODYsMjM1LjA1IDU5NC4wMCwyNDAuMDAgNTM5Ljg2LDI0NC45NSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTM4LjA4LDI1OC40OCA1ODkuMDksMjc3LjI3IDUzNS41MiwyNjguMDQiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjUzMC4zMCwyODAuNjUgNTc0LjcxLDMxMi4wMCA1MjUuMzUsMjg5LjIxIiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI1MTcuMDQsMzAwLjA1IDU1MS44MiwzNDEuODIgNTEwLjA1LDMwNy4wNCIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDk5LjIxLDMxNS4zNSA1MjIuMDAsMzY0LjcxIDQ5MC42NSwzMjAuMzAiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjQ3OC4wNCwzMjUuNTIgNDg3LjI3LDM3OS4wOSA0NjguNDgsMzI4LjA4IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI0NTQuOTUsMzI5Ljg2IDQ1MC4wMCwzODQuMDAgNDQ1LjA1LDMyOS44NiIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDMxLjUyLDMyOC4wOCA0MTIuNzMsMzc5LjA5IDQyMS45NiwzMjUuNTIiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjQwOS4zNSwzMjAuMzAgMzc4LjAwLDM2NC43MSA0MDAuNzksMzE1LjM1IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSIzODkuOTUsMzA3LjA0IDM0OC4xOCwzNDEuODIgMzgyLjk2LDMwMC4wNSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzc0LjY1LDI4OS4yMSAzMjUuMjksMzEyLjAwIDM2OS43MCwyODAuNjUiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjM2NC40OCwyNjguMDQgMzEwLjkxLDI3Ny4yNyAzNjEuOTIsMjU4LjQ4IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSIzNjAuMTQsMjQ0Ljk1IDMwNi4wMCwyNDAuMDAgMzYwLjE0LDIzNS4wNSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iMzYxLjkyLDIyMS41MiAzMTAuOTEsMjAyLjczIDM2NC40OCwyMTEuOTYiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjM2OS43MCwxOTkuMzUgMzI1LjI5LDE2OC4wMCAzNzQuNjUsMTkwLjc5IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSIzODIuOTYsMTc5Ljk1IDM0OC4xOCwxMzguMTggMzg5Ljk1LDE3Mi45NiIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDAwLjc5LDE2NC42NSAzNzguMDAsMTE1LjI5IDQwOS4zNSwxNTkuNzAiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjQyMS45NiwxNTQuNDggNDEyLjczLDEwMC45MSA0MzEuNTIsMTUxLjkyIiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI0NDUuMDUsMTUwLjE0IDQ1MC4wMCw5Ni4wMCA0NTQuOTUsMTUwLjE0IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI0NjguNDgsMTUxLjkyIDQ4Ny4yNywxMDAuOTEgNDc4LjA0LDE1NC40OCIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNDkwLjY1LDE1OS43MCA1MjIuMDAsMTE1LjI5IDQ5OS4yMSwxNjQuNjUiIGZpbGw9IiNGRkVGMDAiLz48cG9seWdvbiBwb2ludHM9IjUxMC4wNSwxNzIuOTYgNTUxLjgyLDEzOC4xOCA1MTcuMDQsMTc5Ljk1IiBmaWxsPSIjRkZFRjAwIi8+PHBvbHlnb24gcG9pbnRzPSI1MjUuMzUsMTkwLjc5IDU3NC43MSwxNjguMDAgNTMwLjMwLDE5OS4zNSIgZmlsbD0iI0ZGRUYwMCIvPjxwb2x5Z29uIHBvaW50cz0iNTM1LjUyLDIxMS45NiA1ODkuMDksMjAyLjczIDUzOC4wOCwyMjEuNTIiIGZpbGw9IiNGRkVGMDAiLz48Y2lyY2xlIGN4PSI0NTAuMDAiIGN5PSIyNDAuMDAiIHI9IjkwLjAwIiBmaWxsPSIjRkZFRjAwIi8+PGNpcmNsZSBjeD0iNDUwLjAwIiBjeT0iMjQwLjAwIiByPSI3NS4wMCIgZmlsbD0iI0M4MTAyRSIvPjxjaXJjbGUgY3g9IjQ1MC4wMCIgY3k9IjI0MC4wMCIgcj0iNjAuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRUYwMCIgc3Ryb2tlLXdpZHRoPSIxMC41MCIvPjxsaW5lIHgxPSI0MDIuMzAiIHkxPSIyMTcuNTAiIHgyPSI0NzIuNTAiIHkyPSIyODcuNzAiIHN0cm9rZT0iI0ZGRUYwMCIgc3Ryb2tlLXdpZHRoPSI2Ljc1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNDI3LjUwIiB5MT0iMjg3LjcwIiB4Mj0iNDk3LjcwIiB5Mj0iMjE3LjUwIiBzdHJva2U9IiNGRkVGMDAiIHN0cm9rZS13aWR0aD0iNi43NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjQxNC45MCIgeTE9IjIwNC45MCIgeDI9IjQ4NS4xMCIgeTI9IjI3NS4xMCIgc3Ryb2tlPSIjRkZFRjAwIiBzdHJva2Utd2lkdGg9IjYuNzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI0MTQuOTAiIHkxPSIyNzUuMTAiIHgyPSI0ODUuMTAiIHkyPSIyMDQuOTAiIHN0cm9rZT0iI0ZGRUYwMCIgc3Ryb2tlLXdpZHRoPSI2Ljc1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNDI3LjUwIiB5MT0iMTkyLjMwIiB4Mj0iNDk3LjcwIiB5Mj0iMjYyLjUwIiBzdHJva2U9IiNGRkVGMDAiIHN0cm9rZS13aWR0aD0iNi43NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjQwMi4zMCIgeTE9IjI2Mi41MCIgeDI9IjQ3Mi41MCIgeTI9IjE5Mi4zMCIgc3Ryb2tlPSIjRkZFRjAwIiBzdHJva2Utd2lkdGg9IjYuNzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "chg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMEI1RjdBIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y0QkU0OSIgc3Ryb2tlLXdpZHRoPSIyLjYiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjIwIiByPSIzLjUiIGZpbGw9IiNGNEJFNDkiLz48L3N2Zz4=", "otk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDg5MUIyIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48cGF0aCBkPSJNMjUgMjBoMTBNMzAgMTV2MTAiIHN0cm9rZT0iI0Y0QkU0OSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L3N2Zz4=", "ota": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjQjkxQzFDIi8+PGNpcmNsZSBjeD0iMjUiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyOCIgY3k9IjIwIiByPSI4IiBmaWxsPSIjQjkxQzFDIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSIyMCIgcj0iMy41IiBmaWxsPSIjZmZmIi8+PC9zdmc+", "en": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDEyMTY5Ii8+PHBhdGggZD0iTTAgMGw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3Ii8+PHBhdGggZD0iTTAgMGw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI0M4MTAyRSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTMwIDB2NDBNMCAyMGg2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjExIi8+PHBhdGggZD0iTTMwIDB2NDBNMCAyMGg2MCIgc3Ryb2tlPSIjQzgxMDJFIiBzdHJva2Utd2lkdGg9IjYiLz48L3N2Zz4=", "ru": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeT0iMTMuMyIgd2lkdGg9IjYwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjMDAzOUE2Ii8+PHJlY3QgeT0iMjYuNiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjRDUyQjFFIi8+PC9zdmc+", "de": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjMDAwIi8+PHJlY3QgeT0iMTMuMyIgd2lkdGg9IjYwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjREQwMDAwIi8+PHJlY3QgeT0iMjYuNiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjRkZDRTAwIi8+PC9zdmc+", "fr": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAyMzk1Ii8+PHJlY3QgeD0iMjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjQwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIGZpbGw9IiNFRDI5MzkiLz48L3N2Zz4=", "es": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjQUExNTFCIi8+PHJlY3QgeT0iMTAiIHdpZHRoPSI2MCIgaGVpZ2h0PSIyMCIgZmlsbD0iI0YxQkYwMCIvPjwvc3ZnPg==", "it": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDA5MjQ2Ii8+PHJlY3QgeD0iMjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjQwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIGZpbGw9IiNDRTJCMzciLz48L3N2Zz4=", "ar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDA2QzM1Ii8+PHJlY3QgeD0iMTQiIHk9IjE2IiB3aWR0aD0iMzIiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSIxOCIgeT0iMjUiIHdpZHRoPSIyNCIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==", "fa": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjQiIGZpbGw9IiMyMzlGNDAiLz48cmVjdCB5PSIxMy4zIiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjYiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy40IiBmaWxsPSIjREEwMDAwIi8+PC9zdmc+", "ja": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMTEiIGZpbGw9IiNCQzAwMkQiLz48L3N2Zz4=", "ko": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iOSIgZmlsbD0iI0NEMkUzQSIvPjxwYXRoIGQ9Ik0yMSAyMGE5IDkgMCAwIDAgMTggMCA0LjUgNC41IDAgMCAxLTkgMCA0LjUgNC41IDAgMCAwLTkgMHoiIGZpbGw9IiMwMDQ3QTAiLz48L3N2Zz4=", "zh": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjREUyOTEwIi8+PGNpcmNsZSBjeD0iMTMiIGN5PSIxMSIgcj0iNC4yIiBmaWxsPSIjRkZERTAwIi8+PC9zdmc+", "hu": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjQiIGZpbGw9IiNDRDJBM0UiLz48cmVjdCB5PSIxMy4zIiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjYiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy40IiBmaWxsPSIjNDM2RjREIi8+PC9zdmc+", "mn": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjQzQyNzJGIi8+PHJlY3QgeD0iMjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzAxNTE5NyIvPjxyZWN0IHg9IjQwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIGZpbGw9IiNDNDI3MkYiLz48Y2lyY2xlIGN4PSIxMCIgY3k9IjE2IiByPSI0IiBmaWxsPSIjRjlDRjAyIi8+PC9zdmc+", "fi": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMTYiIHdpZHRoPSIxMCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzAwMzU4MCIvPjxyZWN0IHk9IjE1IiB3aWR0aD0iNjAiIGhlaWdodD0iMTAiIGZpbGw9IiMwMDM1ODAiLz48L3N2Zz4=", "pl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjZmZmIi8+PHJlY3QgeT0iMjAiIHdpZHRoPSI2MCIgaGVpZ2h0PSIyMCIgZmlsbD0iI0RDMTQzQyIvPjwvc3ZnPg==", "uk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDA1QkJCIi8+PHJlY3QgeT0iMjAiIHdpZHRoPSI2MCIgaGVpZ2h0PSIyMCIgZmlsbD0iI0ZGRDUwMCIvPjwvc3ZnPg==", "nl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjQiIGZpbGw9IiNBRTFDMjgiLz48cmVjdCB5PSIxMy4zIiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjYiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy40IiBmaWxsPSIjMjE0NjhCIi8+PC9zdmc+", "pt": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDA2NjAwIi8+PHJlY3QgeD0iMjQiIHdpZHRoPSIzNiIgaGVpZ2h0PSI0MCIgZmlsbD0iI0ZGMDAwMCIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMjAiIHI9IjYiIGZpbGw9IiNGRkNDMDAiLz48L3N2Zz4=", "sv": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDA2QUE3Ii8+PHJlY3QgeD0iMTYiIHdpZHRoPSI4IiBoZWlnaHQ9IjQwIiBmaWxsPSIjRkVDQzAwIi8+PHJlY3QgeT0iMTYiIHdpZHRoPSI2MCIgaGVpZ2h0PSI4IiBmaWxsPSIjRkVDQzAwIi8+PC9zdmc+", "el": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMEQ1RUFGIi8+PHJlY3QgeT0iOCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjUiIGZpbGw9IiNmZmYiLz48cmVjdCB5PSIxOCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjUiIGZpbGw9IiNmZmYiLz48cmVjdCB5PSIyOCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjUiIGZpbGw9IiNmZmYiLz48cmVjdCB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIGZpbGw9IiMwRDVFQUYiLz48cmVjdCB4PSI5IiB3aWR0aD0iNCIgaGVpZ2h0PSIyMiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjkiIHdpZHRoPSIyMiIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+PC9zdmc+", "ka": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSI0MCIgZmlsbD0iI0ZGMDAwMCIvPjxyZWN0IHk9IjE1IiB3aWR0aD0iNjAiIGhlaWdodD0iMTAiIGZpbGw9IiNGRjAwMDAiLz48L3N2Zz4=", "ady": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDA2QTM4Ii8+PHBhdGggZD0iTTE4IDI4TDQyIDE2TTQyIDI4TDE4IDE2TTMwIDMwVjE0IiBzdHJva2U9IiNGNEJFNDkiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"};
 
@@ -1967,7 +2015,7 @@
   async function translateAnyText(text, srcLang, dstLang) {
     const clean = cleanMatch(text);
     const strictSrc = inferStrictSourceLang(text, srcLang);
-    if (!clean || !dstLang || dstLang === 'all' || strictSrc === dstLang) return null;
+    if (!clean || clean.length < 2 || !dstLang || dstLang === 'all' || strictSrc === dstLang) return null;
 
     // 1) Çevrimdışı tam köprü + öğrenilen yerel bellek
     const bMap = await lookupBridgeConcepts(clean);
@@ -1982,19 +2030,7 @@
         learnTranslationToLocalBridge(text, strictSrc, gtx, dstLang);
         return { text: gtx, primary: gtx, alts: [gtx], source: 'Google Çeviri', strictSrc };
       }
-      const slG = GTX_CODE[strictSrc] || strictSrc, tlG = GTX_CODE[dstLang];
-      if (navigator.onLine && tlG) {
-        try {
-          const lr = await fetchWithTimeout(`https://lingva.ml/api/v1/${encodeURIComponent(slG)}/${encodeURIComponent(tlG)}/${encodeURIComponent(text)}`, 5000);
-          if (lr.ok) {
-            const ld = await lr.json();
-            if (ld && ld.translation && cleanMatch(ld.translation) !== clean) {
-              learnTranslationToLocalBridge(text, strictSrc, ld.translation, dstLang);
-              return { text: ld.translation, primary: ld.translation, alts: [ld.translation], source: 'Google Yedeği (Lingva)', strictSrc };
-            }
-          }
-        } catch (_) {}
-      }
+
       const mm = await translateMyMemory(text, strictSrc, dstLang);
       if (mm) {
         learnTranslationToLocalBridge(text, strictSrc, mm, dstLang);
@@ -2100,65 +2136,204 @@
     return out;
   }
 
+  // Harf hatası / klavye kayması / Kiril->Latin / ğ-g, ı-i, ş-s, ç-c, ö-o, ü-u, q-k hoşgörülü katlama
+  function foldLoose(s) {
+    let base = normText(s);
+    if (/[\u0400-\u04FF\u0600-\u06FF]/.test(base)) base = toTurkishPhonetic(base);
+    return base
+      .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o')
+      .replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[äə]/g, 'a').replace(/q/g, 'k')
+      .replace(/x/g, 'h').replace(/[ñň]/g, 'n').replace(/[ūw]/g, 'v').replace(/ý/g, 'y');
+  }
+
+  // yigit -> yiğit, guzel -> güzel, qoyaş -> koyaş, qigit -> yiğit çeşitlemelerini üretir
+  function buildDiacriticVariants(q) {
+    const swapMap = { g:['ğ'], ğ:['g'], i:['ı'], ı:['i'], c:['ç'], ç:['c'], s:['ş'], ş:['s'], o:['ö'], ö:['o'], u:['ü'], ü:['u'], k:['q'], q:['k','y'], e:['a','ä'], a:['e','ä'], h:['x'], n:['ñ'], v:['w','u'], d:['t'], t:['d'] };
+    const variants = new Set();
+    const folded = foldLoose(q);
+    if (folded && folded !== q) variants.add(folded);
+    for (let i = 0; i < Math.min(q.length, 10); i++) {
+      const alts = swapMap[q[i]];
+      if (!alts) continue;
+      for (const a of alts) {
+        const v = q.slice(0, i) + a + q.slice(i + 1);
+        if (v !== q) variants.add(v);
+      }
+    }
+    if (q.length >= 3 && q.length <= 12) {
+      const f = folded;
+      const gIdx = f.indexOf('g');
+      if (gIdx > 0) variants.add(f.slice(0, gIdx) + 'ğ' + f.slice(gIdx + 1));
+      if (q[0] === 'q' || q[0] === 'w' || q[0] === 'x') {
+        const rest = f.slice(1);
+        for (const lead of ['y', 'k', 'g', 't', 'h']) {
+          variants.add(lead + rest);
+          if (rest.includes('g')) variants.add(lead + rest.replace('g', 'ğ'));
+        }
+      }
+    }
+    return [...variants].slice(0, 14);
+  }
+
+  function editDistanceMax2(a, b) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 2) return 3;
+    if (a === b) return 0;
+    let prev = new Int16Array(lb + 1);
+    let curr = new Int16Array(lb + 1);
+    for (let j = 0; j <= lb; j++) prev[j] = j;
+    for (let i = 1; i <= la; i++) {
+      curr[0] = i;
+      let rowMin = i;
+      const ca = a.charCodeAt(i - 1);
+      for (let j = 1; j <= lb; j++) {
+        const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+        let v = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        if (i > 1 && j > 1 && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) {
+          v = Math.min(v, prev[j - 2] + 1);
+        }
+        curr[j] = v;
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > 2) return 3;
+      const tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[lb];
+  }
+
+  function isSubseqMatch(needle, hay) {
+    let i = 0;
+    for (let j = 0; j < hay.length && i < needle.length; j++) {
+      if (hay[j] === needle[i]) i++;
+    }
+    return i === needle.length;
+  }
+
   async function searchEntries(query, srcLang, dstLang, kind, includeMeaning, limit = 60) {
     const q = cleanMatch(query);
-    if (!q) return [];
+    if (!q) return { list: [], suggestions: [], fuzzyUsed: false };
+    const qFold = foldLoose(q);
     const results = [];
     const seen = new Set();
-    const pushUnique = (val) => {
+    let fuzzyUsed = false;
+
+    const pushUnique = (val, scoreBias = 0) => {
       const k = val.lang + '|' + val.tr + '|' + (val.meaning || '').slice(0, 36);
-      if (!seen.has(k)) { seen.add(k); results.push(val); }
+      if (!seen.has(k)) {
+        seen.add(k);
+        val._scoreBias = scoreBias;
+        results.push(val);
+      }
+    };
+
+    const runPrefixCursor = async (prefix, maxTake, bias) => {
+      if (!prefix) return;
+      await new Promise((resolve) => {
+        const st = db.transaction('entries', 'readonly').objectStore('entries');
+        const req = (srcLang && srcLang !== 'all')
+          ? st.index('lang_norm').openCursor(IDBKeyRange.bound([srcLang, prefix], [srcLang, prefix + '\uffff']))
+          : st.index('norm').openCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+        let scanned = 0, taken = 0;
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (!cur || taken >= maxTake || scanned >= 1200) { resolve(); return; }
+          scanned++;
+          const val = cur.value;
+          if (matchesKindFilter(val, kind)) { pushUnique(val, bias); taken++; }
+          cur.continue();
+        };
+        req.onerror = () => resolve();
+      });
     };
 
     // 0) Özel yerleşik sözlükler (Kısaltma, Yazım Yanlışları, Ölçüm, Eş Sesli, Mecaz, Eş/Zıt)
     for (const b of getBuiltinPoolForKind(kind, q)) {
       if (srcLang === 'all' || b.lang === srcLang || kind === 'yazim' || kind === 'kisaltma' || kind === 'olcum') {
-        pushUnique(b);
+        pushUnique(b, 0);
       }
     }
 
-    // 1) Hızlı indeks önek araması (milisaniyede)
+    // 1) Tam / önek indeks araması
     if (kind !== 'yazim') {
-      await new Promise((resolve, reject) => {
-        const st = db.transaction('entries', 'readonly').objectStore('entries');
-        const req = (srcLang && srcLang !== 'all')
-          ? st.index('lang_norm').openCursor(IDBKeyRange.bound([srcLang, q], [srcLang, q + '\uffff']))
-          : st.index('norm').openCursor(IDBKeyRange.bound(q, q + '\uffff'));
-        let scanned = 0;
-        req.onsuccess = (e) => {
-          const cur = e.target.result;
-          if (!cur || results.length >= limit * 2 || scanned >= 1500) { resolve(); return; }
-          scanned++;
-          const val = cur.value;
-          if (matchesKindFilter(val, kind)) pushUnique(val);
-          cur.continue();
-        };
-        req.onerror = () => reject(req.error);
-      });
+      await runPrefixCursor(q, limit, 0);
+
+      // 2) Harf / aksan / Kiril->Latin çeşitlemeleri (ör. yigit -> yiğit, йигит -> yiğit, qigit -> yiğit)
+      if (results.length < 10 && q.length >= 2) {
+        const variants = buildDiacriticVariants(q);
+        for (const v of variants) {
+          if (results.length >= limit) break;
+          const before = results.length;
+          await runPrefixCursor(v, 15, 2);
+          if (results.length > before) fuzzyUsed = true;
+        }
+      }
     }
 
+    // 3) Köprü eşleşmesi
     const bridgeMap = await lookupBridgeConcepts(q);
     if (srcLang !== 'all' && bridgeMap[srcLang] && results.length < 5) {
       for (const mappedWord of bridgeMap[srcLang].slice(0, 3)) {
         const mq = cleanMatch(mappedWord);
         if (!mq || mq === q) continue;
+        await runPrefixCursor(mq, 4, 1);
+      }
+    }
+
+    // 4) Hâlâ az sonuç varsa: Yakın Eşleşme + Kısa Harf Tamamlama (ör: "yğ" -> "yiğit", "yigt" -> "yiğit", "qigit" -> "yiğit")
+    if (results.length < 8 && qFold.length >= 2 && kind !== 'yazim') {
+      const scanLang = (srcLang && srcLang !== 'all') ? srcLang : 'tr';
+      const firstChar = q[0];
+      const candidates = [];
+
+      const scanRange = async (range, maxScan) => {
         await new Promise((resolve) => {
-          const req = db.transaction('entries', 'readonly').objectStore('entries')
-            .index('lang_norm').openCursor(IDBKeyRange.bound([srcLang, mq], [srcLang, mq + '\uffff']));
-          let got = 0;
+          const st = db.transaction('entries', 'readonly').objectStore('entries');
+          const req = st.index('lang_norm').openCursor(range);
+          let localScan = 0;
           req.onsuccess = (e) => {
             const cur = e.target.result;
-            if (!cur || got >= 3) { resolve(); return; }
-            const val = cur.value;
-            if (matchesKindFilter(val, kind)) { pushUnique(val); got++; }
+            if (!cur || localScan >= maxScan || candidates.length >= 25) { resolve(); return; }
+            localScan++;
+            const v = cur.value;
+            if (matchesKindFilter(v, kind) && v.norm && v.norm.length <= qFold.length + 7) {
+              const vf = foldLoose(v.norm);
+              if (vf === qFold) {
+                candidates.push({ v, d: 0 });
+              } else if (vf.startsWith(qFold)) {
+                candidates.push({ v, d: 1 });
+              } else if (qFold.length <= 4 && v.norm[0] === firstChar && isSubseqMatch(qFold, vf) && vf.length <= qFold.length + 4) {
+                candidates.push({ v, d: 1.5 });
+              } else if (qFold.length >= 3) {
+                const d = editDistanceMax2(qFold, vf);
+                if (d <= (qFold.length <= 4 ? 1 : 2)) candidates.push({ v, d: d + 1 });
+              }
+            }
             cur.continue();
           };
           req.onerror = () => resolve();
         });
+      };
+
+      if (firstChar) {
+        await scanRange(IDBKeyRange.bound([scanLang, firstChar], [scanLang, firstChar + '\uffff']), 5500);
+      }
+      if (candidates.length < 3 && qFold.length >= 4) {
+        const tail2 = qFold.slice(1, 3);
+        const tryLeads = ['y','k','g','b','d','s','t','a','e','h','m','c','ç','ş'];
+        for (const ld of tryLeads) {
+          if (ld === firstChar || candidates.length >= 12) continue;
+          await scanRange(IDBKeyRange.bound([scanLang, ld + tail2[0]], [scanLang, ld + tail2[0] + '\uffff']), 650);
+        }
+      }
+
+      if (candidates.length) {
+        fuzzyUsed = true;
+        candidates.sort((a, b) => a.d !== b.d ? a.d - b.d : a.v.tr.length - b.v.tr.length);
+        for (const c of candidates.slice(0, 20)) pushUnique(c.v, 3 + c.d);
       }
     }
 
-    // 2) Anlam içinde arama (kasmaması için max 8.000 satır tarama sınırı)
+    // 5) Anlam içinde arama (seçiliyse)
     if (results.length < 15 && includeMeaning && q.length >= 2) {
       let scanned = 0;
       const reWord = new RegExp('(^|[\\s,.;:()\\[\\]"])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[\\s,.;:()\\[\\]"])', 'i');
@@ -2170,7 +2345,7 @@
           if (!cur || results.length >= limit || scanned >= 8000) { resolve(); return; }
           scanned++;
           const val = cur.value;
-          if (matchesKindFilter(val, kind) && val.mNorm && reWord.test(val.mNorm)) pushUnique(val);
+          if (matchesKindFilter(val, kind) && val.mNorm && reWord.test(val.mNorm)) pushUnique(val, 5);
           cur.continue();
         };
         req.onerror = () => resolve();
@@ -2191,15 +2366,24 @@
       const tgt = (dstLang !== 'all' && bridgeMap[dstLang])
         ? bridgeMap[dstLang].join(', ')
         : Object.entries(bridgeMap).map(([c, a]) => `${c.toUpperCase()}: ${a[0]}`).slice(0, 4).join(' • ');
-      finalList.push({ lang: useLang, tr: head, norm: normText(head), meaning: tgt, kind: 'sozcuk', x: bridgeMap });
+      finalList.push({ lang: useLang, tr: head, norm: normText(head), meaning: tgt, kind: 'sozcuk', x: bridgeMap, _scoreBias: 1 });
     }
 
     finalList.sort((a, b) => {
-      const aE = a.norm === q ? 0 : (a.norm.startsWith(q) ? 1 : 2);
-      const bE = b.norm === q ? 0 : (b.norm.startsWith(q) ? 1 : 2);
+      const aE = a.norm === q ? 0 : (a.norm.startsWith(q) ? 1 : (a._scoreBias || 4));
+      const bE = b.norm === q ? 0 : (b.norm.startsWith(q) ? 1 : (b._scoreBias || 4));
       return aE !== bE ? aE - bE : a.tr.length - b.tr.length;
     });
-    return finalList.slice(0, limit);
+
+    const sliced = finalList.slice(0, limit);
+    const sugSet = [];
+    const seenSug = new Set();
+    for (const r of sliced) {
+      const low = normText(r.tr);
+      if (!seenSug.has(low)) { seenSug.add(low); sugSet.push(r.tr); }
+      if (sugSet.length >= 8) break;
+    }
+    return { list: sliced, suggestions: sugSet, fuzzyUsed };
   }
 
   // Kasma yapmayan hızlı ilgili deyim/atasözü araması (önek indeksi + max 3.500 sınır)
@@ -2400,7 +2584,7 @@
       const manUrl = /^https?:\/\//i.test(bInfo.manifest) ? bInfo.manifest : new URL(bInfo.manifest, dictBase).href;
       setProgress(true, '[Çeviri Köprüsü] Manifest okunuyor…', 4);
       const mr = await fetch(bust(manUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
-      if (!mr.ok) throw new Error(`HTTP ${mr.status} — Köprü dosyası GitHub'da bulunamadı: ${manUrl}`);
+      if (!mr.ok) throw new Error(mr.status === 404 ? `GitHub'da dict/kopru/ klasörü henüz yüklü değil. Bilgisayarındaki kopru_parca_01.jsonl.gz dosyasını sarı karttaki "📂 Bilgisayardan Yükle" ile tek tıkla kurabilirsin.` : `HTTP ${mr.status}`);
       const man = await mr.json();
       const parts = man.parts || [];
       if (!parts.length) throw new Error('Köprü manifestinde parça yok.');
@@ -2561,7 +2745,12 @@
     const installed = Object.values(state.localMeta).sort((a, b) => (a.lang === 'tr' ? -1 : b.lang === 'tr' ? 1 : (b.count || 0) - (a.count || 0)));
     const remoteCodes = (state.remoteIndex?.languages || []).map(l => l.lang);
     const turkicAll = [...new Set([...TURKIC_46.map(x => x.id), ...remoteCodes.filter(c => TURKIC_CODES.has(c))])];
-    const worldAll = [...new Set([...WORLD_LANG_CODES, ...remoteCodes.filter(c => !TURKIC_CODES.has(c)), ...installed.map(m => m.lang).filter(c => !TURKIC_CODES.has(c))])];
+    const eurasiaAll = [...new Set([...EURASIA_LANG_CODES, ...remoteCodes.filter(c => EURASIA_SET.has(c))])];
+    const otherWorldAll = [...new Set([
+      ...OTHER_WORLD_CODES,
+      ...remoteCodes.filter(c => !TURKIC_CODES.has(c) && !EURASIA_SET.has(c)),
+      ...installed.map(m => m.lang).filter(c => !TURKIC_CODES.has(c) && !EURASIA_SET.has(c))
+    ])];
 
     const makeOpt = (c) => {
       const cnt = state.localMeta[c]?.count;
@@ -2572,8 +2761,9 @@
     const fillSel = (el, includeAll, defaultVal) => {
       const prev = el.value;
       let html = includeAll ? `<option value="all">Tüm Diller (${installed.length} yüklü)</option>` : '';
-      html += '<optgroup label="Türk Dünyası (46 Bölge + Tarihsel)">' + turkicAll.map(makeOpt).join('') + '</optgroup>';
-      html += '<optgroup label="Dünya Dilleri">' + worldAll.map(makeOpt).join('') + '</optgroup>';
+      html += '<optgroup label="🌍 Türk Dünyası (46 Bölge + Tarihsel)">' + turkicAll.map(makeOpt).join('') + '</optgroup>';
+      html += '<optgroup label="🧭 Avrasya & Komşu Diller">' + eurasiaAll.map(makeOpt).join('') + '</optgroup>';
+      html += '<optgroup label="🌐 Diğer Dünya Dilleri">' + otherWorldAll.map(makeOpt).join('') + '</optgroup>';
       if (el.id === 'addLangSel') html += '<option value="__custom__">+ Başka Dil Kodu Yaz…</option>';
       el.innerHTML = html;
       if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
@@ -2596,7 +2786,7 @@
     const rBridge = state.remoteIndex?.bridge;
     if (rBridge || state.bridgeMeta) {
       const ok = !!state.bridgeMeta;
-      const upd = ok && rBridge && rBridge.version !== state.bridgeMeta.version;
+      const upd = ok && rBridge && Math.abs(Number(state.bridgeMeta.count || 0) - Number(rBridge.total || 0)) > 50;
       bSlot.innerHTML = `
         <div class="lang-card ${ok ? 'installed' : ''}" style="border-color:var(--gold);">
           <div class="row-between">
@@ -2604,7 +2794,7 @@
               <div class="lang-name">🔗 Çapraz Çeviri Köprüsü (10 Alternatifli — Tüm Diller)</div>
               <div class="lang-meta" style="margin-top:4px;">
                 ${rBridge ? `<span>${formatNum(rBridge.total)} çok dilli kavram</span><span>${formatMB(rBridge.bytes)}</span><span>${rBridge.parts || 1} parça</span>` : ''}
-                ${ok ? `<span style="color:var(--turq-bright);">Cihazda: <b>${formatNum(state.bridgeMeta.count)}</b> kavram ✓</span>` : '<span style="color:var(--gold);">GitHub dict/kopru yüklendiğinde tek tıkla iner</span>'}
+                ${ok ? `<span style="color:var(--turq-bright);">Cihazda: <b>${formatNum(state.bridgeMeta.count)}</b> kavram ✓</span>` : '<span style="color:var(--gold);">GitHub dict/kopru veya 📂 Bilgisayardan Yükle ile tek tıkla kurulur</span>'}
               </div>
             </div>
             <div class="lang-actions">
@@ -2646,23 +2836,19 @@
     const qLang = normText($('inpLangSearch')?.value || '');
 
     const turkicItems = TURKIC_46.map(b => ({
-      code: b.id, no: b.no, name: KNOWN_LANGS[b.id] || b.ad, kol: b.kol, kat: b.kat, merkez: b.merkez,
+      code: b.id, no: b.no, name: KNOWN_LANGS[b.id] || b.ad, kol: b.kol, bolge: TURKIC_BOLGE[b.id] || 'Türk Dünyası', kat: b.kat, merkez: b.merkez,
       remote: remoteMap[b.id] || null, local: state.localMeta[b.id] || null
     }));
     for (const [code, r] of Object.entries(remoteMap)) {
       if (TURKIC_CODES.has(code) && !turkicItems.some(x => x.code === code)) {
-        turkicItems.push({ code, no: 50, name: r.name || KNOWN_LANGS[code] || code, kol: 'Türk', kat: 'Dil Paketi', merkez: '', remote: r, local: state.localMeta[code] || null });
+        turkicItems.push({ code, no: 50, name: r.name || KNOWN_LANGS[code] || code, kol: 'Türk', bolge: 'Orta Asya & Türkistan', kat: 'Dil Paketi', merkez: '', remote: r, local: state.localMeta[code] || null });
       }
     }
 
     const filteredTurkic = turkicItems.filter(it => {
-      if (activeKolFilter !== 'all') {
-        if (activeKolFilter === 'Tarihsel') {
-          if (!['Oğur','Arğu','Tarihsel'].includes(it.kol)) return false;
-        } else if (it.kol !== activeKolFilter) return false;
-      }
+      if (activeKolFilter !== 'all' && it.bolge !== activeKolFilter && it.kol !== activeKolFilter) return false;
       if (qLang) {
-        const hay = normText(`${it.name} ${it.code} ${it.kol} ${it.merkez} ${it.kat}`);
+        const hay = normText(`${it.name} ${it.code} ${it.kol} ${it.bolge} ${it.merkez} ${it.kat}`);
         if (!hay.includes(qLang)) return false;
       }
       return true;
@@ -2691,9 +2877,9 @@
             ${badge}
           </div>
           <div class="lang-meta">
-            <span class="tag tag-kol">${esc(it.kol)}</span>
+            <span class="tag tag-kol">${esc(it.bolge)}</span>
+            <span>${esc(it.kol)}</span>
             ${it.merkez ? `<span>${esc(it.merkez)}</span>` : ''}
-            <span>Kod: <b>${esc(it.code)}</b></span>
           </div>
           <div class="lang-meta">
             ${r ? `<span>GitHub: <b>${formatNum(r.total)}</b> kayıt (${formatMB(r.bytes)})</span>` : '<span>GitHub paketi eklenince otomatik aktifleşir</span>'}
@@ -2707,54 +2893,70 @@
         </div>`;
     }).join('') : '<div class="muted">Aramana uyan Türk dili bulunamadı.</div>';
 
-    const worldCodes = [...new Set([
-      ...WORLD_LANG_CODES,
-      ...Object.keys(remoteMap).filter(c => !TURKIC_CODES.has(c)),
-      ...Object.keys(state.localMeta).filter(c => !TURKIC_CODES.has(c))
+    const buildWorldCards = (codes) => {
+      const list = codes.map(code => ({
+        code,
+        name: (remoteMap[code]?.name) || (state.localMeta[code]?.name) || KNOWN_LANGS[code] || code.toUpperCase(),
+        remote: remoteMap[code] || null,
+        local: state.localMeta[code] || null
+      })).filter(it => !qLang || normText(`${it.name} ${it.code}`).includes(qLang));
+      list.sort((a, b) => {
+        const aRank = a.local ? 0 : (a.remote ? 1 : 2);
+        const bRank = b.local ? 0 : (b.remote ? 1 : 2);
+        if (aRank !== bRank) return aRank - bRank;
+        return a.name.localeCompare(b.name, 'tr');
+      });
+      return {
+        count: list.length,
+        html: list.length ? list.map(it => {
+          const r = it.remote, l = it.local;
+          const inst = !!l && l.count > 0;
+          const upd = inst && r && (Math.abs(Number(l.count || 0) - Number(r.total || 0)) > 5);
+          const badge = inst
+            ? '<span class="tag tag-lang">Yüklü ✓</span>'
+            : (r ? '<span class="tag tag-sozcuk">İndirmeye Hazır</span>' : '<span class="tag tag-origin">Açık / Hazır</span>');
+          return `
+            <div class="lang-card ${inst ? 'installed' : ''}">
+              <div class="row-between">
+                <div class="lang-name">${flagImgHtml(it.code)}<span>${esc(it.name)}</span></div>
+                ${badge}
+              </div>
+              <div class="lang-meta">
+                <span>Kod: <b>${esc(it.code)}</b></span>
+                ${r ? `<span><b>${formatNum(r.total)}</b> kayıt (${formatMB(r.bytes)})</span>` : '<span>Çevrimiçi / eklenmeye açık</span>'}
+                ${inst ? `<span style="color:var(--turq-bright);">Cihazda: <b>${formatNum(l.count)}</b></span>` : ''}
+              </div>
+              <div class="lang-actions">
+                ${r ? `<button class="btn btn-sm" data-dl-lang="${esc(it.code)}" ${state.isDownloading ? 'disabled' : ''} type="button">${upd ? '🔄 Güncelle' : (inst ? '↻ Yenile' : '⬇️ İndir')}</button>` : ''}
+                <button class="btn btn-ghost btn-sm" data-use-lang="${esc(it.code)}" type="button">🔍 Seç</button>
+                ${inst ? `<button class="btn btn-danger btn-sm" data-del-lang="${esc(it.code)}" ${state.isDownloading ? 'disabled' : ''} type="button">🗑️ Sil</button>` : ''}
+              </div>
+            </div>`;
+        }).join('') : '<div class="muted">Eşleşen dil bulunamadı.</div>'
+      };
+    };
+
+    const eurasiaCodes = [...new Set([
+      ...EURASIA_LANG_CODES,
+      ...Object.keys(remoteMap).filter(c => EURASIA_SET.has(c)),
+      ...Object.keys(state.localMeta).filter(c => EURASIA_SET.has(c))
     ])];
-    const worldItems = worldCodes.map(code => ({
-      code,
-      name: (remoteMap[code]?.name) || (state.localMeta[code]?.name) || KNOWN_LANGS[code] || code.toUpperCase(),
-      remote: remoteMap[code] || null,
-      local: state.localMeta[code] || null
-    })).filter(it => !qLang || normText(`${it.name} ${it.code}`).includes(qLang));
+    const eBuilt = buildWorldCards(eurasiaCodes);
+    if ($('eurasiaCountLbl')) $('eurasiaCountLbl').textContent = String(eBuilt.count);
+    const eGrid = $('eurasiaLangGrid');
+    eGrid.innerHTML = eBuilt.html;
 
-    worldItems.sort((a, b) => {
-      const aRank = a.local ? 0 : (a.remote ? 1 : 2);
-      const bRank = b.local ? 0 : (b.remote ? 1 : 2);
-      if (aRank !== bRank) return aRank - bRank;
-      return a.name.localeCompare(b.name, 'tr');
-    });
-
-    if ($('worldCountLbl')) $('worldCountLbl').textContent = String(worldItems.length);
+    const otherWorldCodes = [...new Set([
+      ...OTHER_WORLD_CODES,
+      ...Object.keys(remoteMap).filter(c => !TURKIC_CODES.has(c) && !EURASIA_SET.has(c)),
+      ...Object.keys(state.localMeta).filter(c => !TURKIC_CODES.has(c) && !EURASIA_SET.has(c))
+    ])];
+    const wBuilt = buildWorldCards(otherWorldCodes);
+    if ($('worldCountLbl')) $('worldCountLbl').textContent = String(wBuilt.count);
     const wGrid = $('worldLangGrid');
-    wGrid.innerHTML = worldItems.length ? worldItems.map(it => {
-      const r = it.remote, l = it.local;
-      const inst = !!l && l.count > 0;
-      const upd = inst && r && (Math.abs(Number(l.count || 0) - Number(r.total || 0)) > 5);
-      const badge = inst
-        ? '<span class="tag tag-lang">Yüklü ✓</span>'
-        : (r ? '<span class="tag tag-sozcuk">İndirmeye Hazır</span>' : '<span class="tag tag-origin">Açık / Hazır</span>');
-      return `
-        <div class="lang-card ${inst ? 'installed' : ''}">
-          <div class="row-between">
-            <div class="lang-name">${flagImgHtml(it.code)}<span>${esc(it.name)}</span></div>
-            ${badge}
-          </div>
-          <div class="lang-meta">
-            <span>Kod: <b>${esc(it.code)}</b></span>
-            ${r ? `<span><b>${formatNum(r.total)}</b> kayıt (${formatMB(r.bytes)})</span>` : '<span>Çevrimiçi / eklenmeye açık</span>'}
-            ${inst ? `<span style="color:var(--turq-bright);">Cihazda: <b>${formatNum(l.count)}</b></span>` : ''}
-          </div>
-          <div class="lang-actions">
-            ${r ? `<button class="btn btn-sm" data-dl-lang="${esc(it.code)}" ${state.isDownloading ? 'disabled' : ''} type="button">${upd ? '🔄 Güncelle' : (inst ? '↻ Yenile' : '⬇️ İndir')}</button>` : ''}
-            <button class="btn btn-ghost btn-sm" data-use-lang="${esc(it.code)}" type="button">🔍 Seç</button>
-            ${inst ? `<button class="btn btn-danger btn-sm" data-del-lang="${esc(it.code)}" ${state.isDownloading ? 'disabled' : ''} type="button">🗑️ Sil</button>` : ''}
-          </div>
-        </div>`;
-    }).join('') : '<div class="muted">Aramana uyan dünya dili bulunamadı.</div>';
+    wGrid.innerHTML = wBuilt.html;
 
-    [tGrid, wGrid].forEach(grid => {
+    [tGrid, eGrid, wGrid].forEach(grid => {
       grid.querySelectorAll('[data-dl-lang]').forEach(b => b.addEventListener('click', () => {
         const info = state.remoteIndex?.languages?.find(x => x.lang === b.getAttribute('data-dl-lang'));
         if (info) downloadLanguage(info);
@@ -3355,8 +3557,10 @@
     $('btnClearSearch').classList.toggle('show', rawQ.length > 0);
     renderUnitConverter(state.kindFilter === 'olcum');
 
+    const sugBar = $('suggestBar');
     // Boş aramada özel bir sözlük seçiliyse (Atasözü, Deyim, Kısaltmalar, Yazım, Ölçüm, Eş Sesli, Mecaz, Zıt, Terim vb.) DOĞRUDAN LİSTELE!
     if (!rawQ) {
+      if (sugBar) { sugBar.className = 'suggest-bar'; sugBar.innerHTML = ''; }
       $('instantTranslateBanner').style.display = 'none';
       if (state.kindFilter === 'all') {
         $('dailyHomeBox').style.display = 'block';
@@ -3380,16 +3584,33 @@
 
     const t0 = performance.now();
     const searchQ = /[\u{10C00}-\u{10C4F}]/u.test(rawQ) ? fromYeniGokturk34(rawQ) : rawQ;
-    const list = await searchEntries(searchQ, srcLang, dstLang, state.kindFilter, $('chkSearchMeaning').checked, 50);
+    const searchOut = await searchEntries(searchQ, srcLang, dstLang, state.kindFilter, $('chkSearchMeaning').checked, 50);
     if (seq !== state.searchSeq) return;
+    const list = searchOut.list || [];
     const ms = Math.round(performance.now() - t0);
     state.currentResults = list;
     renderResultsList(list, ms);
+
+    if (sugBar) {
+      if (searchOut.suggestions && searchOut.suggestions.length) {
+        const lbl = searchOut.fuzzyUsed ? '💡 Bunları mı aradınız?' : '⚡ Tamamlama:';
+        sugBar.innerHTML = `<span class="suggest-lbl">${lbl}</span>` +
+          searchOut.suggestions.map(w => `<button class="suggest-pill" data-sug-w="${esc(w)}" type="button">${esc(w)}</button>`).join('');
+        sugBar.classList.add('show');
+        sugBar.querySelectorAll('[data-sug-w]').forEach(b => b.addEventListener('click', () => {
+          $('searchInput').value = b.getAttribute('data-sug-w');
+          runSearchNow();
+        }));
+      } else {
+        sugBar.className = 'suggest-bar';
+        sugBar.innerHTML = '';
+      }
+    }
     if (list.length && window.innerWidth >= 860) openEntryDetail(list[0], false);
 
     const banner = $('instantTranslateBanner');
     const strictSrc = inferStrictSourceLang(rawQ, srcLang);
-    if (dstLang && dstLang !== strictSrc) {
+    if (dstLang && dstLang !== strictSrc && rawQ.length >= 2) {
       banner.style.display = 'block';
       banner.innerHTML = `<div class="trans-hero"><div class="trans-hero-lbl"><span>${esc(KNOWN_LANGS[strictSrc] || strictSrc)} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)}</span></div><div class="muted">Çevriliyor…</div></div>`;
       const trRes = await translateAnyText(rawQ, strictSrc, dstLang);
@@ -3708,10 +3929,13 @@
     $('btnCancelDownload').addEventListener('click', () => { if (state.abortCtrl) state.abortCtrl.abort(); });
     $('btnDownloadAllMissing').addEventListener('click', async () => {
       if (!state.remoteIndex?.languages?.length) await loadRemoteIndex();
-      if (state.remoteIndex?.bridge && !state.bridgeMeta) await downloadBridge();
       const missing = (state.remoteIndex?.languages || []).filter(l => !state.localMeta[l.lang]);
-      if (!missing.length) { showStatus('Tüm diller zaten cihazında yüklü.'); return; }
-      if (!confirm(`${missing.length} eksik dil sırayla indirilecek. Devam edilsin mi?`)) return;
+      if (!missing.length) {
+        showStatus('✓ Hazır olan tüm diller zaten cihazında yüklü.' + (!state.bridgeMeta ? ' Köprü için sarı karttaki "📂 Bilgisayardan Yükle" düğmesini kullanabilirsin.' : ''));
+        return;
+      }
+      const totalMb = missing.reduce((s, x) => s + Number(x.bytes || 0), 0);
+      if (!confirm(`${missing.length} eksik dil indirilecek (${formatMB(totalMb)}). Devam edilsin mi?`)) return;
       for (const l of missing) if (!(await downloadLanguage(l))) break;
     });
     $('btnDownloadAllForce').addEventListener('click', async () => {
@@ -3723,16 +3947,21 @@
         return !loc || Math.abs(Number(loc.count || 0) - Number(l.total || 0)) > 5;
       });
       if (!changed.length) {
-        if (state.remoteIndex?.bridge && !state.bridgeMeta) {
-          await downloadBridge();
-        } else {
-          showStatus('✓ Tüm 13 dil zaten güncel (boşuna baştan indirmeye gerek yok). Tek bir dili yenilemek için kartındaki ↻ Yenile düğmesini kullan.');
-        }
+        showStatus(`✓ ${allReady.length} dilin tamamı zaten cihazında güncel! ` +
+          (!state.bridgeMeta ? 'Yalnızca Çeviri Köprüsü eksik — sarı karttan "📂 Bilgisayardan Yükle" ile kopru_parca_01.jsonl.gz seçebilirsin.' : 'Çeviri Köprüsü de yüklü ✓'));
         return;
       }
-      if (!confirm(`${changed.length} eksik/değişmiş dil indirilecek (zaten güncel olan ${allReady.length - changed.length} dil atlanır). Devam edilsin mi?`)) return;
-      if (state.remoteIndex?.bridge && !state.bridgeMeta) await downloadBridge();
+      const totalMb = changed.reduce((s, x) => s + Number(x.bytes || 0), 0);
+      if (!confirm(`${changed.length} eksik/değişmiş dil indirilecek (${formatMB(totalMb)}). Zaten güncel olan ${allReady.length - changed.length} dil atlanır. Devam edilsin mi?`)) return;
       for (const l of changed) if (!(await downloadLanguage(l))) break;
+    });
+
+    $('btnQuickStarter')?.addEventListener('click', async () => {
+      switchTab('diller');
+      if (!state.remoteIndex?.languages?.length) await loadRemoteIndex();
+      const picks = (state.remoteIndex?.languages || []).filter(l => (l.lang === 'tr' || l.lang === 'tt') && !state.localMeta[l.lang]);
+      if (!picks.length) { showStatus('✓ Türkçe ve Tatarca zaten cihazında yüklü.'); return; }
+      for (const l of picks) if (!(await downloadLanguage(l))) break;
     });
 
     $('selLevelLang').addEventListener('change', () => { state.drillIndex = 0; updateHeaderAndLevels(); renderDrillCard(); });
