@@ -462,6 +462,15 @@
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     }
 
+    
+    .dict-pos-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; font-size: 12.5px; }
+    .dict-pos-lbl { font-size: 10.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; background: var(--gold-soft); padding: 2px 7px; border-radius: 6px; }
+    .target-dict-box {
+      background: rgba(8, 34, 56, 0.72); border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 13px; padding: 11px 13px; margin-top: 12px;
+    }
+    .tr-sense-sub { display: block; margin-top: 4px; color: var(--turq-bright); font-size: 13px; font-weight: 600; }
+
     details.adv-box summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
@@ -786,11 +795,18 @@
           <button class="btn" id="btnRunFileImport" type="button" style="width:100%;">📥 Dosyayı Aktar</button>
           <div class="divider"></div>
           <div class="card-title" style="margin-bottom:6px;"><span>🛡️ Kişisel Veri Yedeği (Güncellemede Kaybolmaz)</span></div>
-          <div class="info-box" style="margin-top:0;margin-bottom:10px;font-size:12px;">
-            <b>📍 Bu Uygulama (Çevrimdışı HTML / PWA) Nereye Kaydolur?</b><br/>
-            • İndirdiğin 2,15 milyon sözlük tarayıcının yerel disk deposunda (<b>IndexedDB</b>) saklanır; ayrıca klasör aramana gerek yoktur ve internet kapalıyken de açılır.<br/>
-            • <b>"📲 Kur (HTML)"</b> ile kurduğunda Windows <b>Başlat Menüsü → ARI Sözlük</b> (ve <code>chrome://apps</code>) içine kısayol eklenir. Normal sekmede açmak istersen pencere sağ üstündeki <b>⋮ → Chrome'da aç</b> diyebilirsin; kısayolu kaldırsan bile sözlüklerin silinmez.
-          </div>
+          <details class="adv-box" style="margin-top:0;margin-bottom:10px;border-top:none;padding-top:0;">
+            <summary style="color:var(--turq-bright);">📍 Uygulamayı Bulamıyor musun? (Kısayol &amp; Çevrimdışı Rehber)</summary>
+            <div class="info-box" style="font-size:12px;">
+              • <b>Normal tarayıcıda kullanmak en kolayıdır:</b> GitHub adresini yer imlerine ekle; interneti tamamen kessen bile sayfa <code>sw.js</code> sayesinde çevrimdışı açılır ve 2,15 milyon kaydın tarayıcı diskinde (<b>IndexedDB</b>) hazır durur.<br/>
+              • <b>Masaüstü kısayolunu kurduysan ve yerini bulamıyorsan:</b> Windows <b>Başlat Menüsü → ARI Sözlük</b> diye aratabilir veya alttaki adresi kopyalayıp tarayıcı çubuğuna yapıştırabilirsin:<br/>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">
+                <button class="btn btn-ghost btn-sm" id="btnCopyChromeApps" type="button">📋 chrome://apps Kopyala</button>
+                <button class="btn btn-ghost btn-sm" id="btnCopyEdgeApps" type="button">📋 edge://apps Kopyala</button>
+              </div>
+              <div class="muted" style="font-size:11px;margin-top:6px;">Not: Ayrı pencereden normal sekmeye dönmek için pencere sağ üstündeki <b>⋮ → Tarayıcıda aç</b> diyebilir veya <b>Kaldır</b> ile kısayolu silebilirsin — sözlüklerin silinmez.</div>
+            </div>
+          </details>
           <div class="card-title" style="display:none;"></div>
           <div class="muted" style="font-size:12px;margin-bottom:8px;">Yıldızlıların, öğrendiklerin, elle eklediğin sözcüklerin ve ayarların tek JSON dosyasına yedeklenir; yeni cihazda tek tıkla geri yüklenir.</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -1963,24 +1979,59 @@
     try { return await fetch(url, { signal: ctrl.signal }); } finally { clearTimeout(t); }
   }
 
-  async function translateGtx(text, srcLang, dstLang) {
+  async function translateGtxRich(text, srcLang, dstLang) {
     if (cfg.offlineOnly || !navigator.onLine) return null;
     const tl = GTX_CODE[dstLang];
     if (!tl) return null;
     const sl = GTX_CODE[inferStrictSourceLang(text, srcLang)] || 'tr';
     if (sl === tl) return null;
     try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
-      const r = await fetchWithTimeout(url, 5500);
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=ex&q=${encodeURIComponent(text)}`;
+      const r = await fetchWithTimeout(url, 6000);
       if (r.ok) {
         const d = await r.json();
-        if (Array.isArray(d) && Array.isArray(d[0])) {
-          const out = d[0].map(seg => (Array.isArray(seg) ? seg[0] : '')).join('').trim();
-          if (out && cleanMatch(out) !== cleanMatch(text)) return out;
+        const primary = (Array.isArray(d) && Array.isArray(d[0]))
+          ? d[0].map(seg => (Array.isArray(seg) ? seg[0] : '')).join('').trim()
+          : '';
+        if (!primary || cleanMatch(primary) === cleanMatch(text)) return null;
+
+        const alts = [primary];
+        const dictGroups = [];
+        // d[1]: iki dilli sözlük grupları (ör: isim -> attempt, trial, test, essay, experiment)
+        if (Array.isArray(d[1])) {
+          for (const grp of d[1]) {
+            if (!Array.isArray(grp) || !Array.isArray(grp[1])) continue;
+            const pos = String(grp[0] || '').trim();
+            const terms = grp[1].map(x => String(x || '').trim()).filter(Boolean).slice(0, 8);
+            if (terms.length) {
+              dictGroups.push({ pos, terms });
+              for (const t of terms) {
+                if (alts.length < Math.max(cfg.altLimit, 8) && !alts.some(a => normText(a) === normText(t))) {
+                  alts.push(t);
+                }
+              }
+            }
+          }
         }
+        // d[13]: örnek cümleler
+        const examples = [];
+        if (Array.isArray(d[13]) && Array.isArray(d[13][0])) {
+          for (const exRow of d[13][0].slice(0, 4)) {
+            if (Array.isArray(exRow) && exRow[0]) {
+              const cleanEx = String(exRow[0]).replace(/<\/?b>/gi, '').trim();
+              if (cleanEx) examples.push(cleanEx);
+            }
+          }
+        }
+        return { primary, alts, dictGroups, examples };
       }
     } catch (_) {}
     return null;
+  }
+
+  async function translateGtx(text, srcLang, dstLang) {
+    const rich = await translateGtxRich(text, srcLang, dstLang);
+    return rich ? rich.primary : null;
   }
 
   async function translateMyMemory(text, srcLang, dstLang) {
@@ -2017,30 +2068,49 @@
     const strictSrc = inferStrictSourceLang(text, srcLang);
     if (!clean || clean.length < 2 || !dstLang || dstLang === 'all' || strictSrc === dstLang) return null;
 
-    // 1) Çevrimdışı tam köprü + öğrenilen yerel bellek
+    // 1) Çevrimdışı köprü + öğrenilen yerel bellek
     const bMap = await lookupBridgeConcepts(clean);
-    if (bMap[dstLang] && bMap[dstLang].length) {
-      return { text: bMap[dstLang].slice(0, cfg.altLimit).join(' • '), primary: bMap[dstLang][0], alts: bMap[dstLang].slice(0, cfg.altLimit), source: 'Çevrimdışı Köprü', strictSrc };
+    const offlineAlts = (bMap[dstLang] && bMap[dstLang].length) ? bMap[dstLang].slice(0, cfg.altLimit) : [];
+    // Eğer çevrimdışı köprüde 2+ karşılık varsa veya çevrimdışı kilit açıksa hemen dön
+    if (offlineAlts.length >= 2 || (offlineAlts.length && cfg.offlineOnly)) {
+      return { text: offlineAlts.join(' • '), primary: offlineAlts[0], alts: offlineAlts, dictGroups: [], examples: [], source: 'Çevrimdışı Köprü', strictSrc };
     }
 
-    // 2) Çevrimiçi (kilit kapalıysa): Google GTX -> Lingva (Google yedeği) -> MyMemory
+    // 2) Çevrimiçi (kilit kapalıysa): Google Çeviri (çoklu sözlük karşılıkları + örnek cümleler) -> MyMemory
     if (!cfg.offlineOnly) {
-      const gtx = await translateGtx(text, strictSrc, dstLang);
-      if (gtx) {
-        learnTranslationToLocalBridge(text, strictSrc, gtx, dstLang);
-        return { text: gtx, primary: gtx, alts: [gtx], source: 'Google Çeviri', strictSrc };
+      const gtx = await translateGtxRich(text, strictSrc, dstLang);
+      if (gtx && gtx.primary) {
+        const mergedAlts = [...offlineAlts];
+        for (const a of gtx.alts) {
+          if (mergedAlts.length < Math.max(cfg.altLimit, 8) && !mergedAlts.some(x => normText(x) === normText(a))) mergedAlts.push(a);
+        }
+        learnTranslationToLocalBridge(text, strictSrc, gtx.primary, dstLang);
+        return {
+          text: mergedAlts.slice(0, cfg.altLimit).join(' • '),
+          primary: mergedAlts[0],
+          alts: mergedAlts.slice(0, Math.max(cfg.altLimit, 8)),
+          dictGroups: gtx.dictGroups || [],
+          examples: gtx.examples || [],
+          source: offlineAlts.length ? 'Köprü + Google Sözlük' : 'Google Sözlük',
+          strictSrc
+        };
       }
 
       const mm = await translateMyMemory(text, strictSrc, dstLang);
       if (mm) {
         learnTranslationToLocalBridge(text, strictSrc, mm, dstLang);
-        return { text: mm, primary: mm, alts: [mm], source: 'Yedek Motor (MyMemory)', strictSrc };
+        const merged = offlineAlts.length ? [...new Set([...offlineAlts, mm])] : [mm];
+        return { text: merged.join(' • '), primary: merged[0], alts: merged, dictGroups: [], examples: [], source: 'Yedek Motor (MyMemory)', strictSrc };
       }
+    }
+
+    if (offlineAlts.length) {
+      return { text: offlineAlts.join(' • '), primary: offlineAlts[0], alts: offlineAlts, dictGroups: [], examples: [], source: 'Çevrimdışı Köprü', strictSrc };
     }
 
     // 3) Çevrimdışı kelime kelime köprü
     const wbw = await translateWordByWord(clean, dstLang);
-    if (wbw) return { text: wbw, primary: wbw, alts: [wbw], source: 'Çevrimdışı Sözcük Köprüsü', strictSrc };
+    if (wbw) return { text: wbw, primary: wbw, alts: [wbw], dictGroups: [], examples: [], source: 'Çevrimdışı Sözcük Köprüsü', strictSrc };
     return null;
   }
 
@@ -2054,6 +2124,33 @@
     const wbw = await translateWordByWord(clean, dstLang);
     if (wbw && cleanMatch(wbw) !== cleanMatch(primaryOut)) return { text: wbw, source: 'Sözcük Köprüsü Karşılığı' };
     return null;
+  }
+
+  // Hedef dilin cihazda yüklü kendi sözlüğünden (ör. 1,5M İngilizce / Tatarca / Azerice) anlam ve örnek cümle çeker!
+  async function lookupTargetDictEntries(words, dstLang, maxItems = 4) {
+    if (!dstLang || dstLang === 'all' || !state.localMeta[dstLang] || !Array.isArray(words) || !words.length) return [];
+    const found = [];
+    const seen = new Set();
+    for (const rawW of words.slice(0, 6)) {
+      const q = cleanMatch(rawW);
+      if (!q || q.length < 2) continue;
+      await new Promise((resolve) => {
+        const st = db.transaction('entries', 'readonly').objectStore('entries');
+        const req = st.index('lang_norm').openCursor(IDBKeyRange.only([dstLang, q]));
+        let got = 0;
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (!cur || got >= 2 || found.length >= maxItems) { resolve(); return; }
+          const v = cur.value;
+          const k = v.tr + '|' + (v.meaning || '').slice(0, 40);
+          if (v.meaning && !seen.has(k)) { seen.add(k); found.push(v); got++; }
+          cur.continue();
+        };
+        req.onerror = () => resolve();
+      });
+      if (found.length >= maxItems) break;
+    }
+    return found;
   }
 
   // ==================== ARAMA ====================
@@ -2570,47 +2667,152 @@
     }
   }
 
-  async function downloadBridge() {
-    const bInfo = state.remoteIndex?.bridge;
-    if (!bInfo) {
-      showStatus('GitHub deponda henüz dict/kopru klasörü bulunamadı; ari_sozluk_bolucu.py ile üretip yükledikten sonra tekrar dene.', true);
-      return false;
-    }
-    if (state.isDownloading) return false;
+  // Cihazda zaten yüklü dillerden (13 dil) sıfır hata ile yerel Çapraz Çeviri Köprüsü oluşturur
+  async function buildBridgeFromInstalled() {
+    if (state.isDownloading) { showStatus('Başka bir işlem sürüyor.', true); return false; }
     state.isDownloading = true;
     state.abortCtrl = new AbortController();
     try {
-      const dictBase = getDictBaseUrl();
-      const manUrl = /^https?:\/\//i.test(bInfo.manifest) ? bInfo.manifest : new URL(bInfo.manifest, dictBase).href;
-      setProgress(true, '[Çeviri Köprüsü] Manifest okunuyor…', 4);
-      const mr = await fetch(bust(manUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
-      if (!mr.ok) throw new Error(mr.status === 404 ? `GitHub'da dict/kopru/ klasörü henüz yüklü değil. Bilgisayarındaki kopru_parca_01.jsonl.gz dosyasını sarı karttaki "📂 Bilgisayardan Yükle" ile tek tıkla kurabilirsin.` : `HTTP ${mr.status}`);
-      const man = await mr.json();
-      const parts = man.parts || [];
-      if (!parts.length) throw new Error('Köprü manifestinde parça yok.');
+      setProgress(true, '[Çeviri Köprüsü] Cihazdaki yüklü dillerden köprü oluşturuluyor…', 8);
       await dbClearStore('bridge');
 
-      let inserted = 0;
-      const expected = Number(man.total || bInfo.total || 0);
-      for (let i = 0; i < parts.length; i++) {
-        const pf = typeof parts[i] === 'string' ? parts[i] : parts[i].file;
-        const pUrl = /^https?:\/\//i.test(pf) ? pf : new URL(pf, manUrl).href;
-        const basePct = 8 + (i / parts.length) * 90;
-        setProgress(true, `[Çeviri Köprüsü] (${i + 1}/${parts.length}) ${pf} indiriliyor…`, basePct);
-        const pr = await fetch(bust(pUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
-        if (!pr.ok) throw new Error(`HTTP ${pr.status} — ${pf} bulunamadı`);
-        const partBase = inserted;
-        inserted += await ingestStream(pr.body, pf.endsWith('.gz'), 'bridge', 'kopru', (c) => {
-          const cur = partBase + c;
-          const pct = expected > 0 ? Math.min(99, 8 + (cur / expected) * 90) : basePct + 8;
-          setProgress(true, `[Çeviri Köprüsü] (${i + 1}/${parts.length}) — ${formatNum(cur)} kavram`, pct);
-        });
+      const mapByKey = new Map();
+      const addLink = (keyWord, langCode, targetWord) => {
+        const k = cleanMatch(keyWord);
+        const tw = String(targetWord || '').trim();
+        if (!k || k.length < 2 || !tw) return;
+        let obj = mapByKey.get(k);
+        if (!obj) { obj = {}; mapByKey.set(k, obj); }
+        const arr = obj[langCode] || (obj[langCode] = []);
+        if (arr.length < 10 && !arr.includes(tw)) arr.push(tw);
+      };
+
+      // 1) Yerleşik temel Türk + Dünya kavramları
+      for (const c of BUILTIN_CONCEPTS) {
+        const k = (c.m.tr && c.m.tr[0]) || Object.values(c.m)[0][0];
+        for (const [lc, arr] of Object.entries(c.m)) {
+          for (const w of arr) addLink(k, lc, w);
+        }
       }
-      await dbPut('meta', { lang: '_bridge', name: 'Çapraz Çeviri Köprüsü', count: inserted, version: man.version || '', bytes: bInfo.bytes || 0, updatedAt: Date.now() });
+
+      // 2) Cihazda yüklü sözlük kayıtlarının içindeki x, tt, en alanlarını tara (en fazla 250.000 kayıt -> hızlı & akıcı)
+      const scanLangs = Object.keys(state.localMeta).filter(l => l !== 'en'); // Önce Türk dilleri & TR & RU
+      let scanned = 0;
+      for (let li = 0; li < scanLangs.length; li++) {
+        const lc = scanLangs[li];
+        const basePct = 10 + (li / Math.max(1, scanLangs.length)) * 55;
+        setProgress(true, `[Çeviri Köprüsü] ${KNOWN_LANGS[lc] || lc} taranıyor… (${formatNum(mapByKey.size)} kavram)`, basePct);
+        await new Promise((resolve) => {
+          const st = db.transaction('entries', 'readonly').objectStore('entries');
+          const req = st.index('lang').openCursor(IDBKeyRange.only(lc));
+          let localCnt = 0;
+          req.onsuccess = (e) => {
+            const cur = e.target.result;
+            if (!cur || localCnt >= 65000 || (state.abortCtrl && state.abortCtrl.signal.aborted)) { resolve(); return; }
+            localCnt++; scanned++;
+            const v = cur.value;
+            if (v.x && typeof v.x === 'object') {
+              addLink(v.tr, v.lang, v.tr);
+              for (const [tl, arr] of Object.entries(v.x)) {
+                if (Array.isArray(arr)) for (const w of arr.slice(0, 6)) addLink(v.tr, tl, w);
+              }
+            }
+            if (v.tt) {
+              addLink(v.tr, v.lang, v.tr);
+              addLink(v.tr, 'tt', v.tt_l ? `${v.tt} (${v.tt_l})` : v.tt);
+            }
+            if (v.en) {
+              addLink(v.tr, v.lang, v.tr);
+              addLink(v.tr, 'en', v.en);
+            }
+            cur.continue();
+          };
+          req.onerror = () => resolve();
+        });
+        await new Promise(r => setTimeout(r, 0));
+      }
+
+      // 3) IndexedDB bridge deposuna 400'lük güvenli dilimlerle yaz
+      const entries = [...mapByKey.entries()];
+      let inserted = 0;
+      for (let i = 0; i < entries.length; i += 400) {
+        if (state.abortCtrl && state.abortCtrl.signal.aborted) throw new DOMException('İptal edildi', 'AbortError');
+        const slice = entries.slice(i, i + 400);
+        const batch = [];
+        for (const [k, m] of slice) {
+          const rec = prepareBridgeRecord({ k, m });
+          if (rec) batch.push(rec);
+        }
+        if (batch.length) {
+          await dbInsertBatch('bridge', batch);
+          inserted += batch.length;
+        }
+        const pct = 68 + (i / Math.max(1, entries.length)) * 30;
+        setProgress(true, `[Çeviri Köprüsü] Kaydediliyor… (${formatNum(inserted)} kavram)`, pct);
+        await new Promise(r => setTimeout(r, 0));
+      }
+
+      await dbPut('meta', { lang: '_bridge', name: 'Yerel Çeviri Köprüsü', count: inserted, version: 'auto_' + Date.now(), bytes: 0, updatedAt: Date.now() });
       await refreshLocalState();
       setProgress(false);
-      showStatus(`Çapraz Çeviri Köprüsü kuruldu — ${formatNum(inserted)} çok dilli kavram çevrimdışı hazır.`);
+      showStatus(`✓ Çeviri Köprüsü cihazındaki dillerden otomatik kuruldu — ${formatNum(inserted)} çok dilli kavram çevrimdışı hazır!`);
       return true;
+    } catch (err) {
+      setProgress(false);
+      showStatus(err.name === 'AbortError' ? 'Köprü kurulumu durduruldu.' : 'Köprü oluşturma hatası: ' + err.message, true);
+      return false;
+    } finally {
+      state.isDownloading = false; state.abortCtrl = null; renderLanguageCards();
+    }
+  }
+
+  async function downloadBridge() {
+    if (state.isDownloading) { showStatus('Başka bir indirme sürüyor — bitmesini bekle veya ⏹ Durdur\'a bas.', true); return false; }
+    const bInfo = state.remoteIndex?.bridge;
+    if (!bInfo) return await buildBridgeFromInstalled();
+
+    state.isDownloading = true;
+    state.abortCtrl = new AbortController();
+    let fallbackToAuto = false;
+    try {
+      const dictBase = getDictBaseUrl();
+      const manUrl = /^https?:\/\//i.test(bInfo.manifest) ? bInfo.manifest : new URL(bInfo.manifest, dictBase).href;
+      setProgress(true, '[Çeviri Köprüsü] GitHub kontrol ediliyor…', 4);
+      const mr = await fetch(bust(manUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
+      if (mr.status === 404) {
+        // GitHub'da dict/kopru/ klasörü henüz yoksa kullanıcıyı 404'te bırakma — cihazdaki dillerden otomatik köprü kur!
+        fallbackToAuto = true;
+      } else if (!mr.ok) {
+        throw new Error(`HTTP ${mr.status}`);
+      } else {
+        const man = await mr.json();
+        const parts = man.parts || [];
+        if (!parts.length) { fallbackToAuto = true; }
+        else {
+          await dbClearStore('bridge');
+          let inserted = 0;
+          const expected = Number(man.total || bInfo.total || 0);
+          for (let i = 0; i < parts.length; i++) {
+            const pf = typeof parts[i] === 'string' ? parts[i] : parts[i].file;
+            const pUrl = /^https?:\/\//i.test(pf) ? pf : new URL(pf, manUrl).href;
+            const basePct = 10 + (i / parts.length) * 88;
+            setProgress(true, `[Çeviri Köprüsü] (${i + 1}/${parts.length}) ${pf} indiriliyor…`, basePct);
+            const pr = await fetch(bust(pUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
+            if (!pr.ok) throw new Error(`HTTP ${pr.status} — ${pf} bulunamadı`);
+            const partBase = inserted;
+            inserted += await ingestStream(pr.body, pf.endsWith('.gz'), 'bridge', 'kopru', (c) => {
+              const cur = partBase + c;
+              const pct = expected > 0 ? Math.min(99, 10 + (cur / expected) * 88) : basePct + 8;
+              setProgress(true, `[Çeviri Köprüsü] (${i + 1}/${parts.length}) — ${formatNum(cur)} kavram`, pct);
+            });
+          }
+          await dbPut('meta', { lang: '_bridge', name: 'Çapraz Çeviri Köprüsü', count: inserted, version: man.version || '', bytes: bInfo.bytes || 0, updatedAt: Date.now() });
+          await refreshLocalState();
+          setProgress(false);
+          showStatus(`✓ Çapraz Çeviri Köprüsü GitHub'dan kuruldu — ${formatNum(inserted)} çok dilli kavram çevrimdışı hazır.`);
+          return true;
+        }
+      }
     } catch (err) {
       setProgress(false);
       showStatus(err.name === 'AbortError' ? 'Köprü indirme durduruldu.' : 'Köprü hatası: ' + err.message, true);
@@ -2618,6 +2820,10 @@
     } finally {
       state.isDownloading = false; state.abortCtrl = null; renderLanguageCards();
     }
+    if (fallbackToAuto) {
+      return await buildBridgeFromInstalled();
+    }
+    return false;
   }
 
   async function downloadLanguage(langInfo) {
@@ -2638,10 +2844,11 @@
       if (!parts.length) throw new Error('Manifest içinde parça yok.');
 
       const oldCount = Number(state.localMeta[lang]?.count || 0);
+      const startDlPct = oldCount > 0 ? 20 : 5;
       if (oldCount > 0) {
-        setProgress(true, `[${langName}] Eski kayıtlar temizleniyor (0 / ${formatNum(oldCount)})…`, 5);
+        setProgress(true, `[${langName}] Eski kayıtlar temizleniyor (0 / ${formatNum(oldCount)})…`, 3);
         await dbDeleteLanguage(lang, true, (delCnt) => {
-          const dPct = Math.min(18, 4 + (delCnt / Math.max(1, oldCount)) * 14);
+          const dPct = Math.min(20, 3 + (delCnt / Math.max(1, oldCount)) * 17);
           setProgress(true, `[${langName}] Eski kayıtlar temizleniyor (${formatNum(delCnt)} / ${formatNum(oldCount)})…`, dPct);
         });
       }
@@ -2651,14 +2858,15 @@
       for (let i = 0; i < parts.length; i++) {
         const partFile = typeof parts[i] === 'string' ? parts[i] : parts[i].file;
         const partUrl = /^https?:\/\//i.test(partFile) ? partFile : new URL(partFile, manUrl).href;
-        const basePct = 8 + (i / parts.length) * 90;
+        const span = 99 - startDlPct;
+        const basePct = startDlPct + (i / parts.length) * span;
         setProgress(true, `[${langName}] (${i + 1}/${parts.length}) indiriliyor…`, basePct);
         const pResp = await fetch(bust(partUrl), { cache: 'no-store', signal: state.abortCtrl.signal });
         if (!pResp.ok) throw new Error(`HTTP ${pResp.status} — ${partFile}`);
         const partBase = insertedTotal;
         insertedTotal += await ingestStream(pResp.body, partFile.toLowerCase().endsWith('.gz'), 'entries', lang, (sub) => {
           const cur = partBase + sub;
-          const pct = expected > 0 ? Math.min(99, 8 + (cur / expected) * 90) : basePct + 5;
+          const pct = expected > 0 ? Math.min(99, startDlPct + (cur / expected) * span) : Math.min(99, basePct + 4);
           setProgress(true, `[${langName}] (${i + 1}/${parts.length}) — ${formatNum(cur)} kayıt`, pct);
         });
       }
@@ -2798,14 +3006,16 @@
               </div>
             </div>
             <div class="lang-actions">
-              ${rBridge ? `<button class="btn btn-gold btn-sm" id="btnDlBridge" ${state.isDownloading ? 'disabled' : ''} type="button">${upd ? '🔄 Güncelle' : (ok ? '↻ Yenile' : '⬇️ Köprüyü İndir')}</button>` : ''}
+              <button class="btn btn-ok btn-sm" id="btnAutoBuildBridge" ${state.isDownloading ? 'disabled' : ''} type="button">⚡ Cihazdaki Dillerden Kur</button>
+              ${rBridge ? `<button class="btn btn-gold btn-sm" id="btnDlBridge" ${state.isDownloading ? 'disabled' : ''} type="button">${upd ? '🔄 Güncelle' : (ok ? '↻ Yenile' : '⬇️ GitHub'dan İndir')}</button>` : ''}
               <label class="btn btn-ghost btn-sm" style="cursor:pointer;margin:0;">
-                📂 Bilgisayardan Yükle
+                📂 Dosya Seç (.gz)
                 <input type="file" id="fileLocalBridge" accept=".gz,.jsonl" style="display:none;" />
               </label>
             </div>
           </div>
         </div>`;
+      $('btnAutoBuildBridge')?.addEventListener('click', buildBridgeFromInstalled);
       $('btnDlBridge')?.addEventListener('click', downloadBridge);
       $('fileLocalBridge')?.addEventListener('change', async (e) => {
         const f = e.target.files?.[0];
@@ -2958,8 +3168,14 @@
 
     [tGrid, eGrid, wGrid].forEach(grid => {
       grid.querySelectorAll('[data-dl-lang]').forEach(b => b.addEventListener('click', () => {
-        const info = state.remoteIndex?.languages?.find(x => x.lang === b.getAttribute('data-dl-lang'));
-        if (info) downloadLanguage(info);
+        const code = b.getAttribute('data-dl-lang');
+        const info = state.remoteIndex?.languages?.find(x => x.lang === code);
+        if (!info) return;
+        const loc = state.localMeta[code];
+        if (loc && loc.count > 100000 && Math.abs(Number(loc.count) - Number(info.total || 0)) <= 5) {
+          if (!confirm(`${info.name || code} zaten cihazında tam yüklü (${formatNum(loc.count)} kayıt). Baştan silip yeniden indirmek 1-2 dakika sürer; yine de yenilensin mi?`)) return;
+        }
+        downloadLanguage(info);
       }));
       grid.querySelectorAll('[data-use-lang]').forEach(b => b.addEventListener('click', () => {
         const code = b.getAttribute('data-use-lang');
@@ -3187,12 +3403,17 @@
         </div>
       ` : ''}
 
-      <div class="card-title" style="margin-top:6px;"><span>Anlamlar</span></div>
-      <ul class="sense-list">
+      <div id="targetDictSlot"></div>
+
+      <div class="card-title" style="margin-top:10px;">
+        <span>Anlamlar (${esc(KNOWN_LANGS[item.lang] || item.lang)})</span>
+        ${dstLang && dstLang !== item.lang ? `<button class="btn btn-ghost btn-sm" id="btnTranslateSenses" type="button" style="padding:3px 9px;font-size:11px;">🌐 Anlamları ${esc(KNOWN_LANGS[dstLang] || dstLang)} Diline Çevir</button>` : ''}
+      </div>
+      <ul class="sense-list" id="detSenseList">
         ${senses.map((s, idx) => {
           const mPos = s.match(/^\[([^\]]+)\]\s*(.*)$/);
           const body = mPos ? `<span class="pos-pill">${esc(mPos[1])}</span>${esc(mPos[2])}` : esc(s);
-          return `<li class="sense-item"><span class="sense-num">${idx + 1}—</span>${body}</li>`;
+          return `<li class="sense-item" data-sense-i="${idx}"><span class="sense-num">${idx + 1}—</span>${body}<span class="tr-sense-sub" id="senseTr_${idx}"></span></li>`;
         }).join('')}
       </ul>
 
@@ -3267,23 +3488,83 @@
       ` : ''}
     `;
 
+    const renderTargetDictCard = async (candidateWords, extraExamples = [], dictGroups = []) => {
+      const tSlot = $('targetDictSlot');
+      if (!tSlot || !dstLang || dstLang === item.lang) return;
+      const localHits = await lookupTargetDictEntries(candidateWords, dstLang, 4);
+      if (state.selectedEntry !== item) return;
+      if (!localHits.length && !extraExamples.length && !dictGroups.length) return;
+      const dstName = KNOWN_LANGS[dstLang] || dstLang;
+      tSlot.innerHTML = `
+        <div class="target-dict-box">
+          <div class="card-title" style="margin-bottom:6px;">
+            <span>📖 ${flagImgHtml(dstLang)} ${esc(dstName)} Sözlük Anlamları &amp; Örnek Cümleler</span>
+          </div>
+          ${dictGroups.length ? dictGroups.slice(0, 4).map(g => `
+            <div class="dict-pos-row">
+              <span class="dict-pos-lbl">${esc(g.pos || 'karşılık')}</span>
+              ${g.terms.slice(0, 7).map(t => `<button class="chip chip-sm clickable" data-tdict-say="${esc(t)}" type="button">🔊 ${esc(t)}</button>`).join('')}
+            </div>`).join('') : ''}
+          ${localHits.length ? `
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              ${localHits.map(h => `
+                <div class="sense-item" style="border-left-color:var(--gold);">
+                  <b style="color:#fff;">${esc(h.tr)}</b>
+                  <span class="muted" style="font-size:11px;margin-left:6px;">(${esc(dstName)} yerel sözlük)</span>
+                  <div style="margin-top:3px;font-size:13px;">${esc(h.meaning)}</div>
+                  ${h.ex ? `<div style="margin-top:4px;font-size:12px;color:#fde68a;">“${esc(h.ex)}”</div>` : ''}
+                </div>`).join('')}
+            </div>` : ''}
+          ${extraExamples.length ? `
+            <div style="margin-top:8px;">
+              <div class="muted" style="font-size:11px;font-weight:700;margin-bottom:4px;">ÖRNEK KULLANIMLAR:</div>
+              ${extraExamples.slice(0, 3).map(ex => `<div class="quote-box" style="margin-top:5px;">“${esc(ex)}”</div>`).join('')}
+            </div>` : ''}
+        </div>`;
+      tSlot.querySelectorAll('[data-tdict-say]').forEach(b => b.addEventListener('click', () => speakWord(b.getAttribute('data-tdict-say'), dstLang)));
+    };
+
     const runOnlineLookup = async () => {
       const box = $('transHeroWords');
       if (!box) return;
       if (cfg.offlineOnly) { box.innerHTML = '<span class="muted" style="font-size:13px;">Tam Çevrimdışı Kilit açık.</span>'; return; }
-      box.innerHTML = '<span class="muted" style="font-size:13px;">Çevriliyor…</span>';
+      box.innerHTML = '<span class="muted" style="font-size:13px;">Karşılıklar ve sözlük anlamları getiriliyor…</span>';
       const res = await translateAnyText(item.tr, item.lang, dstLang);
       if (state.selectedEntry !== item) return;
-      if (res && res.text) {
+      if (res && res.alts && res.alts.length) {
         const phon = !pickNativeVoice(dstLang) ? `<div class="phonetic-hint" style="width:100%;">Okunuş: ${esc(toTurkishPhonetic(res.primary))}</div>` : '';
-        box.innerHTML = `<span class="trans-pill" id="onlineSayPill">🔊 ${esc(res.text)}</span>${phon}`;
-        $('onlineSayPill')?.addEventListener('click', () => speakWord(res.primary, dstLang));
+        box.innerHTML = res.alts.slice(0, Math.max(cfg.altLimit, 6)).map(a =>
+          `<span class="trans-pill" data-dyn-say="${esc(a)}">🔊 ${esc(a)}</span>`
+        ).join('') + phon;
+        box.querySelectorAll('[data-dyn-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-dyn-say'), dstLang)));
+        renderTargetDictCard(res.alts, res.examples || [], res.dictGroups || []);
       } else {
         box.innerHTML = '<span class="muted" style="font-size:13px;">Karşılık bulunamadı.</span>';
       }
     };
-    if (dstLang && dstLang !== item.lang && !targetHits.length && !cfg.offlineOnly) runOnlineLookup();
+    if (dstLang && dstLang !== item.lang) {
+      if (targetHits.length) {
+        renderTargetDictCard(targetHits, [], []);
+        if (!cfg.offlineOnly && targetHits.length < 3) runOnlineLookup();
+      } else if (!cfg.offlineOnly) {
+        runOnlineLookup();
+      }
+    }
     $('btnOnlineTr')?.addEventListener('click', runOnlineLookup);
+    $('btnTranslateSenses')?.addEventListener('click', async () => {
+      if (cfg.offlineOnly) { showStatus('Anlam çevirisi için Tam Çevrimdışı Kilidi kapat.', true); return; }
+      const btn = $('btnTranslateSenses');
+      btn.disabled = true; btn.textContent = '⏳ Çevriliyor…';
+      try {
+        for (let i = 0; i < Math.min(senses.length, 5); i++) {
+          const cleanS = senses[i].replace(/^\[[^\]]+\]\s*/, '');
+          const trS = await translateGtx(cleanS, item.lang, dstLang);
+          const el = $('senseTr_' + i);
+          if (el && trS) el.textContent = `➔ ${trS}`;
+        }
+        btn.textContent = '✓ Çevrildi';
+      } finally { btn.disabled = false; }
+    });
 
     detailBox.querySelectorAll('[data-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-say'), el.getAttribute('data-say-lang'))));
     detailBox.querySelectorAll('[data-sis-word]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-sis-word'), el.getAttribute('data-sis-lang'))));
@@ -3631,6 +3912,11 @@
             <div class="trans-hero-words">
               ${trRes.alts.map(a => `<span class="trans-pill" data-inst-say="${esc(a)}">🔊 ${esc(a)}</span>`).join('')}
             </div>
+            ${trRes.dictGroups && trRes.dictGroups.length ? trRes.dictGroups.slice(0, 3).map(g => `
+              <div class="dict-pos-row">
+                <span class="dict-pos-lbl">${esc(g.pos || 'anlam')}</span>
+                <span style="color:var(--silver);font-size:12.5px;">${esc(g.terms.slice(0, 6).join(', '))}</span>
+              </div>`).join('') : ''}
             ${phon ? `<div class="phonetic-hint">Okunuş: ${esc(phon)}</div>` : ''}
             ${backTxt ? `<div class="back-check-hint">↺ Geri Doğrulama (${esc(KNOWN_LANGS[strictSrc] || strictSrc)}): ${esc(backTxt)}</div>` : ''}
             <div id="instantAltSlot"></div>
@@ -4035,6 +4321,8 @@
       showStatus('Yerel sözlük belleği sıfırlandı.');
     });
     $('btnClearHistory').addEventListener('click', async () => { await dbClearStore('history'); await refreshLocalState(); });
+    $('btnCopyChromeApps')?.addEventListener('click', () => copyTextUniversal('chrome://apps', 'chrome://apps kopyalandı — tarayıcı adres çubuğuna yapıştır'));
+    $('btnCopyEdgeApps')?.addEventListener('click', () => copyTextUniversal('edge://apps', 'edge://apps kopyalandı — Edge adres çubuğuna yapıştır'));
     $('btnExportStars').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state.stars.map(s => s.item), null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ari_yildizli_defter.json'; a.click();

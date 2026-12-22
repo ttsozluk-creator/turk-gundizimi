@@ -1,5 +1,5 @@
 // ARI Sözlük — Çevrimdışı PWA Hizmet Çalışanı (sw.js)
-const CACHE_NAME = 'ari-sozluk-shell-v5';
+const CACHE_NAME = 'ari-sozluk-shell-v6';
 const SHELL_FILES = [
   './',
   './index.html',
