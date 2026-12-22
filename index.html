@@ -498,6 +498,30 @@
     .chat-bubble.fresh { border-color: var(--turq-bright); box-shadow: 0 0 18px rgba(67, 235, 255, 0.22); }
     .idiom-tr-sub { font-size: 12.5px; color: var(--turq-bright); font-weight: 700; margin-top: 4px; }
 
+    
+    .dual-sub {
+      display: block; width: 100%; margin-top: 5px; padding: 6px 9px;
+      border-radius: 9px; background: rgba(4, 16, 28, 0.72);
+      border-left: 3px solid var(--gold); font-size: 14px; font-weight: 700;
+      color: #fde68a; line-height: 1.4; cursor: pointer;
+    }
+    .dual-sub b { color: var(--turq-bright); font-size: 11px; text-transform: uppercase; margin-right: 6px; letter-spacing: 0.3px; }
+    .chat-idiom-box {
+      margin-top: 7px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(244, 190, 73, 0.09); border: 1px solid rgba(244, 190, 73, 0.42);
+      font-size: 12.5px; color: #fef3c7; line-height: 1.48;
+    }
+    .abc-subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .hist-tbl-wrap { max-height: 54vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .hist-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .hist-tbl th { position: sticky; top: 0; background: #0c2740; color: var(--turq-bright); padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--line-strong); font-size: 11px; }
+    .hist-tbl td { padding: 6px; border-bottom: 1px solid rgba(56, 211, 232, 0.12); color: var(--text); }
+    .hist-tbl tr:nth-child(even) td { background: rgba(4, 16, 28, 0.42); }
+    .phrase-del-btn {
+      float: right; border: none; background: rgba(248, 113, 113, 0.18); color: #fecaca;
+      border-radius: 6px; padding: 2px 6px; font-size: 11px; cursor: pointer;
+    }
+
     details.adv-box summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
@@ -675,7 +699,21 @@
       <div class="card">
         <div class="card-title">
           <span>🗣️ Sabit Çevrimdışı Hazır Sohbet Kalıpları</span>
-          <input class="inp" id="inpPhraseSearch" placeholder="Kalıplarda ara…" style="max-width:210px;padding:5px 9px;font-size:12.5px;" />
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input class="inp" id="inpPhraseSearch" placeholder="Kalıplarda ara…" style="max-width:190px;padding:5px 9px;font-size:12.5px;" />
+            <button class="btn btn-ok btn-sm" id="btnToggleAddPhrase" type="button">➕ Kalıp Ekle</button>
+          </div>
+        </div>
+        <div id="customPhraseForm" style="display:none;background:rgba(4,16,28,0.82);border:1px solid var(--line-strong);border-radius:12px;padding:10px;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:800;color:var(--turq-bright);margin-bottom:6px;">➕ Kendi Çevrimdışı Sohbet Kalıbını / Atasözünü Ekle</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;">
+            <input class="inp" id="inpNewPhraseA" placeholder="Kaynak metin (ör. Boş atıp dolu tutmak)" style="font-size:13.5px;padding:7px 10px;" />
+            <input class="inp" id="inpNewPhraseB" placeholder="Hedef karşılık (boş bırakırsan otomatik çevirir)" style="font-size:13.5px;padding:7px 10px;" />
+          </div>
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <button class="btn btn-sm" id="btnSaveCustomPhrase" type="button">💾 Kalıplara Kaydet</button>
+            <button class="btn btn-ghost btn-sm" id="btnCancelCustomPhrase" type="button">Vazgeç</button>
+          </div>
         </div>
         <div class="filter-row" id="phraseCatRow" style="margin-top:0;margin-bottom:10px;"></div>
         <div class="phrase-grid" id="phraseList"></div>
@@ -927,6 +965,14 @@
         <input type="checkbox" id="chkTatarFirst" />
       </label>
 
+      <label class="toggle-row">
+        <div>
+          <span>Çift Alfabe Göster (Kiril + Latin Birlikte)</span>
+          <small>Kiril dillerinde (Tatarca, Kazakça, Rusça…) Latin yazılışını; Latin Türk dillerinde (Azerice, Özbekçe…) Kiril karşılığını anında gösterir.</small>
+        </div>
+        <input type="checkbox" id="chkDualScript" />
+      </label>
+
       <div class="field" style="margin-top:10px;">
         <label for="selAltLimit"><span>Gösterilecek Alternatif Sayısı</span></label>
         <select class="sel" id="selAltLimit" style="font-size:14px;">
@@ -944,10 +990,16 @@
   <div class="modal-backdrop" id="abc34Modal">
     <div class="modal-card" style="width:min(680px,100%);">
       <div class="row-between" style="margin-bottom:8px;">
-        <strong style="color:var(--turq-bright);font-size:15px;">𐰀 34 Harf — Ortak Türk ABC &amp; Göktürk Damga</strong>
+        <strong style="color:var(--turq-bright);font-size:15px;">𐰀 Ortak Türk ABC, Göktürk Damga &amp; Kazan-Tatar Tarihî Alfabeleri</strong>
         <button class="btn btn-ghost btn-sm" id="btnCloseAbc34" type="button">✕</button>
       </div>
 
+      <div class="abc-subtabs">
+        <button class="chip active" id="btnAbcTab34" type="button">𐰀 34 Ortak Türk ABC &amp; Göktürk</button>
+        <button class="chip" id="btnAbcTabHist" type="button">📜 39 Harf Kazan-Tatar &amp; Tarihî (1927–2012)</button>
+      </div>
+
+      <div id="abcPanel34">
       <details class="adv-box" style="margin-top:0;border-top:none;padding-top:0;margin-bottom:10px;">
         <summary style="color:var(--gold);">ℹ️ Eski Orhun ile Yeni 34 Göktürk Damga Arasındaki Fark Nedir?</summary>
         <div class="info-box">
@@ -989,6 +1041,21 @@
 
       <div class="muted" style="font-size:11px;">34 Harf Tablosu — Dokunarak yukarıya ekle (altın çerçeveliler 5 ek ortak Türk harfidir):</div>
       <div class="abc34-grid" id="abc34Grid"></div>
+      </div>
+
+      <div id="abcPanelHist" style="display:none;">
+        <div class="info-box" style="margin-top:0;margin-bottom:9px;font-size:12px;">
+          <b>Kazan Tatarcası 39 Harfli Kiril Alfabesi ve Tarihî Karşılaştırma Tablosu:</b> 1927 Yañalif (Birinci Latin), 1939 Kiril, 1999 Latin ve 2012 Resmî Latin (Zamanälif-2) ile 34 Ortak Türk ABC karşılıkları bir arada.
+        </div>
+        <div class="hist-tbl-wrap">
+          <table class="hist-tbl">
+            <thead>
+              <tr><th>#</th><th>Kiril (1939)</th><th>Resmî Latin (2012)</th><th>1927 Yañalif</th><th>1999 Latin</th><th>34 Ortak ABC</th><th>Ses / Örnek</th></tr>
+            </thead>
+            <tbody id="tatarHistTbody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1415,8 +1482,14 @@
     { tr:'varil (bbl)', meaning:'[ölçüm — petrol hacmi] 1 petrol varili ≈ 158,987 litre (42 ABD galonu).' },
     { tr:'santigrat (°C)', meaning:'[ölçüm — sıcaklık] Suyun donma noktası 0 °C, kaynama noktası 100 °C. °F = (°C × 1,8) + 32.' },
     { tr:'kilowatt-saat (kWh)', meaning:'[ölçüm — enerji] 1.000 watt gücün 1 saatte harcadığı elektrik enerjisi (elektrikli araç batarya birimi).' },
-    { tr:'megabayt (MB) / gigabayt (GB)', meaning:'[ölçüm — veri] 1 KB = 1.024 B • 1 MB = 1.024 KB • 1 GB = 1.024 MB • 1 TB = 1.024 GB.' }
-  ].map(x => ({ lang:'tr', tr:x.tr, norm:normText(x.tr), meaning:x.meaning, mNorm:normText(x.meaning), kind:'olcum' }));
+    { tr:'megabayt (MB) / gigabayt (GB)', meaning:'[ölçüm — veri] 1 KB = 1.024 B • 1 MB = 1.024 KB • 1 GB = 1.024 MB • 1 TB = 1.024 GB.' },
+    { tr:'saniye / dakika / saat', tt:'секунд / минут / сәгать', tt_l:'sekund / minut / säğät', meaning:'[ölçüm — zaman] 1 dakika = 60 saniye • 1 saat = 60 dakika = 3.600 saniye • 1 gün = 24 saat.' },
+    { tr:'bar / atmosfer (atm) / paskal (Pa)', tt:'бар / атмосфера / паскаль', tt_l:'bar / atmosfera / paskal', meaning:'[ölçüm — basınç] 1 bar = 100.000 Pa ≈ 14,5 PSI (lastik basıncı birimi). 1 atm = 101.325 Pa.' },
+    { tr:'km/saat (km/h) / knot', tt:'сәгатькә километр / узел', tt_l:'säğätkä kilometr / uzel', meaning:'[ölçüm — hız] 1 m/s = 3,6 km/saat • 1 deniz mili/saat (knot) = 1,852 km/saat.' },
+    { tr:'volt (V) / amper (A) / watt (W)', tt:'вольт / ампер / ватт', tt_l:'volt / amper / vatt', meaning:'[ölçüm — elektrik] Güç (W) = Gerilim (V) × Akım (A). 1 kW = 1.000 W ≈ 1,341 beygir gücü (HP).' },
+    { tr:'kalori (kcal) / joule (J)', tt:'калория / джоуль', tt_l:'kaloriya / coul', meaning:'[ölçüm — enerji / besin] 1 kcal = 4.184 joule (4,184 kJ).' },
+    { tr:'kelvin (K) / fahrenhayt (°F)', tt:'кельвин / фаренгейт', tt_l:'kelvin / farengeyt', meaning:'[ölçüm — sıcaklık] K = °C + 273,15 • °F = (°C × 1,8) + 32 (0 °C = 32 °F, 100 °C = 212 °F).' }
+  ].map(x => ({ lang:'tr', tr:x.tr, norm:normText(x.tr), meaning:x.meaning, mNorm:normText(x.meaning), kind:'olcum', tt:x.tt || '', tt_l:x.tt_l || '' }));
 
   const BUILTIN_SESTES = [
     { tr:'yüz', meaning:'1. [sayı] Doksan dokuzdan sonra gelen sayı (100). • 2. [isim] Çehre, surat. • 3. [fiil] Suda ilerlemek (yüzmek). • 4. [fiil] Derisini soymak.' },
@@ -1638,12 +1711,96 @@
         learnMemory: s.learnMemory !== false,
         backCheck: !!s.backCheck,
         tatarFirst: s.tatarFirst !== false,
+        dualScript: s.dualScript !== false,
         altLimit: Math.min(10, Math.max(3, Number(s.altLimit || 6)))
       };
     } catch (_) {
-      return { rate: 0.75, pitch: 1.0, trVoiceUri: '', offlineOnly: false, learnMemory: true, backCheck: false, tatarFirst: true, altLimit: 6 };
+      return { rate: 0.75, pitch: 1.0, trVoiceUri: '', offlineOnly: false, learnMemory: true, backCheck: false, tatarFirst: true, dualScript: true, altLimit: 6 };
     }
   }
+
+
+  const LS_CUSTOM_PHRASES = 'ari_custom_phrases_v1';
+  const CYRILLIC_OR_ARAB_LANGS = new Set(['tt','kk','ba','ky','alt','sah','tyv','kjh','cv','ru','uk','ug','ug_lop','sty','dlg','cjs','clw','kim','fyk','mn','ady','ar','fa']);
+  const LATIN_TURKIC_LANGS = new Set(['tr','kktc','az','azb','uz','crh','tk','gag','tr_bl','bati_trakya','ahiska','borcali','dobruca','tr_iq','tr_sy','qxq','kmz','klj']);
+
+  function loadCustomPhrases() {
+    try { const a = JSON.parse(localStorage.getItem(LS_CUSTOM_PHRASES) || '[]'); return Array.isArray(a) ? a : []; }
+    catch (_) { return []; }
+  }
+  function saveCustomPhrases(arr) {
+    localStorage.setItem(LS_CUSTOM_PHRASES, JSON.stringify(arr.slice(0, 300)));
+  }
+
+  // Kiril / Arap dillerinde temiz Latin yazılışı (34 Ortak / Resmî Latin); Latin Türk dillerinde Kiril karşılığı üretir!
+  function getSecondaryScript(text, langCode) {
+    if (!cfg.dualScript || !text) return null;
+    const raw = stripParens(String(text || '').trim());
+    if (!raw || raw.length < 2) return null;
+    const hasCyr = /[\u0400-\u04FF]/.test(raw);
+    const hasAra = /[\u0600-\u06FF]/.test(raw);
+    if (hasCyr || hasAra) {
+      const lat = toOrtak34(raw);
+      if (lat && normText(lat) !== normText(raw)) {
+        return { label: 'Latin Yazılışı', text: lat };
+      }
+    } else if (LATIN_TURKIC_LANGS.has(langCode) && /[a-zA-Zçğıöşüäəñq]/i.test(raw)) {
+      const cyr = toCyrillicApprox(raw);
+      if (cyr && cyr !== raw) {
+        return { label: 'Kiril Karşılığı', text: cyr };
+      }
+    }
+    return null;
+  }
+
+  function renderDualScriptHtml(text, langCode) {
+    const sec = getSecondaryScript(text, langCode);
+    if (!sec) return '';
+    return `<div class="dual-sub" data-copy-dual="${esc(sec.text)}" title="Kopyalamak için dokun"><b>${esc(sec.label)}:</b>${esc(sec.text)}</div>`;
+  }
+
+  // 39 Harfli Kazan Tatarcası + Tarihî Alfabeler (1927 Yañalif / 1939 Kiril / 1999 Latin / 2012 Resmî Latin / 34 Ortak ABC)
+  const TATAR_HIST_39 = [
+    ['1','А а','A a','A a','A a','A a','kalın a — алма (alma)'],
+    ['2','Ә ә','Ä ä','Ə ə','Ä ä','Ä ä','açık ince e — әни (äni)'],
+    ['3','Б б','B b','B b','B b','B b','b — бала (bala)'],
+    ['4','В в','V v / W w','V v / W w','V v / W w','V v / Ū ū','v / w — ватан (vatan), тау (taw)'],
+    ['5','Г г','G g / Ğ ğ','G g / Ƣ ƣ','G g / Ğ ğ','G g / Ğ ğ','g / ğ — гөл (göl), агач (ağaç)'],
+    ['6','Д д','D d','D d','D d','D d','d — дус (dus)'],
+    ['7','Е е','E e / Ye','E e / Je','E e / Ye','E e','e / ye — ел (yel), теш (teş)'],
+    ['8','Ё ё','Yo yo','Jo jo','Yo yo','Yo yo','yo (alıntı)'],
+    ['9','Ж ж','J j','Ƶ ƶ','J j','J j','j — журнал'],
+    ['10','Җ җ','C c','Ç ç','C c','C c','c — җил (cil), җир (cir)'],
+    ['11','З з','Z z','Z z','Z z','Z z','z — зур (zur)'],
+    ['12','И и','İ i','I i','İ i','İ i','uzun/net i — икмәк (ikmäk)'],
+    ['13','Й й','Y y','J j','Y y','Y y','y — йөрәк (yöräk)'],
+    ['14','К к','K k / Q q','K k / Q q','K k / Q q','K k / Q q','k / kalın q — китап (kitap), кояш (qoyaş)'],
+    ['15','Л л','L l','L l','L l','L l','l — лалә (lalä)'],
+    ['16','М м','M m','M m','M m','M m','m — матур (matur)'],
+    ['17','Н н','N n','N n','N n','N n','n — нан (nan)'],
+    ['18','Ң ң','Ñ ñ','Ꞑ ꞑ','Ñ ñ','Ñ ñ','geniz n (ng) — диңгез (diñgez), яңгыр (yañğır)'],
+    ['19','О о','O o','O o','O o','O o','kısa o — олы (olı)'],
+    ['20','Ө ө','Ö ö','Ө ө','Ö ö','Ö ö','kısa ö — өй (öy), өстәл (östäl)'],
+    ['21','П п','P p','P p','P p','P p','p — парта'],
+    ['22','Р р','R r','R r','R r','R r','r — рәхмәт (rähmät)'],
+    ['23','С с','S s','S s','S s','S s','s — су (su), сәлам (sälam)'],
+    ['24','Т т','T t','T t','T t','T t','t — тау (taw), тел (tel)'],
+    ['25','У у','U u / W w','U u','U u','U u','u — ут (ut), урам (uram)'],
+    ['26','Ү ү','Ü ü','Y y','Ü ü','Ü ü','ü — үз (üz), бүре (büre)'],
+    ['27','Ф ф','F f','F f','F f','F f','f — фән (fän)'],
+    ['28','Х х','X x','X x','X x','X x','hırıltılı x — халык (xalıq), хәерле (xäyerle)'],
+    ['29','Һ һ','H h','H h','H h','H h','nefesli h — һава (hava), зинһар (zinhar)'],
+    ['30','Ц ц','Ts ts','Ts ts','Ts ts','Ts ts','ts (alıntı)'],
+    ['31','Ч ч','Ç ç','C c','Ç ç','Ç ç','ç — чәчәк (çäçäk), чәй (çäy)'],
+    ['32','Ш ш','Ş ş','Ş ş','Ş ş','Ş ş','ş — шәһәр (şähär)'],
+    ['33','Щ щ','Şç şç','Şc şc','Şç şç','Şç şç','şç (alıntı)'],
+    ['34','Ъ ъ','ʼ (ayırma)','—','—','—','kalın ayırma işareti'],
+    ['35','Ы ы','I ı','Ь ь','I ı','I ı','kısa kalın ı — кыз (qız), тыныч (tınıç)'],
+    ['36','Ь ь','ʼ (inceltme)','—','—','—','inceltme işareti'],
+    ['37','Э э','E e','E e','E e','E e','kısa e — эш (eş), эт (et)'],
+    ['38','Ю ю','Yu / Yü','Ju / Jy','Yu / Yü','Yu / Yü','yu / yü — юл (yul), юк (yuq)'],
+    ['39','Я я','Ya / Yä','Ja / Jə','Ya / Yä','Ya / Yä','ya / yä — яхшы (yaxşı), яңа (yaña)']
+  ];
 
   let cfg = loadCfg();
   let cachedVoices = [];
@@ -1687,6 +1844,7 @@
     if ($('chkLearnMemory')) $('chkLearnMemory').checked = cfg.learnMemory;
     if ($('chkBackCheck')) $('chkBackCheck').checked = cfg.backCheck;
     if ($('chkTatarFirst')) $('chkTatarFirst').checked = cfg.tatarFirst;
+    if ($('chkDualScript')) $('chkDualScript').checked = cfg.dualScript;
     if ($('selAltLimit')) $('selAltLimit').value = String(cfg.altLimit);
     document.querySelectorAll('[data-rate-preset]').forEach(b => {
       b.classList.toggle('active', Math.abs(Number(b.getAttribute('data-rate-preset')) - cfg.rate) < 0.03);
@@ -2672,7 +2830,7 @@
     const lang = String(forcedLang || raw.lang || 'tr').toLowerCase().trim();
     const rec = { lang, tr: head, norm: normText(head), meaning, mNorm: normText(meaning).slice(0, 220), kind: classifyKind(raw) };
     if (ex) rec.ex = ex;
-    for (const f of ['x', 'lisan', 'telaffuz', 'birlesikler', 'ornekler', 'cesit', 'tt', 'tt_l', 'en']) if (raw[f]) rec[f] = raw[f];
+    for (const f of ['x', 'lisan', 'telaffuz', 'birlesikler', 'ornekler', 'cesit', 'tt', 'tt_l', 'en', 'ex_tt', 'ex_tt_l', 'alan']) if (raw[f]) rec[f] = raw[f];
     return rec;
   }
 
@@ -3214,16 +3372,90 @@
       } catch (_) {}
     }
     const isAndroid = /Android/i.test(navigator.userAgent || '');
+    const winChromePath = '%LocalAppData%\\Google\\Chrome\\User Data\\Default\\IndexedDB\\';
     const pathHint = isAndroid
       ? 'Android Uygulama / Tarayıcı Dahili Veritabanı (<code>IndexedDB → AriSozlukDB_v2</code>)'
-      : 'Windows Tarayıcı Profili: <code>%LocalAppData%\Google\Chrome\User Data\Default\IndexedDB\</code> (Edge için <code>Microsoft\Edge\...</code>)';
+      : `Windows Tarayıcı Profili: <code>${esc(winChromePath)}</code> (Edge için <code>%LocalAppData%\\Microsoft\\Edge\\User Data\\Default\\IndexedDB\\</code>)`;
     box.innerHTML = `
       <div style="color:var(--turq-bright);font-weight:800;margin-bottom:4px;">💾 İndirilen Sözlükler &amp; Köprü Nereye Kaydediliyor?</div>
       • <b>Yerel Veritabanı:</b> <code>IndexedDB → AriSozlukDB_v2</code> — ${quotaStr}<br/>
       • <b>İçerik:</b> <code>entries</code> deposunda <b>${formatNum(totalWords)}</b> kayıt (${langs.length} dil) • <code>bridge</code> deposunda <b>${formatNum(bCount)}</b> köprü kavramı • <code>stars/learned</code> deposunda <b>${state.stars.length + state.learned.length}</b> kişisel kayıt.<br/>
       • <b>Fiziksel Konum:</b> ${pathHint}<br/>
-      <span class="muted" style="font-size:11.5px;">Not: Tarayıcı güvenlik kuralı gereği İndirilenler klasörüne tek tek dosya bırakmaz; veriyi bu yerel veritabanına sıkıştırıp indeksler — böylece internet kesikken bile milisaniyede arama yapar.</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">
+        ${!isAndroid ? '<button class="btn btn-ghost btn-sm" id="btnCopyIdbPath" type="button">📋 Windows Klasör Yolunu Kopyala</button>' : ''}
+        <button class="btn btn-ok btn-sm" id="btnExportToPcFolder" type="button">📂 Seçtiğim Klasöre Yedekle (PC)</button>
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-top:5px;">Not: Tarayıcı güvenlik kuralı gereği İndirilenler klasörüne tek tek dosya bırakmaz; veriyi yukarıdaki <b>IndexedDB</b> veritabanına sıkıştırıp indeksler. Kendi seçtiğin bir klasörde görünür yedek istersen <b>"📂 Seçtiğim Klasöre Yedekle (PC)"</b> düğmesini kullanabilirsin.</div>
     `;
+    $('btnCopyIdbPath')?.addEventListener('click', () => copyTextUniversal(winChromePath, 'IndexedDB yolu kopyalandı — Win+R veya Dosya Gezgini çubuğuna yapıştır'));
+    $('btnExportToPcFolder')?.addEventListener('click', exportBackupToChosenFolder);
+  }
+
+  async function exportBackupToChosenFolder() {
+    const customPhrases = loadCustomPhrases();
+    const userWords = [];
+    await new Promise((resolve) => {
+      const req = db.transaction('entries', 'readonly').objectStore('entries').openCursor();
+      req.onsuccess = (e) => {
+        const cur = e.target.result;
+        if (!cur) { resolve(); return; }
+        if (cur.value.userAdded === 1) userWords.push(cur.value);
+        cur.continue();
+      };
+      req.onerror = () => resolve();
+    });
+    const bridgeSample = [];
+    await new Promise((resolve) => {
+      const req = db.transaction('bridge', 'readonly').objectStore('bridge').openCursor();
+      let cnt = 0;
+      req.onsuccess = (e) => {
+        const cur = e.target.result;
+        if (!cur || cnt >= 40000) { resolve(); return; }
+        cnt++;
+        bridgeSample.push({ k: cur.value.k, m: cur.value.m });
+        cur.continue();
+      };
+      req.onerror = () => resolve();
+    });
+    const backupJson = JSON.stringify({
+      app: 'ARI_Sozluk',
+      exportedAt: new Date().toISOString(),
+      installedLangs: state.localMeta,
+      cfg,
+      stars: state.stars,
+      learned: state.learned,
+      history: state.history,
+      customPhrases,
+      userWords
+    }, null, 2);
+    const bridgeJsonl = bridgeSample.map(x => JSON.stringify(x)).join('\n');
+
+    if (typeof window.showDirectoryPicker === 'function') {
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const f1 = await dirHandle.getFileHandle('ari_kisisel_ve_ayar_yedegi.json', { create: true });
+        const w1 = await f1.createWritable();
+        await w1.write(backupJson);
+        await w1.close();
+        if (bridgeSample.length) {
+          const f2 = await dirHandle.getFileHandle('kopru_yerel_yedek.jsonl', { create: true });
+          const w2 = await f2.createWritable();
+          await w2.write(bridgeJsonl);
+          await w2.close();
+        }
+        showStatus(`✓ Seçtiğin "${dirHandle.name}" klasörüne kaydedildi: ari_kisisel_ve_ayar_yedegi.json` + (bridgeSample.length ? ` + kopru_yerel_yedek.jsonl (${formatNum(bridgeSample.length)} kavram)` : ''));
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    // Tarayıcı klasör seçiciyi desteklemiyorsa standart indirme
+    const blob = new Blob([backupJson], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ari_kisisel_yedek_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showStatus('✓ Yedek dosyası İndirilenler klasörüne kaydedildi.');
   }
 
   let activeKolFilter = 'all';
@@ -3251,11 +3483,19 @@
                 📂 Dosya Seç (.gz)
                 <input type="file" id="fileLocalBridge" accept=".gz,.jsonl" style="display:none;" />
               </label>
+              ${ok ? `<button class="btn btn-danger btn-sm" id="btnDelBridge" ${state.isDownloading ? 'disabled' : ''} type="button">🗑️ Köprüyü Sil</button>` : ''}
             </div>
           </div>
         </div>`;
       $('btnAutoBuildBridge')?.addEventListener('click', buildBridgeFromInstalled);
       $('btnDlBridge')?.addEventListener('click', downloadBridge);
+      $('btnDelBridge')?.addEventListener('click', async () => {
+        if (!confirm('Çapraz Çeviri Köprüsü cihazdan silinsin mi? İstediğin zaman "⚡ Cihazdaki Dillerden Kur" ile yeniden kurabilirsin.')) return;
+        await dbClearStore('bridge');
+        await dbDelete('meta', '_bridge');
+        await refreshLocalState();
+        showStatus('✓ Çapraz Çeviri Köprüsü temizlendi.');
+      });
       $('fileLocalBridge')?.addEventListener('change', async (e) => {
         const f = e.target.files?.[0];
         if (!f || state.isDownloading) return;
@@ -3420,8 +3660,11 @@
         const code = b.getAttribute('data-use-lang');
         $('selDstLang').value = code;
         $('chatLangB').value = code;
+        renderQuickLangBars();
         switchTab('ara');
-        showStatus(`Hedef dil "${KNOWN_LANGS[code] || code}" olarak seçildi.`);
+        runSearchNow();
+        if (state.selectedEntry) openEntryDetail(state.selectedEntry, false);
+        showStatus(`✓ Hedef dil "${KNOWN_LANGS[code] || code}" olarak güncellendi.`);
       }));
       grid.querySelectorAll('[data-del-lang]').forEach(b => b.addEventListener('click', async () => {
         const code = b.getAttribute('data-del-lang');
@@ -3573,6 +3816,7 @@
       }
     }
     if (item.ex && !examples.some(e => e.text === item.ex)) examples.push({ text: item.ex, author: '' });
+    if (item.ex_tt) examples.push({ text: item.ex_tt + (item.ex_tt_l ? ' — Latin: ' + item.ex_tt_l : ''), author: 'Tatarca Örnek' });
 
     const compounds = typeof item.birlesikler === 'string'
       ? item.birlesikler.split(',').map(s => s.trim()).filter(Boolean)
@@ -3612,6 +3856,7 @@
               ? targetHits.map(w => `<span class="trans-pill" data-say="${esc(w)}" data-say-lang="${esc(dstLang)}">🔊 ${esc(w)}</span>`).join('')
               : `<span class="muted" style="font-size:13px;">${cfg.offlineOnly ? 'Tam Çevrimdışı Kilit açık (kayıt yok).' : 'Karşılık aranıyor…'}</span>`}
           </div>
+          ${targetHits.length ? renderDualScriptHtml(targetHits[0], dstLang) : ''}
           ${targetHits.length && !pickNativeVoice(dstLang) ? `<div class="phonetic-hint">Okunuş: ${esc(toTurkishPhonetic(targetHits[0]))}</div>` : ''}
         </div>
       ` : ''}
@@ -3778,11 +4023,13 @@
       const res = await translateAnyText(item.tr, item.lang, dstLang);
       if (state.selectedEntry !== item) return;
       if (res && res.alts && res.alts.length) {
+        const dualH = renderDualScriptHtml(res.primary, dstLang);
         const phon = !pickNativeVoice(dstLang) ? `<div class="phonetic-hint" style="width:100%;">Okunuş: ${esc(toTurkishPhonetic(res.primary))}</div>` : '';
         box.innerHTML = res.alts.slice(0, Math.max(cfg.altLimit, 6)).map(a =>
           `<span class="trans-pill" data-dyn-say="${esc(a)}">🔊 ${esc(a)}</span>`
-        ).join('') + phon;
+        ).join('') + dualH + phon;
         box.querySelectorAll('[data-dyn-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-dyn-say'), dstLang)));
+        box.querySelectorAll('[data-copy-dual]').forEach(el => el.addEventListener('click', () => copyTextUniversal(el.getAttribute('data-copy-dual'), 'Latin / Kiril yazılışı kopyalandı')));
         renderTargetDictCard(res.alts, res.examples || [], res.dictGroups || []);
       } else {
         box.innerHTML = '<span class="muted" style="font-size:13px;">Karşılık bulunamadı.</span>';
@@ -3820,8 +4067,8 @@
           const trE = await translateGtx(examples[i].text, item.lang, dstLang);
           const el = $('exTr_' + i);
           if (el && trE) {
-            const phon = !pickNativeVoice(dstLang) ? ` — Okunuş: ${toTurkishPhonetic(trE)}` : '';
-            el.textContent = `➔ ${trE}${phon}`;
+            const sec = getSecondaryScript(trE, dstLang);
+            el.textContent = `➔ ${trE}` + (sec ? `  |  ${sec.label}: ${sec.text}` : '');
           }
         }
         btn.textContent = '✓ Çevrildi';
@@ -3829,6 +4076,7 @@
     });
 
     detailBox.querySelectorAll('[data-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-say'), el.getAttribute('data-say-lang'))));
+    detailBox.querySelectorAll('[data-copy-dual]').forEach(el => el.addEventListener('click', () => copyTextUniversal(el.getAttribute('data-copy-dual'), 'Latin / Kiril yazılışı kopyalandı')));
     detailBox.querySelectorAll('[data-sis-word]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-sis-word'), el.getAttribute('data-sis-lang'))));
     $('btnDetSpeak').addEventListener('click', () => speakWord(item.tr, item.lang));
     $('btnDetSlow').addEventListener('click', () => speakWord(item.tr, item.lang, getSlowRate()));
@@ -3901,8 +4149,8 @@
                 const trI = await translateGtx(rel[i].tr, item.lang, dstLang);
                 const el = $('idiomTr_' + i);
                 if (el && trI) {
-                  const phon = !pickNativeVoice(dstLang) ? ` (${toTurkishPhonetic(trI)})` : '';
-                  el.textContent = `➔ ${KNOWN_LANGS[dstLang] || dstLang}: ${trI}${phon}`;
+                  const sec = getSecondaryScript(trI, dstLang);
+                  el.textContent = `➔ ${KNOWN_LANGS[dstLang] || dstLang}: ${trI}` + (sec ? `  |  ${sec.label}: ${sec.text}` : '');
                 }
               }
               btn.textContent = '✓ Çevrildi';
@@ -3914,6 +4162,23 @@
   }
 
   // ==================== KARŞILIKLI SOHBET ====================
+  async function lookupLocalIdiomOrProverb(txt, langA) {
+    const q = cleanMatch(txt);
+    if (!q || q.split(' ').length < 2) return null;
+    return await new Promise((resolve) => {
+      const st = db.transaction('entries', 'readonly').objectStore('entries');
+      const req = st.index('lang_norm').openCursor(IDBKeyRange.only([langA, q]));
+      req.onsuccess = (e) => {
+        const cur = e.target.result;
+        if (!cur) { resolve(null); return; }
+        const v = cur.value;
+        if (v.meaning) { resolve(v); return; }
+        cur.continue();
+      };
+      req.onerror = () => resolve(null);
+    });
+  }
+
   async function handleChatSend() {
     const txt = $('chatInput').value.trim();
     if (!txt) return;
@@ -3931,11 +4196,22 @@
     log.appendChild(card);
     log.scrollTop = log.scrollHeight;
 
-    const res = await translateAnyText(txt, langA, langB);
+    const [res, localEntry] = await Promise.all([
+      translateAnyText(txt, langA, langB),
+      lookupLocalIdiomOrProverb(txt, langA)
+    ]);
     const out = res ? res.text : 'Çeviri üretilemedi (Tam Çevrimdışı Kilit açık olabilir veya köprüde kayıt yok).';
     const speakTarget = res ? res.primary : out;
     const sourceTag = res ? res.source : 'Bilgi';
+    const dualHtml = res ? renderDualScriptHtml(speakTarget, langB) : '';
     const phon = (res && !pickNativeVoice(langB)) ? toTurkishPhonetic(speakTarget) : '';
+
+    // Eğer yazılan cümle TDK'da bir Deyim / Atasözü ise gerçek anlamını bul ve hedef dile anlam çevirisini de ekle!
+    let idiomMeanTr = '';
+    if (localEntry && localEntry.meaning && !cfg.offlineOnly) {
+      const shortMean = localEntry.meaning.replace(/^\[[^\]]+\]\s*/, '').split('•')[0].slice(0, 180);
+      idiomMeanTr = (await translateGtx(shortMean, langA, langB)) || '';
+    }
 
     let backTxt = '';
     if (res && cfg.backCheck && !cfg.offlineOnly) {
@@ -3945,7 +4221,13 @@
     card.innerHTML = `
       <div class="chat-src">${esc(KNOWN_LANGS[langA] || langA)}: <b>${esc(txt)}</b> <span class="tag tag-origin" style="margin-left:6px;">${esc(sourceTag)}</span></div>
       <div class="chat-dst">${esc(out)}</div>
+      ${dualHtml}
       ${phon ? `<div class="phonetic-hint">Okunuş: ${esc(phon)}</div>` : ''}
+      ${localEntry ? `
+        <div class="chat-idiom-box">
+          <b>📖 ${kindLabel(effectiveKind(localEntry))} Anlamı (TDK):</b> ${esc(localEntry.meaning)}
+          ${idiomMeanTr ? `<div style="margin-top:4px;color:var(--turq-bright);font-weight:700;">➔ ${esc(KNOWN_LANGS[langB] || langB)} Anlam Çevirisi: ${esc(idiomMeanTr)}${(() => { const s2 = getSecondaryScript(idiomMeanTr, langB); return s2 ? ` (${s2.text})` : ''; })()}</div>` : ''}
+        </div>` : ''}
       ${backTxt ? `<div class="back-check-hint">↺ Geri Doğrulama (${esc(KNOWN_LANGS[langA] || langA)}): ${esc(backTxt)}</div>` : ''}
       <div class="alt-slot"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
@@ -3953,30 +4235,50 @@
         <button class="btn btn-ghost btn-sm" data-c-slow type="button">🐢 Yavaş</button>
         <button class="btn btn-ghost btn-sm" data-c-stop type="button">⏹</button>
         <button class="btn btn-ghost btn-sm" data-c-alt type="button">🔄 Alternatif</button>
+        <button class="btn btn-ghost btn-sm" data-c-edit type="button">✏️ Düzenle</button>
+        <button class="btn btn-ok btn-sm" data-c-save type="button">⭐ Kalıba Ekle</button>
         <a class="btn btn-ghost btn-sm" href="${googleCompareUrl(txt, langA, langB)}" target="_blank" rel="noopener">🔵 Google</a>
         <a class="btn btn-ghost btn-sm" href="${yandexCompareUrl(txt, langA, langB)}" target="_blank" rel="noopener">🟡 Yandex</a>
         <button class="btn btn-ghost btn-sm" data-c-flip type="button">📱 Göster</button>
         <button class="btn btn-ghost btn-sm" data-c-copy type="button">📋</button>
       </div>
     `;
+    card.querySelectorAll('[data-copy-dual]').forEach(el => el.addEventListener('click', () => copyTextUniversal(el.getAttribute('data-copy-dual'), 'Latin / Kiril yazılışı kopyalandı')));
     card.querySelector('[data-c-say]').addEventListener('click', () => speakWord(speakTarget, langB));
     card.querySelector('[data-c-slow]').addEventListener('click', () => speakWord(speakTarget, langB, getSlowRate()));
     card.querySelector('[data-c-stop]').addEventListener('click', stopSpeaking);
-    card.querySelector('[data-c-copy]').addEventListener('click', () => copyTextUniversal(out, 'Çeviri panoya kopyalandı'));
+    card.querySelector('[data-c-edit]').addEventListener('click', () => { $('chatInput').value = txt; $('chatInput').focus(); });
+    card.querySelector('[data-c-save]').addEventListener('click', () => {
+      const list = loadCustomPhrases();
+      const entry = { id: 'cp_' + Date.now(), cat: 'Kişisel Kalıplar', m: {} };
+      entry.m[langA] = [txt];
+      entry.m[langB] = [speakTarget];
+      list.unshift(entry);
+      saveCustomPhrases(list);
+      state.activePhraseCat = 'Kişisel Kalıplar';
+      renderPhrases();
+      showStatus('✓ Sabit çevrimdışı kalıplarına eklendi (Kişisel Kalıplar).');
+    });
+    card.querySelector('[data-c-copy]').addEventListener('click', () => {
+      const s2 = getSecondaryScript(speakTarget, langB);
+      copyTextUniversal(out + (s2 ? `\n${s2.label}: ${s2.text}` : ''), 'Çeviri panoya kopyalandı');
+    });
     card.querySelector('[data-c-alt]').addEventListener('click', async () => {
       const slot = card.querySelector('.alt-slot');
       slot.innerHTML = '<div class="alt-box">Alternatif aranıyor…</div>';
       const alt = await translateAlternative(txt, langA, langB, speakTarget);
       if (alt) {
-        slot.innerHTML = `<div class="alt-box"><b>${esc(alt.source)}:</b> ${esc(alt.text)} <button class="btn btn-ghost btn-sm" style="margin-left:6px;padding:2px 7px;" type="button">🔊</button></div>`;
+        const sAlt = getSecondaryScript(alt.text, langB);
+        slot.innerHTML = `<div class="alt-box"><b>${esc(alt.source)}:</b> ${esc(alt.text)}${sAlt ? `<div style="color:#fde68a;font-size:12px;margin-top:3px;">${esc(sAlt.label)}: ${esc(sAlt.text)}</div>` : ''} <button class="btn btn-ghost btn-sm" style="margin-left:6px;padding:2px 7px;" type="button">🔊</button></div>`;
         slot.querySelector('button').addEventListener('click', () => speakWord(alt.text, langB));
       } else {
         slot.innerHTML = '<div class="alt-box">Farklı alternatif bulunamadı — Yandex düğmesiyle karşılaştırabilirsin.</div>';
       }
     });
     card.querySelector('[data-c-flip]').addEventListener('click', () => {
+      const s2 = getSecondaryScript(speakTarget, langB);
       $('chatFlipSub').textContent = `${KNOWN_LANGS[langA] || langA}: ${txt}`;
-      $('chatFlipText').textContent = out;
+      $('chatFlipText').innerHTML = esc(out) + (s2 ? `<div style="font-size:20px;color:#fde68a;margin-top:12px;">${esc(s2.text)}</div>` : '');
       $('chatFlipInner').classList.remove('flip-rotated');
       $('chatFlipModal').classList.add('open');
     });
@@ -3984,7 +4286,10 @@
   }
 
   function renderPhrases() {
-    const cats = ['Tümü', ...new Set(BUILTIN_CONCEPTS.map(c => c.cat))];
+    const customList = loadCustomPhrases();
+    const allConcepts = [...customList, ...BUILTIN_CONCEPTS];
+    const cats = ['Tümü', ...(customList.length ? ['Kişisel Kalıplar'] : []), ...new Set(BUILTIN_CONCEPTS.map(c => c.cat))];
+    if (!cats.includes(state.activePhraseCat)) state.activePhraseCat = 'Tümü';
     $('phraseCatRow').innerHTML = cats.map(c =>
       `<button class="chip ${state.activePhraseCat === c ? 'active' : ''}" data-pcat="${esc(c)}" type="button">${esc(c)}</button>`
     ).join('');
@@ -3993,22 +4298,38 @@
     const langA = $('chatLangA').value || 'tr';
     const langB = $('chatLangB').value || 'tt';
     const pq = normText($('inpPhraseSearch')?.value || '');
-    const items = BUILTIN_CONCEPTS.filter(c => {
+    const items = allConcepts.filter(c => {
       if (state.activePhraseCat !== 'Tümü' && c.cat !== state.activePhraseCat) return false;
       if (!pq) return true;
       return Object.values(c.m).some(arr => arr.some(w => normText(w).includes(pq)));
     });
-    $('phraseList').innerHTML = items.map((c, idx) => {
-      const a = (c.m[langA] && c.m[langA][0]) || (c.m.tr && c.m.tr[0]) || '';
-      const b = (c.m[langB] && c.m[langB][0]) || (c.m.en && c.m.en[0]) || '—';
+    $('phraseList').innerHTML = items.length ? items.map((c, idx) => {
+      const a = (c.m[langA] && c.m[langA][0]) || (c.m.tr && c.m.tr[0]) || Object.values(c.m)[0]?.[0] || '';
+      const b = (c.m[langB] && c.m[langB][0]) || (c.m.en && c.m.en[0]) || Object.values(c.m).find(x => x[0] !== a)?.[0] || '—';
+      const sec = b !== '—' ? getSecondaryScript(b, langB) : null;
       return `
         <div class="phrase-card" data-pidx="${idx}">
+          ${c.id ? `<button class="phrase-del-btn" data-pdel="${esc(c.id)}" type="button" title="Kalıbı Sil">✕</button>` : ''}
           <div style="font-size:12px;color:var(--muted);">${esc(a)}</div>
           <div style="font-size:15px;font-weight:800;color:var(--turq-bright);margin-top:3px;">🔊 ${esc(b)}</div>
+          ${sec && !b.includes('(') ? `<div style="font-size:11.5px;color:#fde68a;margin-top:2px;">${esc(sec.label)}: ${esc(sec.text)}</div>` : ''}
         </div>`;
-    }).join('');
+    }).join('') : '<div class="muted">Eşleşen kalıp yok — yukarıdan <b>➕ Kalıp Ekle</b> ile kendin ekleyebilirsin.</div>';
+
+    $('phraseList').querySelectorAll('[data-pdel]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-pdel');
+        saveCustomPhrases(loadCustomPhrases().filter(x => x.id !== id));
+        renderPhrases();
+      });
+    });
     $('phraseList').querySelectorAll('[data-pidx]').forEach((el, idx) => {
-      el.addEventListener('click', () => { const b = (items[idx].m[langB] && items[idx].m[langB][0]) || ''; if (b) speakWord(b, langB); });
+      el.addEventListener('click', () => {
+        const c = items[idx];
+        const b = (c.m[langB] && c.m[langB][0]) || Object.values(c.m)[1]?.[0] || '';
+        if (b && b !== '—') speakWord(b, langB);
+      });
     });
   }
 
@@ -4221,6 +4542,7 @@
           </div>
         `;
         banner.querySelectorAll('[data-inst-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-inst-say'), dstLang)));
+        banner.querySelectorAll('[data-copy-dual]').forEach(el => el.addEventListener('click', () => copyTextUniversal(el.getAttribute('data-copy-dual'), 'Latin / Kiril yazılışı kopyalandı')));
         $('btnInstantPlay')?.addEventListener('click', () => speakWord(trRes.primary, dstLang));
         $('btnInstantCopy')?.addEventListener('click', () => copyTextUniversal(trRes.text, 'Çeviri panoya kopyalandı'));
         $('btnInstantSlow')?.addEventListener('click', () => speakWord(trRes.primary, dstLang, getSlowRate()));
@@ -4250,13 +4572,19 @@
                 : 'Bu ifade çevrimdışı köprüde bulunamadı veya çevrimiçi motor yanıt vermedi.'}
             </div>
             <div class="trans-controls">
-              ${cfg.offlineOnly ? '<button class="btn btn-ok btn-sm" id="btnUnlockOnline" type="button">🌐 İnternetli Çeviriyi Aç &amp; Çevir</button>' : ''}
+              ${cfg.offlineOnly ? '<button class="btn btn-ok btn-sm" id="btnOneShotOnline" type="button">🌐 Sadece Bu Arama İçin Çevrimiçi Bul</button><button class="btn btn-ghost btn-sm" id="btnUnlockOnline" type="button">🔓 Çevrimdışı Kilidi Kapat</button>' : ''}
               <a class="btn btn-sm" href="${googleCompareUrl(rawQ, strictSrc, dstLang)}" target="_blank" rel="noopener">🔵 Google Çeviri\'de Aç</a>
               <a class="btn btn-ghost btn-sm" href="${yandexCompareUrl(rawQ, strictSrc, dstLang)}" target="_blank" rel="noopener">🟡 Yandex\'te Aç</a>
               <button class="btn btn-ghost btn-sm" id="btnRetryTr" type="button">🔄 Tekrar Dene</button>
             </div>
           </div>`;
         $('btnUnlockOnline')?.addEventListener('click', () => { cfg.offlineOnly = false; saveCfg(); runSearchNow(); showStatus('🌐 İnternetli çeviri açıldı.'); });
+        $('btnOneShotOnline')?.addEventListener('click', async () => {
+          cfg.offlineOnly = false;
+          await runSearchNow();
+          cfg.offlineOnly = true;
+          syncSettingsUi();
+        });
         $('btnRetryTr')?.addEventListener('click', runSearchNow);
       }
     } else {
@@ -4391,6 +4719,19 @@
     });
     $('btnAbc34Modal').addEventListener('click', () => { updateAbc34Live(); $('abc34Modal').classList.add('open'); });
     $('btnCloseAbc34').addEventListener('click', () => $('abc34Modal').classList.remove('open'));
+    $('btnAbcTab34').addEventListener('click', () => {
+      $('btnAbcTab34').classList.add('active'); $('btnAbcTabHist').classList.remove('active');
+      $('abcPanel34').style.display = 'block'; $('abcPanelHist').style.display = 'none';
+    });
+    $('btnAbcTabHist').addEventListener('click', () => {
+      $('btnAbcTabHist').classList.add('active'); $('btnAbcTab34').classList.remove('active');
+      $('abcPanelHist').style.display = 'block'; $('abcPanel34').style.display = 'none';
+    });
+    if ($('tatarHistTbody')) {
+      $('tatarHistTbody').innerHTML = TATAR_HIST_39.map(r =>
+        `<tr><td>${esc(r[0])}</td><td style="font-weight:800;color:#fff;">${esc(r[1])}</td><td style="color:var(--turq-bright);font-weight:700;">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td style="color:var(--gold);font-weight:700;">${esc(r[5])}</td><td class="muted">${esc(r[6])}</td></tr>`
+      ).join('');
+    }
     $('abc34Modal').addEventListener('click', (e) => { if (e.target === $('abc34Modal')) $('abc34Modal').classList.remove('open'); });
     updateAbc34Live();
 
@@ -4419,6 +4760,13 @@
     $('chkLearnMemory').addEventListener('change', () => { cfg.learnMemory = $('chkLearnMemory').checked; saveCfg(); });
     $('chkBackCheck').addEventListener('change', () => { cfg.backCheck = $('chkBackCheck').checked; saveCfg(); });
     $('chkTatarFirst').addEventListener('change', () => { cfg.tatarFirst = $('chkTatarFirst').checked; saveCfg(); if (state.selectedEntry) openEntryDetail(state.selectedEntry, false); });
+    $('chkDualScript').addEventListener('change', () => {
+      cfg.dualScript = $('chkDualScript').checked;
+      saveCfg();
+      runSearchNow();
+      renderPhrases();
+      if (state.selectedEntry) openEntryDetail(state.selectedEntry, false);
+    });
     $('selAltLimit').addEventListener('change', () => { cfg.altLimit = Number($('selAltLimit').value); saveCfg(); if (state.selectedEntry) openEntryDetail(state.selectedEntry, false); });
     document.querySelectorAll('[data-rate-preset]').forEach(b => b.addEventListener('click', () => { cfg.rate = Number(b.getAttribute('data-rate-preset')); saveCfg(); }));
     $('btnAudioTest').addEventListener('click', () => speakWord('Исәнмесез, хәлләрегез ничек? Hava torışı bik yahşı.', 'tt'));
@@ -4488,6 +4836,34 @@
 
     $('btnChatSend').addEventListener('click', handleChatSend);
     $('inpPhraseSearch')?.addEventListener('input', renderPhrases);
+    $('btnToggleAddPhrase')?.addEventListener('click', () => {
+      const f = $('customPhraseForm');
+      f.style.display = f.style.display === 'none' ? 'block' : 'none';
+      if (f.style.display === 'block') $('inpNewPhraseA').focus();
+    });
+    $('btnCancelCustomPhrase')?.addEventListener('click', () => { $('customPhraseForm').style.display = 'none'; });
+    $('btnSaveCustomPhrase')?.addEventListener('click', async () => {
+      const aTxt = $('inpNewPhraseA').value.trim();
+      let bTxt = $('inpNewPhraseB').value.trim();
+      const langA = $('chatLangA').value || 'tr';
+      const langB = $('chatLangB').value || 'tt';
+      if (!aTxt) { showStatus('Önce kaynak metni yaz.', true); return; }
+      if (!bTxt) {
+        const res = await translateAnyText(aTxt, langA, langB);
+        bTxt = res ? res.primary : aTxt;
+      }
+      const list = loadCustomPhrases();
+      const obj = { id: 'cp_' + Date.now(), cat: 'Kişisel Kalıplar', m: {} };
+      obj.m[langA] = [aTxt];
+      obj.m[langB] = [bTxt];
+      list.unshift(obj);
+      saveCustomPhrases(list);
+      $('inpNewPhraseA').value = ''; $('inpNewPhraseB').value = '';
+      $('customPhraseForm').style.display = 'none';
+      state.activePhraseCat = 'Kişisel Kalıplar';
+      renderPhrases();
+      showStatus(`✓ "${aTxt}" sabit çevrimdışı kalıplarına eklendi.`);
+    });
     $('btnClearLearnedBridge')?.addEventListener('click', async () => {
       if (!confirm('İnternetten otomatik öğrenilen çeviri önbelleği temizlensin mi?')) return;
       await new Promise((resolve) => {
@@ -4654,6 +5030,7 @@
         stars: state.stars,
         learned: state.learned,
         history: state.history,
+        customPhrases: loadCustomPhrases(),
         userWords
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -4673,6 +5050,7 @@
         if (Array.isArray(data.stars)) for (const s of data.stars) await dbPut('stars', s);
         if (Array.isArray(data.learned)) for (const l of data.learned) await dbPut('learned', l);
         if (Array.isArray(data.history)) for (const h of data.history) await dbPut('history', h);
+        if (Array.isArray(data.customPhrases)) saveCustomPhrases([...data.customPhrases, ...loadCustomPhrases()]);
         if (Array.isArray(data.userWords) && data.userWords.length) {
           const cleanWords = data.userWords.map(w => { const c = Object.assign({}, w); delete c.id; c.userAdded = 1; return c; });
           await dbInsertBatch('entries', cleanWords);
