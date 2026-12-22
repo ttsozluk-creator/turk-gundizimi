@@ -5,6 +5,7 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#05111e" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -462,6 +463,7 @@
       </div>
     </div>
     <div class="topbar-right">
+      <button class="pill-audio" id="btnInstallPwa" type="button" style="display:none;border-color:var(--ok);color:var(--ok);" title="Çevrimdışı Uygulama Olarak Kur">📲 Kur</button>
       <button class="pill-audio" id="btnAbc34Modal" type="button" title="34 Harfli Ortak Türk ABC & Yeni Göktürk Damga">𐰀 34 Harf</button>
       <button class="pill-audio" id="btnAudioSettings" type="button" title="Gelişmiş Ses & Çeviri Ayarları">⚙️ 0.75x</button>
       <button class="pill-rank" id="btnTopLevel" type="button">🎯 0</button>
@@ -1667,16 +1669,20 @@
   }
 
   function classifyKind(rec) {
+    if (!rec) return 'sozcuk';
+    if (rec.kind && ['kisaltma','yazim','olcum','mecaz','es_sesli'].includes(rec.kind)) return rec.kind;
     const c = normText(rec.cesit || '');
     const m = normText(rec.meaning || '');
     const head = String(rec.tr || '').trim();
-    if (c.includes('atasöz') || c.includes('atasoz') || m.includes('(atasözü)')) return 'atasozu';
-    if (c.includes('deyim') || m.includes('(deyim)')) return 'deyim';
-    if (rec.kac === '2' || rec.kac === 2) return 'atasozu';
-    if (rec.kac === '1' || rec.kac === 1) return 'deyim';
-    if (head.split(/\s+/).length >= 4 && /[.!]$/.test(head)) return 'atasozu';
+    const words = head.split(/\s+/).filter(Boolean);
+    if (c.includes('atasöz') || c.includes('atasoz') || m.includes('(atasözü)') || m.includes('[atasözü]')) return 'atasozu';
+    if (c.includes('deyim') || m.includes('(deyim)') || m.includes('[deyim]')) return 'deyim';
+    if (words.length >= 3 && (m.includes('atasöz') || /[.!?]$/.test(head) || /(olur|gider|gelir|kalır|çıkar|düşer|bakar|görür|bilir|verir|alır|etmez|olmaz|geçmez|tutmaz|bulur|doğar)$/i.test(head))) return 'atasozu';
+    if (words.length >= 2 && (/(mek|mak)$/i.test(head) || m.includes('deyimi') || m.includes('anlamında')) && !/^\[(isim|sıfat|zarf|zamir|bağlaç|edat|ünlem)\]/i.test(rec.meaning || '')) return 'deyim';
     return 'sozcuk';
   }
+  // Cihazda önceden hatalı kaydedilmiş eski TDK kayıtlarını bile yeniden indirmeden anında doğru sınıflandırır
+  function effectiveKind(rec) { return classifyKind(rec); }
   function kindLabel(k) {
     const map = { atasozu:'Atasözü', deyim:'Deyim', kisaltma:'Kısaltma', yazim:'Yazım', olcum:'Ölçüm', mecaz:'Mecaz', es_sesli:'Eş Sesli', terim:'Terim' };
     return map[k] || 'Sözcük';
@@ -1778,22 +1784,43 @@
       tx.onerror = () => reject(tx.error);
     });
   }
-  function dbDeleteLanguage(lang, keepUserAdded = true) {
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(['entries', 'meta'], 'readwrite');
-      const st = tx.objectStore('entries');
-      const req = st.index('lang').openCursor(IDBKeyRange.only(lang));
-      req.onsuccess = (e) => {
-        const cur = e.target.result;
-        if (cur) {
-          if (!keepUserAdded || !cur.value.userAdded) st.delete(cur.primaryKey);
+  async function dbDeleteLanguage(lang, keepUserAdded = true, onProgress = null) {
+    const hasUser = Boolean(state.localMeta[lang]?.hasUserWords);
+    const needInspect = keepUserAdded && hasUser;
+    const CHUNK = needInspect ? 3000 : 12000;
+    let deleted = 0;
+
+    while (true) {
+      if (state.abortCtrl && state.abortCtrl.signal.aborted) {
+        throw new DOMException('İptal edildi', 'AbortError');
+      }
+      const batchDeleted = await new Promise((resolve, reject) => {
+        let count = 0;
+        let touched = 0;
+        const tx = db.transaction('entries', 'readwrite');
+        const st = tx.objectStore('entries');
+        const idx = st.index('lang');
+        const req = needInspect ? idx.openCursor(IDBKeyRange.only(lang)) : idx.openKeyCursor(IDBKeyRange.only(lang));
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (!cur || touched >= CHUNK) return;
+          touched++;
+          if (!needInspect || !cur.value.userAdded) {
+            st.delete(cur.primaryKey);
+            count++;
+          }
           cur.continue();
-        }
-      };
-      tx.objectStore('meta').delete(lang);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+        };
+        tx.oncomplete = () => resolve(count);
+        tx.onerror = () => reject(tx.error);
+      });
+      deleted += batchDeleted;
+      if (onProgress) onProgress(deleted);
+      if (batchDeleted === 0) break;
+      await new Promise(r => setTimeout(r, 0));
+    }
+    await dbDelete('meta', lang);
+    return deleted;
   }
 
   const state = {
@@ -2001,7 +2028,7 @@
 
   function matchesKindFilter(val, kind) {
     if (kind === 'all') return true;
-    if (kind === 'sozcuk' || kind === 'deyim' || kind === 'atasozu') return (val.kind || 'sozcuk') === kind;
+    if (kind === 'sozcuk' || kind === 'deyim' || kind === 'atasozu') return effectiveKind(val) === kind;
     if (kind === 'mecaz') return val.kind === 'mecaz' || RE_MECAZ.test(val.meaning || '');
     if (kind === 'kisaltma') return val.kind === 'kisaltma' || /kısaltma|kisaltma/i.test(val.meaning || '') || (/^[A-ZÇĞİÖŞÜ]{2,7}$/.test(val.tr || '') && (val.meaning || '').length > 4);
     if (kind === 'yazim') return val.kind === 'yazim';
@@ -2191,7 +2218,7 @@
         if (!cur || found.length >= limit || scanned >= 400) { resolve(); return; }
         scanned++;
         const v = cur.value;
-        if ((v.kind === 'deyim' || v.kind === 'atasozu') && !seen.has(v.tr)) { seen.add(v.tr); found.push(v); }
+        const ek = effectiveKind(v); if ((ek === 'deyim' || ek === 'atasozu') && !seen.has(v.tr)) { seen.add(v.tr); found.push(v); }
         cur.continue();
       };
       req.onerror = () => resolve();
@@ -2426,7 +2453,14 @@
       const parts = Array.isArray(manifest.parts) ? manifest.parts : [];
       if (!parts.length) throw new Error('Manifest içinde parça yok.');
 
-      await dbDeleteLanguage(lang);
+      const oldCount = Number(state.localMeta[lang]?.count || 0);
+      if (oldCount > 0) {
+        setProgress(true, `[${langName}] Eski kayıtlar temizleniyor (0 / ${formatNum(oldCount)})…`, 5);
+        await dbDeleteLanguage(lang, true, (delCnt) => {
+          const dPct = Math.min(18, 4 + (delCnt / Math.max(1, oldCount)) * 14);
+          setProgress(true, `[${langName}] Eski kayıtlar temizleniyor (${formatNum(delCnt)} / ${formatNum(oldCount)})…`, dPct);
+        });
+      }
       let insertedTotal = 0;
       const expected = Number(manifest.total || langInfo.total || 0);
 
@@ -2445,7 +2479,7 @@
         });
       }
 
-      await dbPut('meta', { lang, name: langName, count: insertedTotal, version: manifest.version || '', bytes: langInfo.bytes || 0, updatedAt: Date.now() });
+      await dbPut('meta', { lang, name: langName, count: insertedTotal, version: langInfo.version || manifest.version || '', bytes: langInfo.bytes || 0, hasUserWords: Boolean(state.localMeta[lang]?.hasUserWords), updatedAt: Date.now() });
       await refreshLocalState();
       setProgress(false);
       showStatus(`${langName} indirildi — ${formatNum(insertedTotal)} kayıt çevrimdışı hazır.`);
@@ -2646,7 +2680,7 @@
     tGrid.innerHTML = filteredTurkic.length ? filteredTurkic.map(it => {
       const r = it.remote, l = it.local;
       const inst = !!l && l.count > 0;
-      const upd = inst && r && r.version && l.version && r.version !== l.version;
+      const upd = inst && r && (Math.abs(Number(l.count || 0) - Number(r.total || 0)) > 5);
       const badge = inst
         ? '<span class="tag tag-lang">Yüklü ✓</span>'
         : (r ? '<span class="tag tag-sozcuk">İndirmeye Hazır</span>' : '<span class="tag tag-origin">Paket Bekleniyor</span>');
@@ -2697,7 +2731,7 @@
     wGrid.innerHTML = worldItems.length ? worldItems.map(it => {
       const r = it.remote, l = it.local;
       const inst = !!l && l.count > 0;
-      const upd = inst && r && r.version && l.version && r.version !== l.version;
+      const upd = inst && r && (Math.abs(Number(l.count || 0) - Number(r.total || 0)) > 5);
       const badge = inst
         ? '<span class="tag tag-lang">Yüklü ✓</span>'
         : (r ? '<span class="tag tag-sozcuk">İndirmeye Hazır</span>' : '<span class="tag tag-origin">Açık / Hazır</span>');
@@ -2755,7 +2789,7 @@
         if (!jumped && seed > 0) { jumped = true; cur.advance(seed); return; }
         checked++;
         const v = cur.value;
-        if (v.kind === kind && v.meaning && v.meaning.length > 12) { resolve(v); return; }
+        if (effectiveKind(v) === kind && v.meaning && v.meaning.length > 12) { resolve(v); return; }
         cur.continue();
       };
       req.onerror = () => resolve(null);
@@ -2810,7 +2844,7 @@
           <div class="res-head">
             <span class="res-word">${esc(item.tr)}</span>
             <div class="res-badges">
-              <span class="tag tag-${item.kind || 'sozcuk'}">${kindLabel(item.kind)}</span>
+              <span class="tag tag-${effectiveKind(item)}">${kindLabel(effectiveKind(item))}</span>
               <span class="tag tag-lang">${esc(item.lang)}</span>
             </div>
           </div>
@@ -2896,7 +2930,7 @@
         <h2 class="detail-word">${esc(item.tr)}</h2>
         <div class="detail-meta">
           <span class="tag tag-lang">${esc(KNOWN_LANGS[item.lang] || item.lang)}</span>
-          <span class="tag tag-${item.kind || 'sozcuk'}">${kindLabel(item.kind)}</span>
+          <span class="tag tag-${effectiveKind(item)}">${kindLabel(effectiveKind(item))}</span>
           ${item.lisan ? `<span class="tag tag-origin">Köken: ${esc(item.lisan)}</span>` : ''}
           ${item.telaffuz ? `<span class="tag tag-origin">Söyleyiş: ${esc(item.telaffuz)}</span>` : ''}
         </div>
@@ -3094,7 +3128,7 @@
       });
     }
 
-    if (item.lang === 'tr' && item.kind === 'sozcuk') {
+    if (item.lang === 'tr' && effectiveKind(item) === 'sozcuk') {
       const rel = await findRelatedIdioms(item.tr, 'tr', 8);
       if (rel.length && state.selectedEntry === item) {
         const slot = $('relatedIdiomsSlot');
@@ -3104,7 +3138,7 @@
             <div class="results-grid">
               ${rel.map((r, i) => `
                 <div class="res-item" data-rel-i="${i}">
-                  <div class="res-head"><span class="res-word" style="font-size:14px;">${esc(r.tr)}</span><span class="tag tag-${r.kind}">${kindLabel(r.kind)}</span></div>
+                  <div class="res-head"><span class="res-word" style="font-size:14px;">${esc(r.tr)}</span><span class="tag tag-${effectiveKind(r)}">${kindLabel(effectiveKind(r))}</span></div>
                   <div class="res-preview">${esc(r.meaning)}</div>
                 </div>`).join('')}
             </div>`;
@@ -3684,9 +3718,21 @@
       if (!state.remoteIndex?.languages?.length) await loadRemoteIndex();
       const allReady = state.remoteIndex?.languages || [];
       if (!allReady.length) { showStatus('GitHub dizininde hazır dil paketi bulunamadı.', true); return; }
-      if (!confirm(`GitHub'daki TÜM hazır diller (${allReady.length} dil) sırayla indirilip güncellenecek. Devam edilsin mi?`)) return;
-      if (state.remoteIndex?.bridge) await downloadBridge();
-      for (const l of allReady) if (!(await downloadLanguage(l))) break;
+      const changed = allReady.filter(l => {
+        const loc = state.localMeta[l.lang];
+        return !loc || Math.abs(Number(loc.count || 0) - Number(l.total || 0)) > 5;
+      });
+      if (!changed.length) {
+        if (state.remoteIndex?.bridge && !state.bridgeMeta) {
+          await downloadBridge();
+        } else {
+          showStatus('✓ Tüm 13 dil zaten güncel (boşuna baştan indirmeye gerek yok). Tek bir dili yenilemek için kartındaki ↻ Yenile düğmesini kullan.');
+        }
+        return;
+      }
+      if (!confirm(`${changed.length} eksik/değişmiş dil indirilecek (zaten güncel olan ${allReady.length - changed.length} dil atlanır). Devam edilsin mi?`)) return;
+      if (state.remoteIndex?.bridge && !state.bridgeMeta) await downloadBridge();
+      for (const l of changed) if (!(await downloadLanguage(l))) break;
     });
 
     $('selLevelLang').addEventListener('change', () => { state.drillIndex = 0; updateHeaderAndLevels(); renderDrillCard(); });
@@ -3715,6 +3761,7 @@
       if (newRec) { newRec.userAdded = 1; await dbInsertBatch('entries', [newRec]); }
       const curMeta = state.localMeta[lang] || { lang, name: KNOWN_LANGS[lang] || lang, count: 0 };
       curMeta.count = Number(curMeta.count || 0) + 1;
+      curMeta.hasUserWords = true;
       curMeta.updatedAt = Date.now();
       await dbPut('meta', curMeta);
       $('addWord').value = ''; $('addMeaning').value = ''; $('addTrans').value = ''; $('addExample').value = '';
@@ -3814,6 +3861,25 @@
       } finally {
         e.target.value = '';
       }
+    });
+
+
+    // Çevrimdışı PWA & Service Worker Kaydı (GitHub linki internetsiz otomatik açılır)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if ($('btnInstallPwa')) $('btnInstallPwa').style.display = 'inline-block';
+    });
+    $('btnInstallPwa')?.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+      deferredInstallPrompt = null;
+      $('btnInstallPwa').style.display = 'none';
     });
 
     if (navigator.storage && navigator.storage.persist) {

@@ -1,42 +1,64 @@
-// Türk Gündizimi Çalışması — 2254.06.05_20.15.00 Hizmet Çalışanı (Yalnızca Web Tarayıcıları — APK'ya Dahil Edilmez)
-const CACHE_NAME = 'turk-gundizimi-2254.06.05_20.15.00';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// ARI Sözlük — Çevrimdışı PWA Hizmet Çalışanı (sw.js)
+const CACHE_NAME = 'ari-sozluk-shell-v4';
+const SHELL_FILES = [
+  './',
+  './index.html',
+  './manifest.json'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => caches.open(CACHE_NAME))
-      .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => r.ok ? cache.put(u, r) : null))))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_FILES)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || /version\.json/i.test(req.url)) return;
+  if (req.method !== 'GET') return;
+
   const url = new URL(req.url);
+  // Yalnızca aynı alan adındaki uygulama dosyalarını önbellekle (harici çeviri API'lerine dokunma)
   if (url.origin !== self.location.origin) return;
-  const isNav = req.mode === 'navigate' || /index\.html$/i.test(url.pathname) || url.pathname.endsWith('/');
-  if (isNav) {
+
+  // Büyük .jsonl.gz sözlük parçaları zaten IndexedDB'ye yazıldığı için CacheStorage'ı şişirme
+  if (url.pathname.endsWith('.jsonl.gz')) return;
+
+  // Sayfa gezintisi (index.html): internet varsa günceli al + önbelleği tazele; internet yoksa anında önbellekten aç!
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
-      fetch(new Request(req, { cache: 'no-cache' })).then((res) => {
-        if (res && res.status === 200) { const cl = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cl)).catch(() => {}); }
-        return res;
-      }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
     );
     return;
   }
+
+  // Küçük JSON / İşaret dili GIF'leri: internet varsa tazele, yoksa önbellekten ver
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-      if (res && res.status === 200) { const cl = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cl)).catch(() => {}); }
-      return res;
-    }))
+    fetch(req)
+      .then((resp) => {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return resp;
+      })
+      .catch(() => caches.match(req))
   );
 });

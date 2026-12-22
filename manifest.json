@@ -1,63 +1,19 @@
 {
-  "name": "Türk Gündizimi Çalışması — ARI Yalın & ARI Ulu",
-  "short_name": "Türk Gündizimi",
-  "description": "Türk Gündizimi Çalışması 2254.06.05_20.15.00 — 15 Arı Türkçe Basamak (ARI Yalın → ARI Ulu), 13 Dünya Takvimi, 45+ Dil GökDamga, 440MB+ Akışlı 3B Sözlük ve GPX Atlas KKS–Göçebe.",
+  "name": "ARI Sözlük — Türk Dünyası & Çok Dilli İletişim",
+  "short_name": "ARI Sözlük",
+  "description": "46 Türk Dünyası bölgesi, TDK 98.723 kayıt, 34 Ortak Türk ABC, Göktürk Damga ve çevrimdışı çok dilli sözlük.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#050F1E",
-  "theme_color": "#050F1E",
+  "background_color": "#04101c",
+  "theme_color": "#05111e",
   "lang": "tr",
   "icons": [
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305111e'/%3E%3Crect x='14' y='14' width='36' height='36' rx='2' stroke='%2343ebff' stroke-width='3.2' fill='rgba(25,195,216,0.18)'/%3E%3Crect x='14' y='14' width='36' height='36' rx='2' transform='rotate(45 32 32)' stroke='%2343ebff' stroke-width='3.2' fill='rgba(25,195,216,0.14)'/%3E%3Cpath d='M36 22a10 10 0 1 0 0 20 8 8 0 1 1 0-20z' fill='%23f4be49'/%3E%3Ccircle cx='38' cy='32' r='2.4' fill='%23f4be49'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "share_target": {
-    "action": "./index.html",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "share_title",
-      "text": "share_text",
-      "url": "share_url"
-    }
-  },
-  "shortcuts": [
-    {
-      "name": "Takvim & 3B Gündem",
-      "short_name": "Takvim",
-      "url": "./index.html#cal"
-    },
-    {
-      "name": "Vakitler & Kıble",
-      "short_name": "Vakitler",
-      "url": "./index.html#ibadet"
-    },
-    {
-      "name": "ARI Sözlük (Yalın / Ulu)",
-      "short_name": "ARI Sözlük",
-      "url": "./index.html#ari_sozluk"
-    },
-    {
-      "name": "Radyo, TV & VLC",
-      "short_name": "Medya",
-      "url": "./index.html#media"
-    },
-    {
-      "name": "KKS – Göçebe",
-      "short_name": "KKS Göçebe",
-      "url": "./index.html#kks"
     }
   ]
 }
