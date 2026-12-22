@@ -5,6 +5,7 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#05111e" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ARI Sözlük — Türk Dünyası & Çok Dilli İletişim</title>
@@ -35,14 +36,21 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+    html {
+      margin: 0; padding: 0; width: 100%;
+      overflow-x: clip;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0; padding: 0; width: 100%; min-height: 100vh;
       background: radial-gradient(circle at 12% 0%, #0d2e4a 0%, var(--bg-0) 58%);
+      background-attachment: fixed;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-      overflow-x: hidden;
+      overflow-x: visible;
+      overflow-y: visible;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
     }
 
     input[type="search"]::-webkit-search-cancel-button,
@@ -88,7 +96,6 @@
     .app-main {
       max-width: 1180px; margin: 0 auto;
       padding: 12px 12px calc(var(--nav-h) + 64px + env(safe-area-inset-bottom));
-      touch-action: pan-y;
     }
     .tab-panel { display: none; animation: fadeIn 0.16s ease; }
     .tab-panel.active { display: block; }
@@ -419,6 +426,21 @@
     .rel-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .lang-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
 
+    
+    .unit-conv-box {
+      background: rgba(4, 16, 28, 0.85); border: 1px solid var(--turq);
+      border-radius: 13px; padding: 12px; margin-bottom: 10px;
+    }
+    .unit-conv-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; align-items: center;
+    }
+    .quick-ex-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+    .tag-mecaz { background: rgba(251, 146, 60, 0.18); color: #fdba74; }
+    .tag-yazim { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+    .tag-kisaltma { background: rgba(129, 140, 248, 0.2); color: #c7d2fe; }
+    .tag-olcum { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .tag-sestes { background: rgba(232, 121, 249, 0.18); color: #f0abfc; }
+
     details.adv-box summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
@@ -472,21 +494,40 @@
         <div class="chip-scroll" id="kindFilterRow">
           <button class="chip chip-sm active" data-kind="all" type="button">Tümü</button>
           <button class="chip chip-sm" data-kind="sozcuk" type="button">Sözcük</button>
-          <button class="chip chip-sm" data-kind="deyim" type="button">Deyim</button>
-          <button class="chip chip-sm" data-kind="atasozu" type="button">Atasözü</button>
-          <button class="chip chip-sm" data-kind="es_anlam" type="button">Eş Anlamlı</button>
-          <button class="chip chip-sm" data-kind="zit_anlam" type="button">Zıt Anlamlı</button>
-          <button class="chip chip-sm" data-kind="es_sesli" type="button">Eş Sesli</button>
-          <button class="chip chip-sm" data-kind="terim" type="button">Terim</button>
+          <button class="chip chip-sm" data-kind="atasozu" type="button">Atasözlüğü</button>
+          <button class="chip chip-sm" data-kind="deyim" type="button">Deyim Sözlüğü</button>
+          <button class="chip chip-sm" data-kind="es_sesli" type="button">Eş Sesli (Sesteş)</button>
+          <button class="chip chip-sm" data-kind="kisaltma" type="button">Kısaltmalar</button>
+          <button class="chip chip-sm" data-kind="mecaz" type="button">Mecaz Anlamlılar</button>
+          <button class="chip chip-sm" data-kind="terim" type="button">Terim Sözlüğü</button>
+          <button class="chip chip-sm" data-kind="es_anlam" type="button">Eş &amp; Yakın Anlam</button>
+          <button class="chip chip-sm" data-kind="yazim" type="button">Yazım Yanlışları</button>
+          <button class="chip chip-sm" data-kind="zit_anlam" type="button">Zıt Anlamlılar</button>
+          <button class="chip chip-sm" data-kind="olcum" type="button">Ölçüm Birimleri</button>
           <button class="chip chip-sm" data-kind="birlesik" type="button">Birleşik</button>
           <button class="chip chip-sm" data-kind="kokenli" type="button">Kökenli</button>
           <button class="chip chip-sm" data-kind="ornekli" type="button">Örnekli</button>
+          <button class="chip chip-sm clickable" id="btnChipAbcTablo" type="button">𐰀 ABC Tablosu</button>
         </div>
         <div class="row-between" style="margin-top:8px;">
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
-            <input type="checkbox" id="chkSearchMeaning" /> Anlamda da ara
-          </label>
-          <button class="btn btn-ghost btn-sm" id="btnFilterInfo" type="button" style="padding:4px 9px;font-size:11.5px;">ℹ️ Terimler &amp; Süzgeçler Ne İşe Yarar?</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+              <input type="checkbox" id="chkSearchMeaning" /> Anlamda da ara
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnRandomWord" type="button" style="padding:4px 9px;font-size:11.5px;">🎲 Rastgele Sözcük</button>
+            <button class="btn btn-ghost btn-sm" id="btnResetHome" type="button" style="padding:4px 9px;font-size:11.5px;">↩ Başa Dön</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnFilterInfo" type="button" style="padding:4px 9px;font-size:11.5px;">ℹ️ Rehber</button>
+        </div>
+        <div class="quick-ex-row" id="quickExamplesRow">
+          <span class="muted" style="font-size:11px;font-weight:700;">Hızlı Örnekler:</span>
+          <button class="chip chip-sm clickable" data-ex-q="bahadır" type="button">bahadır</button>
+          <button class="chip chip-sm clickable" data-ex-q="esenlik" type="button">esenlik</button>
+          <button class="chip chip-sm clickable" data-ex-q="yüz" type="button">yüz (sesteş)</button>
+          <button class="chip chip-sm clickable" data-ex-q="göz" type="button">göz (deyim/mecaz)</button>
+          <button class="chip chip-sm clickable" data-ex-q="TDK" type="button">TDK</button>
+          <button class="chip chip-sm clickable" data-ex-q="herkes" type="button">herkes (yazım)</button>
+          <button class="chip chip-sm clickable" data-ex-q="dönüm" type="button">dönüm (ölçüm)</button>
         </div>
       </div>
 
@@ -512,6 +553,7 @@
 
       <div id="searchResultsArea" style="display:none;">
         <div id="instantTranslateBanner" style="display:none;"></div>
+        <div id="unitConverterSlot" style="display:none;"></div>
 
         <div class="results-split">
           <div class="card" style="padding:10px;">
@@ -581,6 +623,7 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-ghost btn-sm" id="btnReloadIndex" type="button">🔄 Yenile</button>
             <button class="btn btn-sm" id="btnDownloadAllMissing" type="button">⬇️ Eksikleri İndir</button>
+            <button class="btn btn-gold btn-sm" id="btnDownloadAllForce" type="button">⬇️ Tümünü İndir / Güncelle</button>
             <button class="btn btn-danger btn-sm" id="btnCancelDownload" type="button" style="display:none;">⏹ Durdur</button>
           </div>
         </div>
@@ -811,7 +854,7 @@
   <div class="modal-backdrop" id="abc34Modal">
     <div class="modal-card" style="width:min(680px,100%);">
       <div class="row-between" style="margin-bottom:8px;">
-        <strong style="color:var(--turq-bright);font-size:15px;">𐰀 34 Harf — Ortak Türk ABC (Bakü) &amp; Göktürk Damga</strong>
+        <strong style="color:var(--turq-bright);font-size:15px;">𐰀 34 Harf — Ortak Türk ABC &amp; Göktürk Damga</strong>
         <button class="btn btn-ghost btn-sm" id="btnCloseAbc34" type="button">✕</button>
       </div>
 
@@ -819,7 +862,7 @@
         <summary style="color:var(--gold);">ℹ️ Eski Orhun ile Yeni 34 Göktürk Damga Arasındaki Fark Nedir?</summary>
         <div class="info-box">
           <b>1) Eski Orijinal Orhun (Geleneksel):</b> Bilge Kağan ve Kül Tigin yazıtlarının özgün dil bilgisini uygular. Sözcük içindeki <i>a/e</i> ünlüsü düşer (ünsüz damgaları kendi içinde <i>a/e</i> taşır), kalın/ince uyumuna göre ünsüz damgası değişir (ör. kalın <i>r</i> = <b>𐰺</b>, ince <i>r</i> = <b>𐰼</b>) ve <i>nt/nd (𐰦), nç (𐰨), lt/ld (𐰡), ng (𐰭)</i> birleşik damgaları kullanılır.<br/>
-          <b>2) Yeni Ortak Göktürk (34 Tam Harfli):</b> Bakü 34 Harfli Ortak Türk ABC'sindeki her harfe (<b>Ä/Ə, X, Q, Ñ, Ū/W</b> ile <b>V, F, C, J, H, Ğ</b> dâhil) çakışmasız <b>1 tekil damga</b> verir. Hiçbir harf atlanmaz ve damgadan Latine kayıpsız geri çevrilir.
+          <b>2) Yeni Ortak Göktürk (34 Tam Harfli):</b> 34 Harfli Ortak Türk ABC'sindeki her harfe (<b>Ä/Ə, X, Q, Ñ, Ū/W</b> ile <b>V, F, C, J, H, Ğ</b> dâhil) çakışmasız <b>1 tekil damga</b> verir. Hiçbir harf atlanmaz ve damgadan Latine kayıpsız geri çevrilir.
         </div>
       </details>
 
@@ -830,7 +873,7 @@
 
       <div class="script-strip" style="margin-bottom:8px;">
         <div class="script-cell">
-          <div class="script-cell-lbl">34 Ortak Türk ABC (Bakü)</div>
+          <div class="script-cell-lbl">34 Ortak Türk ABC</div>
           <div class="script-cell-val" id="outAbc34Latin">—</div>
         </div>
         <div class="script-cell accent">
@@ -854,7 +897,7 @@
         <button class="btn btn-gold btn-sm" id="btnAbc34Share" type="button">📤 Paylaş / Uygulama Seç</button>
       </div>
 
-      <div class="muted" style="font-size:11px;">34 Harf Tablosu — Dokunarak yukarıya ekle (altın çerçeveliler 5 Bakü ortak harfidir):</div>
+      <div class="muted" style="font-size:11px;">34 Harf Tablosu — Dokunarak yukarıya ekle (altın çerçeveliler 5 ek ortak Türk harfidir):</div>
       <div class="abc34-grid" id="abc34Grid"></div>
     </div>
   </div>
@@ -867,14 +910,15 @@
         <button class="btn btn-ghost btn-sm" id="btnCloseFilterInfo" type="button">✕</button>
       </div>
       <div class="info-box" style="margin-top:0;">
-        <b>• Sözcük / Deyim / Atasözü:</b> Aranan kelimeyi tekil sözcük, kalıplaşmış deyim veya atasözü olarak ayırır.<br/>
-        <b>• Eş Anlamlı:</b> Aynı veya çok yakın anlam taşıyan sözcükleri (TDK anlamı + çok dilli köprüden) getirir.<br/>
-        <b>• Zıt Anlamlı:</b> Karşıt anlamlı sözcükleri (ör. <i>büyük ↔ küçük</i>, <i>bahadır ↔ korkak</i>) gösterir.<br/>
-        <b>• Eş Sesli:</b> Yazılışı aynı, anlamı farklı olan sözcükleri (ör. <i>yüz, gül, yaz</i>) süzerek ayırır.<br/>
-        <b>• Terim:</b> Bilim, sanat, hukuk, tıp, dil bilgisi, edebiyat, matematik gibi alan etiketli kayıtları süzer.<br/>
-        <b>• Birleşik:</b> İçinde birleşik sözcük listesi bulunan TDK maddelerini gösterir.<br/>
-        <b>• Kökenli / Örnekli:</b> Dil kökeni (Türkçe, Farsça, Arapça vb.) veya yazarlı örnek cümlesi bulunan kayıtları ayırır.<br/>
-        <b>• Kart İçi Kısaltmalar:</b> <code>[isim]</code> ad, <code>[sıfat]</code> niteleyici, <code>[fiil]</code> eylem, <code>[zarf]</code> belirteç, <code>[edebiyat]</code> yazın terimi, <code>[mec.]</code> mecaz anlam demektir.
+        <b>• Sözcük / Atasözlüğü / Deyim Sözlüğü:</b> Tekil kelimeleri, atasözlerini ve deyimleri ayırır; arama kutusu boşken bile tıklayarak doğrudan gezebilirsin.<br/>
+        <b>• Eş Sesli (Sesteş):</b> Yazılışı aynı, anlamı farklı olan sözcükleri (ör. <i>yüz, gül, yaz, çay, el</i>) listeler.<br/>
+        <b>• Kısaltmalar Sözlüğü:</b> Resmî kurum, bilim, yazım ve teknik kısaltmaların (<i>TDK, TBMM, KDV, vb., bkz., km</i>…) açılımlarını verir.<br/>
+        <b>• Mecaz Anlamlılar:</b> Gerçek anlamından sıyrılıp mecaz anlam kazanmış sözcükleri (<code>[mec.]</code>) süzer.<br/>
+        <b>• Terim Sözlüğü:</b> Tıp, hukuk, fizik, matematik, edebiyat, dil bilgisi, tarih gibi alan terimlerini ayırır.<br/>
+        <b>• Eş &amp; Yakın Anlamlılar / Zıt Anlamlılar:</b> Anlamdaş ve karşıt anlamlı sözcükleri gösterir.<br/>
+        <b>• Yazım Yanlışları:</b> TDK'ya göre en sık karıştırılan sözcüklerin <b>Doğru ✓ / Yanlış ✗</b> yazım kılavuzunu sunar.<br/>
+        <b>• Ölçüm Birimleri:</b> Modern (<i>km, kg, dönüm, litre, °C</i>) ve tarihî (<i>arşın, okka, fersah</i>) ölçü birimlerini + canlı çeviriciyi açar.<br/>
+        <b>• 𐰀 ABC Tablosu:</b> 29 Türkiye, 34 Ortak Türk ABC, Eski Orhun ve Yeni 34 Göktürk Damga tablosunu açar.
       </div>
     </div>
   </div>
@@ -1069,6 +1113,154 @@
     'hızlı':['çabuk','süratli'], 'yavaş':['ağır','sakin'], 'büyük':['iri','ulu','kocaman'],
     'küçük':['ufak','minik'], 'yoksul':['fakir'], 'zengin':['varlıklı'], 'soru':['sual'], 'yanıt':['cevap']
   };
+
+  // ==================== YERLEŞİK ÖZEL SÖZLÜKLER (KISALTMALAR, YAZIM YANLIŞLARI, ÖLÇÜM BİRİMLERİ, EŞ SESLİ, MECAZ) ====================
+  const BUILTIN_KISALTMALAR = [
+    { tr:'TDK', meaning:'[kısaltma] Türk Dil Kurumu.', lisan:'Türkçe' },
+    { tr:'TBMM', meaning:'[kısaltma] Türkiye Büyük Millet Meclisi.', lisan:'Türkçe' },
+    { tr:'T.C.', meaning:'[kısaltma] Türkiye Cumhuriyeti (gelenekleşmiş olarak noktalı yazılır).', lisan:'Türkçe' },
+    { tr:'TTK', meaning:'[kısaltma] Türk Tarih Kurumu.', lisan:'Türkçe' },
+    { tr:'MEB', meaning:'[kısaltma] Millî Eğitim Bakanlığı.', lisan:'Türkçe' },
+    { tr:'TSK', meaning:'[kısaltma] Türk Silahlı Kuvvetleri.', lisan:'Türkçe' },
+    { tr:'YÖK', meaning:'[kısaltma] Yükseköğretim Kurulu.', lisan:'Türkçe' },
+    { tr:'ÖSYM', meaning:'[kısaltma] Ölçme, Seçme ve Yerleştirme Merkezi.', lisan:'Türkçe' },
+    { tr:'SGK', meaning:'[kısaltma] Sosyal Güvenlik Kurumu.', lisan:'Türkçe' },
+    { tr:'TÜİK', meaning:'[kısaltma] Türkiye İstatistik Kurumu.', lisan:'Türkçe' },
+    { tr:'TÜBİTAK', meaning:'[kısaltma] Türkiye Bilimsel ve Teknolojik Araştırma Kurumu.', lisan:'Türkçe' },
+    { tr:'AFAD', meaning:'[kısaltma] Afet ve Acil Durum Yönetimi Başkanlığı.', lisan:'Türkçe' },
+    { tr:'GİB', meaning:'[kısaltma] Gelir İdaresi Başkanlığı.', lisan:'Türkçe' },
+    { tr:'UYAP', meaning:'[kısaltma] Ulusal Yargı Ağı Bilişim Sistemi.', lisan:'Türkçe' },
+    { tr:'TKGM', meaning:'[kısaltma] Tapu ve Kadastro Genel Müdürlüğü.', lisan:'Türkçe' },
+    { tr:'TRT', meaning:'[kısaltma] Türkiye Radyo Televizyon Kurumu.', lisan:'Türkçe' },
+    { tr:'THY', meaning:'[kısaltma] Türk Hava Yolları.', lisan:'Türkçe' },
+    { tr:'KKTC', meaning:'[kısaltma] Kuzey Kıbrıs Türk Cumhuriyeti.', lisan:'Türkçe' },
+    { tr:'TDT', meaning:'[kısaltma] Türk Devletleri Teşkilatı.', lisan:'Türkçe' },
+    { tr:'KKS', meaning:'[kısaltma] Küresel Konumlama Sistemi (GPS karşılığı Öz Türkçe kısaltma).', lisan:'Türkçe' },
+    { tr:'KDV', meaning:'[kısaltma] Katma Değer Vergisi.', lisan:'Türkçe' },
+    { tr:'ÖTV', meaning:'[kısaltma] Özel Tüketim Vergisi.', lisan:'Türkçe' },
+    { tr:'VKN', meaning:'[kısaltma] Vergi Kimlik Numarası.', lisan:'Türkçe' },
+    { tr:'TCKN', meaning:'[kısaltma] Türkiye Cumhuriyeti Kimlik Numarası.', lisan:'Türkçe' },
+    { tr:'vb.', meaning:'[kısaltma] ve benzeri / ve benzerleri.', lisan:'Türkçe' },
+    { tr:'vd.', meaning:'[kısaltma] ve diğerleri / ve devamı.', lisan:'Türkçe' },
+    { tr:'vs.', meaning:'[kısaltma] vesaire.', lisan:'Türkçe' },
+    { tr:'bkz.', meaning:'[kısaltma] bakınız (TDK güncel biçimi: bk.).', lisan:'Türkçe' },
+    { tr:'krş.', meaning:'[kısaltma] karşılaştırınız.', lisan:'Türkçe' },
+    { tr:'ör.', meaning:'[kısaltma] örnek / örneğin.', lisan:'Türkçe' },
+    { tr:'yy.', meaning:'[kısaltma] yüzyıl.', lisan:'Türkçe' },
+    { tr:'MÖ', meaning:'[kısaltma] Milattan Önce (noktasız yazılır).', lisan:'Türkçe' },
+    { tr:'MS', meaning:'[kısaltma] Milattan Sonra (noktasız yazılır).', lisan:'Türkçe' },
+    { tr:'Prof.', meaning:'[kısaltma] Profesör.', lisan:'Türkçe' },
+    { tr:'Doç.', meaning:'[kısaltma] Doçent.', lisan:'Türkçe' },
+    { tr:'Dr.', meaning:'[kısaltma] Doktor.', lisan:'Türkçe' },
+    { tr:'Av.', meaning:'[kısaltma] Avukat.', lisan:'Türkçe' },
+    { tr:'Mah.', meaning:'[kısaltma] Mahalle.', lisan:'Türkçe' },
+    { tr:'Cad.', meaning:'[kısaltma] Cadde.', lisan:'Türkçe' },
+    { tr:'Sok.', meaning:'[kısaltma] Sokak (Sk. biçimi de kullanılır).', lisan:'Türkçe' },
+    { tr:'s.', meaning:'[kısaltma] sayfa.', lisan:'Türkçe' },
+    { tr:'mec.', meaning:'[kısaltma] mecaz anlam.', lisan:'Türkçe' }
+  ].map(x => ({ lang:'tr', tr:x.tr, norm:normText(x.tr), meaning:x.meaning, mNorm:normText(x.meaning), kind:'kisaltma', lisan:x.lisan }));
+
+  const BUILTIN_YAZIM = [
+    { tr:'herkes', wrong:'herkez', meaning:'✓ DOĞRU: herkes  |  ✗ YANLIŞ: herkez — Bütün insanlar, tüm kimseler.' },
+    { tr:'yalnız', wrong:'yanlız', meaning:'✓ DOĞRU: yalnız  |  ✗ YANLIŞ: yanlız — Kökü "yalın" sözcüğünden gelir (yalın+ız).' },
+    { tr:'yanlış', wrong:'yalnış', meaning:'✓ DOĞRU: yanlış  |  ✗ YANLIŞ: yalnış — Kökü "yanıl-" eyleminden gelir (yanıl+ış).' },
+    { tr:'her şey', wrong:'herşey', meaning:'✓ DOĞRU: her şey  |  ✗ YANLIŞ: herşey — "şey" sözcüğü her zaman ayrı yazılır.' },
+    { tr:'hiçbir', wrong:'hiç bir', meaning:'✓ DOĞRU: hiçbir  |  ✗ YANLIŞ: hiç bir — Belgisiz sıfat olarak bitişik yazılır.' },
+    { tr:'birkaç', wrong:'bir kaç', meaning:'✓ DOĞRU: birkaç  |  ✗ YANLIŞ: bir kaç — Gelenekleşmiş olarak bitişik yazılır.' },
+    { tr:'birçok', wrong:'bir çok', meaning:'✓ DOĞRU: birçok  |  ✗ YANLIŞ: bir çok — Bitişik yazılır.' },
+    { tr:'pek çok', wrong:'pekçok', meaning:'✓ DOĞRU: pek çok  |  ✗ YANLIŞ: pekçok — Her zaman ayrı yazılır.' },
+    { tr:'şarj', wrong:'şarz', meaning:'✓ DOĞRU: şarj  |  ✗ YANLIŞ: şarz — Pil/akü doldurma.' },
+    { tr:'egzoz', wrong:'eksoz / egzos', meaning:'✓ DOĞRU: egzoz  |  ✗ YANLIŞ: eksoz, egzos — Motor çıkış borusu.' },
+    { tr:'tıraş', wrong:'traş', meaning:'✓ DOĞRU: tıraş  |  ✗ YANLIŞ: traş — İlk hecede "ı" ünlüsü yazılır.' },
+    { tr:'kravat', wrong:'kıravat', meaning:'✓ DOĞRU: kravat  |  ✗ YANLIŞ: kıravat — İlk iki ünsüz arasında ünlü yazılmaz.' },
+    { tr:'sürpriz', wrong:'süpriz', meaning:'✓ DOĞRU: sürpriz  |  ✗ YANLIŞ: süpriz — İlk hecede "r" harfi vardır.' },
+    { tr:'orijinal', wrong:'orjinal', meaning:'✓ DOĞRU: orijinal  |  ✗ YANLIŞ: orjinal — İki "i" ile yazılır.' },
+    { tr:'makine', wrong:'makina', meaning:'✓ DOĞRU: makine  |  ✗ YANLIŞ: makina — TDK standart yazımı "makine"dir.' },
+    { tr:'kirpik', wrong:'kiprik', meaning:'✓ DOĞRU: kirpik  |  ✗ YANLIŞ: kiprik — Göz kapağındaki kıllar.' },
+    { tr:'şoför', wrong:'şöför', meaning:'✓ DOĞRU: şoför  |  ✗ YANLIŞ: şöför — İlk hece "o", ikinci hece "ö".' },
+    { tr:'eşofman', wrong:'eşortman', meaning:'✓ DOĞRU: eşofman  |  ✗ YANLIŞ: eşortman — Spor giysisi.' },
+    { tr:'stajyer', wrong:'stajer', meaning:'✓ DOĞRU: stajyer  |  ✗ YANLIŞ: stajer — "y" harfi düşürülmez.' },
+    { tr:'entelektüel', wrong:'entellektüel', meaning:'✓ DOĞRU: entelektüel  |  ✗ YANLIŞ: entellektüel — Tek "l" ile yazılır.' },
+    { tr:'inisiyatif', wrong:'insiyatif', meaning:'✓ DOĞRU: inisiyatif  |  ✗ YANLIŞ: insiyatif — Öncelik ve karar alma gücü.' },
+    { tr:'laboratuvar', wrong:'labaratuvar', meaning:'✓ DOĞRU: laboratuvar  |  ✗ YANLIŞ: labaratuvar, laboratuar.' },
+    { tr:'doküman', wrong:'döküman', meaning:'✓ DOĞRU: doküman  |  ✗ YANLIŞ: döküman — Belge.' },
+    { tr:'unvan', wrong:'ünvan', meaning:'✓ DOĞRU: unvan  |  ✗ YANLIŞ: ünvan — San, sıfat.' },
+    { tr:'tespit', wrong:'tesbit', meaning:'✓ DOĞRU: tespit  |  ✗ YANLIŞ: tesbit — Saptama, belirleme.' },
+    { tr:'meyve', wrong:'meyva', meaning:'✓ DOĞRU: meyve  |  ✗ YANLIŞ: meyva — Yemiş.' },
+    { tr:'poğaça', wrong:'poaça', meaning:'✓ DOĞRU: poğaça  |  ✗ YANLIŞ: poaça — "ğ" harfi ile yazılır.' },
+    { tr:'sandviç', wrong:'sandiviç', meaning:'✓ DOĞRU: sandviç  |  ✗ YANLIŞ: sandiviç.' },
+    { tr:'maalesef', wrong:'malesef', meaning:'✓ DOĞRU: maalesef  |  ✗ YANLIŞ: malesef — İki "a" ile yazılır.' },
+    { tr:'peş peşe', wrong:'peşpeşe', meaning:'✓ DOĞRU: peş peşe  |  ✗ YANLIŞ: peşpeşe — İkilemeler ayrı yazılır.' },
+    { tr:'art arda', wrong:'ardarda', meaning:'✓ DOĞRU: art arda  |  ✗ YANLIŞ: ardarda — Ayrı yazılır.' },
+    { tr:'hoş geldiniz', wrong:'hoşgeldiniz', meaning:'✓ DOĞRU: hoş geldiniz  |  ✗ YANLIŞ: hoşgeldiniz — Ayrı yazılır.' },
+    { tr:'sağ ol', wrong:'sağol', meaning:'✓ DOĞRU: sağ ol  |  ✗ YANLIŞ: sağol — Ayrı yazılır.' },
+    { tr:'fark etmek', wrong:'farketmek', meaning:'✓ DOĞRU: fark etmek  |  ✗ YANLIŞ: farketmek — Ses olayı olmadığı için ayrı yazılır.' },
+    { tr:'terk etmek', wrong:'terketmek', meaning:'✓ DOĞRU: terk etmek  |  ✗ YANLIŞ: terketmek — Ses olayı olmadığı için ayrı yazılır.' },
+    { tr:'komodin', wrong:'komidin', meaning:'✓ DOĞRU: komodin  |  ✗ YANLIŞ: komidin — Başucu dolabı.' },
+    { tr:'vejetaryen', wrong:'vejeteryan', meaning:'✓ DOĞRU: vejetaryen  |  ✗ YANLIŞ: vejeteryan — Et yemeyen.' }
+  ].map(x => ({ lang:'tr', tr:x.tr, norm:normText(x.tr), meaning:x.meaning, mNorm:normText(x.meaning + ' ' + x.wrong), kind:'yazim', ex:'Yanlış kullanım: ' + x.wrong }));
+
+  const BUILTIN_OLCUM = [
+    { tr:'milimetre (mm)', meaning:'[ölçüm — uzunluk] Metrenin binde biri. 10 mm = 1 cm • 1.000 mm = 1 m.' },
+    { tr:'santimetre (cm)', meaning:'[ölçüm — uzunluk] Metrenin yüzde biri. 100 cm = 1 m • 1 inç = 2,54 cm.' },
+    { tr:'metre (m)', meaning:'[ölçüm — uzunluk] Temel SI uzunluk birimi. 1 m = 100 cm = 1.000 mm.' },
+    { tr:'kilometre (km)', meaning:'[ölçüm — uzunluk] 1.000 metre. 1 kara mili ≈ 1,609 km • 1 deniz mili = 1,852 km.' },
+    { tr:'inç (inch)', meaning:'[ölçüm — uzunluk] 2,54 santimetre (ekran, jant ve boru ölçülerinde kullanılır).' },
+    { tr:'fit (foot / ft)', meaning:'[ölçüm — uzunluk] 12 inç = 30,48 santimetre (havacılıkta irtifa birimi).' },
+    { tr:'arşın', meaning:'[ölçüm — eski Türk uzunluk] Yaklaşık 68 cm (çarşı arşını) veya 75,8 cm (mimar arşını).' },
+    { tr:'kulaç', meaning:'[ölçüm — uzunluk] İki kolun yanlara açıldığında parmak uçları arası mesafe ≈ 1,83 metre.' },
+    { tr:'fersah', meaning:'[ölçüm — tarihî uzunluk] Yaklaşık 5 – 5,7 kilometre (bir saatlik yürüyüş mesafesi).' },
+    { tr:'gram (g)', meaning:'[ölçüm — kütle] Kilogramın binde biri. 1.000 mg = 1 g • 1.000 g = 1 kg.' },
+    { tr:'kilogram (kg)', meaning:'[ölçüm — kütle] Temel SI kütle birimi. 1 kg = 1.000 g ≈ 2,2046 libre (lb).' },
+    { tr:'ton (t)', meaning:'[ölçüm — kütle] 1.000 kilogram.' },
+    { tr:'ons (oz)', meaning:'[ölçüm — kütle / altın] Standart ons = 28,35 g • Kıymetli maden (Troy) onsu = 31,1035 g.' },
+    { tr:'okka (kıyye)', meaning:'[ölçüm — tarihî ağırlık] 400 dirhem = 1,282 kilogram.' },
+    { tr:'dirhem', meaning:'[ölçüm — tarihî ağırlık] Okkanın dört yüzde biri ≈ 3,207 gram.' },
+    { tr:'metrekare (m²)', meaning:'[ölçüm — alan] Kenarı 1 metre olan karenin alanı.' },
+    { tr:'dönüm (dekar)', meaning:'[ölçüm — alan] 1.000 metrekare (10 ar). 10 dönüm = 1 hektar.' },
+    { tr:'hektar (ha)', meaning:'[ölçüm — alan] 10.000 metrekare = 10 dönüm.' },
+    { tr:'litre (L)', meaning:'[ölçüm — hacim] 1 desimetreküp = 1.000 mililitre (ml). 1.000 L = 1 m³.' },
+    { tr:'varil (bbl)', meaning:'[ölçüm — petrol hacmi] 1 petrol varili ≈ 158,987 litre (42 ABD galonu).' },
+    { tr:'santigrat (°C)', meaning:'[ölçüm — sıcaklık] Suyun donma noktası 0 °C, kaynama noktası 100 °C. °F = (°C × 1,8) + 32.' },
+    { tr:'kilowatt-saat (kWh)', meaning:'[ölçüm — enerji] 1.000 watt gücün 1 saatte harcadığı elektrik enerjisi (elektrikli araç batarya birimi).' },
+    { tr:'megabayt (MB) / gigabayt (GB)', meaning:'[ölçüm — veri] 1 KB = 1.024 B • 1 MB = 1.024 KB • 1 GB = 1.024 MB • 1 TB = 1.024 GB.' }
+  ].map(x => ({ lang:'tr', tr:x.tr, norm:normText(x.tr), meaning:x.meaning, mNorm:normText(x.meaning), kind:'olcum' }));
+
+  const BUILTIN_SESTES = [
+    { tr:'yüz', meaning:'1. [sayı] Doksan dokuzdan sonra gelen sayı (100). • 2. [isim] Çehre, surat. • 3. [fiil] Suda ilerlemek (yüzmek). • 4. [fiil] Derisini soymak.' },
+    { tr:'gül', meaning:'1. [isim] Gülgillerden hoş kokulu çiçek. • 2. [fiil] Gülmek eyleminin emir kipi.' },
+    { tr:'yaz', meaning:'1. [isim] Yılın en sıcak mevsimi. • 2. [fiil] Yazmak eyleminin emir kipi.' },
+    { tr:'çay', meaning:'1. [isim] Demlenerek içilen bitki ve içecek. • 2. [isim] Dereden büyük, ırmaktan küçük akarsu.' },
+    { tr:'el', meaning:'1. [isim] Kolun bilekten parmak uçlarına kadar olan bölümü. • 2. [isim] Yabancı, başkası. • 3. [isim] Ülke, yurt, il.' },
+    { tr:'al', meaning:'1. [sıfat] Parlak kırmızı renk (al bayrak). • 2. [fiil] Almak eylemi. • 3. [isim] Hile, düzen.' },
+    { tr:'at', meaning:'1. [isim] Binek ve yük hayvanı (yılkı). • 2. [fiil] Fırlatmak (atmak).' },
+    { tr:'ay', meaning:'1. [isim] Dünya\'nın uydusu. • 2. [isim] Yılın on iki bölümünden her biri.' },
+    { tr:'bağ', meaning:'1. [isim] Üzüm kütüklerinin dikili bulunduğu toprak parçası. • 2. [isim] Düğüm, rabıta, ilişki.' },
+    { tr:'ben', meaning:'1. [zamir] Birinci tekil kişi. • 2. [isim] Derideki koyu renkli küçük leke.' },
+    { tr:'bin', meaning:'1. [sayı] On tane yüz (1.000). • 2. [fiil] Bir taşıta veya hayvana çıkıp oturmak (binmek).' },
+    { tr:'dal', meaning:'1. [isim] Ağacın gövdesinden ayrılan kol. • 2. [fiil] Suyun içine veya düşünceye girmek (dalmak).' },
+    { tr:'düş', meaning:'1. [isim] Rüya. • 2. [fiil] Yukarıdan aşağı inmek, yere serilmek (düşmek).' },
+    { tr:'kaz', meaning:'1. [isim] Perde ayaklı su kuşu. • 2. [fiil] Toprağı açmak (kazmak).' },
+    { tr:'kır', meaning:'1. [isim] Şehir dışı açık, yeşil alan. • 2. [sıfat] Beyazla karışık siyah renk. • 3. [fiil] Parçalamak (kırmak).' },
+    { tr:'ocak', meaning:'1. [isim] Yılın birinci ayı. • 2. [isim] Ateş yakılan yer, aile yuvası, maden yeri.' },
+    { tr:'sağ', meaning:'1. [sıfat] Solun karşıtı yön. • 2. [sıfat] Diri, hayatta, esen.' },
+    { tr:'yaş', meaning:'1. [isim] Doğumdan beri geçen yıl sayısı. • 2. [sıfat] Islak, nemli. • 3. [isim] Gözyaşı.' },
+    { tr:'yol', meaning:'1. [isim] Gidilip gelinen şerit, güzergâh. • 2. [fiil] Çekip koparmak (yolmak).' }
+  ].map(x => ({ lang:'tr', tr:x.tr, norm:normText(x.tr), meaning:x.meaning, mNorm:normText(x.meaning), kind:'es_sesli' }));
+
+  const BUILTIN_MECAZ = [
+    { tr:'ateş', meaning:'[mec.] 1. Büyük coşku, tutku veya öfke. • 2. Tehlikeli durum. (Gerçek anlam: yanıcı maddelerin tutuşmasıyla beliren ısı ve ışık.)', ex:'İçinde sönmeyen bir yurt ateşi yanıyordu.' },
+    { tr:'keskin', meaning:'[mec.] Çok etkili, sert, şiddetli veya çabuk kavrayan (keskin bakış, keskin zekâ, keskin soğuk).', ex:'Keskin bir gözlemle hatayı hemen yakaladı.' },
+    { tr:'derin', meaning:'[mec.] Ayrıntılı, köklü, yoğun (derin bilgi, derin uyku, derin sevgi).', ex:'Konuyu derin bir araştırmayla çözdü.' },
+    { tr:'soğuk', meaning:'[mec.] İçtenliksiz, mesafeli, kaba (soğuk davranış, soğuk şaka).', ex:'Bizi oldukça soğuk karşıladı.' },
+    { tr:'sıcak', meaning:'[mec.] Samimi, dostça, içten (sıcak karşılama, sıcak bakmak).', ex:'Bu öneriye herkes sıcak baktı.' },
+    { tr:'kırılmak', meaning:'[mec.] Gücenmek, incinmek, gönlü kalmak.', ex:'O sözüne gerçekten çok kırıldı.' },
+    { tr:'pişmek', meaning:'[mec.] Bir işte deneyim kazanıp olgunlaşmak.', ex:'Yıllarca sahada çalışarak mesleğinde pişti.' },
+    { tr:'ağır', meaning:'[mec.] 1. Kırıcı, dokunaklı (ağır söz). • 2. Ağırbaşlı, olgun. • 3. Sorumluluğu büyük (ağır görev).', ex:'Kimseye ağır söz söylemek istemezdi.' },
+    { tr:'ince', meaning:'[mec.] Nazik, kibar, zarif veya ayrıntılı (ince düşünce, ince ayar).', ex:'Bu ince davranış herkesi mutlu etti.' },
+    { tr:'kara', meaning:'[mec.] Kötü, uğursuz, sıkıntılı (kara gün, kara haber).', ex:'Dost kara günde belli olur.' }
+  ].map(x => ({ lang:'tr', tr:x.tr, norm:normText(x.tr), meaning:x.meaning, mNorm:normText(x.meaning), kind:'mecaz', ex:x.ex }));
+
 
   // ==================== 1) GERÇEK ORHUN DAMGA (GELENEKSEL DİL BİLGİSİ) ====================
   const BACK_V = new Set(['a','ı','o','u']);
@@ -1485,7 +1677,10 @@
     if (head.split(/\s+/).length >= 4 && /[.!]$/.test(head)) return 'atasozu';
     return 'sozcuk';
   }
-  function kindLabel(k) { return k === 'atasozu' ? 'Atasözü' : (k === 'deyim' ? 'Deyim' : 'Sözcük'); }
+  function kindLabel(k) {
+    const map = { atasozu:'Atasözü', deyim:'Deyim', kisaltma:'Kısaltma', yazim:'Yazım', olcum:'Ölçüm', mecaz:'Mecaz', es_sesli:'Eş Sesli', terim:'Terim' };
+    return map[k] || 'Sözcük';
+  }
 
   function getDefaultIndexUrl() {
     const saved = localStorage.getItem(LS_INDEX_URL);
@@ -1800,12 +1995,17 @@
 
   // ==================== ARAMA ====================
   const RE_TERIM = /\[(tıp|hukuk|fiz\.|fizik|mat\.|matematik|bot\.|botanik|kim\.|kimya|edebiyat|dil b\.|ekon\.|ekonomi|müz\.|müzik|biy\.|biyoloji|coğ\.|coğrafya|astr\.|ask\.|askerlik|din b\.|felsefe|mantık|sp\.|spor|tar\.|tarih|mim\.|mimarlık|anat\.|anatomi|jeol\.|zoo\.|zooloji|bilişim|denizcilik)\]/i;
+  const RE_MECAZ = /(\[mec\.?\]|\bmecaz\b|\bmecazi\b|\bfigurative\b)/i;
   const RE_SYN_HINT = /(eş anlam|anlamdaş|\bsyn\b|\bsynonym\b)/i;
   const RE_ANT_HINT = /(karşıt|zıt anlam|zıddı|\btersi\b|\bantonym\b|\bopposite\b)/i;
 
   function matchesKindFilter(val, kind) {
     if (kind === 'all') return true;
     if (kind === 'sozcuk' || kind === 'deyim' || kind === 'atasozu') return (val.kind || 'sozcuk') === kind;
+    if (kind === 'mecaz') return val.kind === 'mecaz' || RE_MECAZ.test(val.meaning || '');
+    if (kind === 'kisaltma') return val.kind === 'kisaltma' || /kısaltma|kisaltma/i.test(val.meaning || '') || (/^[A-ZÇĞİÖŞÜ]{2,7}$/.test(val.tr || '') && (val.meaning || '').length > 4);
+    if (kind === 'yazim') return val.kind === 'yazim';
+    if (kind === 'olcum') return val.kind === 'olcum' || /ölçü birimi|uzunluk birimi|ağırlık birimi|alan birimi|hacim birimi|sıcaklık birimi/i.test(val.meaning || '');
     if (kind === 'birlesik') return Boolean(val.birlesikler && String(val.birlesikler).trim());
     if (kind === 'kokenli') return Boolean(val.lisan && String(val.lisan).trim());
     if (kind === 'ornekli') return Boolean(val.ex || (Array.isArray(val.ornekler) && val.ornekler.length));
@@ -1816,29 +2016,99 @@
     return true;
   }
 
+  function getBuiltinPoolForKind(kind, q = '') {
+    let pool = [];
+    if (kind === 'kisaltma') pool = BUILTIN_KISALTMALAR;
+    else if (kind === 'yazim') pool = BUILTIN_YAZIM;
+    else if (kind === 'olcum') pool = BUILTIN_OLCUM;
+    else if (kind === 'es_sesli') pool = BUILTIN_SESTES;
+    else if (kind === 'mecaz') pool = BUILTIN_MECAZ;
+    else if (kind === 'zit_anlam') {
+      pool = Object.entries(CORE_ANTONYMS).map(([k, arr]) => ({
+        lang: /^[a-z]+$/.test(k) && ['good','bad','big','small','hot','cold','day','night','brave','fast','slow','open','true'].includes(k) ? 'en' : 'tr',
+        tr: k, norm: normText(k), meaning: `Zıt (karşıt) anlamlısı: ${arr.join(', ')}`, mNorm: normText(arr.join(' ')), kind: 'sozcuk'
+      }));
+    } else if (kind === 'es_anlam') {
+      pool = Object.entries(CORE_SYNONYMS).map(([k, arr]) => ({
+        lang: 'tr', tr: k, norm: normText(k), meaning: `Eş ve yakın anlamlıları: ${arr.join(', ')}`, mNorm: normText(arr.join(' ')), kind: 'sozcuk'
+      }));
+    } else if (kind === 'all' && q) {
+      pool = [...BUILTIN_KISALTMALAR, ...BUILTIN_YAZIM, ...BUILTIN_OLCUM, ...BUILTIN_SESTES, ...BUILTIN_MECAZ];
+    }
+    if (!q) return pool.slice(0, 60);
+    return pool.filter(it => it.norm.includes(q) || (it.mNorm && it.mNorm.includes(q)));
+  }
+
+  // Boş arama kutusunda bile kategoriye tıklandığında anında hızlı örnek listesi getirir (0 kasma!)
+  async function browseCategory(srcLang, kind, limit = 45) {
+    const out = [];
+    const seen = new Set();
+    const pushUnique = (v) => {
+      const k = v.lang + '|' + v.tr + '|' + (v.meaning || '').slice(0, 32);
+      if (!seen.has(k)) { seen.add(k); out.push(v); }
+    };
+
+    // 1) Yerleşik özel sözlükler anında gelir
+    for (const b of getBuiltinPoolForKind(kind, '')) {
+      pushUnique(b);
+      if (out.length >= limit) return out;
+    }
+
+    // 2) Cihazdaki IndexedDB'den hızlı sınırlı tarama (max 6.000 satır -> <20ms, kasma yok)
+    const useLang = (srcLang && srcLang !== 'all') ? srcLang : 'tr';
+    let scanned = 0;
+    await new Promise((resolve) => {
+      const st = db.transaction('entries', 'readonly').objectStore('entries');
+      const req = st.index('lang').openCursor(IDBKeyRange.only(useLang));
+      req.onsuccess = (e) => {
+        const cur = e.target.result;
+        if (!cur || out.length >= limit || scanned >= 6000) { resolve(); return; }
+        scanned++;
+        const v = cur.value;
+        if (matchesKindFilter(v, kind)) pushUnique(v);
+        cur.continue();
+      };
+      req.onerror = () => resolve();
+    });
+    return out;
+  }
+
   async function searchEntries(query, srcLang, dstLang, kind, includeMeaning, limit = 60) {
     const q = cleanMatch(query);
     if (!q) return [];
     const results = [];
     const seen = new Set();
+    const pushUnique = (val) => {
+      const k = val.lang + '|' + val.tr + '|' + (val.meaning || '').slice(0, 36);
+      if (!seen.has(k)) { seen.add(k); results.push(val); }
+    };
 
-    await new Promise((resolve, reject) => {
-      const st = db.transaction('entries', 'readonly').objectStore('entries');
-      const req = (srcLang && srcLang !== 'all')
-        ? st.index('lang_norm').openCursor(IDBKeyRange.bound([srcLang, q], [srcLang, q + '\uffff']))
-        : st.index('norm').openCursor(IDBKeyRange.bound(q, q + '\uffff'));
-      req.onsuccess = (e) => {
-        const cur = e.target.result;
-        if (!cur || results.length >= limit * 2) { resolve(); return; }
-        const val = cur.value;
-        if (matchesKindFilter(val, kind)) {
-          const k = val.lang + '|' + val.tr + '|' + (val.meaning || '').slice(0, 36);
-          if (!seen.has(k)) { seen.add(k); results.push(val); }
-        }
-        cur.continue();
-      };
-      req.onerror = () => reject(req.error);
-    });
+    // 0) Özel yerleşik sözlükler (Kısaltma, Yazım Yanlışları, Ölçüm, Eş Sesli, Mecaz, Eş/Zıt)
+    for (const b of getBuiltinPoolForKind(kind, q)) {
+      if (srcLang === 'all' || b.lang === srcLang || kind === 'yazim' || kind === 'kisaltma' || kind === 'olcum') {
+        pushUnique(b);
+      }
+    }
+
+    // 1) Hızlı indeks önek araması (milisaniyede)
+    if (kind !== 'yazim') {
+      await new Promise((resolve, reject) => {
+        const st = db.transaction('entries', 'readonly').objectStore('entries');
+        const req = (srcLang && srcLang !== 'all')
+          ? st.index('lang_norm').openCursor(IDBKeyRange.bound([srcLang, q], [srcLang, q + '\uffff']))
+          : st.index('norm').openCursor(IDBKeyRange.bound(q, q + '\uffff'));
+        let scanned = 0;
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (!cur || results.length >= limit * 2 || scanned >= 1500) { resolve(); return; }
+          scanned++;
+          const val = cur.value;
+          if (matchesKindFilter(val, kind)) pushUnique(val);
+          cur.continue();
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
 
     const bridgeMap = await lookupBridgeConcepts(q);
     if (srcLang !== 'all' && bridgeMap[srcLang] && results.length < 5) {
@@ -1853,10 +2123,7 @@
             const cur = e.target.result;
             if (!cur || got >= 3) { resolve(); return; }
             const val = cur.value;
-            if (matchesKindFilter(val, kind)) {
-              const k = val.lang + '|' + val.tr + '|' + (val.meaning || '').slice(0, 36);
-              if (!seen.has(k)) { seen.add(k); results.push(val); got++; }
-            }
+            if (matchesKindFilter(val, kind)) { pushUnique(val); got++; }
             cur.continue();
           };
           req.onerror = () => resolve();
@@ -1864,7 +2131,8 @@
       }
     }
 
-    if (results.length < 18 && includeMeaning && q.length >= 2) {
+    // 2) Anlam içinde arama (kasmaması için max 8.000 satır tarama sınırı)
+    if (results.length < 15 && includeMeaning && q.length >= 2) {
       let scanned = 0;
       const reWord = new RegExp('(^|[\\s,.;:()\\[\\]"])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[\\s,.;:()\\[\\]"])', 'i');
       await new Promise((resolve) => {
@@ -1872,13 +2140,10 @@
         const req = (srcLang && srcLang !== 'all') ? st.index('lang').openCursor(IDBKeyRange.only(srcLang)) : st.openCursor();
         req.onsuccess = (e) => {
           const cur = e.target.result;
-          if (!cur || results.length >= limit || scanned >= 40000) { resolve(); return; }
+          if (!cur || results.length >= limit || scanned >= 8000) { resolve(); return; }
           scanned++;
           const val = cur.value;
-          if (matchesKindFilter(val, kind) && val.mNorm && reWord.test(val.mNorm)) {
-            const k = val.lang + '|' + val.tr + '|' + (val.meaning || '').slice(0, 36);
-            if (!seen.has(k)) { seen.add(k); results.push(val); }
-          }
+          if (matchesKindFilter(val, kind) && val.mNorm && reWord.test(val.mNorm)) pushUnique(val);
           cur.continue();
         };
         req.onerror = () => resolve();
@@ -1888,11 +2153,8 @@
     let finalList = results;
     if (kind === 'es_sesli') {
       const counts = {};
-      for (const r of results) {
-        const hk = r.lang + '|' + r.norm;
-        counts[hk] = (counts[hk] || 0) + 1;
-      }
-      const homonyms = results.filter(r => counts[r.lang + '|' + r.norm] > 1);
+      for (const r of results) { const hk = r.lang + '|' + r.norm; counts[hk] = (counts[hk] || 0) + 1; }
+      const homonyms = results.filter(r => r.kind === 'es_sesli' || counts[r.lang + '|' + r.norm] > 1);
       if (homonyms.length) finalList = homonyms;
     }
 
@@ -1913,19 +2175,23 @@
     return finalList.slice(0, limit);
   }
 
-  async function findRelatedIdioms(word, lang = 'tr', limit = 8) {
+  // Kasma yapmayan hızlı ilgili deyim/atasözü araması (önek indeksi + max 3.500 sınır)
+  async function findRelatedIdioms(word, lang = 'tr', limit = 6) {
     const q = cleanMatch(word);
     if (!q || q.length < 2) return [];
     const found = [];
-    let scanned = 0;
+    const seen = new Set();
+    // Önce bu sözcükle başlayan deyim/atasözlerini anında indeksten çek
     await new Promise((resolve) => {
-      const req = db.transaction('entries', 'readonly').objectStore('entries').index('lang').openCursor(IDBKeyRange.only(lang));
+      const req = db.transaction('entries', 'readonly').objectStore('entries')
+        .index('lang_norm').openCursor(IDBKeyRange.bound([lang, q + ' '], [lang, q + ' \uffff']));
+      let scanned = 0;
       req.onsuccess = (e) => {
         const cur = e.target.result;
-        if (!cur || found.length >= limit || scanned >= 45000) { resolve(); return; }
+        if (!cur || found.length >= limit || scanned >= 400) { resolve(); return; }
         scanned++;
         const v = cur.value;
-        if ((v.kind === 'deyim' || v.kind === 'atasozu') && v.norm !== q && v.norm.includes(q)) found.push(v);
+        if ((v.kind === 'deyim' || v.kind === 'atasozu') && !seen.has(v.tr)) { seen.add(v.tr); found.push(v); }
         cur.continue();
       };
       req.onerror = () => resolve();
@@ -2309,10 +2575,36 @@
             </div>
             <div class="lang-actions">
               ${rBridge ? `<button class="btn btn-gold btn-sm" id="btnDlBridge" ${state.isDownloading ? 'disabled' : ''} type="button">${upd ? '🔄 Güncelle' : (ok ? '↻ Yenile' : '⬇️ Köprüyü İndir')}</button>` : ''}
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;margin:0;">
+                📂 Bilgisayardan Yükle
+                <input type="file" id="fileLocalBridge" accept=".gz,.jsonl" style="display:none;" />
+              </label>
             </div>
           </div>
         </div>`;
       $('btnDlBridge')?.addEventListener('click', downloadBridge);
+      $('fileLocalBridge')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f || state.isDownloading) return;
+        state.isDownloading = true;
+        state.abortCtrl = new AbortController();
+        try {
+          setProgress(true, `[Çeviri Köprüsü] ${f.name} yükleniyor…`, 15);
+          await dbClearStore('bridge');
+          const inserted = await ingestStream(f.stream(), f.name.toLowerCase().endsWith('.gz'), 'bridge', 'kopru', (c) => {
+            setProgress(true, `[Çeviri Köprüsü] ${formatNum(c)} kavram işlendi`, 65);
+          });
+          await dbPut('meta', { lang: '_bridge', name: 'Çapraz Çeviri Köprüsü', count: inserted, version: 'local_' + Date.now(), bytes: f.size, updatedAt: Date.now() });
+          await refreshLocalState();
+          setProgress(false);
+          showStatus(`✓ Çeviri Köprüsü bilgisayardan kuruldu — ${formatNum(inserted)} çok dilli kavram hazır.`);
+        } catch (err) {
+          setProgress(false);
+          showStatus('Yerel köprü hatası: ' + err.message, true);
+        } finally {
+          state.isDownloading = false; state.abortCtrl = null; e.target.value = ''; renderLanguageCards();
+        }
+      });
     } else { bSlot.innerHTML = ''; }
 
     const remoteMap = {};
@@ -2696,7 +2988,7 @@
       <div id="relatedIdiomsSlot"></div>
 
       <div class="card-title" style="margin-top:14px;">
-        <span>34 Harf (Bakü) &amp; Göktürk Damga Şeridi</span>
+        <span>34 Ortak Türk ABC &amp; Göktürk Damga Şeridi</span>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="btn btn-ghost btn-sm" id="btnDetCopyYeni" type="button" style="padding:3px 8px;font-size:11px;">📋 Yeni Damga</button>
           <button class="btn btn-ghost btn-sm" id="btnDetCopyEski" type="button" style="padding:3px 8px;font-size:11px;">📋 Eski Orhun</button>
@@ -2706,7 +2998,7 @@
       </div>
       <div class="script-strip">
         <div class="script-cell">
-          <div class="script-cell-lbl">34 Ortak Türk ABC (Bakü)</div>
+          <div class="script-cell-lbl">34 Ortak Türk ABC</div>
           <div class="script-cell-val">${esc(toOrtak34(item.tr))}</div>
         </div>
         <div class="script-cell accent">
@@ -2957,7 +3249,67 @@
     hBox.querySelectorAll('[data-hist-i]').forEach(el => el.addEventListener('click', () => openSaved(state.history[Number(el.getAttribute('data-hist-i'))].item)));
   }
 
-  // ==================== ARAMA + ANLIK CÜMLE KUTUSU ====================
+  // ==================== CANLI ÖLÇÜM BİRİM ÇEVİRİCİ ====================
+  function renderUnitConverter(show) {
+    const slot = $('unitConverterSlot');
+    if (!slot) return;
+    if (!show) { slot.style.display = 'none'; slot.innerHTML = ''; return; }
+    slot.style.display = 'block';
+    slot.innerHTML = `
+      <div class="unit-conv-box">
+        <div class="card-title" style="margin-bottom:8px;"><span>📏 Hızlı Ölçüm Birim Çevirici</span></div>
+        <div class="unit-conv-grid">
+          <input class="inp" id="ucVal" type="number" step="any" value="1" style="padding:8px 10px;font-size:15px;" />
+          <select class="sel" id="ucFrom" style="padding:8px 10px;font-size:14px;">
+            <optgroup label="Uzunluk">
+              <option value="km">kilometre (km)</option><option value="m">metre (m)</option><option value="cm">santimetre (cm)</option>
+              <option value="mm">milimetre (mm)</option><option value="inch">inç (inch)</option><option value="ft">fit (ft)</option>
+              <option value="mile">kara mili</option><option value="arsin">arşın (68 cm)</option><option value="kulac">kulaç (1,83 m)</option>
+            </optgroup>
+            <optgroup label="Ağırlık / Kütle">
+              <option value="kg">kilogram (kg)</option><option value="g">gram (g)</option><option value="ton">ton</option>
+              <option value="oz_troy">ons — altın (31,1035 g)</option><option value="okka">okka (1,282 kg)</option>
+            </optgroup>
+            <optgroup label="Alan">
+              <option value="donum">dönüm / dekar (1.000 m²)</option><option value="m2">metrekare (m²)</option><option value="ha">hektar (10.000 m²)</option>
+            </optgroup>
+            <optgroup label="Hacim">
+              <option value="lt">litre (L)</option><option value="ml">mililitre (ml)</option><option value="varil">petrol varili (158,99 L)</option>
+            </optgroup>
+          </select>
+          <div id="ucResult" style="grid-column:1/-1;font-size:14px;font-weight:700;color:var(--turq-bright);padding-top:4px;">—</div>
+        </div>
+      </div>
+    `;
+    const calc = () => {
+      const v = parseFloat($('ucVal').value) || 0;
+      const u = $('ucFrom').value;
+      let out = '';
+      if (['km','m','cm','mm','inch','ft','mile','arsin','kulac'].includes(u)) {
+        const toM = { km:1000, m:1, cm:0.01, mm:0.001, inch:0.0254, ft:0.3048, mile:1609.344, arsin:0.68, kulac:1.8288 };
+        const m = v * toM[u];
+        out = `${(m/1000).toFixed(4)} km  •  ${m.toFixed(3)} m  •  ${(m*100).toFixed(2)} cm  •  ${(m/0.0254).toFixed(2)} inç  •  ${(m/0.68).toFixed(2)} arşın`;
+      } else if (['kg','g','ton','oz_troy','okka'].includes(u)) {
+        const toG = { kg:1000, g:1, ton:1000000, oz_troy:31.1034768, okka:1282.9 };
+        const g = v * toG[u];
+        out = `${(g/1000).toFixed(4)} kg  •  ${g.toFixed(2)} g  •  ${(g/31.1034768).toFixed(3)} ons (altın)  •  ${(g/1282.9).toFixed(3)} okka`;
+      } else if (['donum','m2','ha'].includes(u)) {
+        const toM2 = { donum:1000, m2:1, ha:10000 };
+        const m2 = v * toM2[u];
+        out = `${m2.toLocaleString('tr-TR')} m²  •  ${(m2/1000).toFixed(3)} dönüm (dekar)  •  ${(m2/10000).toFixed(4)} hektar`;
+      } else {
+        const toL = { lt:1, ml:0.001, varil:158.9873 };
+        const lt = v * toL[u];
+        out = `${lt.toFixed(3)} litre  •  ${(lt*1000).toFixed(1)} ml  •  ${(lt/158.9873).toFixed(4)} varil`;
+      }
+      $('ucResult').textContent = out;
+    };
+    $('ucVal').addEventListener('input', calc);
+    $('ucFrom').addEventListener('change', calc);
+    calc();
+  }
+
+  // ==================== ARAMA + KATEGORİ GEZME + ANLIK CÜMLE KUTUSU ====================
   let searchTimer = null;
   async function runSearchNow() {
     const seq = ++state.searchSeq;
@@ -2967,10 +3319,25 @@
 
     $('scriptDetectTag').textContent = detectScript(rawQ);
     $('btnClearSearch').classList.toggle('show', rawQ.length > 0);
+    renderUnitConverter(state.kindFilter === 'olcum');
+
+    // Boş aramada özel bir sözlük seçiliyse (Atasözü, Deyim, Kısaltmalar, Yazım, Ölçüm, Eş Sesli, Mecaz, Zıt, Terim vb.) DOĞRUDAN LİSTELE!
     if (!rawQ) {
-      $('dailyHomeBox').style.display = 'block';
-      $('searchResultsArea').style.display = 'none';
       $('instantTranslateBanner').style.display = 'none';
+      if (state.kindFilter === 'all') {
+        $('dailyHomeBox').style.display = 'block';
+        $('searchResultsArea').style.display = 'none';
+        return;
+      }
+      $('dailyHomeBox').style.display = 'none';
+      $('searchResultsArea').style.display = 'block';
+      const t0 = performance.now();
+      const list = await browseCategory(srcLang, state.kindFilter, 45);
+      if (seq !== state.searchSeq) return;
+      const ms = Math.round(performance.now() - t0);
+      state.currentResults = list;
+      renderResultsList(list, ms);
+      if (list.length && window.innerWidth >= 860) openEntryDetail(list[0], false);
       return;
     }
 
@@ -3038,7 +3405,7 @@
             slot.innerHTML = `<div class="alt-box"><b>${esc(alt.source)}:</b> ${esc(alt.text)} <button class="btn btn-ghost btn-sm" style="margin-left:6px;padding:2px 7px;" type="button">🔊</button></div>`;
             slot.querySelector('button').addEventListener('click', () => speakWord(alt.text, dstLang));
           } else {
-            slot.innerHTML = '<div class="alt-box">Farklı alternatif bulunamadı — Yandex düğmesini kullanabilirsin.</div>';
+            slot.innerHTML = '<div class="alt-box">Farklı alternatif bulunamadı — Google veya Yandex düğmesini kullanabilirsin.</div>';
           }
         });
       } else {
@@ -3046,17 +3413,21 @@
           <div class="trans-hero">
             <div class="trans-hero-lbl">
               <span>${flagImgHtml(dstLang)} ${esc(KNOWN_LANGS[strictSrc] || strictSrc)} ➔ ${esc(KNOWN_LANGS[dstLang] || dstLang)}</span>
-              <span class="tag tag-origin">${cfg.offlineOnly ? 'Çevrimdışı Kilit' : 'Köprü / Bağlantı Gerekli'}</span>
+              <span class="tag ${cfg.offlineOnly ? 'tag-yazim' : 'tag-origin'}">${cfg.offlineOnly ? '🔒 TAM ÇEVRİMDIŞI KİLİT AÇIK' : 'Köprü / Bağlantı Gerekli'}</span>
             </div>
             <div class="muted" style="font-size:13px;margin-bottom:8px;">
-              Bu ifade çevrimdışı köprüde bulunamadı veya çevrimiçi motor yanıt vermedi.
+              ${cfg.offlineOnly
+                ? 'Ayarlarda <b>Tam Çevrimdışı Kilit</b> açık olduğu için internetli çeviri engelleniyor. Açmak için alttaki düğmeye bas:'
+                : 'Bu ifade çevrimdışı köprüde bulunamadı veya çevrimiçi motor yanıt vermedi.'}
             </div>
             <div class="trans-controls">
-              <a class="btn btn-sm" href="${googleCompareUrl(rawQ, strictSrc, dstLang)}" target="_blank" rel="noopener">🔵 Google Çeviri'de Aç</a>
-              <a class="btn btn-ghost btn-sm" href="${yandexCompareUrl(rawQ, strictSrc, dstLang)}" target="_blank" rel="noopener">🟡 Yandex'te Aç</a>
+              ${cfg.offlineOnly ? '<button class="btn btn-ok btn-sm" id="btnUnlockOnline" type="button">🌐 İnternetli Çeviriyi Aç &amp; Çevir</button>' : ''}
+              <a class="btn btn-sm" href="${googleCompareUrl(rawQ, strictSrc, dstLang)}" target="_blank" rel="noopener">🔵 Google Çeviri\'de Aç</a>
+              <a class="btn btn-ghost btn-sm" href="${yandexCompareUrl(rawQ, strictSrc, dstLang)}" target="_blank" rel="noopener">🟡 Yandex\'te Aç</a>
               <button class="btn btn-ghost btn-sm" id="btnRetryTr" type="button">🔄 Tekrar Dene</button>
             </div>
           </div>`;
+        $('btnUnlockOnline')?.addEventListener('click', () => { cfg.offlineOnly = false; saveCfg(); runSearchNow(); showStatus('🌐 İnternetli çeviri açıldı.'); });
         $('btnRetryTr')?.addEventListener('click', runSearchNow);
       }
     } else {
@@ -3225,8 +3596,41 @@
     $('btnAudioStop').addEventListener('click', stopSpeaking);
 
     bindSwipeGestures();
-    window.addEventListener('scroll', () => $('btnScrollTop').classList.toggle('show', window.scrollY > 260), { passive: true });
-    $('btnScrollTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    const getScrollY = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    const scrollToTopNow = () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    window.addEventListener('scroll', () => $('btnScrollTop').classList.toggle('show', getScrollY() > 220), { passive: true });
+    $('btnScrollTop').addEventListener('click', scrollToTopNow);
+
+    // ABC Tablosu çipi, Rastgele Sözcük, Başa Dön ve Hızlı Örnekler
+    $('btnChipAbcTablo').addEventListener('click', () => { updateAbc34Live(); $('abc34Modal').classList.add('open'); });
+    $('btnResetHome').addEventListener('click', () => {
+      $('searchInput').value = '';
+      state.kindFilter = 'all';
+      document.querySelectorAll('.chip[data-kind]').forEach(x => x.classList.toggle('active', x.getAttribute('data-kind') === 'all'));
+      openMobileSheet(false);
+      runSearchNow();
+      scrollToTopNow();
+    });
+    $('btnRandomWord').addEventListener('click', async () => {
+      const r = (await pickRandomFromTr('sozcuk')) || FALLBACK_DAILY.sozcuk;
+      $('searchInput').value = r.tr;
+      state.kindFilter = 'all';
+      document.querySelectorAll('.chip[data-kind]').forEach(x => x.classList.toggle('active', x.getAttribute('data-kind') === 'all'));
+      await runSearchNow();
+      if (window.innerWidth < 860 && state.currentResults.length) openEntryDetail(state.currentResults[0], true);
+    });
+    $('quickExamplesRow').querySelectorAll('[data-ex-q]').forEach(b => b.addEventListener('click', async () => {
+      const q = b.getAttribute('data-ex-q');
+      $('searchInput').value = q;
+      state.kindFilter = 'all';
+      document.querySelectorAll('.chip[data-kind]').forEach(x => x.classList.toggle('active', x.getAttribute('data-kind') === 'all'));
+      await runSearchNow();
+      if (window.innerWidth < 860 && state.currentResults.length) openEntryDetail(state.currentResults[0], true);
+    }));
 
     $('bottomNav').querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
     $('btnTopLevel').addEventListener('click', () => switchTab('seviye'));
@@ -3275,6 +3679,14 @@
       if (!missing.length) { showStatus('Tüm diller zaten cihazında yüklü.'); return; }
       if (!confirm(`${missing.length} eksik dil sırayla indirilecek. Devam edilsin mi?`)) return;
       for (const l of missing) if (!(await downloadLanguage(l))) break;
+    });
+    $('btnDownloadAllForce').addEventListener('click', async () => {
+      if (!state.remoteIndex?.languages?.length) await loadRemoteIndex();
+      const allReady = state.remoteIndex?.languages || [];
+      if (!allReady.length) { showStatus('GitHub dizininde hazır dil paketi bulunamadı.', true); return; }
+      if (!confirm(`GitHub'daki TÜM hazır diller (${allReady.length} dil) sırayla indirilip güncellenecek. Devam edilsin mi?`)) return;
+      if (state.remoteIndex?.bridge) await downloadBridge();
+      for (const l of allReady) if (!(await downloadLanguage(l))) break;
     });
 
     $('selLevelLang').addEventListener('change', () => { state.drillIndex = 0; updateHeaderAndLevels(); renderDrillCard(); });
