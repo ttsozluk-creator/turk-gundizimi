@@ -383,24 +383,6 @@
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .divider { height: 1px; background: var(--line); margin: 12px 0; }
     details.adv-box { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
-    
-    .abc34-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px;
-      margin-top: 10px;
-    }
-    .abc34-cell {
-      background: rgba(4, 16, 28, 0.82); border: 1px solid var(--line);
-      border-radius: 10px; padding: 7px 4px; text-align: center; cursor: pointer;
-      transition: border-color 0.12s, transform 0.08s;
-    }
-    .abc34-cell:hover { border-color: var(--turq-bright); }
-    .abc34-cell:active { transform: scale(0.96); }
-    .abc34-cell.extra { border-color: rgba(244, 190, 73, 0.55); background: rgba(244, 190, 73, 0.08); }
-    .abc34-d { font-size: 22px; color: var(--turq-bright); line-height: 1.2; }
-    .abc34-cell.extra .abc34-d { color: var(--gold); }
-    .abc34-l { font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px; }
-    .abc34-n { font-size: 9px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
     details.adv-box summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
@@ -422,7 +404,6 @@
       </div>
     </div>
     <div class="topbar-right">
-      <button class="pill-audio" id="btnAbc34Modal" type="button" title="34 Harfli Ortak Türk ABC & Yeni Göktürk Damga">𐰀 34 Harf</button>
       <button class="pill-audio" id="btnAudioSettings" type="button" title="Gelişmiş Ses & Çeviri Ayarları">⚙️ 0.75x</button>
       <button class="pill-rank" id="btnTopLevel" type="button">🎯 0</button>
     </div>
@@ -753,46 +734,6 @@
     </div>
   </div>
 
-  
-  <!-- 34 HARFLİ ORTAK TÜRK ABC & YENİ GÖKTÜRK DAMGA MERKEZİ -->
-  <div class="modal-backdrop" id="abc34Modal">
-    <div class="modal-card" style="width:min(640px,100%);">
-      <div class="row-between" style="margin-bottom:8px;">
-        <strong style="color:var(--turq-bright);font-size:15px;">𐰀 34 Harf — Ortak Türk ABC (Bakü) &amp; Yeni Göktürk</strong>
-        <button class="btn btn-ghost btn-sm" id="btnCloseAbc34" type="button">✕</button>
-      </div>
-      <div class="muted" style="font-size:12px;margin-bottom:10px;">
-        29 Türkiye Türkçesi harfine ek olarak Azerbaycan Bakü 34 harf kararındaki <b>Ä (Ə), X, Q, Ñ, Ū (W)</b> harflerinin her birine <b>1 özgün, çakışmasız damga</b> atanmıştır. İki yönlü birebir dönüşür.
-      </div>
-
-      <div class="field">
-        <label for="inpAbc34Live"><span>Metin veya Damga Yaz (Canlı 2 Yönlü Çeviri)</span><button class="btn btn-ghost btn-sm" id="btnAbc34Clear" type="button" style="padding:2px 8px;font-size:11px;">Temizle</button></label>
-        <input class="inp" id="inpAbc34Live" value="Bahadır, Vatan, Qoyaş, Äsänlik, Xalq, Teñri, Sū" placeholder="Türkçe, 34 ABC, Kiril veya Damga yaz…" />
-      </div>
-
-      <div class="script-strip" style="margin-bottom:10px;">
-        <div class="script-cell">
-          <div class="script-cell-lbl">34 Ortak Türk ABC (Bakü)</div>
-          <div class="script-cell-val" id="outAbc34Latin">—</div>
-        </div>
-        <div class="script-cell accent">
-          <div class="script-cell-lbl">Yeni Göktürk (34 Tam Harfli)</div>
-          <div class="script-cell-val damga-val" id="outAbc34Damga" style="color:var(--gold);">—</div>
-        </div>
-        <div class="script-cell">
-          <div class="script-cell-lbl">Orijinal Orhun (Geleneksel)</div>
-          <div class="script-cell-val damga-val" id="outAbc34Orhun">—</div>
-        </div>
-      </div>
-
-      <div class="row-between" style="margin-top:6px;">
-        <span class="muted" style="font-size:11px;">Harfe/damgaya dokunarak yukarıya ekle (altın çerçeveliler 5 ek ortak harftir):</span>
-        <button class="btn btn-sm" id="btnAbc34Copy" type="button">📋 Damgayı Kopyala</button>
-      </div>
-      <div class="abc34-grid" id="abc34Grid"></div>
-    </div>
-  </div>
-
   <!-- KARŞI TARAFA BÜYÜK GÖSTER -->
   <div class="flip-modal" id="chatFlipModal">
     <div id="chatFlipInner" style="max-width:720px;">
@@ -985,128 +926,40 @@
     }).join(' ⁚ ');
   }
 
-  // ==================== 2) 34 HARFLİ ORTAK TÜRK ABC (BAKÜ) & BİREBİR 34 TAM HARFLİ YENİ GÖKTÜRK ====================
-  // 29 Türkiye harfi + 5 Bakü ortak harfi (Ä/Ə, X, Q, Ñ, Ū/W) = 34 harf, 34 tekil çakışmasız damga (1 harf = 1 damga)
-  const ABC34_LIST = [
-    { l:'a', u:'A', d:'𐰀', ex:false, note:'Standart a' },
-    { l:'ä', u:'Ä', d:'𐰂', ex:true,  note:'Ə / Ә (açık e)' },
-    { l:'b', u:'B', d:'𐰉', ex:false, note:'Standart b' },
-    { l:'c', u:'C', d:'𐰱', ex:false, note:'Ç’den ayrı c' },
-    { l:'ç', u:'Ç', d:'𐰲', ex:false, note:'Standart ç' },
-    { l:'d', u:'D', d:'𐰑', ex:false, note:'Standart d' },
-    { l:'e', u:'E', d:'𐰅', ex:false, note:'A ve Ä’dan ayrı' },
-    { l:'f', u:'F', d:'𐰰', ex:false, note:'P’den ayrı f' },
-    { l:'g', u:'G', d:'𐰏', ex:false, note:'Ğ’den ayrı g' },
-    { l:'ğ', u:'Ğ', d:'𐰍', ex:false, note:'Kalın ğ / Ғ' },
-    { l:'h', u:'H', d:'𐰛', ex:false, note:'Nefesli h / Һ' },
-    { l:'x', u:'X', d:'𐰵', ex:true,  note:'Hırıltılı x / Х' },
-    { l:'ı', u:'I', d:'𐰃', ex:false, note:'Kalın ı / Ы' },
-    { l:'i', u:'İ', d:'𐰄', ex:false, note:'I’dan ayrı i' },
-    { l:'j', u:'J', d:'𐰗', ex:false, note:'Y’den ayrı j' },
-    { l:'k', u:'K', d:'𐰚', ex:false, note:'İnce k' },
-    { l:'q', u:'Q', d:'𐰴', ex:true,  note:'Kalın q / Қ' },
-    { l:'l', u:'L', d:'𐰞', ex:false, note:'Standart l' },
-    { l:'m', u:'M', d:'𐰢', ex:false, note:'Standart m' },
-    { l:'n', u:'N', d:'𐰣', ex:false, note:'Standart n' },
-    { l:'ñ', u:'Ñ', d:'𐰭', ex:true,  note:'Geniz n / Ң / ng' },
-    { l:'o', u:'O', d:'𐰆', ex:false, note:'Standart o' },
-    { l:'ö', u:'Ö', d:'𐰇', ex:false, note:'Standart ö / Ө' },
-    { l:'p', u:'P', d:'𐰯', ex:false, note:'Standart p' },
-    { l:'r', u:'R', d:'𐰺', ex:false, note:'Standart r' },
-    { l:'s', u:'S', d:'𐰽', ex:false, note:'Standart s' },
-    { l:'ş', u:'Ş', d:'𐱁', ex:false, note:'Standart ş / Ш' },
-    { l:'t', u:'T', d:'𐱃', ex:false, note:'Standart t' },
-    { l:'u', u:'U', d:'𐰜', ex:false, note:'O’dan ayrı u' },
-    { l:'ū', u:'Ū', d:'𐰝', ex:true,  note:'Ū / W / Ұ (34. harf)' },
-    { l:'ü', u:'Ü', d:'𐰈', ex:false, note:'Ö’den ayrı ü / Ү' },
-    { l:'v', u:'V', d:'𐰊', ex:false, note:'B’den ayrı v' },
-    { l:'y', u:'Y', d:'𐰖', ex:false, note:'Standart y' },
-    { l:'z', u:'Z', d:'𐰔', ex:false, note:'Standart z' }
-  ];
-
-  const ABC34_TO_DAMGA = {};
-  const DAMGA_TO_ABC34 = {};
-  for (const row of ABC34_LIST) {
-    ABC34_TO_DAMGA[row.l] = row.d;
-    DAMGA_TO_ABC34[row.d] = row.l;
-  }
-  // Uyum takma adları (Azerice ə -> ä, 1991 w -> ū, Türkmence ň -> ñ)
-  ABC34_TO_DAMGA['ə'] = ABC34_TO_DAMGA['ä'];
-  ABC34_TO_DAMGA['w'] = ABC34_TO_DAMGA['ū'];
-  ABC34_TO_DAMGA['ň'] = ABC34_TO_DAMGA['ñ'];
-  ABC34_TO_DAMGA['ý'] = ABC34_TO_DAMGA['y'];
-  ABC34_TO_DAMGA['ž'] = ABC34_TO_DAMGA['j'];
-  ABC34_TO_DAMGA['š'] = ABC34_TO_DAMGA['ş'];
-  ABC34_TO_DAMGA['č'] = ABC34_TO_DAMGA['ç'];
-
-  function fromYeniGokturk34(damgaText) {
-    let out = '';
-    for (const ch of String(damgaText || '')) {
-      if (ch === '⁚') out += ' ';
-      else out += (DAMGA_TO_ABC34[ch] !== undefined ? DAMGA_TO_ABC34[ch] : ch);
-    }
-    return out.replace(/\s+/g, ' ').trim();
-  }
-
-  function toOrtak34(text) {
-    const raw = String(text || '').trim();
-    if (!raw) return '';
-    // Eğer girdi Yeni Göktürk Damga ise önce birebir 34 ABC'ye çevir
-    if (/[\u{10C00}-\u{10C4F}]/u.test(raw)) return fromYeniGokturk34(raw);
-
-    // Kiril (Tatarca, Kazakça, Başkurtça, Kırgızca, Altayca, Rusça) -> 34 Ortak Türk ABC
-    if (/[\u0400-\u04FF]/.test(raw)) {
-      const cyr34 = {
-        а:'a', ә:'ä', б:'b', в:'v', г:'g', ғ:'ğ', д:'d', е:'e', ё:'yo', ж:'j', җ:'c',
-        з:'z', ҙ:'z', и:'i', й:'y', к:'k', қ:'q', ҡ:'q', л:'l', м:'m', н:'n', ң:'ñ',
-        о:'o', ө:'ö', ӧ:'ö', п:'p', р:'r', с:'s', ҫ:'s', т:'t', у:'u', ү:'ü', ӱ:'ü',
-        ұ:'ū', ў:'ū', ф:'f', х:'x', һ:'h', ц:'ts', ч:'ç', ш:'ş', щ:'ş', ъ:'',
-        ы:'ı', і:'i', ь:'', э:'e', ю:'yu', я:'ya', ј:'y'
-      };
-      let out = '';
-      for (const ch of normText(raw)) out += (cyr34[ch] !== undefined ? cyr34[ch] : ch);
-      return out.replace(/\s+/g, ' ').trim();
-    }
-
-    // Uygur Arap alfabesi -> 34 Ortak Türk ABC
-    if (/[\u0600-\u06FF]/.test(raw)) {
-      const ara34 = {
-        ا:'a', ە:'ä', ب:'b', پ:'p', ت:'t', ج:'c', چ:'ç', خ:'x', د:'d', ر:'r', ز:'z',
-        ژ:'j', س:'s', ش:'ş', غ:'ğ', ف:'f', ق:'q', ك:'k', گ:'g', ڭ:'ñ', ل:'l', م:'m',
-        ن:'n', ھ:'h', ه:'h', و:'o', ۇ:'u', ۆ:'ö', ۈ:'ü', ۋ:'ū', ې:'e', ى:'i', ي:'y', ئ:''
-      };
-      let out = '';
-      for (const ch of raw) out += (ara34[ch] !== undefined ? ara34[ch] : ch);
-      return out.replace(/\s+/g, ' ').trim();
-    }
-
-    // Latin (Türkiye, Azerbaycan, Özbekçe, Türkmence, Kırım Tatarcası) -> 34 Ortak Türk ABC
-    return raw
-      .replace(/Ə/g, 'Ä').replace(/ə/g, 'ä')
-      .replace(/Ň/g, 'Ñ').replace(/ň/g, 'ñ')
-      .replace(/W/g, 'Ū').replace(/w/g, 'ū')
-      .replace(/O['‘’`]/g, 'Ö').replace(/o['‘’`]/g, 'ö')
-      .replace(/G['‘’`]/g, 'Ğ').replace(/g['‘’`]/g, 'ğ')
-      .replace(/Sh/g, 'Ş').replace(/sh/g, 'ş')
-      .replace(/Ch/g, 'Ç').replace(/ch/g, 'ç')
-      .replace(/ng/g, 'ñ').replace(/NG/g, 'Ñ')
-      .replace(/k([aıou])/g, 'q$1').replace(/K([AIOUaıou])/g, 'Q$1');
-  }
+  // ==================== 2) YENİ ORTAK GÖKTÜRK (EKSİK HARFLER İÇİN ÖZGÜN AYRIŞTIRILMIŞ DAMGA) ====================
+  // Birebir tersine çevrilebilir, v/f/c/j/h/ğ ve tüm 8 ünlü için ayrı Unicode damgalı çağdaş dizge
+  const YENI_GOKTURK_MAP = {
+    'a':'𐰀', 'e':'𐰂', 'ı':'𐰃', 'i':'𐰄', 'o':'𐰆', 'u':'𐰅', 'ö':'𐰇', 'ü':'𐰈',
+    'b':'𐰉', 'v':'𐰊', 'c':'𐰱', 'ç':'𐰲', 'd':'𐰑', 'f':'𐰰', 'g':'𐰏', 'ğ':'𐰐',
+    'h':'𐰵', 'j':'𐰗', 'k':'𐰴', 'q':'𐰶', 'l':'𐰞', 'm':'𐰢', 'n':'𐰣', 'ñ':'𐰭',
+    'p':'𐰯', 'r':'𐰺', 's':'𐰽', 'ş':'𐱁', 't':'𐱃', 'y':'𐰖', 'z':'𐰔', 'ä':'𐰁'
+  };
+  const YENI_GOKTURK_INCE = { b:'𐰋', v:'𐰌', d:'𐰓', k:'𐰚', l:'𐰠', n:'𐰤', r:'𐰼', s:'𐰾', t:'𐱅', y:'𐰘', j:'𐰙', h:'𐰛' };
 
   function toYeniGokturk(text) {
-    const abc34 = normText(toOrtak34(text));
-    const words = abc34.split(/\s+/).filter(Boolean);
+    const words = normText(text).split(/\s+/).filter(Boolean);
     return words.map(w => {
+      const n = w.length;
+      const isFrontAt = (idx) => {
+        for (let j = idx; j < n; j++) { if (FRONT_V.has(w[j])) return true; if (BACK_V.has(w[j])) return false; }
+        for (let j = idx - 1; j >= 0; j--) { if (FRONT_V.has(w[j])) return true; if (BACK_V.has(w[j])) return false; }
+        return false;
+      };
       let out = '';
-      for (const ch of w) out += (ABC34_TO_DAMGA[ch] || ch);
+      for (let i = 0; i < n; i++) {
+        const ch = w[i];
+        if (YENI_GOKTURK_INCE[ch] && isFrontAt(i)) out += YENI_GOKTURK_INCE[ch];
+        else out += (YENI_GOKTURK_MAP[ch] || ch);
+      }
       return out;
     }).join(' ⁚ ');
   }
 
+  function toOrtak34(text) { return String(text || '').replace(/k([aıou])/g, 'q$1').replace(/K([AIOUaıou])/g, 'Q$1').replace(/ng/g, 'ñ'); }
   function toCyrillicApprox(text) {
-    const map = { a:'а',ä:'ә',ə:'ә',b:'б',c:'җ',ç:'ч',d:'д',e:'е',f:'ф',g:'г',ğ:'ғ',h:'һ',x:'х',ı:'ы',i:'и',j:'ж',k:'к',q:'қ',l:'л',m:'м',n:'н',ñ:'ң',o:'о',ö:'ө',p:'п',r:'р',s:'с',ş:'ш',t:'т',u:'у',ū:'ұ',w:'у',ü:'ү',v:'в',y:'й',z:'з' };
+    const map = { a:'а',b:'б',c:'җ',ç:'ч',d:'д',e:'е',f:'ф',g:'г',ğ:'ғ',h:'һ',ı:'ы',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',ö:'ө',p:'п',q:'қ',r:'р',s:'с',ş:'ш',t:'т',u:'у',ü:'ү',v:'в',y:'й',z:'з' };
     let out = '';
-    for (const ch of normText(toOrtak34(text))) out += (map[ch] || ch);
+    for (const ch of normText(text)) out += (map[ch] || ch);
     return out;
   }
 
@@ -2404,25 +2257,22 @@
 
       <div id="relatedIdiomsSlot"></div>
 
-      <div class="card-title" style="margin-top:14px;">
-        <span>34 Harf (Bakü) &amp; Göktürk Damga Şeridi</span>
-        <button class="btn btn-ghost btn-sm" id="btnDetAbc34" type="button" style="padding:3px 8px;font-size:11px;">𐰀 34 Harf Tablosu</button>
-      </div>
+      <div class="card-title" style="margin-top:14px;"><span>Yazım &amp; Göktürk Damga Şeridi</span></div>
       <div class="script-strip">
         <div class="script-cell">
-          <div class="script-cell-lbl">34 Ortak Türk ABC (Bakü)</div>
-          <div class="script-cell-val">${esc(toOrtak34(item.tr))}</div>
+          <div class="script-cell-lbl">Orijinal Orhun (Geleneksel)</div>
+          <div class="script-cell-val damga-val">${esc(toOrhunAuthentic(item.tr))}</div>
         </div>
         <div class="script-cell accent">
-          <div class="script-cell-lbl">Yeni Göktürk (34 Tam Harfli)</div>
+          <div class="script-cell-lbl">Yeni Ortak Göktürk (Tam Harfli)</div>
           <div class="script-cell-val damga-val" style="color:var(--gold);">${esc(toYeniGokturk(item.tr))}</div>
         </div>
         <div class="script-cell">
-          <div class="script-cell-lbl">Orijinal Orhun (Geleneksel)</div>
-          <div class="script-cell-val damga-val">${esc(toOrhunAuthentic(toOrtak34(item.tr)))}</div>
+          <div class="script-cell-lbl">34 Ortak Türk ABC</div>
+          <div class="script-cell-val">${esc(toOrtak34(item.tr))}</div>
         </div>
         <div class="script-cell">
-          <div class="script-cell-lbl">Kiril (34 Karşılığı)</div>
+          <div class="script-cell-lbl">Kiril Yaklaşımı</div>
           <div class="script-cell-val">${esc(toCyrillicApprox(item.tr))}</div>
         </div>
       </div>
@@ -2466,7 +2316,6 @@
     $('btnDetSpeak').addEventListener('click', () => speakWord(item.tr, item.lang));
     $('btnDetSlow').addEventListener('click', () => speakWord(item.tr, item.lang, 0.55));
     $('btnDetCopy').addEventListener('click', () => { navigator.clipboard?.writeText(`${item.tr}: ${item.meaning}`); showStatus(`"${item.tr}" kopyalandı.`); });
-    $('btnDetAbc34')?.addEventListener('click', () => { $('inpAbc34Live').value = item.tr; updateAbc34Live(); $('abc34Modal').classList.add('open'); });
     $('btnDetStar').addEventListener('click', async () => {
       if (state.stars.some(s => s.key === hKey)) await dbDelete('stars', hKey);
       else await dbPut('stars', { key: hKey, item, ts: Date.now() });
@@ -2675,8 +2524,7 @@
     $('searchResultsArea').style.display = 'block';
 
     const t0 = performance.now();
-    const searchQ = /[\u{10C00}-\u{10C4F}]/u.test(rawQ) ? fromYeniGokturk34(rawQ) : rawQ;
-    const list = await searchEntries(searchQ, srcLang, dstLang, state.kindFilter, $('chkSearchMeaning').checked, 50);
+    const list = await searchEntries(rawQ, srcLang, dstLang, state.kindFilter, $('chkSearchMeaning').checked, 50);
     if (seq !== state.searchSeq) return;
     const ms = Math.round(performance.now() - t0);
     state.currentResults = list;
@@ -2806,40 +2654,6 @@
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
     syncSettingsUi();
-
-
-    // 34 Harf (Bakü) & Yeni Göktürk Damga Merkezi
-    function updateAbc34Live() {
-      const val = $('inpAbc34Live').value || '';
-      const lat34 = toOrtak34(val);
-      $('outAbc34Latin').textContent = lat34 || '—';
-      $('outAbc34Damga').textContent = toYeniGokturk(val) || '—';
-      $('outAbc34Orhun').textContent = toOrhunAuthentic(lat34) || '—';
-    }
-    $('abc34Grid').innerHTML = ABC34_LIST.map((r, i) => `
-      <div class="abc34-cell ${r.ex ? 'extra' : ''}" data-abc34-i="${i}" title="${esc(r.u)} (${esc(r.note)})">
-        <div class="abc34-d">${r.d}</div>
-        <div class="abc34-l">${r.u} ${r.l}</div>
-        <div class="abc34-n">${esc(r.note)}</div>
-      </div>`).join('');
-    $('abc34Grid').querySelectorAll('[data-abc34-i]').forEach(el => {
-      el.addEventListener('click', () => {
-        const r = ABC34_LIST[Number(el.getAttribute('data-abc34-i'))];
-        $('inpAbc34Live').value += r.l;
-        updateAbc34Live();
-      });
-    });
-    $('inpAbc34Live').addEventListener('input', updateAbc34Live);
-    $('btnAbc34Clear').addEventListener('click', () => { $('inpAbc34Live').value = ''; updateAbc34Live(); $('inpAbc34Live').focus(); });
-    $('btnAbc34Copy').addEventListener('click', () => {
-      const d = $('outAbc34Damga').textContent;
-      navigator.clipboard?.writeText(d);
-      showStatus('34 Tam Harfli Göktürk damga panoya kopyalandı: ' + d);
-    });
-    $('btnAbc34Modal').addEventListener('click', () => { updateAbc34Live(); $('abc34Modal').classList.add('open'); });
-    $('btnCloseAbc34').addEventListener('click', () => $('abc34Modal').classList.remove('open'));
-    $('abc34Modal').addEventListener('click', (e) => { if (e.target === $('abc34Modal')) $('abc34Modal').classList.remove('open'); });
-    updateAbc34Live();
 
     // Gelişmiş Ayarlar olayları
     $('btnAudioSettings').addEventListener('click', () => { loadVoices(); syncSettingsUi(); $('audioModal').classList.add('open'); });
