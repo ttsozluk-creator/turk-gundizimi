@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.23_14.15.00",
+  "version": "2026.12.23_17.20.00",
   "language_count": 13,
   "grand_total": 2342256,
   "grand_bytes": 118253937,
@@ -124,10 +124,10 @@
   ],
   "bridge": {
     "manifest": "kopru/dict_manifest.json",
-    "parts": 2,
-    "total": 93543,
-    "bytes": 4163048,
-    "version": "2026.12.23_14.15.00"
+    "parts": 4,
+    "total": 129774,
+    "bytes": 6210569,
+    "version": "2026.12.23_17.20.00"
   },
   "brand": "ARI Sözlük GÖKULU • АРЫ СҮЗЛЕК КҮКОЛЫ • ARI SÜZLEK KÜKOLU"
 }
