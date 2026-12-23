@@ -1,20 +1,14 @@
 {
-  "version": "2026.12.23_13.15.00",
+  "version": "2026.12.21_22.19.36",
   "lang": "tt",
   "name": "Tatarca",
-  "total": 59591,
+  "total": 2055,
   "parts": [
     {
-      "file": "ari_tt_parca_01.jsonl.gz",
+      "file": "tt_parca_01.jsonl.gz",
       "lang": "tt",
-      "count": 38186,
-      "bytes": 6764652
-    },
-    {
-      "file": "ari_tt_parca_02.jsonl.gz",
-      "lang": "tt",
-      "count": 21405,
-      "bytes": 4694526
+      "count": 2055,
+      "bytes": 42697
     }
   ]
 }
