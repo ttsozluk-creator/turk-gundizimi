@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ARI Sözlük — Türk Dünyası & Çok Dilli İletişim</title>
+  <title>ARI Sözlük GÖKULU — Yeryüzündeki Türk Tuganları</title>
   <style>
     :root {
       --bg-0: #04101c;
@@ -538,13 +538,14 @@
         </svg>
       </div>
       <div style="min-width:0">
-        <div class="brand-title">ARI Sözlük</div>
+        <div class="brand-title">ARI Sözlük GÖKULU</div>
         <div class="brand-sub" id="topSubStats">Yükleniyor…</div>
       </div>
     </div>
     <div class="topbar-right">
       <button class="pill-audio" id="btnInstallPwa" type="button" style="display:none;border-color:var(--ok);color:var(--ok);" title="Çevrimdışı HTML Uygulaması Olarak Masaüstüne Kur">📲 Kur (HTML)</button>
       <button class="pill-audio" id="btnAbc34Modal" type="button" title="34 Harfli Ortak Türk ABC & Yeni Göktürk Damga">𐰀 34 Harf</button>
+      <button class="pill-audio" id="btnGuideModal" type="button" title="9 Dilli Kullanım ve USB Flash Kılavuzu">📖 Kılavuz</button>
       <button class="pill-audio" id="btnAudioSettings" type="button" title="Gelişmiş Ses & Çeviri Ayarları">⚙️ 0.75x</button>
       <button class="pill-rank" id="btnTopLevel" type="button">🎯 0</button>
     </div>
@@ -561,6 +562,7 @@
           <button class="btn-swap" id="btnSwapLang" type="button" title="Dilleri Değiştir">⇄</button>
           <select class="sel" id="selDstLang" aria-label="Hedef dil"></select>
         </div>
+        <div class="quick-lang-row" id="quickSrcBar"></div>
         <div class="quick-lang-row" id="quickDstBar"></div>
 
         <div class="search-wrap">
@@ -681,6 +683,7 @@
           <button class="btn-swap" id="btnSwapChat" type="button" title="Konuşanları Değiştir">⇄</button>
           <select class="sel" id="chatLangB" aria-label="Karşı tarafın dili"></select>
         </div>
+        <div class="quick-lang-row" id="quickChatSrcBar"></div>
         <div class="quick-lang-row" id="quickChatDstBar"></div>
 
         <div class="chat-log" id="chatLog">
@@ -729,6 +732,8 @@
             <button class="btn btn-ghost btn-sm" id="btnReloadIndex" type="button">🔄 Yenile</button>
             <button class="btn btn-sm" id="btnDownloadAllMissing" type="button">⬇️ Eksikleri İndir</button>
             <button class="btn btn-gold btn-sm" id="btnDownloadAllForce" type="button">⬇️ Tümünü İndir / Güncelle</button>
+            <a class="btn btn-ok btn-sm" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📦 USB Flash Paketi (Google Drive)</a>
+            <button class="btn btn-ghost btn-sm" id="btnDillerGuide" type="button">📖 9 Dilli Kılavuz</button>
             <button class="btn btn-danger btn-sm" id="btnCancelDownload" type="button" style="display:none;">⏹ Durdur</button>
           </div>
         </div>
@@ -758,7 +763,7 @@
         </div>
 
         <div class="card-title" style="margin-top:6px;">
-          <span>🌍 Türk Dünyası — Bölge Bölge (<span id="turkicCountLbl">49</span>)</span>
+          <span>🌍 Yeryüzündeki Türk Tuganları — Bölge Bölge (<span id="turkicCountLbl">49</span>)</span>
           <span class="muted" style="font-size:11px;text-transform:none;">İstediğin dili seçip indir; paketi henüz gelmeyenler açık bekler.</span>
         </div>
         <div class="lang-card-grid" id="turkicLangGrid" style="margin-bottom:16px;"></div>
@@ -977,7 +982,7 @@
 
       <label class="toggle-row">
         <div>
-          <span>Çift Alfabe Göster (Kiril + Latin Birlikte)</span>
+          <span>Çift Abece Göster (Kiril + Latin Birlikte)</span>
           <small>Kiril dillerinde (Tatarca, Kazakça, Rusça…) Latin yazılışını; Latin Türk dillerinde (Azerice, Özbekçe…) Kiril karşılığını anında gösterir.</small>
         </div>
         <input type="checkbox" id="chkDualScript" />
@@ -1010,7 +1015,7 @@
   <div class="modal-backdrop" id="abc34Modal">
     <div class="modal-card" style="width:min(680px,100%);">
       <div class="row-between" style="margin-bottom:8px;">
-        <strong style="color:var(--turq-bright);font-size:15px;">𐰀 Ortak Türk ABC, Göktürk Damga &amp; Kazan-Tatar Tarihî Alfabeleri</strong>
+        <strong style="color:var(--turq-bright);font-size:15px;">𐰀 Ortak Türk ABC, Göktürk Damga &amp; Kazan-Tatar Tarihî Abeceleri</strong>
         <button class="btn btn-ghost btn-sm" id="btnCloseAbc34" type="button">✕</button>
       </div>
 
@@ -1065,7 +1070,7 @@
 
       <div id="abcPanelHist" style="display:none;">
         <div class="info-box" style="margin-top:0;margin-bottom:9px;font-size:12px;">
-          <b>Kazan Tatarcası 39 Harfli Kiril Alfabesi ve Tarihî Karşılaştırma Tablosu:</b> 1927 Yañalif (Birinci Latin), 1939 Kiril, 1999 Latin ve 2012 Resmî Latin (Zamanälif-2) ile 34 Ortak Türk ABC karşılıkları bir arada.
+          <b>Kazan Tatarcası 39 Harfli Kiril Abecesi ve Tarihî Karşılaştırma Tablosu:</b> 1927 Yañalif (Birinci Latin), 1939 Kiril, 1999 Latin ve 2012 Resmî Latin (Zamanälif-2) ile 34 Ortak Türk ABC karşılıkları bir arada.
         </div>
         <div class="hist-tbl-wrap">
           <table class="hist-tbl">
@@ -1096,6 +1101,22 @@
         <b>• Yazım Yanlışları:</b> TDK'ya göre en sık karıştırılan sözcüklerin <b>Doğru ✓ / Yanlış ✗</b> yazım kılavuzunu sunar.<br/>
         <b>• Ölçüm Birimleri:</b> Modern (<i>km, kg, dönüm, litre, °C</i>) ve tarihî (<i>arşın, okka, fersah</i>) ölçü birimlerini + canlı çeviriciyi açar.<br/>
         <b>• 𐰀 ABC Tablosu:</b> 29 Türkiye, 34 Ortak Türk ABC, Eski Orhun ve Yeni 34 Göktürk Damga tablosunu açar.
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- 9 DİLLİ KULLANIM & USB FLASH KILAVUZU -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-card" style="width:min(680px,100%);">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="color:var(--turq-bright);font-size:15px;">📖 ARI Sözlük GÖKULU — 9 Dilli Kullanım Kılavuzu</strong>
+        <button class="btn btn-ghost btn-sm" id="btnCloseGuide" type="button">✕</button>
+      </div>
+      <div class="abc-subtabs" id="guideLangTabs"></div>
+      <div id="guideLangBody"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <a class="btn btn-ok btn-sm" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📦 USB Flash Paketini İndir (Google Drive)</a>
       </div>
     </div>
   </div>
@@ -1677,7 +1698,7 @@
       return out.replace(/\s+/g, ' ').trim();
     }
 
-    // Uygur Arap alfabesi -> 34 Ortak Türk ABC
+    // Uygur Arap abecesi -> 34 Ortak Türk ABC
     if (/[\u0600-\u06FF]/.test(raw)) {
       const ara34 = {
         ا:'a', ە:'ä', ب:'b', پ:'p', ت:'t', ج:'c', چ:'ç', خ:'x', د:'d', ر:'r', ز:'z',
@@ -1781,7 +1802,7 @@
     return `<div class="dual-sub" data-copy-dual="${esc(sec.text)}" title="Kopyalamak için dokun"><b>${esc(sec.label)}:</b>${esc(sec.text)}</div>`;
   }
 
-  // 39 Harfli Kazan Tatarcası + Tarihî Alfabeler (1927 Yañalif / 1939 Kiril / 1999 Latin / 2012 Resmî Latin / 34 Ortak ABC)
+  // 39 Harfli Kazan Tatarcası + Tarihî Abeceler (1927 Yañalif / 1939 Kiril / 1999 Latin / 2012 Resmî Latin / 34 Ortak ABC)
   const TATAR_HIST_39 = [
     ['1','А а','A a','A a','A a','A a','kalın a — алма (alma)'],
     ['2','Ә ә','Ä ä','Ə ə','Ä ä','Ä ä','açık ince e — әни (äni)'],
@@ -2292,6 +2313,7 @@
           if (!cur || hits >= 12) { resolve(); return; }
           hits++;
           // Yerleşik doğrulanmış kavram varsa makine-öğrenmeli gürültüyü karıştırma
+          if (cur.value.v) merged._verified = true;
           if (!(builtin && cur.value.autoLearned)) addMap(cur.value.m);
           cur.continue();
         };
@@ -2401,7 +2423,8 @@
     const bMap = await lookupBridgeConcepts(clean);
     const offlineAlts = (bMap[dstLang] && bMap[dstLang].length) ? bMap[dstLang].slice(0, cfg.altLimit) : [];
     // Doğrulanmış yerleşik kavram varsa veya çevrimdışı köprüde 2+ karşılık varsa (veya kilit açıksa) öncelikli kullan
-    if ((builtinHit && offlineAlts.length && (dstLang !== 'en' || cfg.offlineOnly)) || offlineAlts.length >= 2 || (offlineAlts.length && cfg.offlineOnly)) {
+    const hasVerified = Boolean(builtinHit || bMap._verified);
+    if ((hasVerified && offlineAlts.length && (dstLang !== 'en' || cfg.offlineOnly || bMap._verified)) || (offlineAlts.length && cfg.offlineOnly)) {
       return { text: offlineAlts.join(' • '), primary: offlineAlts[0], alts: offlineAlts, dictGroups: [], examples: [], source: 'Çevrimdışı Köprü', strictSrc };
     }
 
@@ -2731,6 +2754,27 @@
       }
     }
 
+    // 2.5) Tatarca Latin (norm_l) taraması: Tatarca seçiliyken Latin yazılırsa doğrudan yakala
+    if (results.length < 10 && srcLang === 'tt' && /[a-zäñqwxçğıöşü]/i.test(q) && kind !== 'yazim') {
+      await new Promise((resolve) => {
+        const st = db.transaction('entries', 'readonly').objectStore('entries');
+        const req = st.index('lang').openCursor(IDBKeyRange.only('tt'));
+        let scanned = 0, taken = 0;
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (!cur || taken >= 20 || scanned >= 65000) { resolve(); return; }
+          scanned++;
+          const v = cur.value;
+          if (v.norm_l && (v.norm_l === q || v.norm_l.startsWith(q)) && matchesKindFilter(v, kind)) {
+            pushUnique(v, v.norm_l === q ? 0 : 1);
+            taken++;
+          }
+          cur.continue();
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
     // 3) Köprü eşleşmesi
     const bridgeMap = await lookupBridgeConcepts(q);
     if (srcLang !== 'all' && bridgeMap[srcLang] && results.length < 5) {
@@ -2822,12 +2866,13 @@
       if (homonyms.length) finalList = homonyms;
     }
 
-    if (!finalList.length && Object.keys(bridgeMap).length) {
-      const useLang = srcLang !== 'all' ? srcLang : (bridgeMap.tr ? 'tr' : Object.keys(bridgeMap)[0]);
+    const validBridgeLangs = Object.keys(bridgeMap).filter(c => !c.startsWith('_') && Array.isArray(bridgeMap[c]) && bridgeMap[c].length);
+    if (!finalList.length && validBridgeLangs.length) {
+      const useLang = (srcLang !== 'all' && bridgeMap[srcLang]) ? srcLang : (bridgeMap.tr ? 'tr' : validBridgeLangs[0]);
       const head = (bridgeMap[useLang] && bridgeMap[useLang][0]) || query;
-      const tgt = (dstLang !== 'all' && bridgeMap[dstLang])
+      const tgt = (dstLang !== 'all' && Array.isArray(bridgeMap[dstLang]) && bridgeMap[dstLang].length)
         ? bridgeMap[dstLang].join(', ')
-        : Object.entries(bridgeMap).map(([c, a]) => `${c.toUpperCase()}: ${a[0]}`).slice(0, 4).join(' • ');
+        : validBridgeLangs.map(c => `${c.toUpperCase()}: ${bridgeMap[c][0]}`).slice(0, 4).join(' • ');
       finalList.push({ lang: useLang, tr: head, norm: normText(head), meaning: tgt, kind: 'sozcuk', x: bridgeMap, _scoreBias: 1 });
     }
 
@@ -2877,8 +2922,12 @@
   // ==================== AKIŞLI VERİ İŞLEME (.jsonl / .json / .csv / .gz) ====================
   function prepareDbRecord(raw, forcedLang) {
     if (!raw || typeof raw !== 'object') return null;
+    const langHint = String(forcedLang || raw.lang || 'tr').toLowerCase().trim();
+    const keySeq = langHint === 'tt'
+      ? ['tt', 'tt_c', 'word', 'headword', 'madde', 'lemma', 'tt_l', 'tr', 'kelime', 'en']
+      : ['tr', 'word', 'headword', 'madde', 'term', 'lemma', 'tt', 'tt_l', 'tt_c', 'kelime', 'en'];
     let head = '';
-    for (const k of ['tr', 'word', 'headword', 'madde', 'term', 'lemma', 'tt', 'tt_l', 'tt_c', 'kelime', 'en']) {
+    for (const k of keySeq) {
       const v = raw[k];
       if (v != null) { const s = String(v).trim(); if (s && !/^\d+$/.test(s)) { head = s; break; } }
     }
@@ -2897,9 +2946,9 @@
     }
 
     const lang = String(forcedLang || raw.lang || 'tr').toLowerCase().trim();
-    const rec = { lang, tr: head, norm: normText(head), meaning, mNorm: normText(meaning).slice(0, 220), kind: classifyKind(raw) };
+    const rec = { lang, tr: head, norm: normText(head), norm_l: raw.tt_l ? normText(raw.tt_l) : '', v: raw.v ? 1 : 0, meaning, mNorm: normText(meaning).slice(0, 220), kind: classifyKind(raw) };
     if (ex) rec.ex = ex;
-    for (const f of ['x', 'lisan', 'telaffuz', 'birlesikler', 'ornekler', 'cesit', 'tt', 'tt_l', 'en', 'ex_tt', 'ex_tt_l', 'alan']) if (raw[f]) rec[f] = raw[f];
+    for (const f of ['x', 'lisan', 'telaffuz', 'birlesikler', 'ornekler', 'cesit', 'tt', 'tt_l', 'en', 'ex_tt', 'ex_tt_l', 'alan', 'cid']) if (raw[f]) rec[f] = raw[f];
     return rec;
   }
 
@@ -2915,7 +2964,7 @@
       }
     }
     if (!tokens.size) return null;
-    return { k: cleanMatch(raw.k || ''), m: raw.m, tokens: [...tokens].slice(0, 48) };
+    return { k: cleanMatch(raw.k || ''), m: raw.m, v: raw.v ? 1 : 0, tokens: [...tokens].slice(0, 48) };
   }
 
   async function ingestStream(readableStream, isGzip, mode, lang, onCount) {
@@ -3383,7 +3432,7 @@
     const fillSel = (el, includeAll, defaultVal) => {
       const prev = el.value;
       let html = includeAll ? `<option value="all">Tüm Diller (${installed.length} yüklü)</option>` : '';
-      html += '<optgroup label="🌍 Türk Dünyası (46 Bölge + Tarihsel)">' + turkicAll.map(makeOpt).join('') + '</optgroup>';
+      html += '<optgroup label="🌍 Yeryüzündeki Türk Tuganları (46 Bölge + Tarihsel)">' + turkicAll.map(makeOpt).join('') + '</optgroup>';
       html += '<optgroup label="🧭 Avrasya & Komşu Diller">' + eurasiaAll.map(makeOpt).join('') + '</optgroup>';
       html += '<optgroup label="🌐 Diğer Dünya Dilleri">' + otherWorldAll.map(makeOpt).join('') + '</optgroup>';
       if (el.id === 'addLangSel') html += '<option value="__custom__">+ Başka Dil Kodu Yaz…</option>';
@@ -3403,26 +3452,27 @@
   }
 
   function renderQuickLangBars() {
-    const quickCodes = ['tt', 'en', 'az', 'kk', 'uz', 'crh', 'ba', 'ug', 'ru', 'tr'];
-    const buildBar = (barId, selId, onPick) => {
+    const srcCodes = ['all', 'tr', 'tt', 'az', 'kk', 'uz', 'en', 'ru'];
+    const chatSrcCodes = ['tr', 'tt', 'az', 'kk', 'uz', 'en', 'ru'];
+    const dstCodes = ['tt', 'tr', 'az', 'kk', 'uz', 'crh', 'ba', 'ug', 'en', 'ru'];
+    const shortMap = { all:'Tümü', tr:'TR', tt:'Tatarca', en:'İngilizce', az:'Azerice', kk:'Kazakça', uz:'Özbekçe', crh:'Kırım Tat.', ba:'Başkurtça', ug:'Uygurca', ru:'Rusça' };
+    const buildBar = (barId, selId, labelTxt, codes, onPick) => {
       const bar = $(barId);
       const sel = $(selId);
       if (!bar || !sel) return;
       const cur = sel.value;
-      bar.innerHTML = '<span class="muted" style="font-size:11px;font-weight:700;margin-right:2px;">Hızlı Hedef:</span>' +
-        quickCodes.map(c => {
-          const shortName = { tr:'TR', tt:'Tatarca', en:'İngilizce', az:'Azerice', kk:'Kazakça', uz:'Özbekçe', crh:'Kırım Tat.', ba:'Başkurtça', ug:'Uygurca', ru:'Rusça' }[c] || c;
-          return `<button class="quick-lang-btn ${cur === c ? 'active' : ''}" data-ql="${c}" type="button">${flagImgHtml(c)}<span>${esc(shortName)}</span></button>`;
-        }).join('');
+      bar.innerHTML = `<span class="muted" style="font-size:11px;font-weight:700;margin-right:2px;">${labelTxt}:</span>` +
+        codes.map(c => `<button class="quick-lang-btn ${cur === c ? 'active' : ''}" data-ql="${c}" type="button">${c === 'all' ? '🌐' : flagImgHtml(c)}<span>${esc(shortMap[c] || c)}</span></button>`).join('');
       bar.querySelectorAll('[data-ql]').forEach(b => b.addEventListener('click', () => {
-        const code = b.getAttribute('data-ql');
-        sel.value = code;
+        sel.value = b.getAttribute('data-ql');
         renderQuickLangBars();
         if (onPick) onPick();
       }));
     };
-    buildBar('quickDstBar', 'selDstLang', () => { runSearchNow(); if (state.selectedEntry) openEntryDetail(state.selectedEntry, false); });
-    buildBar('quickChatDstBar', 'chatLangB', () => { renderPhrases(); });
+    buildBar('quickSrcBar', 'selSrcLang', 'Hızlı Kaynak', srcCodes, () => { runSearchNow(); });
+    buildBar('quickDstBar', 'selDstLang', 'Hızlı Hedef', dstCodes, () => { runSearchNow(); if (state.selectedEntry) openEntryDetail(state.selectedEntry, false); });
+    buildBar('quickChatSrcBar', 'chatLangA', 'Konuşan (Kaynak)', chatSrcCodes, () => { renderPhrases(); });
+    buildBar('quickChatDstBar', 'chatLangB', 'Karşı Taraf (Hedef)', dstCodes, () => { renderPhrases(); });
   }
 
   async function updateStorageLocationBox() {
@@ -3614,7 +3664,7 @@
     const qLang = normText($('inpLangSearch')?.value || '');
 
     const turkicItems = TURKIC_46.map(b => ({
-      code: b.id, no: b.no, name: KNOWN_LANGS[b.id] || b.ad, kol: b.kol, bolge: TURKIC_BOLGE[b.id] || 'Türk Dünyası', kat: b.kat, merkez: b.merkez,
+      code: b.id, no: b.no, name: KNOWN_LANGS[b.id] || b.ad, kol: b.kol, bolge: TURKIC_BOLGE[b.id] || 'Yeryüzündeki Türk Tuganları', kat: b.kat, merkez: b.merkez,
       remote: remoteMap[b.id] || null, local: state.localMeta[b.id] || null
     }));
     for (const [code, r] of Object.entries(remoteMap)) {
@@ -3945,8 +3995,7 @@
               ? targetHits.map(w => `<span class="trans-pill" data-say="${esc(w)}" data-say-lang="${esc(dstLang)}">🔊 ${esc(w)}</span>`).join('')
               : `<span class="muted" style="font-size:13px;">${cfg.offlineOnly ? 'Tam Çevrimdışı Kilit açık (kayıt yok).' : 'Karşılık aranıyor…'}</span>`}
           </div>
-          ${targetHits.length ? renderDualScriptHtml(targetHits[0], dstLang) : ''}
-          ${targetHits.length && !pickNativeVoice(dstLang) ? `<div class="phonetic-hint">Okunuş: ${esc(toTurkishPhonetic(targetHits[0]))}</div>` : ''}
+          <div id="transHeroDualSlot">${targetHits.length ? renderDualScriptHtml(targetHits[0], dstLang) : ''}${targetHits.length && !pickNativeVoice(dstLang) ? `<div class="phonetic-hint">Okunuş: ${esc(toTurkishPhonetic(targetHits[0]))}</div>` : ''}</div>
         </div>
       ` : ''}
 
@@ -3971,7 +4020,7 @@
       </div>
 
       ${sisters.length ? `
-        <div class="card-title" style="margin-top:4px;"><span>Türk Dünyası &amp; Kardeş Diller</span></div>
+        <div class="card-title" style="margin-top:4px;"><span>Yeryüzündeki Türk Tuganları</span></div>
         <div class="sister-strip">
           ${sisters.map(c => `
             <div class="sister-cell" data-sis-word="${esc(crossMap[c][0])}" data-sis-lang="${esc(c)}">
@@ -4117,9 +4166,13 @@
         const phon = !pickNativeVoice(dstLang) ? `<div class="phonetic-hint" style="width:100%;">Okunuş: ${esc(toTurkishPhonetic(res.primary))}</div>` : '';
         box.innerHTML = res.alts.slice(0, Math.max(cfg.altLimit, 6)).map(a =>
           `<span class="trans-pill" data-dyn-say="${esc(a)}">🔊 ${esc(a)}</span>`
-        ).join('') + dualH + phon;
+        ).join('');
+        const dSlot = $('transHeroDualSlot');
+        if (dSlot) {
+          dSlot.innerHTML = dualH + phon;
+          dSlot.querySelectorAll('[data-copy-dual]').forEach(el => el.addEventListener('click', () => copyTextUniversal(el.getAttribute('data-copy-dual'), 'Latin / Kiril yazılışı kopyalandı')));
+        }
         box.querySelectorAll('[data-dyn-say]').forEach(el => el.addEventListener('click', () => speakWord(el.getAttribute('data-dyn-say'), dstLang)));
-        box.querySelectorAll('[data-copy-dual]').forEach(el => el.addEventListener('click', () => copyTextUniversal(el.getAttribute('data-copy-dual'), 'Latin / Kiril yazılışı kopyalandı')));
         renderTargetDictCard(res.alts, res.examples || [], res.dictGroups || []);
       } else {
         box.innerHTML = '<span class="muted" style="font-size:13px;">Karşılık bulunamadı.</span>';
@@ -4825,6 +4878,31 @@
     });
     $('btnAbc34Modal').addEventListener('click', () => { updateAbc34Live(); $('abc34Modal').classList.add('open'); });
     $('btnCloseAbc34').addEventListener('click', () => $('abc34Modal').classList.remove('open'));
+    const GUIDE_9 = [{"code": "tr", "name": "Türkçe (Türkiye)", "title": "ARI Sözlük GÖKULU — Kullanım Kılavuzu", "sub": "Yeryüzündeki Türk Tuganları — Çok Dilli Çevrimdışı Sözlük (Türkçe • Татарча • Tatarça)", "web_h": "1. Telefon ve Bilgisayarda İnternetsiz Kullanım (En Kolay Yol)", "web_steps": ["Tarayıcıdan uygulamayı açın: https://ttsozluk-creator.github.io/turk-gundizimi/", "Alttaki 'Diller' sekmesine dokunun ve istediğiniz dilleri + Köprü paketini indirin.", "İndirme bitince interneti kapatsanız bile sözlük, çeviri köprüsü ve seslendirme cihazınızda çalışmaya devam eder."], "usb_h": "2. USB Flash Bellek ile Başka Bilgisayarda Kullanım (3 Adım)", "usb_steps": ["İndir: Google Drive klasöründen veya sohbetten verilen 2 ZIP paketini indirin.", "Çıkar: İki ZIP dosyasını da sağ tıklayıp → 'Tümünü Ayıkla' diyerek aynı klasöre (ör. USB Flash içinde ARI_GOKULU) çıkarın.", "Aç: Klasör içindeki 'ARI_Flash_Baslat.bat' dosyasına çift tıklayın. Python veya ek kurulum gerekmeden tarayıcıda internetsiz açılır."], "note": "Not: Siyah başlatıcı penceresi açık kaldığı sürece sözlük doğrudan USB Flash belleğinizden çalışır."}, {"code": "tt", "name": "Tatarca (Татарча / Tatarça)", "title": "ARI Sözlük GÖKULU (АРЫ СҮЗЛЕК КҮКОЛЫ / ARI SÜZLEK KÜKOLU) — Куллану Күрсәтмәсе / Qullanu Kürsätmäse", "sub": "Җир йөзендәге Төрки Туганнар / Cir yüzendäge Törki Tuğannar", "web_h": "1. Телефон һәм Компьютерда Интернетсыз Куллану / İnternetsız Qullanu", "web_steps": ["Браузерда кушымтаны ачыгыз (Brauzerda quşımtanı açığız): https://ttsozluk-creator.github.io/turk-gundizimi/", "Астагы «Diller» бүлегенә кереп кирәкле телләрне йөкләгез (Kiräkle tellärne yöklägez).", "Йөкләнгәч, интернет булмаса да сүзлек һәм тәрҗемә тулысынча эшли (İnternetsız da tulısınça eşli)."], "usb_h": "2. USB Флешка аша Башка Компьютерда Ачу / USB Fleşka aşa Açu (3 Адым)", "usb_steps": ["Йөкләгез (Yöklägez): Google Drive папкасыннан 2 ZIP файлны йөкләгез.", "Ачыгыз (Açığız): Ике ZIP файлны да уң төймә белән → «Барысын да чыгару» (Tümünü Ayıkla) аша бер папкага чыгарыгыз.", "Эшләтегез (Eşlätegez): Папкадагы «ARI_Flash_Baslat.bat» файлына ике тапкыр басыгыз — интернетсыз ачыла."], "note": "Искәрмә (İskärmä): Кара тәрәзә ачык торганда сүзлек флешкадан турыдан-туры эшли."}, {"code": "az", "name": "Azərbaycan Türkcəsi", "title": "ARI Sözlük GÖKULU — İstifadə Təlimatı", "sub": "Yer üzündəki Türk Tuğanları — Çoxdilli Oflayn Lüğət", "web_h": "1. Telefon və Kompüterdə İnternetsiz İstifadə", "web_steps": ["Brauzerdə tətbiqi açın: https://ttsozluk-creator.github.io/turk-gundizimi/", "Aşağıdakı 'Diller' bölməsinə keçin və istədiyiniz dilləri endirin.", "Endirmə bitdikdən sonra internet olmasa belə lüğət cihazınızda işləyəcək."], "usb_h": "2. USB Flaş Kart ilə Başqa Kompüterdə İstifadə (3 Addım)", "usb_steps": ["Endir: Google Drive qovluğundan 2 ZIP paketini endirin.", "Çıxar: Hər iki ZIP faylına sağ klik edin → 'Hamısını çıxar' (Extract All) seçib eyni qovluğa çıxarın.", "Aç: Qovluqdakı 'ARI_Flash_Baslat.bat' faylına iki dəfə klikləyin — quraşdırmadan internetsiz açılır."], "note": "Qeyd: Qara pəncərə açıq qaldığı müddətdə lüğət USB flaş kartdan birbaşa işləyir."}, {"code": "kk", "name": "Kazakça (Қазақша / Qazaqşa)", "title": "ARI Sözlük GÖKULU — Пайдалану Нұсқаулығы / Paydalanu Nusqaulığı", "sub": "Жер бетіндегі Түркі Туғандар / Jer betindegi Türki Tuğandar", "web_h": "1. Телефон мен Компьютерде Интернетсіз Қолдану", "web_steps": ["Браузерде қосымшаны ашыңыз (Brauzerde qosımşanı aşıñız): https://ttsozluk-creator.github.io/turk-gundizimi/", "Төмендегі «Diller» бөліміне өтіп, қажетті тілдерді жүктеп алыңыз.", "Жүктелгеннен кейін интернетсіз де сөздік толық жұмыс істейді."], "usb_h": "2. USB Флешкамен Басқа Компьютерде Ашу (3 Қадам)", "usb_steps": ["Жүктеу (Jüktew): Google Drive бумасынан 2 ZIP мұрағатын жүктеңіз.", "Ашу (Aşu): Екі ZIP файлды да «Барлығын шығару» (Extract All) арқылы бір бумаға шығарыңыз.", "Іске қосу (İske qosu): «ARI_Flash_Baslat.bat» файлын екі рет басыңыз — интернетсіз ашылады."], "note": "Ескертту: Қара терезе ашық тұрғанда сөздік флешкадан тікелей жұмыс істейді."}, {"code": "tk", "name": "Türkmençe", "title": "ARI Sözlük GÖKULU — Ulanyş Gollanmasy", "sub": "Ýer ýüzündäki Türk Tuganlary — Köp Dilli Oflaýn Sözlük", "web_h": "1. Telefonda we Kompýuterde Internetsiz Ulanmak", "web_steps": ["Brauzerde programmany açyň: https://ttsozluk-creator.github.io/turk-gundizimi/", "Aşakdaky 'Diller' bölümine girip, gerek dilleri ýükläň.", "Ýüklenenden soň internet bolmasa-da sözlük enjamyňyzda işleýär."], "usb_h": "2. USB Fleşka bilen Başga Kompýuterde Açmak (3 Ädim)", "usb_steps": ["Ýükle: Google Drive bukjasyndan 2 ZIP faýly ýükläň.", "Çykar: Iki ZIP faýly hem 'Hemmesini çykar' (Extract All) bilen bir bukja çykaryň.", "Aç: Bukjadaky 'ARI_Flash_Baslat.bat' faýlyna iki gezek basyň — internetsiz açylar."], "note": "Bellik: Gara penjire açyk durka sözlük USB fleşkaňyzdan göni işleýär."}, {"code": "ky", "name": "Kırgızca (Кыргызча / Qırğızça)", "title": "ARI Sözlük GÖKULU — Колдонуу Нускамасы / Qoldonuu Nuskaması", "sub": "Жер жүзүндөгү Түрк Туугандар / Cer cüzündögü Türk Tuuğandar", "web_h": "1. Телефондо жана Компьютерде Интернетсиз Колдонуу", "web_steps": ["Браузерден тиркемени ачыңыз (Brauzerden tirkemeni açıñız): https://ttsozluk-creator.github.io/turk-gundizimi/", "Төмөндөгү «Diller» бөлүмүнө кирип, керектүү тилдерди жүктөп алыңыз.", "Жүктөлгөндөн кийин интернет өчүк болсо да сөздүк иштей берет."], "usb_h": "2. USB Флешка менен Башка Компьютерде Ачуу (3 Кадам)", "usb_steps": ["Жүктөө: Google Drive папкасынан 2 ZIP файлды жүктөңүз.", "Чыгаруу: Эки ZIP файлды тең «Баарын чыгаруу» (Extract All) аркылуу бир папкага чыгарыңыз.", "Ачуу: «ARI_Flash_Baslat.bat» файлын эки жолу басыңыз — интернетсиз ачылат."], "note": "Эскертүү: Кара терезе ачык турган учурда сөздүк флешкадан түз иштейт."}, {"code": "uz", "name": "Oʻzbekcha", "title": "ARI Sözlük GÖKULU — Foydalanish Qoʻllanmasi", "sub": "Yer yuzidagi Turk Tuganlari — Koʻp Tilli Oflayn Lugʻat", "web_h": "1. Telefon va Kompyuterda Internetsiz Foydalanish", "web_steps": ["Brauzerda ilovani oching: https://ttsozluk-creator.github.io/turk-gundizimi/", "Pastdagi 'Diller' boʻlimiga oʻting va kerakli tillarni yuklab oling.", "Yuklangach, internet oʻchiq boʻlsa ham lugʻat qurilmangizda ishlayveradi."], "usb_h": "2. USB Fleshka orqali Boshqa Kompyuterda Ochish (3 Qadam)", "usb_steps": ["Yuklab olish: Google Drive papkasidan 2 ta ZIP arxivni yuklab oling.", "Chiqarish: Ikkala ZIP faylni 'Barchasini chiqarish' (Extract All) orqali bitta papkaga chiqaring.", "Ochish: Papkadagi 'ARI_Flash_Baslat.bat' fayliga ikki marta bosing — internetsiz ochiladi."], "note": "Eslatma: Qora oyna ochiq turganda lugʻat USB fleshkadan toʻgʻridan-toʻgʻri ishlaydi."}, {"code": "ru", "name": "Русский (Rusça)", "title": "ARI Sözlük GÖKULU — Краткое руководство пользователя", "sub": "Многоязычный офлайн-словарь тюркских и мировых языков", "web_h": "1. Использование без интернета на телефоне и ПК", "web_steps": ["Откройте приложение в браузере: https://ttsozluk-creator.github.io/turk-gundizimi/", "Перейдите во вкладку «Diller» (Языки) внизу и скачайте нужные языки.", "После загрузки словарь работает полностью без интернета на вашем устройстве."], "usb_h": "2. Запуск с USB-флешки на любом компьютере Windows (3 шага)", "usb_steps": ["Скачайте: откройте папку Google Drive и скачайте 2 архива ZIP.", "Распакуйте: извлеките оба ZIP-архива («Извлечь всё») в одну папку на ПК или USB-флешке.", "Запустите: дважды нажмите на файл «ARI_Flash_Baslat.bat» — словарь откроется без интернета и установки."], "note": "Примечание: пока открыто чёрное окно запуска, словарь работает напрямую с вашей флешки."}, {"code": "en", "name": "English (İngilizce)", "title": "ARI Sözlük GÖKULU — Quick User Guide", "sub": "Multilingual Offline Turkic & World Dictionary", "web_h": "1. Offline Use on Phone & Computer (Easiest)", "web_steps": ["Open the web app in your browser: https://ttsozluk-creator.github.io/turk-gundizimi/", "Tap the 'Diller' (Languages) tab at the bottom and download the languages you need.", "Once downloaded, the dictionary works fully offline on your device."], "usb_h": "2. Portable USB Flash Drive Use on Any Windows PC (3 Steps)", "usb_steps": ["Download: Get both ZIP packages from the shared Google Drive folder.", "Extract: Right-click both ZIP files → select 'Extract All' into the same folder on your PC or USB drive.", "Launch: Double-click 'ARI_Flash_Baslat.bat' inside the folder — opens immediately in your browser with no installation or internet required."], "note": "Note: Keep the black launcher window open while using the dictionary from your USB drive."}];
+    function renderGuideLang(code) {
+      const g = GUIDE_9.find(x => x.code === code) || GUIDE_9[0];
+      const tabs = $('guideLangTabs');
+      const body = $('guideLangBody');
+      if (!tabs || !body) return;
+      tabs.innerHTML = GUIDE_9.map(x => `<button class="chip ${x.code === g.code ? 'active' : ''}" data-gl="${x.code}" type="button">${esc(x.name)}</button>`).join('');
+      tabs.querySelectorAll('[data-gl]').forEach(b => b.addEventListener('click', () => renderGuideLang(b.getAttribute('data-gl'))));
+      body.innerHTML = `
+        <div class="info-box" style="margin-top:0;">
+          <div style="font-size:14.5px;font-weight:800;color:#fff;margin-bottom:3px;">${esc(g.title)}</div>
+          <div style="font-size:12px;color:var(--turq-bright);margin-bottom:10px;">${esc(g.sub)}</div>
+          <div style="font-weight:800;color:var(--gold);margin-bottom:4px;">${esc(g.web_h)}</div>
+          <ol style="margin:0 0 10px 18px;padding:0;line-height:1.55;">${g.web_steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+          <div style="font-weight:800;color:var(--gold);margin-bottom:4px;">${esc(g.usb_h)}</div>
+          <ol style="margin:0 0 8px 18px;padding:0;line-height:1.55;">${g.usb_steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+          <div class="muted" style="font-size:12px;">ℹ️ ${esc(g.note)}</div>
+        </div>`;
+    }
+    const openGuide = () => { renderGuideLang('tr'); $('guideModal').classList.add('open'); };
+    $('btnGuideModal')?.addEventListener('click', openGuide);
+    $('btnDillerGuide')?.addEventListener('click', openGuide);
+    $('btnCloseGuide')?.addEventListener('click', () => $('guideModal').classList.remove('open'));
+    $('guideModal')?.addEventListener('click', (e) => { if (e.target === $('guideModal')) $('guideModal').classList.remove('open'); });
+
     $('btnAbcTab34').addEventListener('click', () => {
       $('btnAbcTab34').classList.add('active'); $('btnAbcTabHist').classList.remove('active');
       $('abcPanel34').style.display = 'block'; $('abcPanelHist').style.display = 'none';

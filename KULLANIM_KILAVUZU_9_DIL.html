@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARI Sözlük GÖKULU — 9 Dilli Kullanım Kılavuzu</title>
+<style>
+  :root { --bg:#04101c; --card:#0b2238; --turq:#43ebff; --gold:#f4be49; --text:#ecfeff; --muted:#93b7cc; --line:rgba(67,235,255,.28); }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top,#0d2e4a,#04101c 60%); color:var(--text); padding:16px; min-height:100vh; }
+  .wrap { max-width:880px; margin:0 auto; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .tab { border:1px solid var(--line); background:#081a2c; color:var(--muted); padding:7px 12px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer; }
+  .tab.active { background:rgba(25,195,216,.22); border-color:var(--turq); color:var(--turq); }
+  .panel { display:none; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .panel.active { display:block; }
+  h1 { margin:0 0 6px; font-size:21px; color:#fff; }
+  .sub { margin:0 0 14px; color:var(--turq); font-size:13.5px; font-weight:600; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .btn { display:inline-block; text-decoration:none; padding:10px 14px; border-radius:11px; font-weight:800; font-size:13.5px; color:#fff; border:1px solid var(--line); }
+  .btn.primary { background:linear-gradient(135deg,#0d7a92,#0b5676); }
+  .btn.gold { background:linear-gradient(135deg,#b87e14,#8f5c08); border-color:rgba(244,190,73,.6); }
+  .box { background:rgba(4,16,28,.75); border:1px solid var(--line); border-radius:13px; padding:14px; margin-bottom:12px; }
+  h2 { margin:0 0 8px; font-size:15px; color:var(--gold); }
+  ol { margin:0; padding-left:20px; line-height:1.65; font-size:14px; }
+  li { margin-bottom:5px; }
+  .note { margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs"><button class="tab active" data-lang="tr" onclick="showLang('tr')">Türkçe (Türkiye)</button>
+<button class="tab" data-lang="tt" onclick="showLang('tt')">Tatarca (Татарча / Tatarça)</button>
+<button class="tab" data-lang="az" onclick="showLang('az')">Azərbaycan Türkcəsi</button>
+<button class="tab" data-lang="kk" onclick="showLang('kk')">Kazakça (Қазақша / Qazaqşa)</button>
+<button class="tab" data-lang="tk" onclick="showLang('tk')">Türkmençe</button>
+<button class="tab" data-lang="ky" onclick="showLang('ky')">Kırgızca (Кыргызча / Qırğızça)</button>
+<button class="tab" data-lang="uz" onclick="showLang('uz')">Oʻzbekcha</button>
+<button class="tab" data-lang="ru" onclick="showLang('ru')">Русский (Rusça)</button>
+<button class="tab" data-lang="en" onclick="showLang('en')">English (İngilizce)</button></div>
+  
+    <section class="panel active" id="p-tr">
+      <h1>ARI Sözlük GÖKULU — Kullanım Kılavuzu</h1>
+      <p class="sub">Yeryüzündeki Türk Tuganları — Çok Dilli Çevrimdışı Sözlük (Türkçe • Татарча • Tatarça)</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Telefon ve Bilgisayarda İnternetsiz Kullanım (En Kolay Yol)</h2><ol><li>Tarayıcıdan uygulamayı açın: https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Alttaki 'Diller' sekmesine dokunun ve istediğiniz dilleri + Köprü paketini indirin.</li><li>İndirme bitince interneti kapatsanız bile sözlük, çeviri köprüsü ve seslendirme cihazınızda çalışmaya devam eder.</li></ol></div>
+      <div class="box"><h2>2. USB Flash Bellek ile Başka Bilgisayarda Kullanım (3 Adım)</h2><ol><li>İndir: Google Drive klasöründen veya sohbetten verilen 2 ZIP paketini indirin.</li><li>Çıkar: İki ZIP dosyasını da sağ tıklayıp → 'Tümünü Ayıkla' diyerek aynı klasöre (ör. USB Flash içinde ARI_GOKULU) çıkarın.</li><li>Aç: Klasör içindeki 'ARI_Flash_Baslat.bat' dosyasına çift tıklayın. Python veya ek kurulum gerekmeden tarayıcıda internetsiz açılır.</li></ol><p class="note">ℹ️ Not: Siyah başlatıcı penceresi açık kaldığı sürece sözlük doğrudan USB Flash belleğinizden çalışır.</p></div>
+    </section>
+    <section class="panel" id="p-tt">
+      <h1>ARI Sözlük GÖKULU (АРЫ СҮЗЛЕК КҮКОЛЫ / ARI SÜZLEK KÜKOLU) — Куллану Күрсәтмәсе / Qullanu Kürsätmäse</h1>
+      <p class="sub">Җир йөзендәге Төрки Туганнар / Cir yüzendäge Törki Tuğannar</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Телефон һәм Компьютерда Интернетсыз Куллану / İnternetsız Qullanu</h2><ol><li>Браузерда кушымтаны ачыгыз (Brauzerda quşımtanı açığız): https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Астагы «Diller» бүлегенә кереп кирәкле телләрне йөкләгез (Kiräkle tellärne yöklägez).</li><li>Йөкләнгәч, интернет булмаса да сүзлек һәм тәрҗемә тулысынча эшли (İnternetsız da tulısınça eşli).</li></ol></div>
+      <div class="box"><h2>2. USB Флешка аша Башка Компьютерда Ачу / USB Fleşka aşa Açu (3 Адым)</h2><ol><li>Йөкләгез (Yöklägez): Google Drive папкасыннан 2 ZIP файлны йөкләгез.</li><li>Ачыгыз (Açığız): Ике ZIP файлны да уң төймә белән → «Барысын да чыгару» (Tümünü Ayıkla) аша бер папкага чыгарыгыз.</li><li>Эшләтегез (Eşlätegez): Папкадагы «ARI_Flash_Baslat.bat» файлына ике тапкыр басыгыз — интернетсыз ачыла.</li></ol><p class="note">ℹ️ Искәрмә (İskärmä): Кара тәрәзә ачык торганда сүзлек флешкадан турыдан-туры эшли.</p></div>
+    </section>
+    <section class="panel" id="p-az">
+      <h1>ARI Sözlük GÖKULU — İstifadə Təlimatı</h1>
+      <p class="sub">Yer üzündəki Türk Tuğanları — Çoxdilli Oflayn Lüğət</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Telefon və Kompüterdə İnternetsiz İstifadə</h2><ol><li>Brauzerdə tətbiqi açın: https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Aşağıdakı 'Diller' bölməsinə keçin və istədiyiniz dilləri endirin.</li><li>Endirmə bitdikdən sonra internet olmasa belə lüğət cihazınızda işləyəcək.</li></ol></div>
+      <div class="box"><h2>2. USB Flaş Kart ilə Başqa Kompüterdə İstifadə (3 Addım)</h2><ol><li>Endir: Google Drive qovluğundan 2 ZIP paketini endirin.</li><li>Çıxar: Hər iki ZIP faylına sağ klik edin → 'Hamısını çıxar' (Extract All) seçib eyni qovluğa çıxarın.</li><li>Aç: Qovluqdakı 'ARI_Flash_Baslat.bat' faylına iki dəfə klikləyin — quraşdırmadan internetsiz açılır.</li></ol><p class="note">ℹ️ Qeyd: Qara pəncərə açıq qaldığı müddətdə lüğət USB flaş kartdan birbaşa işləyir.</p></div>
+    </section>
+    <section class="panel" id="p-kk">
+      <h1>ARI Sözlük GÖKULU — Пайдалану Нұсқаулығы / Paydalanu Nusqaulığı</h1>
+      <p class="sub">Жер бетіндегі Түркі Туғандар / Jer betindegi Türki Tuğandar</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Телефон мен Компьютерде Интернетсіз Қолдану</h2><ol><li>Браузерде қосымшаны ашыңыз (Brauzerde qosımşanı aşıñız): https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Төмендегі «Diller» бөліміне өтіп, қажетті тілдерді жүктеп алыңыз.</li><li>Жүктелгеннен кейін интернетсіз де сөздік толық жұмыс істейді.</li></ol></div>
+      <div class="box"><h2>2. USB Флешкамен Басқа Компьютерде Ашу (3 Қадам)</h2><ol><li>Жүктеу (Jüktew): Google Drive бумасынан 2 ZIP мұрағатын жүктеңіз.</li><li>Ашу (Aşu): Екі ZIP файлды да «Барлығын шығару» (Extract All) арқылы бір бумаға шығарыңыз.</li><li>Іске қосу (İske qosu): «ARI_Flash_Baslat.bat» файлын екі рет басыңыз — интернетсіз ашылады.</li></ol><p class="note">ℹ️ Ескертту: Қара терезе ашық тұрғанда сөздік флешкадан тікелей жұмыс істейді.</p></div>
+    </section>
+    <section class="panel" id="p-tk">
+      <h1>ARI Sözlük GÖKULU — Ulanyş Gollanmasy</h1>
+      <p class="sub">Ýer ýüzündäki Türk Tuganlary — Köp Dilli Oflaýn Sözlük</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Telefonda we Kompýuterde Internetsiz Ulanmak</h2><ol><li>Brauzerde programmany açyň: https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Aşakdaky 'Diller' bölümine girip, gerek dilleri ýükläň.</li><li>Ýüklenenden soň internet bolmasa-da sözlük enjamyňyzda işleýär.</li></ol></div>
+      <div class="box"><h2>2. USB Fleşka bilen Başga Kompýuterde Açmak (3 Ädim)</h2><ol><li>Ýükle: Google Drive bukjasyndan 2 ZIP faýly ýükläň.</li><li>Çykar: Iki ZIP faýly hem 'Hemmesini çykar' (Extract All) bilen bir bukja çykaryň.</li><li>Aç: Bukjadaky 'ARI_Flash_Baslat.bat' faýlyna iki gezek basyň — internetsiz açylar.</li></ol><p class="note">ℹ️ Bellik: Gara penjire açyk durka sözlük USB fleşkaňyzdan göni işleýär.</p></div>
+    </section>
+    <section class="panel" id="p-ky">
+      <h1>ARI Sözlük GÖKULU — Колдонуу Нускамасы / Qoldonuu Nuskaması</h1>
+      <p class="sub">Жер жүзүндөгү Түрк Туугандар / Cer cüzündögü Türk Tuuğandar</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Телефондо жана Компьютерде Интернетсиз Колдонуу</h2><ol><li>Браузерден тиркемени ачыңыз (Brauzerden tirkemeni açıñız): https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Төмөндөгү «Diller» бөлүмүнө кирип, керектүү тилдерди жүктөп алыңыз.</li><li>Жүктөлгөндөн кийин интернет өчүк болсо да сөздүк иштей берет.</li></ol></div>
+      <div class="box"><h2>2. USB Флешка менен Башка Компьютерде Ачуу (3 Кадам)</h2><ol><li>Жүктөө: Google Drive папкасынан 2 ZIP файлды жүктөңүз.</li><li>Чыгаруу: Эки ZIP файлды тең «Баарын чыгаруу» (Extract All) аркылуу бир папкага чыгарыңыз.</li><li>Ачуу: «ARI_Flash_Baslat.bat» файлын эки жолу басыңыз — интернетсиз ачылат.</li></ol><p class="note">ℹ️ Эскертүү: Кара терезе ачык турган учурда сөздүк флешкадан түз иштейт.</p></div>
+    </section>
+    <section class="panel" id="p-uz">
+      <h1>ARI Sözlük GÖKULU — Foydalanish Qoʻllanmasi</h1>
+      <p class="sub">Yer yuzidagi Turk Tuganlari — Koʻp Tilli Oflayn Lugʻat</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Telefon va Kompyuterda Internetsiz Foydalanish</h2><ol><li>Brauzerda ilovani oching: https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Pastdagi 'Diller' boʻlimiga oʻting va kerakli tillarni yuklab oling.</li><li>Yuklangach, internet oʻchiq boʻlsa ham lugʻat qurilmangizda ishlayveradi.</li></ol></div>
+      <div class="box"><h2>2. USB Fleshka orqali Boshqa Kompyuterda Ochish (3 Qadam)</h2><ol><li>Yuklab olish: Google Drive papkasidan 2 ta ZIP arxivni yuklab oling.</li><li>Chiqarish: Ikkala ZIP faylni 'Barchasini chiqarish' (Extract All) orqali bitta papkaga chiqaring.</li><li>Ochish: Papkadagi 'ARI_Flash_Baslat.bat' fayliga ikki marta bosing — internetsiz ochiladi.</li></ol><p class="note">ℹ️ Eslatma: Qora oyna ochiq turganda lugʻat USB fleshkadan toʻgʻridan-toʻgʻri ishlaydi.</p></div>
+    </section>
+    <section class="panel" id="p-ru">
+      <h1>ARI Sözlük GÖKULU — Краткое руководство пользователя</h1>
+      <p class="sub">Многоязычный офлайн-словарь тюркских и мировых языков</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Использование без интернета на телефоне и ПК</h2><ol><li>Откройте приложение в браузере: https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Перейдите во вкладку «Diller» (Языки) внизу и скачайте нужные языки.</li><li>После загрузки словарь работает полностью без интернета на вашем устройстве.</li></ol></div>
+      <div class="box"><h2>2. Запуск с USB-флешки на любом компьютере Windows (3 шага)</h2><ol><li>Скачайте: откройте папку Google Drive и скачайте 2 архива ZIP.</li><li>Распакуйте: извлеките оба ZIP-архива («Извлечь всё») в одну папку на ПК или USB-флешке.</li><li>Запустите: дважды нажмите на файл «ARI_Flash_Baslat.bat» — словарь откроется без интернета и установки.</li></ol><p class="note">ℹ️ Примечание: пока открыто чёрное окно запуска, словарь работает напрямую с вашей флешки.</p></div>
+    </section>
+    <section class="panel" id="p-en">
+      <h1>ARI Sözlük GÖKULU — Quick User Guide</h1>
+      <p class="sub">Multilingual Offline Turkic & World Dictionary</p>
+      <div class="links">
+        <a class="btn primary" href="https://ttsozluk-creator.github.io/turk-gundizimi/" target="_blank" rel="noopener">🌐 ARI Sözlük GÖKULU Web Uygulamasını Aç</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/1cR3yB3Ub64V8OJ9zD771KzMHbI1H08tO?usp=sharing" target="_blank" rel="noopener">📂 Google Drive İndirme Klasörü</a>
+      </div>
+      <div class="box"><h2>1. Offline Use on Phone & Computer (Easiest)</h2><ol><li>Open the web app in your browser: https://ttsozluk-creator.github.io/turk-gundizimi/</li><li>Tap the 'Diller' (Languages) tab at the bottom and download the languages you need.</li><li>Once downloaded, the dictionary works fully offline on your device.</li></ol></div>
+      <div class="box"><h2>2. Portable USB Flash Drive Use on Any Windows PC (3 Steps)</h2><ol><li>Download: Get both ZIP packages from the shared Google Drive folder.</li><li>Extract: Right-click both ZIP files → select 'Extract All' into the same folder on your PC or USB drive.</li><li>Launch: Double-click 'ARI_Flash_Baslat.bat' inside the folder — opens immediately in your browser with no installation or internet required.</li></ol><p class="note">ℹ️ Note: Keep the black launcher window open while using the dictionary from your USB drive.</p></div>
+    </section>
+</div>
+<script>
+function showLang(code){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.lang===code));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='p-'+code));
+}
+</script>
+</body>
+</html>

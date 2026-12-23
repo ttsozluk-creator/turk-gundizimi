@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARI Sözlük GÖKULU — 14 Sekmeli Hızlı Arama Matrisi</title>
+  <style>
+    :root {
+      --bg:#04101c; --panel:#0b2035; --card:#102a45; --line:rgba(67,235,255,.26);
+      --turq:#43ebff; --gold:#f4be49; --txt:#ecfeff; --mut:#93b7cc; --ok:#2dd4bf;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at top,#0d2e4a,#04101c 60%);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;padding:14px}
+    .wrap{max-width:1260px;margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+    h1{margin:0;font-size:18px;color:var(--turq)}
+    .sub{font-size:12px;color:var(--mut)}
+    .bar{display:grid;grid-template-columns:1.35fr 1.5fr auto;gap:8px;margin-bottom:12px}
+    @media(max-width:860px){.bar{grid-template-columns:1fr}}
+    select,input,button,label.btn{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+    input:focus,select:focus{outline:none;border-color:var(--turq)}
+    button,label.btn{cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+    .btn-gold{border-color:var(--gold);color:var(--gold)}
+    .grid-top{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-bottom:12px}
+    @media(max-width:900px){.grid-top{grid-template-columns:1fr}}
+    .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+    .ttl{font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--turq);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .kv{display:grid;grid-template-columns:220px 1fr;gap:7px 10px;font-size:13.5px}
+    @media(max-width:640px){.kv{grid-template-columns:1fr}}
+    .kv .k{color:var(--mut);font-weight:700;font-size:12px}
+    .kv .v{color:#fff;word-break:break-word;line-height:1.45}
+    .badge{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(67,235,255,.15);color:var(--turq);border:1px solid var(--line)}
+    .sug-list{display:flex;flex-direction:column;gap:5px}
+    .sug-item{background:var(--card);border:1px solid transparent;border-radius:9px;padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+    .sug-item:hover{border-color:var(--turq)}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{padding:7px 8px;border-bottom:1px solid rgba(67,235,255,.14);text-align:left}
+    th{color:var(--turq);font-size:11px;text-transform:uppercase}
+    tr.mat-row{cursor:pointer}
+    tr.mat-row:hover,tr.mat-row.active{background:rgba(67,235,255,.12)}
+    .det-card{background:var(--card);border-left:3px solid var(--gold);border-radius:8px;padding:9px 11px;margin-top:7px;font-size:13px;line-height:1.45}
+    .guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:12.5px;line-height:1.55}
+    .guide-col{background:rgba(4,16,28,.65);border:1px solid var(--line);border-radius:10px;padding:10px}
+    .guide-col b{color:var(--gold)}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ARI Sözlük GÖKULU — 14 Sekmeli Hızlı Arama Matrisi / Акыллы Эзләү Матрицасы / Aqıllı Ezläw Matritsası</h1>
+      <div class="sub" id="statusLine">dict/sozluk_dizini.json yükleniyor veya yerel .jsonl.gz dosyalarını seçin…</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="btnLoadRepo" type="button">☁️ dict/ Yükle / Йөкләү</button>
+      <label class="btn btn-gold">📂 Yerel .jsonl.gz Seç / Файл сайлау
+        <input id="filePick" type="file" multiple accept=".gz,.jsonl,.json" style="display:none" />
+      </label>
+    </div>
+  </header>
+
+  <div class="bar">
+    <select id="selMode" aria-label="Arama modu">
+      <option value="auto_tr">Otomatik (Kiril → Tatarca | Latin → Türkçe) / Автоматик</option>
+      <option value="auto_tt">Otomatik (Kiril → Tatarca | Latin → Tatarca) / Татарча латин</option>
+      <option value="tr">Türkçe → Tatarca / Төрекчә → Татарча / Törekçä → Tatarça</option>
+      <option value="tt">Tatarca → Türkçe (Kiril + Latin) / Татарча → Төрекчә</option>
+    </select>
+    <input id="qInput" type="search" value="arı" placeholder="Türkçe, Татарча (Кирилл) veya Tatarça (Latin) yazın…" />
+    <span class="badge" id="activeDirBadge" style="align-self:center">Yön: —</span>
+  </div>
+
+  <div class="grid-top">
+    <div class="box" style="margin-bottom:0">
+      <div class="ttl"><span>1. Ana Sonuç Kartı / Төп Нәтиҗә Картасы / Töp Näticä Kartası</span><span id="cidBadge" class="badge">—</span></div>
+      <div class="kv" id="mainCard">
+        <div class="k">Durum / Торыш</div><div class="v">Veri paketi yüklendiğinde sonuçlar anında burada görünür.</div>
+      </div>
+    </div>
+    <div class="box" style="margin-bottom:0">
+      <div class="ttl"><span>2. 10 Yakın Öneri / Якын Тәкъдимнәр / Yaqın Täqdimnär</span><span id="sugCount" class="badge">0</span></div>
+      <div class="sug-list" id="sugList"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="ttl"><span>3. 10 Yardımcı Kategori Özet Matrisi / Ярдәмче Бүлекләр Матрицасы / Yardämçe Büleklär Matritsası</span></div>
+    <table>
+      <thead><tr>
+        <th>Kategori / Бүлек / Bülek</th>
+        <th>Sayı / Сан</th>
+        <th>İlk Kayıt / Беренче Язма / Berençe Yazma</th>
+        <th>Tatarca Kiril / Татарча Кирилл</th>
+        <th>Tatarca Latin / Татарча Латин</th>
+      </tr></thead>
+      <tbody id="matrixBody"></tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <div class="ttl">
+      <span>4. Seçili Kategori Detayı (İlk 5) / Сайланган Бүлек (5 Нәтиҗә) / Saylanğan Bülek</span>
+      <select id="selCat" style="padding:4px 8px;font-size:12px"></select>
+    </div>
+    <div id="catDetails"><span class="sub">Bir kategori seçin veya yukarıdaki matriste satıra tıklayın.</span></div>
+  </div>
+
+  <div class="box">
+    <div class="ttl"><span>5. Kullanma Kılavuzu / Куллану Күрсәтмәсе / Qullanu Kürsätmäse</span></div>
+    <div class="guide-grid">
+      <div class="guide-col"><b>Türkçe:</b> Arama kutusuna Türkçe, Tatarca (Kiril) veya Tatarca (Latin) yazın. Sağda 10 yakın öneri, altta 10 yardımcı kategori ve 5'li ayrıntı anında açılır.</div>
+      <div class="guide-col"><b>Татарча (Кирилл):</b> Эзләү юлына төрекчә, татарча (кирилл) яки татарча (латин) сүз языгыз. Уң якта 10 якын тәкъдим, аста 10 бүлек нәтиҗәсе шунда ук чыга.</div>
+      <div class="guide-col"><b>Tatarça (Latin):</b> Ezläw yulına törekçä, tatarça (kirill) yäki tatarça (latin) süz yazığız. Uñ yaqta 10 yaqın täqdim, asta 10 bülek näticäse şunda uq çığa.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const CATS = [
+    ['atasozu','Atasözleri / Мәкальләр / Mäqällär'],
+    ['deyim','Deyimler / Фразеологизмнар / Frazeologizmnar'],
+    ['es_sesli','Eş Sesli (Sesteş) / Омонимнар / Omonimnar'],
+    ['kisaltma','Kısaltmalar / Кыскартмалар / Qısqartmalar'],
+    ['mecaz','Mecaz Anlamlılar / Күчмә мәгънә / Küçmä mäğnä'],
+    ['terim','Terimler / Терминнар / Terminnar'],
+    ['es_anlam','Eş ve Yakın Anlam / Синонимнар / Sinonimnar'],
+    ['yazim','Yazım Yanlışları / Дөрес язу / Döres yazu'],
+    ['zit_anlam','Zıt Anlamlılar / Антонимнар / Antonimnar'],
+    ['olcum','Ölçü Birimleri / Үлчәү берәмлекләре / Ülçäw berämlekläre']
+  ];
+  const db = { tr: [], tt: [], cats: Object.fromEntries(CATS.map(([k]) => [k, []])) };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s || '').replace(/İ/g,'i').replace(/I/g,'ı').toLowerCase().trim();
+  const hasCyr = s => /[\u0400-\u04FF]/.test(s);
+  const hasTtLat = s => /[äñqwx]/i.test(s);
+
+  $('selCat').innerHTML = CATS.map(([k,n]) => `<option value="${k}">${n}</option>`).join('');
+
+  function ingestObj(o) {
+    if (!o || !o.tr) return;
+    const trList = (o.x && Array.isArray(o.x.tr)) ? o.x.tr : [];
+    const rec = {
+      lang: o.lang || 'tr',
+      head: String(o.tr).trim(),
+      norm: norm(o.tr),
+      tr_eq: trList.join(' / '),
+      tt: String(o.tt || '').trim(),
+      tt_l: String(o.tt_l || '').trim(),
+      norm_l: norm(o.tt_l || ''),
+      meaning: String(o.meaning || '').trim(),
+      ex: String(o.ex || '').trim(),
+      ex_tt: String(o.ex_tt || '').trim(),
+      ex_tt_l: String(o.ex_tt_l || '').trim(),
+      alan: String(o.alan || '').trim(),
+      cid: String(o.cid || '').trim(),
+      kind: o.kind || 'sozcuk'
+    };
+    if (rec.kind !== 'sozcuk' && db.cats[rec.kind]) db.cats[rec.kind].push(rec);
+    else if (rec.lang === 'tt') db.tt.push(rec);
+    else db.tr.push(rec);
+  }
+
+  async function readStream(stream, isGz) {
+    const s = isGz ? stream.pipeThrough(new DecompressionStream('gzip')) : stream;
+    const reader = s.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buf + value).split('\n');
+      buf = lines.pop() || '';
+      for (const ln of lines) { if (ln.trim()) try { ingestObj(JSON.parse(ln)); } catch(_){} }
+    }
+    if (buf.trim()) try { ingestObj(JSON.parse(buf)); } catch(_){}
+  }
+
+  async function loadFromRepo() {
+    $('statusLine').textContent = 'dict/sozluk_dizini.json yükleniyor…';
+    try {
+      const idx = await (await fetch('./dict/sozluk_dizini.json?v=' + Date.now())).json();
+      db.tr.length = 0; db.tt.length = 0;
+      for (const [k] of CATS) db.cats[k].length = 0;
+      for (const lang of (idx.languages || [])) {
+        if (!['tr','tt'].includes(lang.lang)) continue;
+        const man = await (await fetch('./dict/' + lang.manifest)).json();
+        for (const p of (man.parts || [])) {
+          const fname = typeof p === 'string' ? p : p.file;
+          const r = await fetch(`./dict/${lang.lang}/${fname}`);
+          await readStream(r.body, fname.endsWith('.gz'));
+        }
+      }
+      updateStatus();
+      runSearch();
+    } catch (e) {
+      $('statusLine').textContent = 'Otomatik dict/ bulunamadı — "📂 Yerel .jsonl.gz Seç" ile dict/tr ve dict/tt dosyalarını seçebilirsin.';
+    }
+  }
+
+  function updateStatus() {
+    const catTot = Object.values(db.cats).reduce((a,b) => a + b.length, 0);
+    $('statusLine').textContent = `Hazır: TR ${db.tr.length.toLocaleString('tr-TR')} • TT ${db.tt.length.toLocaleString('tr-TR')} • Yardımcı ${catTot.toLocaleString('tr-TR')}`;
+  }
+
+  function detectDir(q, mode) {
+    if (mode === 'tr') return 'TR';
+    if (mode === 'tt' || mode === 'auto_tt') return hasCyr(q) ? 'TT_KIRIL' : 'TT_LATIN';
+    if (hasCyr(q)) return 'TT_KIRIL';
+    if (hasTtLat(q)) return 'TT_LATIN';
+    if (db.tr.some(r => r.norm === q)) return 'TR';
+    if (db.tt.some(r => r.norm_l === q || r.norm_l.startsWith(q))) return 'TT_LATIN';
+    return 'TR';
+  }
+
+  function runSearch() {
+    const q = norm($('qInput').value);
+    if (!q) return;
+    const dir = detectDir(q, $('selMode').value);
+    $('activeDirBadge').textContent = dir === 'TR'
+      ? 'Aktif: Türkçe → Tatarca / Төрекчә → Татарча'
+      : (dir === 'TT_KIRIL' ? 'Aktif: Tatarca (Kiril) → Türkçe' : 'Aktif: Tatarca (Latin) → Türkçe');
+
+    const pool = dir === 'TR' ? db.tr : db.tt;
+    const field = dir === 'TT_LATIN' ? 'norm_l' : 'norm';
+    const exact = pool.find(r => r[field] === q) || pool.find(r => r[field].startsWith(q));
+    const sugs = pool.filter(r => r[field].startsWith(q)).slice(0, 10);
+
+    const rev = dir === 'TR'
+      ? db.tt.find(r => r.norm_l === q || r.norm === q)
+      : db.tr.find(r => r.norm === q);
+
+    if (exact) {
+      const primaryEq = dir === 'TR' ? (exact.tt || '—') : (exact.tr_eq || exact.meaning || '—');
+      $('cidBadge').textContent = exact.cid || '—';
+      $('mainCard').innerHTML = `
+        <div class="k">Başmadde / Баш сүз / Baş süz</div><div class="v"><b>${esc(exact.head)}</b></div>
+        <div class="k">${dir === 'TR' ? 'Tatarca (Kiril) / Татарча Кирилл' : 'Türkçe Karşılık / Төрекчә / Törekçä'}</div><div class="v"><b>${esc(primaryEq)}</b></div>
+        <div class="k">Tatarca Latin / Татарча латин</div><div class="v">${esc(exact.tt_l || '—')}</div>
+        <div class="k">Anlam / Мәгънә / Mäğnä</div><div class="v">${esc(exact.meaning || '—')}</div>
+        <div class="k">Türkçe Örnek / Төрекчә мисал</div><div class="v">${esc(exact.ex || '—')}</div>
+        <div class="k">Tatarca Örnek (Kiril) / Татарча мисал</div><div class="v">${esc(exact.ex_tt || '—')}</div>
+        <div class="k">Tatarca Örnek (Latin) / Misal (Latin)</div><div class="v">${esc(exact.ex_tt_l || '—')}</div>
+        <div class="k">Tür / Alan / Өлкә / Ölkä</div><div class="v">${esc(exact.alan || '—')}</div>
+        <div class="k">Ters Yön Köprüsü / Кире күпер</div><div class="v">${rev ? esc(rev.head + ' → ' + (rev.tt || rev.tr_eq || rev.meaning)) : '—'}</div>
+      `;
+    } else {
+      $('cidBadge').textContent = '—';
+      $('mainCard').innerHTML = '<div class="k">Sonuç / Нәтиҗә</div><div class="v">Tam eşleşme bulunamadı; sağdaki 10 öneriye veya alttaki matrise bakınız.</div>';
+    }
+
+    $('sugCount').textContent = sugs.length;
+    $('sugList').innerHTML = sugs.map(s => `
+      <div class="sug-item" data-pick="${esc(dir === 'TT_LATIN' ? s.tt_l : s.head)}">
+        <b>${esc(s.head)}${s.tt_l ? ' · ' + esc(s.tt_l) : ''}</b>
+        <span class="sub">${esc((dir === 'TR' ? s.tt : (s.tr_eq || s.meaning)).slice(0, 38))}</span>
+      </div>`).join('') || '<div class="sub">Öneri yok / Тәкъдим юк.</div>';
+    $('sugList').querySelectorAll('[data-pick]').forEach(el => el.onclick = () => { $('qInput').value = el.dataset.pick; runSearch(); });
+
+    const activeCat = $('selCat').value;
+    $('matrixBody').innerHTML = CATS.map(([k, name]) => {
+      const hits = db.cats[k].filter(r => r.norm.includes(q) || r.norm_l.includes(q) || norm(r.tt).includes(q));
+      const f = hits[0];
+      return `<tr class="mat-row ${k === activeCat ? 'active' : ''}" data-cat="${k}">
+        <td><b>${esc(name)}</b></td><td>${hits.length}</td>
+        <td>${f ? esc(f.head) : '—'}</td><td>${f ? esc(f.tt || '—') : '—'}</td><td>${f ? esc(f.tt_l || '—') : '—'}</td>
+      </tr>`;
+    }).join('');
+    $('matrixBody').querySelectorAll('[data-cat]').forEach(tr => tr.onclick = () => { $('selCat').value = tr.dataset.cat; renderCatDetail(q); });
+    renderCatDetail(q);
+  }
+
+  function renderCatDetail(q) {
+    const k = $('selCat').value;
+    const hits = db.cats[k].filter(r => r.norm.includes(q) || r.norm_l.includes(q) || norm(r.tt).includes(q)).slice(0, 5);
+    $('catDetails').innerHTML = hits.length ? hits.map((h, i) => `
+      <div class="det-card">
+        <b>${i+1}. ${esc(h.head)}</b> ${h.tt ? '— ' + esc(h.tt) : ''} ${h.tt_l ? '(' + esc(h.tt_l) + ')' : ''}<br/>
+        <span>${esc(h.meaning)}</span>${h.ex ? `<div class="sub">“${esc(h.ex)}”</div>` : ''}
+      </div>`).join('') : '<span class="sub">Bu kategoride eşleşme bulunamadı / Бу бүлектә табылмады.</span>';
+  }
+
+  $('btnLoadRepo').onclick = loadFromRepo;
+  $('filePick').onchange = async e => {
+    for (const f of e.target.files) await readStream(f.stream(), f.name.endsWith('.gz'));
+    updateStatus(); runSearch();
+  };
+  $('qInput').oninput = runSearch;
+  $('selMode').onchange = runSearch;
+  $('selCat').onchange = () => renderCatDetail(norm($('qInput').value));
+  loadFromRepo();
+})();
+</script>
+</body>
+</html>

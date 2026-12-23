@@ -1,7 +1,7 @@
 {
-  "name": "ARI Sözlük — Türk Dünyası & Çok Dilli İletişim",
-  "short_name": "ARI Sözlük",
-  "description": "46 Türk Dünyası bölgesi, TDK sözlük, 34 Ortak Türk ABC, Göktürk Damga ve çevrimdışı çok dilli sözlük.",
+  "name": "ARI Sözlük GÖKULU — Yeryüzündeki Türk Tuganları",
+  "short_name": "ARI GÖKULU",
+  "description": "Yeryüzündeki Türk Tuganları — Çok Dilli Çevrimdışı Sözlük ve İletişim Uygulaması",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
