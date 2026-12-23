@@ -1,5 +1,5 @@
 // ARI Sözlük GÖKULU — Çevrimdışı PWA Hizmet Çalışanı (sw.js)
-const CACHE_NAME = 'ari-gokulu-shell-v13';
+const CACHE_NAME = 'ari-gokulu-shell-v14';
 const SHELL_FILES = [
   './',
   './index.html',

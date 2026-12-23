@@ -90,6 +90,24 @@
       background: var(--turq-soft); border: 1px solid var(--line-strong);
       cursor: pointer; white-space: nowrap;
     }
+    .pill-ui-lang {
+      font-size: 11px; font-weight: 800; color: #fff;
+      padding: 6px 9px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(25,195,216,0.28), rgba(244,190,73,0.22));
+      border: 1px solid rgba(67,235,255,0.48);
+      cursor: pointer; white-space: nowrap;
+    }
+    .quote-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .quote-say-btn {
+      flex-shrink: 0; padding: 3px 8px; font-size: 11.5px; border-radius: 8px;
+      background: rgba(25,195,216,0.16); border: 1px solid rgba(67,235,255,0.34);
+      color: var(--turq-bright); cursor: pointer; font-weight: 700;
+    }
+    .quote-say-btn:hover { background: rgba(25,195,216,0.30); }
+    @media (max-width: 520px) {
+      .brand-title { font-size: 13.5px; }
+      .pill-ui-lang, .pill-audio, .pill-rank { padding: 5px 7px; font-size: 10.5px; }
+    }
     .pill-rank {
       font-size: 11px; font-weight: 800; color: var(--gold);
       padding: 6px 10px; border-radius: 999px;
@@ -538,12 +556,13 @@
         </svg>
       </div>
       <div style="min-width:0">
-        <div class="brand-title">ARI Sözlük GÖKULU</div>
+        <div class="brand-title" id="brandTitleText">ARI Sözlük GÖKULU • АРЫ СҮЗЛЕК КҮКОЛЫ</div>
         <div class="brand-sub" id="topSubStats">Yükleniyor…</div>
       </div>
     </div>
     <div class="topbar-right">
       <button class="pill-audio" id="btnInstallPwa" type="button" style="display:none;border-color:var(--ok);color:var(--ok);" title="Çevrimdışı HTML Uygulaması Olarak Masaüstüne Kur">📲 Kur (HTML)</button>
+      <button class="pill-ui-lang" id="btnUiLang" type="button" title="Arayüz Dili / Күренеш теле / Küreneş tele">🌐 TR•Тат•Tat</button>
       <button class="pill-audio" id="btnAbc34Modal" type="button" title="34 Harfli Ortak Türk ABC & Yeni Göktürk Damga">𐰀 34 Harf</button>
       <button class="pill-audio" id="btnGuideModal" type="button" title="9 Dilli Kullanım ve USB Flash Kılavuzu">📖 Kılavuz</button>
       <button class="pill-audio" id="btnAudioSettings" type="button" title="Gelişmiş Ses & Çeviri Ayarları">⚙️ 0.75x</button>
@@ -902,8 +921,19 @@
   <div class="modal-backdrop" id="audioModal">
     <div class="modal-card">
       <div class="row-between" style="margin-bottom:10px;">
-        <strong style="color:var(--turq-bright);font-size:15px;">⚙️ Gelişmiş Ses &amp; Çeviri Merkezi</strong>
+        <strong id="audioModalTitle" style="color:var(--turq-bright);font-size:15px;">⚙️ Gelişmiş Ses &amp; Çeviri Merkezi</strong>
         <button class="btn btn-ghost btn-sm" id="btnCloseAudio" type="button">✕</button>
+      </div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label for="selUiLang"><span id="lblSelUiLang">🌐 Arayüz Dili / Күренеш теле / Küreneş tele</span></label>
+        <select class="sel" id="selUiLang" style="font-size:14px;">
+          <option value="tr_tt">Üçü Bir Arada (Türkçe • Татарча • Tatarça)</option>
+          <option value="tr">Türkiye Türkçesi</option>
+          <option value="tt_cyrl">Татарча (Кирилл)</option>
+          <option value="tt_latn">Tatarça (Latin)</option>
+        </select>
+        <div class="muted" id="hintSelUiLang" style="font-size:11px;margin-top:4px;">Arayüz başlıklarını, sekmeleri ve süzgeçleri anında değiştirir; ileri sürümlerde diğer Türk ve dünya dilleri de buraya eklenecektir.</div>
       </div>
 
       <div class="card-title" style="margin-top:4px;"><span>🔊 Konuşma Hızı, Ton &amp; Ses Seçimi</span></div>
@@ -1755,10 +1785,11 @@
         dualScript: s.dualScript !== false,
         speechDelay: s.speechDelay != null ? Number(s.speechDelay) : 400,
         trEngine: String(s.trEngine || 'google'),
-        altLimit: Math.min(10, Math.max(3, Number(s.altLimit || 6)))
+        altLimit: Math.min(10, Math.max(3, Number(s.altLimit || 6))),
+        uiLang: ['tr_tt','tr','tt_cyrl','tt_latn'].includes(String(s.uiLang || '')) ? String(s.uiLang) : 'tr_tt'
       };
     } catch (_) {
-      return { rate: 0.75, pitch: 1.0, trVoiceUri: '', offlineOnly: false, learnMemory: true, backCheck: false, tatarFirst: true, dualScript: true, speechDelay: 400, trEngine: 'google', altLimit: 6 };
+      return { rate: 0.75, pitch: 1.0, trVoiceUri: '', offlineOnly: false, learnMemory: true, backCheck: false, tatarFirst: true, dualScript: true, speechDelay: 400, trEngine: 'google', altLimit: 6, uiLang: 'tr_tt' };
     }
   }
 
@@ -1891,6 +1922,8 @@
     if ($('selSpeechDelay')) $('selSpeechDelay').value = String(cfg.speechDelay);
     if ($('selTrEngine')) $('selTrEngine').value = String(cfg.trEngine || 'google');
     if ($('selAltLimit')) $('selAltLimit').value = String(cfg.altLimit);
+    if ($('selUiLang')) $('selUiLang').value = String(cfg.uiLang || 'tr_tt');
+    if (typeof applyUiLanguage === 'function') applyUiLanguage();
     document.querySelectorAll('[data-rate-preset]').forEach(b => {
       b.classList.toggle('active', Math.abs(Number(b.getAttribute('data-rate-preset')) - cfg.rate) < 0.03);
     });
@@ -1933,6 +1966,9 @@
     else src = stripParens(raw);
 
     if (/[\u0400-\u04FF]/.test(src)) {
+      let s0 = normText(src)
+        .replace(/ый/g, 'ıy').replace(/ау/g, 'av').replace(/әү/g, 'ev')
+        .replace(/оу/g, 'ov').replace(/өү/g, 'öv').replace(/гъ/g, 'ğ').replace(/къ/g, 'k');
       const cyr = {
         а:'a', ә:'e', б:'b', в:'v', г:'g', ғ:'ğ', д:'d', е:'e', ё:'yo', ж:'j', җ:'c',
         з:'z', ҙ:'z', и:'i', й:'y', к:'k', қ:'k', ҡ:'k', л:'l', м:'m', н:'n', ң:'ng',
@@ -1941,7 +1977,7 @@
         ы:'ı', і:'i', ь:'', э:'e', ю:'yu', я:'ya', ј:'y'
       };
       let out = '';
-      for (const ch of normText(src)) out += (cyr[ch] !== undefined ? cyr[ch] : ch);
+      for (const ch of s0) out += (cyr[ch] !== undefined ? cyr[ch] : ch);
       return out.replace(/\s+/g, ' ').trim();
     }
     if (/[\u0600-\u06FF]/.test(src)) {
@@ -3954,8 +3990,13 @@
         else if (o && (o.ornek || o.text)) examples.push({ text: o.ornek || o.text, author: o.yazar || o.author || '' });
       }
     }
-    if (item.ex && !examples.some(e => e.text === item.ex)) examples.push({ text: item.ex, author: '' });
-    if (item.ex_tt) examples.push({ text: item.ex_tt + (item.ex_tt_l ? ' — Latin: ' + item.ex_tt_l : ''), author: 'Tatarca Örnek' });
+    if (item.ex && !examples.some(e => e.text === item.ex)) examples.push({ text: item.ex, sayText: item.ex, lang: item.lang, author: '' });
+    if (item.ex_tt) examples.push({
+      text: item.ex_tt + (item.ex_tt_l ? '  •  ' + item.ex_tt_l : ''),
+      sayText: item.ex_tt_l || item.ex_tt,
+      lang: 'tt',
+      author: 'Tatarca Örnek / Татарча мисал'
+    });
 
     const compounds = typeof item.birlesikler === 'string'
       ? item.birlesikler.split(',').map(s => s.trim()).filter(Boolean)
@@ -4049,7 +4090,7 @@
           <span>Örnek Cümleler</span>
           ${dstLang && dstLang !== item.lang ? `<button class="btn btn-ghost btn-sm" id="btnTranslateExamples" type="button" style="padding:3px 9px;font-size:11px;">🌐 Örnekleri ${esc(KNOWN_LANGS[dstLang] || dstLang)} Diline Çevir</button>` : ''}
         </div>
-        ${examples.map((e, ei) => `<div class="quote-box">“${esc(e.text)}”${e.author ? `<span class="quote-author">— ${esc(e.author)}</span>` : ''}<span class="tr-sense-sub" id="exTr_${ei}"></span></div>`).join('')}
+        ${examples.map((e, ei) => `<div class="quote-box"><div class="quote-row"><div style="min-width:0;flex:1;">“${esc(e.text)}”${e.author ? `<span class="quote-author">— ${esc(e.author)}</span>` : ''}</div><button class="quote-say-btn" type="button" data-say="${esc(e.sayText || e.text)}" data-say-lang="${esc(e.lang || item.lang)}" title="Sesli Dinle / Тыңлау / Tıñlaw">🔊</button></div><span class="tr-sense-sub" id="exTr_${ei}"></span></div>`).join('')}
       ` : ''}
 
       ${compounds.length ? `
@@ -5262,6 +5303,410 @@
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
     }
+
+
+    // ==================== ÇOK DİLLİ ARAYÜZ MOTORU (TR • ТАТАРЧА • TATARÇA — GENİŞLETİLEBİLİR) ====================
+    const UI_LANG_ORDER = ['tr_tt', 'tr', 'tt_cyrl', 'tt_latn'];
+    const UI_I18N = {
+      tr_tt: {
+        pill: '🌐 TR•Тат•Tat',
+        docTitle: 'ARI Sözlük GÖKULU • АРЫ СҮЗЛЕК КҮКОЛЫ • ARI SÜZLEK KÜKOLU',
+        brand: 'ARI Sözlük GÖKULU • АРЫ СҮЗЛЕК КҮКОЛЫ',
+        btnAbc: '𐰀 34 Harf / Хәреф',
+        btnGuide: '📖 Kılavuz / Күрсәтмә',
+        nav: {
+          ara: 'Sözlük / Сүзлек',
+          sohbet: 'Sohbet / Сөйләшү',
+          diller: 'Diller / Телләр',
+          seviye: 'Seviye / Дәрәҗә',
+          defter: 'Defter / Дәфтәр'
+        },
+        navTitle: {
+          ara: 'Sözlük • Сүзлек • Süzlek',
+          sohbet: 'Sohbet • Сөйләшү • Söyläşü',
+          diller: 'Diller • Телләр • Tellär',
+          seviye: 'Seviye • Дәрәҗә • Däräcä',
+          defter: 'Defter • Дәфтәр • Däftär'
+        },
+        searchPh: 'Sözcük, deyim, atasözü yaz… • Сүз, гыйбарә, мәкаль яз… • Süz, mäqäl yaz…',
+        chkMeaning: 'Anlamda da ara • Мәгънәдә эзләү • Mäğnädä ezläw',
+        btnRandom: '🎲 Rastgele • Очраклы',
+        btnReset: '↩ Başa Dön • Башка',
+        btnRehber: 'ℹ️ Rehber • Белешмә',
+        quickExLbl: 'Hızlı Örnekler • Тиз мисаллар • Tiz misallar:',
+        dailyTitle: 'Günün 3 Kartı • Көннең 3 карточкасы • Könneñ 3 kartoçkası',
+        btnRefreshDaily: '↻ Yenile • Яңарт',
+        btnCloseDetail: '← Geri • Кире',
+        detailPlaceholder: 'Karşılıklı çevirileri, Tatarca (Kiril & Latin) karşılıklarını, Göktürk Damga şeridini, örnek cümleleri ve sesli okumayı görmek için bir sözcük seç. • Тәрҗемә һәм мисаллар өчен сүз сайлагыз.',
+        kinds: {
+          all: 'Tümü • Барысы',
+          sozcuk: 'Sözcük • Сүз',
+          atasozu: 'Atasözü • Мәкаль',
+          deyim: 'Deyim • Гыйбарә',
+          es_sesli: 'Eş Sesli • Аваздаш',
+          kisaltma: 'Kısaltma • Кыскартма',
+          mecaz: 'Mecaz • Күчерелмә',
+          terim: 'Terim • Атама',
+          es_anlam: 'Eş Anlam • Мәгънәдәш',
+          yazim: 'Yazım • Язылыш',
+          zit_anlam: 'Zıt Anlam • Капма-каршы',
+          olcum: 'Ölçü • Үлчәү',
+          birlesik: 'Birleşik • Кушма',
+          kokenli: 'Kökenli • Чыгышлы',
+          ornekli: 'Örnekli • Мисаллы'
+        },
+        btnAbcChip: '𐰀 ABC • Әлифба',
+        chatTitle: '💬 Karşılıklı Sohbet • Үзара сөйләшү • Üzara söyläşü',
+        chatPh: 'Cümle yaz ve Çevir’e bas… • Җөмлә языгыз… • Cömlä yazığız…',
+        btnChatSend: 'Çevir • Тәрҗемә ➔',
+        phraseTitle: '🗣️ Hazır Sohbet Kalıpları • Әзер гыйбарәләр • Äzer ğıybarälär',
+        phrasePh: 'Kalıplarda ara • Эзләү…',
+        btnAddPhrase: '➕ Ekle • Өстәү',
+        dillerTitle: '🌐 Dil Paketleri • Тел пакетлары • Tel paketları',
+        btnReloadIdx: '🔄 Yenile • Яңарт',
+        btnDlMissing: '⬇️ Eksikleri İndir • Калганнар',
+        btnDlAll: '⬇️ Tümünü Güncelle • Барысын',
+        btnDriveUsb: '📦 USB Flash (Google Drive)',
+        btnDillerGuide: '📖 9 Dilli Kılavuz • Күрсәтмә',
+        langSearchPh: 'Türk bölgeleri veya dünya dilleri ara… • Тел эзләү… • Tel ezläw…',
+        secTurkic: '🌍 Yeryüzündeki Türk Tuganları • Төрки туганнар • Törki tuğannar',
+        secEurasia: '🧭 Avrasya & Komşu Diller • Евразия телләре • Yevraziya telläre',
+        secWorld: '🌐 Diğer Dünya Dilleri • Дөнья телләре • Dönya telläre',
+        seviyeArchive: '📦 Cihazdaki Çevrimdışı Dil Gücü • Җирле сүзлек көче',
+        seviyeTitle: '🎯 Giriş & Konuşma Seviyen • Сөйләм дәрәҗәсе • Söyläm däräcäse',
+        drillTitle: '⚡ Hızlı Giriş Kartı • Тиз өйрәнү карточкасы • Tiz öyränü',
+        btnDrillSpeak: '🔊 Dinle • Тыңла',
+        btnDrillSlow: '🐢 Yavaş • Әкрен',
+        btnDrillKnown: '✓ Öğrendim • Белдем (+1)',
+        btnDrillNext: 'Sonraki • Киләсе ➔',
+        defterStars: '⭐ Yıldızlı Defter • Сайланма • Saylanma',
+        defterHist: '🕘 Son Bakılanlar • Соңгылар • Soñğılar',
+        defterAdd: '➕ Yeni Sözcük Ekle • Яңа сүз өстәү • Yaña süz östäw',
+        defterImp: '📂 Yerel Dosya Aktar • Файл йөкләү • Fayl yökläw',
+        btnExportStars: '⬇ Dışa Aktar • Экспорт',
+        btnClearHist: 'Temizle • Чистарт',
+        btnSaveWord: '💾 Kaydet • Сакла • Saqla',
+        btnRunImp: '📥 Dosyayı Aktar • Йөкләү',
+        btnExportBackup: '💾 Yedek İndir • Күчермә',
+        audioTitle: '⚙️ Ses, Arayüz & Çeviri • Тавыш һәм көйләүләр • Tawış häm köyläwlär',
+        btnAudioTest: '▶ Test Et • Сынап карау (TR / Тат)',
+        btnAudioStop: '⏹ Durdur • Туктат',
+        testSample: 'Исәнмесез! Хәлләрегез ничек? Merhaba, ARI Sözlük GÖKULU hazır.'
+      },
+      tr: {
+        pill: '🌐 Türkçe',
+        docTitle: 'ARI Sözlük GÖKULU — Yeryüzündeki Türk Tuganları',
+        brand: 'ARI Sözlük GÖKULU',
+        btnAbc: '𐰀 34 Harf',
+        btnGuide: '📖 Kılavuz',
+        nav: { ara: 'Sözlük', sohbet: 'Sohbet', diller: 'Diller', seviye: 'Seviye', defter: 'Defter' },
+        navTitle: { ara: 'Sözlük', sohbet: 'Sohbet', diller: 'Diller', seviye: 'Seviye', defter: 'Defter' },
+        searchPh: 'Sözcük, deyim, atasözü veya cümle yaz…',
+        chkMeaning: 'Anlamda da ara',
+        btnRandom: '🎲 Rastgele Sözcük',
+        btnReset: '↩ Başa Dön',
+        btnRehber: 'ℹ️ Rehber',
+        quickExLbl: 'Hızlı Örnekler:',
+        dailyTitle: 'Günün 3 Kartı',
+        btnRefreshDaily: '↻ Yenile',
+        btnCloseDetail: '← Sonuçlara Dön',
+        detailPlaceholder: 'Karşılıklı çevirileri, Tatarca karşılıklarını, Orhun + Yeni Göktürk Damga şeridini, örnek cümleleri ve İşaret Dili oynatıcısını görmek için bir sözcük seç.',
+        kinds: {
+          all: 'Tümü', sozcuk: 'Sözcük', atasozu: 'Atasözlüğü', deyim: 'Deyim Sözlüğü',
+          es_sesli: 'Eş Sesli (Sesteş)', kisaltma: 'Kısaltmalar', mecaz: 'Mecaz Anlamlılar',
+          terim: 'Terim Sözlüğü', es_anlam: 'Eş & Yakın Anlam', yazim: 'Yazım Yanlışları',
+          zit_anlam: 'Zıt Anlamlılar', olcum: 'Ölçüm Birimleri', birlesik: 'Birleşik',
+          kokenli: 'Kökenli', ornekli: 'Örnekli'
+        },
+        btnAbcChip: '𐰀 ABC Tablosu',
+        chatTitle: '💬 Karşılıklı Sohbet — Önce Türk Dilleri, Sonra Dünya',
+        chatPh: 'Cümle yaz ve Enter veya Çevir ➔ düğmesine bas…',
+        btnChatSend: 'Çevir ➔',
+        phraseTitle: '🗣️ Sabit Çevrimdışı Hazır Sohbet Kalıpları',
+        phrasePh: 'Kalıplarda ara…',
+        btnAddPhrase: '➕ Kalıp Ekle',
+        dillerTitle: '🌐 Dil Paketleri — Tek Dokunuşla Çevrimdışı Kurulum',
+        btnReloadIdx: '🔄 Yenile',
+        btnDlMissing: '⬇️ Eksikleri İndir',
+        btnDlAll: '⬇️ Tümünü İndir / Güncelle',
+        btnDriveUsb: '📦 USB Flash Paketi (Google Drive)',
+        btnDillerGuide: '📖 9 Dilli Kılavuz',
+        langSearchPh: '46 Türk bölgesi, Avrasya veya Dünya dilleri içinde ara…',
+        secTurkic: '🌍 Yeryüzündeki Türk Tuganları — Bölge Bölge',
+        secEurasia: '🧭 Avrasya & Komşu Diller',
+        secWorld: '🌐 Diğer Dünya Dilleri',
+        seviyeArchive: '📦 Cihazdaki Çevrimdışı Dil Gücü',
+        seviyeTitle: '🎯 Dil Bazlı Giriş & Günlük Konuşma Seviyen',
+        drillTitle: '⚡ Hızlı Giriş Kartı (Her Dil İçin İlk 100 Kapısı)',
+        btnDrillSpeak: '🔊 Dinle',
+        btnDrillSlow: '🐢 Yavaş',
+        btnDrillKnown: '✓ Öğrendim (+1)',
+        btnDrillNext: 'Sonraki Kart ➔',
+        defterStars: '⭐ Yıldızlı Defter',
+        defterHist: '🕘 Son Bakılanlar',
+        defterAdd: '➕ Yeni Sözcük & Karşılık Ekle',
+        defterImp: '📂 Yerel Dosya Aktar (.jsonl / .json / .csv / .gz)',
+        btnExportStars: '⬇ Dışa Aktar',
+        btnClearHist: 'Temizle',
+        btnSaveWord: '💾 Sözlüğe Kaydet',
+        btnRunImp: '📥 Dosyayı Aktar',
+        btnExportBackup: '💾 Kişisel Yedeği İndir',
+        audioTitle: '⚙️ Gelişmiş Ses & Çeviri Merkezi',
+        btnAudioTest: '▶ Bu Hızla Test Et',
+        btnAudioStop: '⏹ Durdur',
+        testSample: 'Merhaba, ARI Sözlük GÖKULU ses testi. Исәнмесез, хәлләрегез ничек?'
+      },
+      tt_cyrl: {
+        pill: '🌐 Татарча',
+        docTitle: 'АРЫ СҮЗЛЕК КҮКОЛЫ — Җир йөзендәге Төрки туганнар',
+        brand: 'АРЫ СҮЗЛЕК КҮКОЛЫ',
+        btnAbc: '𐰀 34 Хәреф',
+        btnGuide: '📖 Күрсәтмә',
+        nav: { ara: 'Сүзлек', sohbet: 'Сөйләшү', diller: 'Телләр', seviye: 'Дәрәҗә', defter: 'Дәфтәр' },
+        navTitle: { ara: 'Сүзлек', sohbet: 'Сөйләшү', diller: 'Телләр', seviye: 'Дәрәҗә', defter: 'Дәфтәр' },
+        searchPh: 'Сүз, гыйбарә, мәкаль яки җөмлә языгыз…',
+        chkMeaning: 'Мәгънәсендә дә эзләү',
+        btnRandom: '🎲 Очраклы сүз',
+        btnReset: '↩ Башка кайту',
+        btnRehber: 'ℹ️ Белешмә',
+        quickExLbl: 'Тиз мисаллар:',
+        dailyTitle: 'Көннең 3 карточкасы',
+        btnRefreshDaily: '↻ Яңарту',
+        btnCloseDetail: '← Нәтиҗәләргә',
+        detailPlaceholder: 'Тәрҗемәләрне, татарча (Кирилл һәм Латин) тиңдәшләрне, Гөктүрк тамгаларын, мисал җөмләләрне һәм тавышлы укуны күрү өчен сүз сайлагыз.',
+        kinds: {
+          all: 'Барысы', sozcuk: 'Сүз', atasozu: 'Мәкальләр', deyim: 'Гыйбарәләр',
+          es_sesli: 'Аваздаш сүзләр', kisaltma: 'Кыскартмалар', mecaz: 'Күчерелмә',
+          terim: 'Атамалар', es_anlam: 'Мәгънәдәшләр', yazim: 'Язылыш хаталары',
+          zit_anlam: 'Капма-каршы', olcum: 'Үлчәү берәмлекләре', birlesik: 'Кушма',
+          kokenli: 'Чыгышлы', ornekli: 'Мисаллы'
+        },
+        btnAbcChip: '𐰀 Әлифба таблицасы',
+        chatTitle: '💬 Үзара сөйләшү — Төрки һәм дөнья телләре',
+        chatPh: 'Җөмлә языгыз һәм Тәрҗемә ➔ төймәсенә басыгыз…',
+        btnChatSend: 'Тәрҗемә ➔',
+        phraseTitle: '🗣️ Интернетсыз әзер сөйләшү гыйбарәләре',
+        phrasePh: 'Гыйбарәләрдә эзләү…',
+        btnAddPhrase: '➕ Гыйбарә өстәү',
+        dillerTitle: '🌐 Тел пакетлары — Бер басуда интернетсыз урнаштыру',
+        btnReloadIdx: '🔄 Яңарту',
+        btnDlMissing: '⬇️ Калганнарны йөкләү',
+        btnDlAll: '⬇️ Барысын йөкләү / яңарту',
+        btnDriveUsb: '📦 USB Флешка пакеты (Google Drive)',
+        btnDillerGuide: '📖 9 телле күрсәтмә',
+        langSearchPh: 'Төрки төбәкләр, Евразия яки дөнья телләрен эзләү…',
+        secTurkic: '🌍 Җир йөзендәге Төрки туганнар — Төбәкләр буенча',
+        secEurasia: '🧭 Евразия һәм күрше телләр',
+        secWorld: '🌐 Башка дөнья телләре',
+        seviyeArchive: '📦 Җайланмадагы интернетсыз сүзлек көче',
+        seviyeTitle: '🎯 Тел буенча башлангыч һәм сөйләм дәрәҗәгез',
+        drillTitle: '⚡ Тиз өйрәнү карточкасы (Беренче 100 сүз)',
+        btnDrillSpeak: '🔊 Тыңлау',
+        btnDrillSlow: '🐢 Әкрен',
+        btnDrillKnown: '✓ Өйрәндем (+1)',
+        btnDrillNext: 'Киләсе карточка ➔',
+        defterStars: '⭐ Сайланма дәфтәр',
+        defterHist: '🕘 Соңгы каралганнар',
+        defterAdd: '➕ Яңа сүз һәм тәрҗемә өстәү',
+        defterImp: '📂 Җирле файл йөкләү (.jsonl / .json / .csv / .gz)',
+        btnExportStars: '⬇ Экспорт',
+        btnClearHist: 'Чистарту',
+        btnSaveWord: '💾 Сүзлеккә саклау',
+        btnRunImp: '📥 Файлны йөкләү',
+        btnExportBackup: '💾 Шәхси күчермәне йөкләү',
+        audioTitle: '⚙️ Тавыш, күренеш һәм тәрҗемә үзәге',
+        btnAudioTest: '▶ Шушы тизлектә сынау',
+        btnAudioStop: '⏹ Туктату',
+        testSample: 'Исәнмесез, хәлләрегез ничек? АРЫ СҮЗЛЕК КҮКОЛЫ эшкә әзер.'
+      },
+      tt_latn: {
+        pill: '🌐 Tatarça',
+        docTitle: 'ARI SÜZLEK KÜKOLU — Cir yüzendäge Törki tuğannar',
+        brand: 'ARI SÜZLEK KÜKOLU',
+        btnAbc: '𐰀 34 Xäref',
+        btnGuide: '📖 Kürsätmä',
+        nav: { ara: 'Süzlek', sohbet: 'Söyläşü', diller: 'Tellär', seviye: 'Däräcä', defter: 'Däftär' },
+        navTitle: { ara: 'Süzlek', sohbet: 'Söyläşü', diller: 'Tellär', seviye: 'Däräcä', defter: 'Däftär' },
+        searchPh: 'Süz, ğıybarä, mäqäl yäki cömlä yazığız…',
+        chkMeaning: 'Mäğnäsendä dä ezläw',
+        btnRandom: '🎲 Oçraqlı süz',
+        btnReset: '↩ Başqa qaytu',
+        btnRehber: 'ℹ️ Beleşmä',
+        quickExLbl: 'Tiz misallar:',
+        dailyTitle: 'Könneñ 3 kartoçkası',
+        btnRefreshDaily: '↻ Yañartu',
+        btnCloseDetail: '← Näticälärgä',
+        detailPlaceholder: 'Tärcemälärne, tatarça (Kirill häm Latin) tiñdäşlärne, Göktürk tamğaların, misal cömlälärne häm tawışlı uqunı kürü öçen süz saylağız.',
+        kinds: {
+          all: 'Barısı', sozcuk: 'Süz', atasozu: 'Mäqällär', deyim: 'Ğıybarälär',
+          es_sesli: 'Awazdaş süzlär', kisaltma: 'Qısqartmalar', mecaz: 'Küçerelmä',
+          terim: 'Atamalar', es_anlam: 'Mäğnädäşlär', yazim: 'Yazılış xataları',
+          zit_anlam: 'Qapma-qarşı', olcum: 'Ülçäw berämlekläre', birlesik: 'Quşma',
+          kokenli: 'Çığışlı', ornekli: 'Misallı'
+        },
+        btnAbcChip: '𐰀 Älifba tablitsası',
+        chatTitle: '💬 Üzara söyläşü — Törki häm dönya telläre',
+        chatPh: 'Cömlä yazığız häm Tärcemä ➔ töymäsenä basığız…',
+        btnChatSend: 'Tärcemä ➔',
+        phraseTitle: '🗣️ İnternetsız äzer söyläşü ğıybaräläre',
+        phrasePh: 'Ğıybarälärdä ezläw…',
+        btnAddPhrase: '➕ Ğıybarä östäw',
+        dillerTitle: '🌐 Tel paketları — Ber basuda internetsız urnaştıru',
+        btnReloadIdx: '🔄 Yañartu',
+        btnDlMissing: '⬇️ Qalğannarnı yökläw',
+        btnDlAll: '⬇️ Barısın yökläw / yañartu',
+        btnDriveUsb: '📦 USB Fleşka paketı (Google Drive)',
+        btnDillerGuide: '📖 9 telle kürsätmä',
+        langSearchPh: 'Törki töbäklär, Yevraziya yäki dönya tellären ezläw…',
+        secTurkic: '🌍 Cir yüzendäge Törki tuğannar — Töbäklär buyınça',
+        secEurasia: '🧭 Yevraziya häm kürşe tellär',
+        secWorld: '🌐 Başqa dönya telläre',
+        seviyeArchive: '📦 Caylanmadağı internetsız süzlek köçe',
+        seviyeTitle: '🎯 Tel buyınça başlanğıç häm söyläm däräcägez',
+        drillTitle: '⚡ Tiz öyränü kartoçkası (Berençe 100 süz)',
+        btnDrillSpeak: '🔊 Tıñlaw',
+        btnDrillSlow: '🐢 Äkren',
+        btnDrillKnown: '✓ Öyrändem (+1)',
+        btnDrillNext: 'Kiläse kartoçka ➔',
+        defterStars: '⭐ Saylanma däftär',
+        defterHist: '🕘 Soñğı qaralğannar',
+        defterAdd: '➕ Yaña süz häm tärcemä östäw',
+        defterImp: '📂 Cirle fayl yökläw (.jsonl / .json / .csv / .gz)',
+        btnExportStars: '⬇ Eksport',
+        btnClearHist: 'Çistartu',
+        btnSaveWord: '💾 Süzlekkä saqlaw',
+        btnRunImp: '📥 Faylnı yökläw',
+        btnExportBackup: '💾 Şäxsi küçermäne yökläw',
+        audioTitle: '⚙️ Tawış, küreneş häm tärcemä üzäge',
+        btnAudioTest: '▶ Şuşı tizlektä sınaw',
+        btnAudioStop: '⏹ Tuqtatu',
+        testSample: 'İsänmesez, xälläregez niçek? ARI SÜZLEK KÜKOLU eşkä äzer.'
+      }
+    };
+
+    function applyUiLanguage() {
+      const code = UI_I18N[cfg.uiLang] ? cfg.uiLang : 'tr_tt';
+      const t = UI_I18N[code];
+      document.title = t.docTitle;
+      if ($('brandTitleText')) $('brandTitleText').textContent = t.brand;
+      if ($('btnUiLang')) $('btnUiLang').textContent = t.pill;
+      if ($('selUiLang')) $('selUiLang').value = code;
+      if ($('btnAbc34Modal')) $('btnAbc34Modal').textContent = t.btnAbc;
+      if ($('btnGuideModal')) $('btnGuideModal').textContent = t.btnGuide;
+
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+        const k = btn.getAttribute('data-tab');
+        const spans = btn.querySelectorAll('span');
+        if (spans[1] && t.nav[k]) spans[1].textContent = t.nav[k];
+        if (t.navTitle[k]) btn.title = t.navTitle[k];
+      });
+
+      if ($('searchInput')) $('searchInput').placeholder = t.searchPh;
+      const chkLbl = $('chkSearchMeaning')?.parentElement;
+      if (chkLbl) {
+        const inp = $('chkSearchMeaning');
+        chkLbl.textContent = '';
+        chkLbl.appendChild(inp);
+        chkLbl.appendChild(document.createTextNode(' ' + t.chkMeaning));
+      }
+      if ($('btnRandomWord')) $('btnRandomWord').textContent = t.btnRandom;
+      if ($('btnResetHome')) $('btnResetHome').textContent = t.btnReset;
+      if ($('btnFilterInfo')) $('btnFilterInfo').textContent = t.btnRehber;
+      const qLbl = $('quickExamplesRow')?.querySelector('span');
+      if (qLbl) qLbl.textContent = t.quickExLbl;
+      const dailyTtl = $('dailyHomeBox')?.querySelector('.card-title > span');
+      if (dailyTtl) dailyTtl.textContent = t.dailyTitle;
+      if ($('btnRefreshDaily')) $('btnRefreshDaily').textContent = t.btnRefreshDaily;
+      if ($('btnCloseDetail')) $('btnCloseDetail').textContent = t.btnCloseDetail;
+
+      document.querySelectorAll('#kindFilterRow .chip[data-kind]').forEach(ch => {
+        const k = ch.getAttribute('data-kind');
+        if (t.kinds[k]) ch.textContent = t.kinds[k];
+      });
+      if ($('btnChipAbcTablo')) $('btnChipAbcTablo').textContent = t.btnAbcChip;
+
+      // Tab 2: Sohbet
+      const sohbetTitles = document.querySelectorAll('#tab-sohbet .card-title > span:first-child');
+      if (sohbetTitles[0]) sohbetTitles[0].textContent = t.chatTitle;
+      if (sohbetTitles[1]) sohbetTitles[1].textContent = t.phraseTitle;
+      if ($('chatInput')) $('chatInput').placeholder = t.chatPh;
+      if ($('btnChatSend')) $('btnChatSend').textContent = t.btnChatSend;
+      if ($('inpPhraseSearch')) $('inpPhraseSearch').placeholder = t.phrasePh;
+      if ($('btnToggleAddPhrase')) $('btnToggleAddPhrase').textContent = t.btnAddPhrase;
+
+      // Tab 3: Diller
+      const dillerTitles = document.querySelectorAll('#tab-diller .card-title > span:first-child');
+      if (dillerTitles[0]) dillerTitles[0].textContent = t.dillerTitle;
+      if ($('btnReloadIndex')) $('btnReloadIndex').textContent = t.btnReloadIdx;
+      if ($('btnDownloadAllMissing')) $('btnDownloadAllMissing').textContent = t.btnDlMissing;
+      if ($('btnDownloadAllForce')) $('btnDownloadAllForce').textContent = t.btnDlAll;
+      if ($('btnDillerGuide')) $('btnDillerGuide').textContent = t.btnDillerGuide;
+      if ($('inpLangSearch')) $('inpLangSearch').placeholder = t.langSearchPh;
+      const setSecHeading = (countId, prefix) => {
+        const cEl = $(countId);
+        if (cEl && cEl.parentElement) {
+          const val = cEl.textContent;
+          cEl.parentElement.innerHTML = `${esc(prefix)} (<span id="${countId}">${esc(val)}</span>)`;
+        }
+      };
+      setSecHeading('turkicCountLbl', t.secTurkic);
+      setSecHeading('eurasiaCountLbl', t.secEurasia);
+      setSecHeading('worldCountLbl', t.secWorld);
+
+      // Tab 4: Seviye
+      const sevTitles = document.querySelectorAll('#tab-seviye .card-title > span:first-child');
+      if (sevTitles[0]) sevTitles[0].textContent = t.seviyeArchive;
+      if (sevTitles[1]) sevTitles[1].textContent = t.seviyeTitle;
+      if (sevTitles[2]) sevTitles[2].textContent = t.drillTitle;
+      if ($('btnDrillSpeak')) $('btnDrillSpeak').textContent = t.btnDrillSpeak;
+      if ($('btnDrillSlow')) $('btnDrillSlow').textContent = t.btnDrillSlow;
+      if ($('btnDrillKnown')) $('btnDrillKnown').textContent = t.btnDrillKnown;
+      if ($('btnDrillNext')) $('btnDrillNext').textContent = t.btnDrillNext;
+
+      // Tab 5: Defter
+      const defTitles = document.querySelectorAll('#tab-defter .card-title > span:first-child');
+      if (defTitles[0]) defTitles[0].textContent = t.defterStars;
+      if (defTitles[1]) defTitles[1].textContent = t.defterHist;
+      if (defTitles[2]) defTitles[2].textContent = t.defterAdd;
+      if (defTitles[3]) defTitles[3].textContent = t.defterImp;
+      if ($('btnExportStars')) $('btnExportStars').textContent = t.btnExportStars;
+      if ($('btnClearHistory')) $('btnClearHistory').textContent = t.btnClearHist;
+      if ($('btnAddSingleWord')) $('btnAddSingleWord').textContent = t.btnSaveWord;
+      if ($('btnRunFileImport')) $('btnRunFileImport').textContent = t.btnRunImp;
+      if ($('btnExportBackup')) $('btnExportBackup').textContent = t.btnExportBackup;
+
+      // Modal & Test
+      if ($('audioModalTitle')) $('audioModalTitle').textContent = t.audioTitle;
+      if ($('btnAudioTest')) $('btnAudioTest').textContent = t.btnAudioTest;
+      if ($('btnAudioStop')) $('btnAudioStop').textContent = t.btnAudioStop;
+      if (!state.selectedEntry && $('entryDetailBox') && $('entryDetailBox').querySelector('.muted')) {
+        $('entryDetailBox').querySelector('.muted').textContent = t.detailPlaceholder;
+      }
+    }
+
+    $('btnUiLang')?.addEventListener('click', () => {
+      const i = UI_LANG_ORDER.indexOf(cfg.uiLang);
+      cfg.uiLang = UI_LANG_ORDER[(i + 1) % UI_LANG_ORDER.length];
+      saveCfg();
+      applyUiLanguage();
+      showStatus(`Arayüz: ${UI_I18N[cfg.uiLang].pill}`);
+    });
+    $('selUiLang')?.addEventListener('change', (e) => {
+      cfg.uiLang = e.target.value;
+      saveCfg();
+      applyUiLanguage();
+    });
+    // Ses testini aktif arayüz diline göre oynat
+    if ($('btnAudioTest')) {
+      const oldBtn = $('btnAudioTest');
+      const newBtn = oldBtn.cloneNode(true);
+      oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+      newBtn.addEventListener('click', () => {
+        const pack = UI_I18N[cfg.uiLang] || UI_I18N.tr_tt;
+        speakWord(pack.testSample, cfg.uiLang === 'tr' ? 'tr' : 'tt');
+      });
+    }
+    applyUiLanguage();
 
     await openDb();
     await refreshLocalState();
