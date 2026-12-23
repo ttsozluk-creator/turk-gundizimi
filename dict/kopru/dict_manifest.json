@@ -1,13 +1,18 @@
 {
-  "version": "2026.12.21_22.19.39",
+  "version": "2026.12.23_14.15.00",
   "type": "bridge",
-  "total": 132399,
-  "bytes": 8108949,
+  "total": 93543,
+  "bytes": 4163048,
   "parts": [
     {
       "file": "kopru_parca_01.jsonl.gz",
-      "count": 132399,
-      "bytes": 8108949
+      "count": 49127,
+      "bytes": 2127830
+    },
+    {
+      "file": "kopru_parca_02.jsonl.gz",
+      "count": 44416,
+      "bytes": 2035218
     }
   ]
 }
