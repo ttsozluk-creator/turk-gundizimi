@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.23_17.20.00",
+  "version": "2026.12.21_22.19.39",
   "language_count": 13,
-  "grand_total": 2342256,
-  "grand_bytes": 118253937,
+  "grand_total": 2155392,
+  "grand_bytes": 85954790,
   "languages": [
     {
       "lang": "ady",
@@ -89,19 +89,19 @@
       "lang": "tr",
       "name": "Türkiye Türkçesi",
       "manifest": "tr/dict_manifest.json",
-      "parts": 6,
-      "total": 282736,
-      "bytes": 27593399,
-      "version": "2026.12.23_14.15.00"
+      "parts": 2,
+      "total": 155463,
+      "bytes": 6753430,
+      "version": "2026.12.21_22.19.10"
     },
     {
       "lang": "tt",
       "name": "Tatarca",
       "manifest": "tt/dict_manifest.json",
-      "parts": 3,
-      "total": 61646,
-      "bytes": 11501875,
-      "version": "2026.12.23_14.15.00"
+      "parts": 1,
+      "total": 2055,
+      "bytes": 42697,
+      "version": "2026.12.21_22.19.36"
     },
     {
       "lang": "ug",
@@ -124,10 +124,9 @@
   ],
   "bridge": {
     "manifest": "kopru/dict_manifest.json",
-    "parts": 4,
-    "total": 129774,
-    "bytes": 6210569,
-    "version": "2026.12.23_17.20.00"
-  },
-  "brand": "ARI Sözlük GÖKULU • АРЫ СҮЗЛЕК КҮКОЛЫ • ARI SÜZLEK KÜKOLU"
+    "parts": 1,
+    "total": 132399,
+    "bytes": 8108949,
+    "version": "2026.12.21_22.19.39"
+  }
 }
