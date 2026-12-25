@@ -1,0 +1,20 @@
+{
+  "version": "2026.12.25_17.20.00",
+  "lang": "chg",
+  "name": "Çağatayca",
+  "dir": "rtl",
+  "scripts": [
+    "arab",
+    "lat"
+  ],
+  "total": 599,
+  "bytes": 32012,
+  "parts": [
+    {
+      "file": "chg_parca_01.jsonl.gz",
+      "lang": "chg",
+      "count": 599,
+      "bytes": 32012
+    }
+  ]
+}
