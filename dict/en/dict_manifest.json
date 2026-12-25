@@ -1,24 +1,153 @@
 {
-  "version": "2026.12.25_19.30.00",
+  "version": "2026.12.25_19.45.00",
   "lang": "en",
   "name": "İngilizce",
-  "scripts": [
-    "lat"
-  ],
-  "total": 74020,
-  "bytes": 3463827,
+  "total": 1498982,
+  "bytes": 67542103,
   "parts": [
     {
       "file": "en_parca_01.jsonl.gz",
       "lang": "en",
-      "count": 54400,
-      "bytes": 2545929
+      "count": 62035,
+      "bytes": 2828060
     },
     {
       "file": "en_parca_02.jsonl.gz",
       "lang": "en",
-      "count": 19620,
-      "bytes": 917898
+      "count": 61623,
+      "bytes": 2865337
+    },
+    {
+      "file": "en_parca_03.jsonl.gz",
+      "lang": "en",
+      "count": 62192,
+      "bytes": 2880690
+    },
+    {
+      "file": "en_parca_04.jsonl.gz",
+      "lang": "en",
+      "count": 61693,
+      "bytes": 2856652
+    },
+    {
+      "file": "en_parca_05.jsonl.gz",
+      "lang": "en",
+      "count": 59594,
+      "bytes": 2834972
+    },
+    {
+      "file": "en_parca_06.jsonl.gz",
+      "lang": "en",
+      "count": 63201,
+      "bytes": 2725298
+    },
+    {
+      "file": "en_parca_07.jsonl.gz",
+      "lang": "en",
+      "count": 61602,
+      "bytes": 2822768
+    },
+    {
+      "file": "en_parca_08.jsonl.gz",
+      "lang": "en",
+      "count": 59510,
+      "bytes": 2912599
+    },
+    {
+      "file": "en_parca_09.jsonl.gz",
+      "lang": "en",
+      "count": 63023,
+      "bytes": 2833713
+    },
+    {
+      "file": "en_parca_10.jsonl.gz",
+      "lang": "en",
+      "count": 62449,
+      "bytes": 2814126
+    },
+    {
+      "file": "en_parca_11.jsonl.gz",
+      "lang": "en",
+      "count": 59004,
+      "bytes": 2884921
+    },
+    {
+      "file": "en_parca_12.jsonl.gz",
+      "lang": "en",
+      "count": 63663,
+      "bytes": 2835764
+    },
+    {
+      "file": "en_parca_13.jsonl.gz",
+      "lang": "en",
+      "count": 64607,
+      "bytes": 2774468
+    },
+    {
+      "file": "en_parca_14.jsonl.gz",
+      "lang": "en",
+      "count": 63899,
+      "bytes": 2772026
+    },
+    {
+      "file": "en_parca_15.jsonl.gz",
+      "lang": "en",
+      "count": 65039,
+      "bytes": 2734243
+    },
+    {
+      "file": "en_parca_16.jsonl.gz",
+      "lang": "en",
+      "count": 64999,
+      "bytes": 2745058
+    },
+    {
+      "file": "en_parca_17.jsonl.gz",
+      "lang": "en",
+      "count": 62019,
+      "bytes": 2760293
+    },
+    {
+      "file": "en_parca_18.jsonl.gz",
+      "lang": "en",
+      "count": 65182,
+      "bytes": 2655249
+    },
+    {
+      "file": "en_parca_19.jsonl.gz",
+      "lang": "en",
+      "count": 62364,
+      "bytes": 2845764
+    },
+    {
+      "file": "en_parca_20.jsonl.gz",
+      "lang": "en",
+      "count": 60541,
+      "bytes": 2888402
+    },
+    {
+      "file": "en_parca_21.jsonl.gz",
+      "lang": "en",
+      "count": 62434,
+      "bytes": 2800428
+    },
+    {
+      "file": "en_parca_22.jsonl.gz",
+      "lang": "en",
+      "count": 61866,
+      "bytes": 2833797
+    },
+    {
+      "file": "en_parca_23.jsonl.gz",
+      "lang": "en",
+      "count": 65699,
+      "bytes": 2733852
+    },
+    {
+      "file": "en_parca_24.jsonl.gz",
+      "lang": "en",
+      "count": 60744,
+      "bytes": 2903623
     }
   ]
 }
