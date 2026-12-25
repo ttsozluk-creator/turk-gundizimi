@@ -1,0 +1,64 @@
+{
+  "version": "2026.12.25_17.00.00",
+  "lang": "ady",
+  "name": "Batı Çerkesçe (Adıgece)",
+  "engine_mode": "MOD B (Yandex)",
+  "total": 98723,
+  "bytes": 19725576,
+  "parts": [
+    {
+      "file": "ady_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 11000,
+      "bytes": 2455031
+    },
+    {
+      "file": "ady_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 11500,
+      "bytes": 2441570
+    },
+    {
+      "file": "ady_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2465289
+    },
+    {
+      "file": "ady_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 12500,
+      "bytes": 2454180
+    },
+    {
+      "file": "ady_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2458915
+    },
+    {
+      "file": "ady_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2494811
+    },
+    {
+      "file": "ady_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2433842
+    },
+    {
+      "file": "ady_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 12500,
+      "bytes": 2462227
+    },
+    {
+      "file": "ady_parca_09.jsonl.gz",
+      "lang": "tr",
+      "count": 223,
+      "bytes": 59711
+    }
+  ]
+}

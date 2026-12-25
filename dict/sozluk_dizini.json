@@ -1,26 +1,35 @@
 {
-  "version": "2026.12.25_16.35.00",
-  "language_count": 13,
-  "grand_total": 2382184,
-  "grand_bytes": 139553043,
+  "version": "2026.12.25_17.00.00",
+  "language_count": 14,
+  "grand_total": 2670751,
+  "grand_bytes": 197750389,
   "languages": [
     {
       "lang": "ady",
       "name": "Batı Çerkesçe (Adıgece)",
       "manifest": "ady/dict_manifest.json",
-      "parts": 1,
-      "total": 6343,
-      "bytes": 154109,
-      "version": "2026.12.21_22.19.11"
+      "parts": 9,
+      "total": 98723,
+      "bytes": 19725576,
+      "version": "2026.12.25_17.00.00"
     },
     {
       "lang": "alt",
       "name": "Altayca",
       "manifest": "alt/dict_manifest.json",
-      "parts": 1,
-      "total": 1259,
-      "bytes": 14759,
-      "version": "2026.12.21_22.19.11"
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19047724,
+      "version": "2026.12.25_17.00.00"
+    },
+    {
+      "lang": "av",
+      "name": "Avarca",
+      "manifest": "av/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19592914,
+      "version": "2026.12.25_17.00.00"
     },
     {
       "lang": "az",
