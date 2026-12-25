@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_17.20.00",
+  "lang": "crh",
+  "name": "Kırım Tatarcası",
+  "scripts": [
+    "lat",
+    "cyr"
+  ],
+  "total": 98723,
+  "bytes": 18252179,
+  "parts": [
+    {
+      "file": "crh_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12500,
+      "bytes": 2546539
+    },
+    {
+      "file": "crh_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2566966
+    },
+    {
+      "file": "crh_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2547543
+    },
+    {
+      "file": "crh_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2574488
+    },
+    {
+      "file": "crh_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2539524
+    },
+    {
+      "file": "crh_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2564208
+    },
+    {
+      "file": "crh_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2576897
+    },
+    {
+      "file": "crh_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 1723,
+      "bytes": 336014
+    }
+  ]
+}

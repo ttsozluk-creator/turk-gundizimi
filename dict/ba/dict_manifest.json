@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_17.20.00",
+  "lang": "ba",
+  "name": "Başkurtça",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19521710,
+  "parts": [
+    {
+      "file": "ba_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 11750,
+      "bytes": 2564959
+    },
+    {
+      "file": "ba_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12500,
+      "bytes": 2595247
+    },
+    {
+      "file": "ba_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2554262
+    },
+    {
+      "file": "ba_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2572815
+    },
+    {
+      "file": "ba_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2558427
+    },
+    {
+      "file": "ba_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2567021
+    },
+    {
+      "file": "ba_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2572072
+    },
+    {
+      "file": "ba_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 7973,
+      "bytes": 1536907
+    }
+  ]
+}
