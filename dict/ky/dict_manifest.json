@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_18.30.00",
+  "lang": "ky",
+  "name": "Kırgızca",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 18916084,
+  "parts": [
+    {
+      "file": "ky_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2585263
+    },
+    {
+      "file": "ky_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2538368
+    },
+    {
+      "file": "ky_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2581277
+    },
+    {
+      "file": "ky_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2538650
+    },
+    {
+      "file": "ky_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2569468
+    },
+    {
+      "file": "ky_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2568654
+    },
+    {
+      "file": "ky_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2554085
+    },
+    {
+      "file": "ky_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 5223,
+      "bytes": 980319
+    }
+  ]
+}

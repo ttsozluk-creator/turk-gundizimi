@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_18.30.00",
+  "lang": "mhr",
+  "name": "Ova Marice",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 18763706,
+  "parts": [
+    {
+      "file": "mhr_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2566105
+    },
+    {
+      "file": "mhr_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2562647
+    },
+    {
+      "file": "mhr_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2556775
+    },
+    {
+      "file": "mhr_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2560926
+    },
+    {
+      "file": "mhr_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2558462
+    },
+    {
+      "file": "mhr_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2544845
+    },
+    {
+      "file": "mhr_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2574465
+    },
+    {
+      "file": "mhr_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 4473,
+      "bytes": 839481
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_18.05.00",
-  "language_count": 19,
-  "grand_total": 3520677,
-  "grand_bytes": 352348465,
+  "version": "2026.12.25_18.30.00",
+  "language_count": 22,
+  "grand_total": 3816846,
+  "grand_bytes": 409231770,
   "languages": [
     {
       "lang": "ady",
@@ -119,7 +119,7 @@
       "parts": 8,
       "total": 98723,
       "bytes": 19145108,
-      "version": "2026.12.25_18.05.00"
+      "version": "2026.12.25_17.50.00"
     },
     {
       "lang": "krc",
@@ -128,7 +128,34 @@
       "parts": 8,
       "total": 98723,
       "bytes": 18369799,
-      "version": "2026.12.25_18.05.00"
+      "version": "2026.12.25_17.50.00"
+    },
+    {
+      "lang": "ky",
+      "name": "Kırgızca",
+      "manifest": "ky/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18916084,
+      "version": "2026.12.25_18.30.00"
+    },
+    {
+      "lang": "mhr",
+      "name": "Ova Marice",
+      "manifest": "mhr/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18763706,
+      "version": "2026.12.25_18.30.00"
+    },
+    {
+      "lang": "mn",
+      "name": "Moğolca",
+      "manifest": "mn/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19203515,
+      "version": "2026.12.25_18.30.00"
     },
     {
       "lang": "ru",
