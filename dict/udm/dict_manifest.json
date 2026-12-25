@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_19.00.00",
+  "lang": "udm",
+  "name": "Udmurtça",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19041192,
+  "parts": [
+    {
+      "file": "udm_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12000,
+      "bytes": 2556734
+    },
+    {
+      "file": "udm_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2563817
+    },
+    {
+      "file": "udm_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2585015
+    },
+    {
+      "file": "udm_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2557029
+    },
+    {
+      "file": "udm_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2546136
+    },
+    {
+      "file": "udm_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2583719
+    },
+    {
+      "file": "udm_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2574454
+    },
+    {
+      "file": "udm_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 5723,
+      "bytes": 1074288
+    }
+  ]
+}
