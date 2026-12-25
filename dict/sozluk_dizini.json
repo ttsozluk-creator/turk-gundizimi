@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_20.40.00",
+  "version": "2026.12.25_20.55.00",
   "language_count": 28,
   "grand_total": 4499057,
-  "grand_bytes": 524721219,
+  "grand_bytes": 524721029,
   "languages": [
     {
       "lang": "ady",
@@ -181,8 +181,8 @@
       "manifest": "ru/dict_manifest.json",
       "parts": 3,
       "total": 443260,
-      "bytes": 5783383,
-      "version": "2026.12.25_19.45.00"
+      "bytes": 5783193,
+      "version": "2026.12.25_20.55.00"
     },
     {
       "lang": "sah",
@@ -218,7 +218,7 @@
       "parts": 5,
       "total": 59591,
       "bytes": 11417267,
-      "version": "2026.12.25_20.40.00"
+      "version": "2026.12.25_20.55.00"
     },
     {
       "lang": "tyv",
@@ -261,7 +261,7 @@
     "manifest": "kopru/dict_manifest.json",
     "parts": 5,
     "total": 224431,
-    "bytes": 12573445,
-    "version": "2026.12.25_16.35.00"
+    "bytes": 12573658,
+    "version": "2026.12.25_20.55.00"
   }
 }

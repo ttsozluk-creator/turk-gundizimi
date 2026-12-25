@@ -1,33 +1,33 @@
 {
-  "version": "2026.12.25_16.35.00",
+  "version": "2026.12.25_20.55.00",
   "type": "bridge",
   "total": 224431,
-  "bytes": 12573445,
+  "bytes": 12573658,
   "parts": [
     {
       "file": "kopru_parca_01.jsonl.gz",
-      "count": 46600,
-      "bytes": 2575934
+      "count": 44886,
+      "bytes": 2490215
     },
     {
       "file": "kopru_parca_02.jsonl.gz",
-      "count": 45800,
-      "bytes": 2579938
+      "count": 44886,
+      "bytes": 2520638
     },
     {
       "file": "kopru_parca_03.jsonl.gz",
-      "count": 47600,
-      "bytes": 2563171
+      "count": 44886,
+      "bytes": 2419735
     },
     {
       "file": "kopru_parca_04.jsonl.gz",
-      "count": 44000,
-      "bytes": 2575315
+      "count": 44886,
+      "bytes": 2590657
     },
     {
       "file": "kopru_parca_05.jsonl.gz",
-      "count": 40431,
-      "bytes": 2279087
+      "count": 44887,
+      "bytes": 2552413
     }
   ]
 }

@@ -1,27 +1,27 @@
 {
-  "version": "2026.12.25_19.45.00",
+  "version": "2026.12.25_20.55.00",
   "lang": "ru",
   "name": "Rusça",
   "total": 443260,
-  "bytes": 5783383,
+  "bytes": 5783193,
   "parts": [
     {
       "file": "ru_parca_01.jsonl.gz",
       "lang": "ru",
-      "count": 147753,
-      "bytes": 1987795
+      "count": 190000,
+      "bytes": 2579314
     },
     {
       "file": "ru_parca_02.jsonl.gz",
       "lang": "ru",
-      "count": 147753,
-      "bytes": 1883953
+      "count": 190000,
+      "bytes": 2334267
     },
     {
       "file": "ru_parca_03.jsonl.gz",
       "lang": "ru",
-      "count": 147754,
-      "bytes": 1911635
+      "count": 63260,
+      "bytes": 869612
     }
   ]
 }
