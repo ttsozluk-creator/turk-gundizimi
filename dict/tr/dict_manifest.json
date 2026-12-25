@@ -1,0 +1,81 @@
+{
+  "version": "2026.12.25_16.35.00",
+  "lang": "tr",
+  "name": "Türkiye Türkçesi",
+  "total": 225996,
+  "bytes": 26496846,
+  "parts": [
+    {
+      "file": "ari_tr_parca_01.jsonl.gz",
+      "count": 16200,
+      "bytes": 2604856,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_02.jsonl.gz",
+      "count": 14600,
+      "bytes": 2609570,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_03.jsonl.gz",
+      "count": 13800,
+      "bytes": 2594654,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_04.jsonl.gz",
+      "count": 13400,
+      "bytes": 2600370,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_05.jsonl.gz",
+      "count": 13800,
+      "bytes": 2575272,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_06.jsonl.gz",
+      "count": 16400,
+      "bytes": 2554812,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_07.jsonl.gz",
+      "count": 20400,
+      "bytes": 2579852,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_08.jsonl.gz",
+      "count": 17800,
+      "bytes": 2586112,
+      "lang": "tr"
+    },
+    {
+      "file": "ari_tr_parca_09.jsonl.gz",
+      "count": 873,
+      "bytes": 123174,
+      "lang": "tr"
+    },
+    {
+      "file": "tdk_tr_parca_01.jsonl.gz",
+      "count": 44000,
+      "bytes": 2575044,
+      "lang": "tr"
+    },
+    {
+      "file": "tdk_tr_parca_02.jsonl.gz",
+      "count": 45400,
+      "bytes": 2562512,
+      "lang": "tr"
+    },
+    {
+      "file": "tdk_tr_parca_03.jsonl.gz",
+      "count": 9323,
+      "bytes": 530618,
+      "lang": "tr"
+    }
+  ]
+}
