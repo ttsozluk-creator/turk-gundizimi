@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_17.35.00",
+  "lang": "kjh",
+  "name": "Hakasça",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 18795065,
+  "parts": [
+    {
+      "file": "kjh_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2571824
+    },
+    {
+      "file": "kjh_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2568158
+    },
+    {
+      "file": "kjh_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2559232
+    },
+    {
+      "file": "kjh_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2566121
+    },
+    {
+      "file": "kjh_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2565363
+    },
+    {
+      "file": "kjh_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2546819
+    },
+    {
+      "file": "kjh_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2534753
+    },
+    {
+      "file": "kjh_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 4723,
+      "bytes": 882795
+    }
+  ]
+}
