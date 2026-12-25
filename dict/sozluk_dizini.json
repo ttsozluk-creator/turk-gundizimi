@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_17.20.00",
-  "language_count": 14,
-  "grand_total": 2942060,
-  "grand_bytes": 245870726,
+  "version": "2026.12.25_18.05.00",
+  "language_count": 19,
+  "grand_total": 3520677,
+  "grand_bytes": 352348465,
   "languages": [
     {
       "lang": "ady",
@@ -38,7 +38,7 @@
       "parts": 5,
       "total": 98723,
       "bytes": 10990550,
-      "version": "2026.12.25_17.20.00"
+      "version": "2026.12.25_17.15.00"
     },
     {
       "lang": "ba",
@@ -47,7 +47,7 @@
       "parts": 8,
       "total": 98723,
       "bytes": 19521710,
-      "version": "2026.12.25_17.20.00"
+      "version": "2026.12.25_17.15.00"
     },
     {
       "lang": "chg",
@@ -56,7 +56,7 @@
       "parts": 1,
       "total": 599,
       "bytes": 32012,
-      "version": "2026.12.25_17.20.00"
+      "version": "2026.12.25_17.15.00"
     },
     {
       "lang": "crh",
@@ -65,7 +65,16 @@
       "parts": 8,
       "total": 98723,
       "bytes": 18252179,
-      "version": "2026.12.25_17.20.00"
+      "version": "2026.12.25_17.15.00"
+    },
+    {
+      "lang": "cv",
+      "name": "Çuvaşça",
+      "manifest": "cv/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19053210,
+      "version": "2026.12.25_17.35.00"
     },
     {
       "lang": "en",
@@ -77,13 +86,49 @@
       "version": "2026.12.21_22.19.03"
     },
     {
+      "lang": "fi",
+      "name": "Fince",
+      "manifest": "fi/dict_manifest.json",
+      "parts": 5,
+      "total": 98723,
+      "bytes": 11592239,
+      "version": "2026.12.25_17.35.00"
+    },
+    {
+      "lang": "ka",
+      "name": "Gürcüce",
+      "manifest": "ka/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19794241,
+      "version": "2026.12.25_17.35.00"
+    },
+    {
+      "lang": "kjh",
+      "name": "Hakasça",
+      "manifest": "kjh/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18795065,
+      "version": "2026.12.25_17.35.00"
+    },
+    {
       "lang": "kk",
       "name": "Kazakça",
       "manifest": "kk/dict_manifest.json",
-      "parts": 1,
-      "total": 13721,
-      "bytes": 271923,
-      "version": "2026.12.21_22.19.15"
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19145108,
+      "version": "2026.12.25_18.05.00"
+    },
+    {
+      "lang": "krc",
+      "name": "Karaçay-Balkarca",
+      "manifest": "krc/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18369799,
+      "version": "2026.12.25_18.05.00"
     },
     {
       "lang": "ru",

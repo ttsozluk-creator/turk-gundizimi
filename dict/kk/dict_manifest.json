@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_18.05.00",
+  "lang": "kk",
+  "name": "Kazakça",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19145108,
+  "parts": [
+    {
+      "file": "kk_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12000,
+      "bytes": 2568723
+    },
+    {
+      "file": "kk_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2578671
+    },
+    {
+      "file": "kk_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2549215
+    },
+    {
+      "file": "kk_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2580202
+    },
+    {
+      "file": "kk_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2554481
+    },
+    {
+      "file": "kk_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2554771
+    },
+    {
+      "file": "kk_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2583309
+    },
+    {
+      "file": "kk_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 6223,
+      "bytes": 1175736
+    }
+  ]
+}
