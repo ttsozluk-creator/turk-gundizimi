@@ -1,0 +1,43 @@
+{
+  "version": "2026.12.25_20.40.00",
+  "lang": "tt",
+  "name": "Tatarca",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 59591,
+  "bytes": 11417267,
+  "parts": [
+    {
+      "file": "ari_tt_parca_01.jsonl.gz",
+      "lang": "tt",
+      "count": 13250,
+      "bytes": 2500601
+    },
+    {
+      "file": "ari_tt_parca_02.jsonl.gz",
+      "lang": "tt",
+      "count": 15500,
+      "bytes": 2502889
+    },
+    {
+      "file": "ari_tt_parca_03.jsonl.gz",
+      "lang": "tt",
+      "count": 12750,
+      "bytes": 2533350
+    },
+    {
+      "file": "ari_tt_parca_04.jsonl.gz",
+      "lang": "tt",
+      "count": 11250,
+      "bytes": 2517545
+    },
+    {
+      "file": "ari_tt_parca_05.jsonl.gz",
+      "lang": "tt",
+      "count": 6841,
+      "bytes": 1362882
+    }
+  ]
+}
