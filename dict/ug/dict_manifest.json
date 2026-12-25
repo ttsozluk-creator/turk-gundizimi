@@ -1,0 +1,62 @@
+{
+  "version": "2026.12.25_19.15.00",
+  "lang": "ug",
+  "name": "Uygurca",
+  "dir": "rtl",
+  "scripts": [
+    "arab",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 18598525,
+  "parts": [
+    {
+      "file": "ug_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2547304
+    },
+    {
+      "file": "ug_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2578197
+    },
+    {
+      "file": "ug_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2542627
+    },
+    {
+      "file": "ug_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2583270
+    },
+    {
+      "file": "ug_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2585945
+    },
+    {
+      "file": "ug_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2564473
+    },
+    {
+      "file": "ug_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2581696
+    },
+    {
+      "file": "ug_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 3223,
+      "bytes": 615013
+    }
+  ]
+}

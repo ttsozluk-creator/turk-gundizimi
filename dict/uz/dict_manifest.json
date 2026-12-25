@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_19.15.00",
+  "lang": "uz",
+  "name": "Özbekçe",
+  "scripts": [
+    "lat",
+    "cyr"
+  ],
+  "total": 98723,
+  "bytes": 18973568,
+  "parts": [
+    {
+      "file": "uz_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2593032
+    },
+    {
+      "file": "uz_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2595584
+    },
+    {
+      "file": "uz_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2538305
+    },
+    {
+      "file": "uz_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2592792
+    },
+    {
+      "file": "uz_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2585280
+    },
+    {
+      "file": "uz_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2569765
+    },
+    {
+      "file": "uz_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2564432
+    },
+    {
+      "file": "uz_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 4973,
+      "bytes": 934378
+    }
+  ]
+}

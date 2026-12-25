@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_19.00.00",
+  "version": "2026.12.25_19.15.00",
   "language_count": 28,
-  "grand_total": 4409184,
-  "grand_bytes": 514345665,
+  "grand_total": 4597780,
+  "grand_bytes": 551749524,
   "languages": [
     {
       "lang": "ady",
@@ -242,19 +242,19 @@
       "lang": "ug",
       "name": "Uygurca",
       "manifest": "ug/dict_manifest.json",
-      "parts": 1,
-      "total": 4251,
-      "bytes": 89667,
-      "version": "2026.12.21_22.19.36"
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18598525,
+      "version": "2026.12.25_19.15.00"
     },
     {
       "lang": "uz",
       "name": "Özbekçe",
       "manifest": "uz/dict_manifest.json",
-      "parts": 1,
-      "total": 4599,
-      "bytes": 78567,
-      "version": "2026.12.21_22.19.37"
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18973568,
+      "version": "2026.12.25_19.15.00"
     }
   ],
   "bridge": {
