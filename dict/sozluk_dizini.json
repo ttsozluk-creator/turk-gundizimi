@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.25_21.40.00",
+  "version": "2026.12.25_22.35.00",
   "language_count": 28,
   "grand_total": 4597780,
   "grand_bytes": 547129135,
@@ -259,9 +259,9 @@
   ],
   "bridge": {
     "manifest": "kopru/dict_manifest.json",
-    "parts": 5,
-    "total": 224431,
-    "bytes": 12573799,
-    "version": "2026.12.25_20.55.00"
+    "parts": 11,
+    "total": 262438,
+    "bytes": 26548979,
+    "version": "2026.12.25_22.35.00"
   }
 }

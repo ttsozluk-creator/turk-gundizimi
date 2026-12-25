@@ -1,33 +1,63 @@
 {
-  "version": "2026.12.25_20.55.00",
+  "version": "2026.12.25_22.35.00",
   "type": "bridge",
-  "total": 224431,
-  "bytes": 12573658,
+  "total": 262438,
+  "bytes": 26548979,
   "parts": [
     {
       "file": "kopru_parca_01.jsonl.gz",
-      "count": 44886,
-      "bytes": 2490215
+      "count": 23000,
+      "bytes": 2458381
     },
     {
       "file": "kopru_parca_02.jsonl.gz",
-      "count": 44886,
-      "bytes": 2520638
+      "count": 25500,
+      "bytes": 2439630
     },
     {
       "file": "kopru_parca_03.jsonl.gz",
-      "count": 44886,
-      "bytes": 2419735
+      "count": 24250,
+      "bytes": 2450165
     },
     {
       "file": "kopru_parca_04.jsonl.gz",
-      "count": 44886,
-      "bytes": 2590657
+      "count": 24500,
+      "bytes": 2464974
     },
     {
       "file": "kopru_parca_05.jsonl.gz",
-      "count": 44887,
-      "bytes": 2552413
+      "count": 23500,
+      "bytes": 2459049
+    },
+    {
+      "file": "kopru_parca_06.jsonl.gz",
+      "count": 21250,
+      "bytes": 2444434
+    },
+    {
+      "file": "kopru_parca_07.jsonl.gz",
+      "count": 26000,
+      "bytes": 2438753
+    },
+    {
+      "file": "kopru_parca_08.jsonl.gz",
+      "count": 28000,
+      "bytes": 2436308
+    },
+    {
+      "file": "kopru_parca_09.jsonl.gz",
+      "count": 25250,
+      "bytes": 2438585
+    },
+    {
+      "file": "kopru_parca_10.jsonl.gz",
+      "count": 25500,
+      "bytes": 2451497
+    },
+    {
+      "file": "kopru_parca_11.jsonl.gz",
+      "count": 15688,
+      "bytes": 2067203
     }
   ]
 }
