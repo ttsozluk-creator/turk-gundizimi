@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_18.05.00",
+  "lang": "krc",
+  "name": "Karaçay-Balkarca",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 18369799,
+  "parts": [
+    {
+      "file": "krc_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12500,
+      "bytes": 2563045
+    },
+    {
+      "file": "krc_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2541246
+    },
+    {
+      "file": "krc_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2555139
+    },
+    {
+      "file": "krc_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2545138
+    },
+    {
+      "file": "krc_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2596024
+    },
+    {
+      "file": "krc_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2534894
+    },
+    {
+      "file": "krc_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2562815
+    },
+    {
+      "file": "krc_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 2473,
+      "bytes": 471498
+    }
+  ]
+}
