@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_18.45.00",
+  "lang": "nog",
+  "name": "Nogayca",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 18465542,
+  "parts": [
+    {
+      "file": "nog_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12500,
+      "bytes": 2575791
+    },
+    {
+      "file": "nog_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2549585
+    },
+    {
+      "file": "nog_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2573162
+    },
+    {
+      "file": "nog_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2553783
+    },
+    {
+      "file": "nog_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2566490
+    },
+    {
+      "file": "nog_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2554376
+    },
+    {
+      "file": "nog_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2574618
+    },
+    {
+      "file": "nog_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 2723,
+      "bytes": 517737
+    }
+  ]
+}

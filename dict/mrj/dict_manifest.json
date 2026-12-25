@@ -1,0 +1,55 @@
+{
+  "version": "2026.12.25_18.45.00",
+  "lang": "mrj",
+  "name": "Dağ Marice",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 17858705,
+  "parts": [
+    {
+      "file": "mrj_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2545480
+    },
+    {
+      "file": "mrj_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2560920
+    },
+    {
+      "file": "mrj_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14750,
+      "bytes": 2572734
+    },
+    {
+      "file": "mrj_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 14500,
+      "bytes": 2548516
+    },
+    {
+      "file": "mrj_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 14250,
+      "bytes": 2546491
+    },
+    {
+      "file": "mrj_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 14500,
+      "bytes": 2545014
+    },
+    {
+      "file": "mrj_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 14223,
+      "bytes": 2539550
+    }
+  ]
+}

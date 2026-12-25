@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_18.30.00",
-  "language_count": 22,
-  "grand_total": 3816846,
-  "grand_bytes": 409231770,
+  "version": "2026.12.25_18.45.00",
+  "language_count": 25,
+  "grand_total": 4113015,
+  "grand_bytes": 464806871,
   "languages": [
     {
       "lang": "ady",
@@ -158,6 +158,24 @@
       "version": "2026.12.25_18.30.00"
     },
     {
+      "lang": "mrj",
+      "name": "Dağ Marice",
+      "manifest": "mrj/dict_manifest.json",
+      "parts": 7,
+      "total": 98723,
+      "bytes": 17858705,
+      "version": "2026.12.25_18.45.00"
+    },
+    {
+      "lang": "nog",
+      "name": "Nogayca",
+      "manifest": "nog/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18465542,
+      "version": "2026.12.25_18.45.00"
+    },
+    {
       "lang": "ru",
       "name": "Rusça",
       "manifest": "ru/dict_manifest.json",
@@ -165,6 +183,15 @@
       "total": 443260,
       "bytes": 6170985,
       "version": "2026.12.21_22.19.36"
+    },
+    {
+      "lang": "sah",
+      "name": "Yakutça (Sahaca)",
+      "manifest": "sah/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19250854,
+      "version": "2026.12.25_18.45.00"
     },
     {
       "lang": "tr",
