@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_17.35.00",
+  "lang": "ka",
+  "name": "Gürcüce",
+  "scripts": [
+    "geor",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19794241,
+  "parts": [
+    {
+      "file": "ka_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 11500,
+      "bytes": 2573005
+    },
+    {
+      "file": "ka_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12000,
+      "bytes": 2534892
+    },
+    {
+      "file": "ka_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2562326
+    },
+    {
+      "file": "ka_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2561443
+    },
+    {
+      "file": "ka_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2570419
+    },
+    {
+      "file": "ka_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2543834
+    },
+    {
+      "file": "ka_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2549040
+    },
+    {
+      "file": "ka_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 9473,
+      "bytes": 1899282
+    }
+  ]
+}
