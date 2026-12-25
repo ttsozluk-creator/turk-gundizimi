@@ -1,0 +1,42 @@
+{
+  "version": "2026.12.25_17.35.00",
+  "lang": "fi",
+  "name": "Fince",
+  "scripts": [
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 11592239,
+  "parts": [
+    {
+      "file": "fi_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 20250,
+      "bytes": 2555111
+    },
+    {
+      "file": "fi_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 22250,
+      "bytes": 2548003
+    },
+    {
+      "file": "fi_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 22000,
+      "bytes": 2543720
+    },
+    {
+      "file": "fi_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 22250,
+      "bytes": 2551479
+    },
+    {
+      "file": "fi_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 11973,
+      "bytes": 1393926
+    }
+  ]
+}

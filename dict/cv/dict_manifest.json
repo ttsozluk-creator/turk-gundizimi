@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_17.35.00",
+  "lang": "cv",
+  "name": "Çuvaşça",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19053210,
+  "parts": [
+    {
+      "file": "cv_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2600814
+    },
+    {
+      "file": "cv_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2561757
+    },
+    {
+      "file": "cv_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2593635
+    },
+    {
+      "file": "cv_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2560763
+    },
+    {
+      "file": "cv_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2590914
+    },
+    {
+      "file": "cv_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2581168
+    },
+    {
+      "file": "cv_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2575722
+    },
+    {
+      "file": "cv_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 5223,
+      "bytes": 988437
+    }
+  ]
+}
