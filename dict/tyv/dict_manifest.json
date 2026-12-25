@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_19.00.00",
+  "lang": "tyv",
+  "name": "Tuvaca",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19474523,
+  "parts": [
+    {
+      "file": "tyv_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 11750,
+      "bytes": 2561950
+    },
+    {
+      "file": "tyv_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2546625
+    },
+    {
+      "file": "tyv_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2588661
+    },
+    {
+      "file": "tyv_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2568721
+    },
+    {
+      "file": "tyv_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2550521
+    },
+    {
+      "file": "tyv_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2560204
+    },
+    {
+      "file": "tyv_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2562535
+    },
+    {
+      "file": "tyv_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 7973,
+      "bytes": 1535306
+    }
+  ]
+}

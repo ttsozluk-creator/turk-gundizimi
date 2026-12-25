@@ -1,0 +1,42 @@
+{
+  "version": "2026.12.25_19.00.00",
+  "lang": "tk",
+  "name": "Türkmence",
+  "scripts": [
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 11023079,
+  "parts": [
+    {
+      "file": "tk_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 21250,
+      "bytes": 2558112
+    },
+    {
+      "file": "tk_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 23750,
+      "bytes": 2564562
+    },
+    {
+      "file": "tk_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 23250,
+      "bytes": 2554940
+    },
+    {
+      "file": "tk_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 23000,
+      "bytes": 2536661
+    },
+    {
+      "file": "tk_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 7473,
+      "bytes": 808804
+    }
+  ]
+}

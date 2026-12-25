@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_18.45.00",
-  "language_count": 25,
-  "grand_total": 4113015,
-  "grand_bytes": 464806871,
+  "version": "2026.12.25_19.00.00",
+  "language_count": 28,
+  "grand_total": 4409184,
+  "grand_bytes": 514345665,
   "languages": [
     {
       "lang": "ady",
@@ -194,6 +194,15 @@
       "version": "2026.12.25_18.45.00"
     },
     {
+      "lang": "tk",
+      "name": "Türkmence",
+      "manifest": "tk/dict_manifest.json",
+      "parts": 5,
+      "total": 98723,
+      "bytes": 11023079,
+      "version": "2026.12.25_19.00.00"
+    },
+    {
       "lang": "tr",
       "name": "Türkiye Türkçesi",
       "manifest": "tr/dict_manifest.json",
@@ -210,6 +219,24 @@
       "total": 158314,
       "bytes": 33897534,
       "version": "2026.12.24_10.30.00"
+    },
+    {
+      "lang": "tyv",
+      "name": "Tuvaca",
+      "manifest": "tyv/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19474523,
+      "version": "2026.12.25_19.00.00"
+    },
+    {
+      "lang": "udm",
+      "name": "Udmurtça",
+      "manifest": "udm/dict_manifest.json",
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19041192,
+      "version": "2026.12.25_19.00.00"
     },
     {
       "lang": "ug",
