@@ -1,0 +1,24 @@
+{
+  "version": "2026.12.25_19.30.00",
+  "lang": "en",
+  "name": "İngilizce",
+  "scripts": [
+    "lat"
+  ],
+  "total": 74020,
+  "bytes": 3463827,
+  "parts": [
+    {
+      "file": "en_parca_01.jsonl.gz",
+      "lang": "en",
+      "count": 54400,
+      "bytes": 2545929
+    },
+    {
+      "file": "en_parca_02.jsonl.gz",
+      "lang": "en",
+      "count": 19620,
+      "bytes": 917898
+    }
+  ]
+}

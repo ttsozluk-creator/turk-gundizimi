@@ -1,0 +1,31 @@
+{
+  "version": "2026.12.25_19.30.00",
+  "lang": "ru",
+  "name": "Rusça",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 55386,
+  "bytes": 5582180,
+  "parts": [
+    {
+      "file": "ru_parca_01.jsonl.gz",
+      "lang": "ru",
+      "count": 26000,
+      "bytes": 2575101
+    },
+    {
+      "file": "ru_parca_02.jsonl.gz",
+      "lang": "ru",
+      "count": 24800,
+      "bytes": 2560610
+    },
+    {
+      "file": "ru_parca_03.jsonl.gz",
+      "lang": "ru",
+      "count": 4586,
+      "bytes": 446469
+    }
+  ]
+}
