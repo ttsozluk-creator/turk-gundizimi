@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_18.30.00",
+  "lang": "mn",
+  "name": "Moğolca",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19203515,
+  "parts": [
+    {
+      "file": "mn_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12000,
+      "bytes": 2575147
+    },
+    {
+      "file": "mn_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12500,
+      "bytes": 2548898
+    },
+    {
+      "file": "mn_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2599585
+    },
+    {
+      "file": "mn_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2545417
+    },
+    {
+      "file": "mn_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2605702
+    },
+    {
+      "file": "mn_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2558135
+    },
+    {
+      "file": "mn_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2542233
+    },
+    {
+      "file": "mn_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 6473,
+      "bytes": 1228398
+    }
+  ]
+}
