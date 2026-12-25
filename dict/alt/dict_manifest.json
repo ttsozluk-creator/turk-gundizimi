@@ -1,0 +1,58 @@
+{
+  "version": "2026.12.25_17.00.00",
+  "lang": "alt",
+  "name": "Altayca",
+  "engine_mode": "MOD B (Yandex)",
+  "total": 98723,
+  "bytes": 19047724,
+  "parts": [
+    {
+      "file": "alt_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 12000,
+      "bytes": 2548738
+    },
+    {
+      "file": "alt_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2567550
+    },
+    {
+      "file": "alt_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2538520
+    },
+    {
+      "file": "alt_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2562501
+    },
+    {
+      "file": "alt_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2592193
+    },
+    {
+      "file": "alt_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13750,
+      "bytes": 2585392
+    },
+    {
+      "file": "alt_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2576210
+    },
+    {
+      "file": "alt_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 5723,
+      "bytes": 1076620
+    }
+  ]
+}
