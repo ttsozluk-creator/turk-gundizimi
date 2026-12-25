@@ -1,0 +1,42 @@
+{
+  "version": "2026.12.25_17.20.00",
+  "lang": "az",
+  "name": "Azerbaycan Türkçesi",
+  "scripts": [
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 10990550,
+  "parts": [
+    {
+      "file": "az_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 21500,
+      "bytes": 2582886
+    },
+    {
+      "file": "az_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 24000,
+      "bytes": 2577666
+    },
+    {
+      "file": "az_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 23250,
+      "bytes": 2555896
+    },
+    {
+      "file": "az_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 23500,
+      "bytes": 2572414
+    },
+    {
+      "file": "az_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 6473,
+      "bytes": 701688
+    }
+  ]
+}

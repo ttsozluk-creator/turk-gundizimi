@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_17.00.00",
+  "version": "2026.12.25_17.20.00",
   "language_count": 14,
-  "grand_total": 2670751,
-  "grand_bytes": 197750389,
+  "grand_total": 2942060,
+  "grand_bytes": 245870726,
   "languages": [
     {
       "lang": "ady",
@@ -35,19 +35,19 @@
       "lang": "az",
       "name": "Azerbaycan Türkçesi",
       "manifest": "az/dict_manifest.json",
-      "parts": 1,
-      "total": 16661,
-      "bytes": 447705,
-      "version": "2026.12.21_22.19.13"
+      "parts": 5,
+      "total": 98723,
+      "bytes": 10990550,
+      "version": "2026.12.25_17.20.00"
     },
     {
       "lang": "ba",
       "name": "Başkurtça",
       "manifest": "ba/dict_manifest.json",
-      "parts": 1,
-      "total": 3416,
-      "bytes": 137359,
-      "version": "2026.12.21_22.19.14"
+      "parts": 8,
+      "total": 98723,
+      "bytes": 19521710,
+      "version": "2026.12.25_17.20.00"
     },
     {
       "lang": "chg",
@@ -55,17 +55,17 @@
       "manifest": "chg/dict_manifest.json",
       "parts": 1,
       "total": 599,
-      "bytes": 18480,
-      "version": "2026.12.21_22.19.14"
+      "bytes": 32012,
+      "version": "2026.12.25_17.20.00"
     },
     {
       "lang": "crh",
       "name": "Kırım Tatarcası",
       "manifest": "crh/dict_manifest.json",
-      "parts": 1,
-      "total": 4783,
-      "bytes": 72570,
-      "version": "2026.12.21_22.19.14"
+      "parts": 8,
+      "total": 98723,
+      "bytes": 18252179,
+      "version": "2026.12.25_17.20.00"
     },
     {
       "lang": "en",

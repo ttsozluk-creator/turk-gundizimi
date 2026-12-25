@@ -1,0 +1,58 @@
+{
+  "version": "2026.12.25_17.00.00",
+  "lang": "av",
+  "name": "Avarca",
+  "engine_mode": "MOD C (Google)",
+  "total": 98723,
+  "bytes": 19592914,
+  "parts": [
+    {
+      "file": "av_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 11750,
+      "bytes": 2579760
+    },
+    {
+      "file": "av_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12250,
+      "bytes": 2565132
+    },
+    {
+      "file": "av_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2602428
+    },
+    {
+      "file": "av_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13000,
+      "bytes": 2579463
+    },
+    {
+      "file": "av_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2570128
+    },
+    {
+      "file": "av_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2572667
+    },
+    {
+      "file": "av_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13250,
+      "bytes": 2583250
+    },
+    {
+      "file": "av_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 7973,
+      "bytes": 1540086
+    }
+  ]
+}
