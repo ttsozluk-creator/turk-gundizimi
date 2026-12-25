@@ -1,0 +1,97 @@
+{
+  "version": "2026.12.25_21.40.00",
+  "lang": "tt",
+  "name": "Tatarca",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 158314,
+  "bytes": 33825373,
+  "parts": [
+    {
+      "file": "ari_tt_parca_01.jsonl.gz",
+      "lang": "tt",
+      "count": 13250,
+      "bytes": 2500601
+    },
+    {
+      "file": "ari_tt_parca_02.jsonl.gz",
+      "lang": "tt",
+      "count": 15500,
+      "bytes": 2502889
+    },
+    {
+      "file": "ari_tt_parca_03.jsonl.gz",
+      "lang": "tt",
+      "count": 12750,
+      "bytes": 2533350
+    },
+    {
+      "file": "ari_tt_parca_04.jsonl.gz",
+      "lang": "tt",
+      "count": 11250,
+      "bytes": 2517545
+    },
+    {
+      "file": "ari_tt_parca_05.jsonl.gz",
+      "lang": "tt",
+      "count": 6841,
+      "bytes": 1362882
+    },
+    {
+      "file": "tt_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 10500,
+      "bytes": 2538729
+    },
+    {
+      "file": "tt_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 11000,
+      "bytes": 2544249
+    },
+    {
+      "file": "tt_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 12000,
+      "bytes": 2546849
+    },
+    {
+      "file": "tt_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 11250,
+      "bytes": 2529627
+    },
+    {
+      "file": "tt_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 11250,
+      "bytes": 2535561
+    },
+    {
+      "file": "tt_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 11250,
+      "bytes": 2555818
+    },
+    {
+      "file": "tt_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 11000,
+      "bytes": 2501092
+    },
+    {
+      "file": "tt_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 11250,
+      "bytes": 2544554
+    },
+    {
+      "file": "tt_parca_09.jsonl.gz",
+      "lang": "tr",
+      "count": 9223,
+      "bytes": 2111627
+    }
+  ]
+}

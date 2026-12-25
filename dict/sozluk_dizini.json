@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.25_20.55.00",
+  "version": "2026.12.25_21.40.00",
   "language_count": 28,
-  "grand_total": 4499057,
-  "grand_bytes": 524721029,
+  "grand_total": 4597780,
+  "grand_bytes": 547129135,
   "languages": [
     {
       "lang": "ady",
@@ -215,10 +215,10 @@
       "lang": "tt",
       "name": "Tatarca",
       "manifest": "tt/dict_manifest.json",
-      "parts": 5,
-      "total": 59591,
-      "bytes": 11417267,
-      "version": "2026.12.25_20.55.00"
+      "parts": 14,
+      "total": 158314,
+      "bytes": 33825373,
+      "version": "2026.12.25_21.40.00"
     },
     {
       "lang": "tyv",
@@ -261,7 +261,7 @@
     "manifest": "kopru/dict_manifest.json",
     "parts": 5,
     "total": 224431,
-    "bytes": 12573658,
+    "bytes": 12573799,
     "version": "2026.12.25_20.55.00"
   }
 }
