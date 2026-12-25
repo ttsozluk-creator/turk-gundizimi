@@ -1,0 +1,61 @@
+{
+  "version": "2026.12.25_18.45.00",
+  "lang": "sah",
+  "name": "Yakutça (Sahaca)",
+  "scripts": [
+    "cyr",
+    "lat"
+  ],
+  "total": 98723,
+  "bytes": 19250854,
+  "parts": [
+    {
+      "file": "sah_parca_01.jsonl.gz",
+      "lang": "tr",
+      "count": 11750,
+      "bytes": 2530886
+    },
+    {
+      "file": "sah_parca_02.jsonl.gz",
+      "lang": "tr",
+      "count": 12750,
+      "bytes": 2596741
+    },
+    {
+      "file": "sah_parca_03.jsonl.gz",
+      "lang": "tr",
+      "count": 14000,
+      "bytes": 2608718
+    },
+    {
+      "file": "sah_parca_04.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2591664
+    },
+    {
+      "file": "sah_parca_05.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2571445
+    },
+    {
+      "file": "sah_parca_06.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2570320
+    },
+    {
+      "file": "sah_parca_07.jsonl.gz",
+      "lang": "tr",
+      "count": 13500,
+      "bytes": 2596876
+    },
+    {
+      "file": "sah_parca_08.jsonl.gz",
+      "lang": "tr",
+      "count": 6223,
+      "bytes": 1184204
+    }
+  ]
+}
